@@ -113,27 +113,31 @@ lemma rhoBar_one_two_midpoint_bound_tight {C j : ℕ} (hC : 0 < C) (hlo : C ≤ 
   rw [hdiff, hdecomp]
   have htri : |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2| ≤
       x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := by
-    have t1 := abs_add_le (x ^ 2 / 6 - ((j : ℝ) + 1) * R1) ((j : ℝ) * R2)
-    have t2 := abs_sub (x ^ 2 / 6) (((j : ℝ) + 1) * R1)
-    rw [abs_of_nonneg (by positivity : 0 ≤ x ^ 2 / 6), abs_mul, abs_mul,
-      abs_of_pos (by linarith : 0 < (j : ℝ) + 1), abs_of_pos hj_pos] at t1 t2
-    linarith
+    have hj1_pos : (0 : ℝ) < (j : ℝ) + 1 := by linarith only [hj_pos]
+    calc |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2|
+        ≤ |x ^ 2 / 6 - ((j : ℝ) + 1) * R1| + |(j : ℝ) * R2| := abs_add_le _ _
+      _ ≤ (|x ^ 2 / 6| + |((j : ℝ) + 1) * R1|) + |(j : ℝ) * R2| :=
+            add_le_add_right (abs_sub _ _) _
+      _ = x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := by
+            rw [abs_of_nonneg (by positivity : 0 ≤ x ^ 2 / 6), abs_mul, abs_mul,
+              abs_of_pos hj1_pos, abs_of_pos hj_pos]
   have hrem_sum : ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| ≤ x ^ 3 / (4 * (1 - x)) := by
-    have h1' := mul_le_mul_of_nonneg_left hR1 (by linarith : 0 ≤ (j : ℝ) + 1)
+    have hj1_nn : (0 : ℝ) ≤ (j : ℝ) + 1 := by linarith only [hj_pos]
+    have h1' := mul_le_mul_of_nonneg_left hR1 hj1_nn
     have h2' := mul_le_mul_of_nonneg_left hR2 hj_pos.le
     have hcomb : ((j : ℝ) + 1) * (x ^ 4 / (4 * (1 - x))) + (j : ℝ) * (x ^ 4 / (4 * (1 - x))) =
         x ^ 3 / (4 * (1 - x)) := by
       have : ((j : ℝ) + 1) * x ^ 4 + (j : ℝ) * x ^ 4 = ((2 * (j : ℝ) + 1) * x) * x ^ 3 := by ring
-      rw [← add_div, this, h2jx, one_mul]
-    linarith
+      rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, this, h2jx, one_mul]
+    linarith only [h1', h2', hcomb]
   have hrem_x2 : x ^ 3 / (4 * (1 - x)) ≤ x ^ 2 / 30 := by
-    rw [div_le_div_iff₀ (by linarith) (by norm_num)]
-    nlinarith [hx_pos, hx_le]
+    rw [div_le_div_iff₀ (by linarith only [hx_le]) (by norm_num)]
+    nlinarith only [hx_pos, hx_le]
   have hx2_le : x ^ 2 * (1 / 5 : ℝ) ≤ 1 / (20 * (j : ℝ) ^ 2) := by
     dsimp [x]
     rw [div_pow, one_pow, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith [hj_pos]
-  linarith
+    nlinarith only [hj_pos]
+  linarith only [htri, hrem_sum, hrem_x2, hx2_le]
 
 /-- Tight Regime 1 certification theorem using `trialProfileValue a ^ 2` and `1 / (20 * a^2)`. -/
 theorem certify_regime1_block_tight {C a b jc W P Dp Dr : ℕ} {errTot : ℤ} {boxes : List IBox2}
@@ -192,7 +196,7 @@ theorem certify_regime1_block_tight {C a b jc W P Dp Dr : ℕ} {errTot : ℤ} {b
       have hjIco := Finset.mem_Ico.mp hj
       set s : ℝ := ((j : ℝ) - (jc : ℝ)) / (W : ℝ)
       have hs : |s| ≤ 1 := by
-        unfold s; rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+        unfold s; rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ)), div_le_one (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ))]
         exact hdist j hj
       have hprod_eval :
           ∑ k ∈ Finset.range Dtot,
@@ -307,7 +311,7 @@ theorem certify_regime2_block_tight {C a b jc W P Dp : ℕ} {errTot : ℤ} {boxe
       have hjIco := Finset.mem_Ico.mp hj
       set s : ℝ := ((j : ℝ) - (jc : ℝ)) / (W : ℝ)
       have hs : |s| ≤ 1 := by
-        unfold s; rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+        unfold s; rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ)), div_le_one (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ))]
         exact hdist j hj
       have hprod_eval :
           ∑ k ∈ Finset.range Dtot,

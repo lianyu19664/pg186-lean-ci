@@ -18,7 +18,7 @@ private def pMidMoms_0 : List IBox2 :=
 
 private lemma mem_pMidMoms_0 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_0.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_0[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_0[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 0 512, (4 * normWeight C j) * (((j : ℝ) - (256 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 0) (b := 512) (jc := 256) (W := 256) (P := 16) (D := 16) (errTot := 12953799983852) (boxes := pMidMoms_0)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -38,7 +38,7 @@ private def pMidMoms_1 : List IBox2 :=
 
 private lemma mem_pMidMoms_1 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_1.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_1[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_1[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 512 1024, (4 * normWeight C j) * (((j : ℝ) - (768 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 512) (b := 1024) (jc := 768) (W := 256) (P := 16) (D := 12) (errTot := 270261239230) (boxes := pMidMoms_1)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -58,7 +58,7 @@ private def pMidMoms_2 : List IBox2 :=
 
 private lemma mem_pMidMoms_2 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_2.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_2[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_2[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 1024 1536, (4 * normWeight C j) * (((j : ℝ) - (1280 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 1024) (b := 1536) (jc := 1280) (W := 256) (P := 16) (D := 12) (errTot := 1505948633) (boxes := pMidMoms_2)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -78,7 +78,7 @@ private def pMidMoms_3 : List IBox2 :=
 
 private lemma mem_pMidMoms_3 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_3.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_3[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_3[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 1536 2048, (4 * normWeight C j) * (((j : ℝ) - (1792 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 1536) (b := 2048) (jc := 1792) (W := 256) (P := 16) (D := 12) (errTot := 32382523) (boxes := pMidMoms_3)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -98,7 +98,7 @@ private def pMidMoms_4 : List IBox2 :=
 
 private lemma mem_pMidMoms_4 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_4.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_4[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_4[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 2048 2560, (4 * normWeight C j) * (((j : ℝ) - (2304 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 2048) (b := 2560) (jc := 2304) (W := 256) (P := 16) (D := 12) (errTot := 1536430) (boxes := pMidMoms_4)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -118,7 +118,7 @@ private def pMidMoms_5 : List IBox2 :=
 
 private lemma mem_pMidMoms_5 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_5.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_5[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_5[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 2560 3072, (4 * normWeight C j) * (((j : ℝ) - (2816 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 2560) (b := 3072) (jc := 2816) (W := 256) (P := 16) (D := 12) (errTot := 122725) (boxes := pMidMoms_5)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -138,7 +138,7 @@ private def pMidMoms_6 : List IBox2 :=
 
 private lemma mem_pMidMoms_6 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_6.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_6[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_6[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 3072 3584, (4 * normWeight C j) * (((j : ℝ) - (3328 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 3072) (b := 3584) (jc := 3328) (W := 256) (P := 16) (D := 12) (errTot := 14180) (boxes := pMidMoms_6)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -158,7 +158,7 @@ private def pMidMoms_7 : List IBox2 :=
 
 private lemma mem_pMidMoms_7 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_7.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_7[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_7[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 3584 4096, (4 * normWeight C j) * (((j : ℝ) - (3840 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 3584) (b := 4096) (jc := 3840) (W := 256) (P := 16) (D := 12) (errTot := 2159) (boxes := pMidMoms_7)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -178,7 +178,7 @@ private def pMidMoms_8 : List IBox2 :=
 
 private lemma mem_pMidMoms_8 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_8.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_8[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_8[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 4096 4608, (4 * normWeight C j) * (((j : ℝ) - (4352 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 4096) (b := 4608) (jc := 4352) (W := 256) (P := 16) (D := 12) (errTot := 409) (boxes := pMidMoms_8)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -198,7 +198,7 @@ private def pMidMoms_9 : List IBox2 :=
 
 private lemma mem_pMidMoms_9 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_9.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_9[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_9[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 4608 5120, (4 * normWeight C j) * (((j : ℝ) - (4864 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 4608) (b := 5120) (jc := 4864) (W := 256) (P := 16) (D := 12) (errTot := 93) (boxes := pMidMoms_9)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -218,7 +218,7 @@ private def pMidMoms_10 : List IBox2 :=
 
 private lemma mem_pMidMoms_10 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_10.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_10[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_10[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 5120 5632, (4 * normWeight C j) * (((j : ℝ) - (5376 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 5120) (b := 5632) (jc := 5376) (W := 256) (P := 16) (D := 12) (errTot := 26) (boxes := pMidMoms_10)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -238,7 +238,7 @@ private def pMidMoms_11 : List IBox2 :=
 
 private lemma mem_pMidMoms_11 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_11.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_11[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_11[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 5632 6144, (4 * normWeight C j) * (((j : ℝ) - (5888 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 5632) (b := 6144) (jc := 5888) (W := 256) (P := 16) (D := 12) (errTot := 9) (boxes := pMidMoms_11)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -258,7 +258,7 @@ private def pMidMoms_12 : List IBox2 :=
 
 private lemma mem_pMidMoms_12 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_12.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_12[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_12[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 6144 6656, (4 * normWeight C j) * (((j : ℝ) - (6400 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 6144) (b := 6656) (jc := 6400) (W := 256) (P := 16) (D := 12) (errTot := 5) (boxes := pMidMoms_12)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -278,7 +278,7 @@ private def pMidMoms_13 : List IBox2 :=
 
 private lemma mem_pMidMoms_13 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_13.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_13[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_13[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 6656 7168, (4 * normWeight C j) * (((j : ℝ) - (6912 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 6656) (b := 7168) (jc := 6912) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_13)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -298,7 +298,7 @@ private def pMidMoms_14 : List IBox2 :=
 
 private lemma mem_pMidMoms_14 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_14.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_14[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_14[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 7168 7680, (4 * normWeight C j) * (((j : ℝ) - (7424 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 7168) (b := 7680) (jc := 7424) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_14)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -318,7 +318,7 @@ private def pMidMoms_15 : List IBox2 :=
 
 private lemma mem_pMidMoms_15 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_15.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_15[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_15[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 7680 8192, (4 * normWeight C j) * (((j : ℝ) - (7936 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 7680) (b := 8192) (jc := 7936) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_15)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -338,7 +338,7 @@ private def pMidMoms_16 : List IBox2 :=
 
 private lemma mem_pMidMoms_16 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_16.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_16[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_16[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 8192 8704, (4 * normWeight C j) * (((j : ℝ) - (8448 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 8192) (b := 8704) (jc := 8448) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_16)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -358,7 +358,7 @@ private def pMidMoms_17 : List IBox2 :=
 
 private lemma mem_pMidMoms_17 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_17.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_17[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_17[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 8704 9216, (4 * normWeight C j) * (((j : ℝ) - (8960 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 8704) (b := 9216) (jc := 8960) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_17)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -378,7 +378,7 @@ private def pMidMoms_18 : List IBox2 :=
 
 private lemma mem_pMidMoms_18 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_18.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_18[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_18[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 9216 9728, (4 * normWeight C j) * (((j : ℝ) - (9472 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 9216) (b := 9728) (jc := 9472) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_18)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -398,7 +398,7 @@ private def pMidMoms_19 : List IBox2 :=
 
 private lemma mem_pMidMoms_19 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_19.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_19[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_19[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 9728 10240, (4 * normWeight C j) * (((j : ℝ) - (9984 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 9728) (b := 10240) (jc := 9984) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_19)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -418,7 +418,7 @@ private def pMidMoms_20 : List IBox2 :=
 
 private lemma mem_pMidMoms_20 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_20.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_20[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_20[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 10240 10752, (4 * normWeight C j) * (((j : ℝ) - (10496 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 10240) (b := 10752) (jc := 10496) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_20)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -438,7 +438,7 @@ private def pMidMoms_21 : List IBox2 :=
 
 private lemma mem_pMidMoms_21 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_21.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_21[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_21[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 10752 11264, (4 * normWeight C j) * (((j : ℝ) - (11008 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 10752) (b := 11264) (jc := 11008) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_21)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -458,7 +458,7 @@ private def pMidMoms_22 : List IBox2 :=
 
 private lemma mem_pMidMoms_22 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_22.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_22[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_22[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 11264 11776, (4 * normWeight C j) * (((j : ℝ) - (11520 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 11264) (b := 11776) (jc := 11520) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_22)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -478,7 +478,7 @@ private def pMidMoms_23 : List IBox2 :=
 
 private lemma mem_pMidMoms_23 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_23.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_23[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_23[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 11776 12288, (4 * normWeight C j) * (((j : ℝ) - (12032 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 11776) (b := 12288) (jc := 12032) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_23)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -498,7 +498,7 @@ private def pMidMoms_24 : List IBox2 :=
 
 private lemma mem_pMidMoms_24 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_24.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_24[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_24[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 12288 12800, (4 * normWeight C j) * (((j : ℝ) - (12544 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 12288) (b := 12800) (jc := 12544) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_24)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -518,7 +518,7 @@ private def pMidMoms_25 : List IBox2 :=
 
 private lemma mem_pMidMoms_25 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_25.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_25[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_25[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 12800 13312, (4 * normWeight C j) * (((j : ℝ) - (13056 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 12800) (b := 13312) (jc := 13056) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_25)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -538,7 +538,7 @@ private def pMidMoms_26 : List IBox2 :=
 
 private lemma mem_pMidMoms_26 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_26.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_26[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_26[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 13312 13824, (4 * normWeight C j) * (((j : ℝ) - (13568 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 13312) (b := 13824) (jc := 13568) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_26)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -558,7 +558,7 @@ private def pMidMoms_27 : List IBox2 :=
 
 private lemma mem_pMidMoms_27 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_27.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_27[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_27[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 13824 14336, (4 * normWeight C j) * (((j : ℝ) - (14080 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 13824) (b := 14336) (jc := 14080) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_27)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -578,7 +578,7 @@ private def pMidMoms_28 : List IBox2 :=
 
 private lemma mem_pMidMoms_28 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_28.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_28[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_28[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 14336 14848, (4 * normWeight C j) * (((j : ℝ) - (14592 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 14336) (b := 14848) (jc := 14592) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_28)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -598,7 +598,7 @@ private def pMidMoms_29 : List IBox2 :=
 
 private lemma mem_pMidMoms_29 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_29.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_29[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_29[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 14848 15360, (4 * normWeight C j) * (((j : ℝ) - (15104 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 14848) (b := 15360) (jc := 15104) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_29)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -618,7 +618,7 @@ private def pMidMoms_30 : List IBox2 :=
 
 private lemma mem_pMidMoms_30 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_30.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_30[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_30[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 15360 15872, (4 * normWeight C j) * (((j : ℝ) - (15616 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 15360) (b := 15872) (jc := 15616) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_30)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -638,7 +638,7 @@ private def pMidMoms_31 : List IBox2 :=
 
 private lemma mem_pMidMoms_31 (C : ℕ) (hC : 46580 ≤ C) :
     pMidMoms_31.length = 16 ∧
-    ∀ p (hp : p < 16), (pMidMoms_31[p]'(by omega)).mem
+    ∀ p (hp : p < 16), (pMidMoms_31[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 15872 16384, (4 * normWeight C j) * (((j : ℝ) - (16128 : ℝ)) / (256 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 15872) (b := 16384) (jc := 16128) (W := 256) (P := 16) (D := 12) (errTot := 3) (boxes := pMidMoms_31)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -730,13 +730,13 @@ private lemma norm_wNegMid_mul_256_le (m : ℕ) :
   have hpi : Real.pi ≤ 3141593 / 1000000 := by
     have := Real.pi_lt_d6; linarith
   have h1 : ‖wNegMid m * (256 : ℂ)‖ = ‖wNegMid m‖ * 256 := by
-    rw [norm_mul, Complex.norm_natCast]
+    rw [norm_mul, show ‖(256 : ℂ)‖ = 256 by norm_num]
   rw [h1]
   have htri : ‖wNegMid m‖ ≤ |(wNegMid m).re| + |(wNegMid m).im| := by
     have h := Complex.norm_le_abs_re_add_abs_im (wNegMid m)
     exact h
   have hre : |(wNegMid m).re| = 1 / 4000 := by
-    simp [wNegMid]; norm_num
+    norm_num [wNegMid]
   have him : |(wNegMid m).im| = 2 * Real.pi * (m : ℝ) / 524288 := by
     simp only [wNegMid]
     exact abs_of_nonneg (by positivity)
@@ -770,6 +770,7 @@ private lemma errFromBoxesMid_sound {remBox expBox sumBox : IBox2} {r e s : ℝ}
   have hmax : (((remBox.mulFast expBox).mulFast sumBox).hi : ℝ) ≤
       (errFromBoxesMid remBox expBox sumBox : ℝ) := by
     unfold errFromBoxesMid
+    rw [intMaxFast_eq_max]
     exact_mod_cast le_max_right (0 : ℤ) ((remBox.mulFast expBox).mulFast sumBox).hi
   have hsc : (0 : ℝ) < (iScale2 : ℝ) := by unfold iScale2; positivity
   exact hle.trans (div_le_div_of_nonneg_right hmax hsc.le)
@@ -797,14 +798,14 @@ private lemma tail_mono_16 {u uHi : ℝ} (hu0 : 0 ≤ u) (hle : u ≤ uHi) :
     (div_nonneg (pow_nonneg (hu0.trans hle) 16) hfac.le)
 
 private lemma mem_evalP0Mid_fold {C m : ℕ} {basis : List CBox2} (hblen : basis.length = 16)
-    (hbasis : ∀ p (hp : p < 16), (basis[p]'(by omega)).mem
+    (hbasis : ∀ p (hp : p < 16), (basis[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       ((wNegMid m * (256 : ℂ)) ^ p / ((Nat.factorial p : ℕ) : ℂ)))
     (L : List (ℕ × ℕ × ℕ × List IBox2))
     (hL : ∀ blk ∈ L,
       blk.1 ≤ blk.2.2.1 ∧ blk.2.2.1 ≤ blk.2.1 ∧
       blk.2.2.1 - blk.1 ≤ 256 ∧ blk.2.1 - blk.2.2.1 ≤ 256 ∧
       blk.2.2.2.length = 16 ∧
-      ∀ p (hp : p < 16), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ j ∈ Finset.Ico blk.1 blk.2.1,
           (4 * normWeight C j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (256 : ℝ)) ^ p))
     (acc : CBox2) (accVal : ℂ) (hacc : acc.mem accVal) :
@@ -829,8 +830,11 @@ private lemma mem_evalP0Mid_fold {C m : ℕ} {basis : List CBox2} (hblen : basis
       rcases hblk with ⟨hajc, hjcb, hlo, hhi, hmlen, hmoms⟩
       have hdist : ∀ j ∈ Finset.Ico a b, |(j : ℝ) - (jc : ℝ)| ≤ (256 : ℝ) := by
         intro j hj; rw [Finset.mem_Ico] at hj
-        rw [abs_le]; constructor <;> [have : (jc : ℝ) - (j : ℝ) ≤ 256 := by exact_mod_cast (by omega : jc - j ≤ 256); linarith;
-          have : (j : ℝ) - (jc : ℝ) ≤ 256 := by exact_mod_cast (by omega : j - jc ≤ 256); linarith]
+        rw [abs_le]; constructor
+        · have : (jc : ℝ) ≤ (j : ℝ) + 256 := by exact_mod_cast (by omega : jc ≤ j + 256)
+          linarith
+        · have : (j : ℝ) ≤ (jc : ℝ) + 256 := by exact_mod_cast (by omega : j ≤ jc + 256)
+          linarith
       have hz_jc : (CBox2.expNegRoot2 65536 m jc 1 4000).mem (Complex.exp (wNegMid m * (jc : ℂ))) := by
         have h := CBox2.mem_expNegRoot2 (K := 65536) (m := m) (jc := jc) (by omega)
           (sigmaNum := 1) (sigmaDen := 4000) (by norm_num)
@@ -872,7 +876,7 @@ private lemma mem_evalP0Mid_fold {C m : ℕ} {basis : List CBox2} (hblen : basis
           linarith
         exact h1.trans (errFromBoxesMid_sound (mem_remBoxMid m) hexp hsum0)
       have hblk_mem := mem_evalBlockFromBasis2 (a := a) (b := b) (jc := jc) (W := 256) (Nt := 16)
-        (by omega) (by omega) hdist hwt_nn hz_jc hmlen hmoms hblen hbasis herr_le
+        (by omega) (by omega) hdist hwt_nn hz_jc hmlen (fun p hp => hmoms p (by omega)) hblen hbasis herr_le
       have hblk_eq : (∑ j ∈ Finset.Ico a b,
           ((4 * normWeight C j : ℝ) : ℂ) * Complex.exp (wNegMid m * (j : ℂ))) =
           (∑ j ∈ Finset.Ico a b,
@@ -885,7 +889,7 @@ private lemma mem_evalP0Mid_fold {C m : ℕ} {basis : List CBox2} (hblen : basis
           x.1 ≤ x.2.2.1 ∧ x.2.2.1 ≤ x.2.1 ∧
           x.2.2.1 - x.1 ≤ 256 ∧ x.2.1 - x.2.2.1 ≤ 256 ∧
           x.2.2.2.length = 16 ∧
-          ∀ p (hp : p < 16), (x.2.2.2[p]'(by omega)).mem
+          ∀ p (hp : p < x.2.2.2.length), (x.2.2.2[p]'hp).mem
             (∑ j ∈ Finset.Ico x.1 x.2.1,
               (4 * normWeight C j) * (((j : ℝ) - (x.2.2.1 : ℝ)) / (256 : ℝ)) ^ p) :=
         fun x hx => hL x (by simp [hx])
@@ -909,7 +913,7 @@ theorem mem_evalP0Mid (C : ℕ) (hC : 46580 ≤ C) (m : ℕ) :
       blk.1 ≤ blk.2.2.1 ∧ blk.2.2.1 ≤ blk.2.1 ∧
       blk.2.2.1 - blk.1 ≤ 256 ∧ blk.2.1 - blk.2.2.1 ≤ 256 ∧
       blk.2.2.2.length = 16 ∧
-      ∀ p (hp : p < 16), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ j ∈ Finset.Ico blk.1 blk.2.1,
           (4 * normWeight C j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (256 : ℝ)) ^ p) := by
     intro blk hblk
@@ -918,38 +922,38 @@ theorem mem_evalP0Mid (C : ℕ) (hC : 46580 ≤ C) (m : ℕ) :
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_0 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_1 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_2 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_3 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_4 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_5 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_6 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_7 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_8 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_9 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_10 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_11 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_12 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_13 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_14 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_15 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_16 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_17 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_18 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_19 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_20 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_21 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_22 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_23 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_24 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_25 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_26 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_27 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_28 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_29 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_30 C hC⟩
-    · exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_31 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_0 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_1 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_2 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_3 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_4 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_5 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_6 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_7 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_8 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_9 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_10 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_11 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_12 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_13 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_14 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_15 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_16 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_17 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_18 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_19 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_20 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_21 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_22 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_23 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_24 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_25 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_26 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_27 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_28 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_29 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_30 C hC⟩
+    · dsimp only; exact ⟨by omega, by omega, by omega, by omega, mem_pMidMoms_31 C hC⟩
   have h0 : (CBox2.ofIBox (IBox2.ofInt 0)).mem (0 : ℂ) := by
     simpa only [Int.cast_zero, Complex.ofReal_zero] using CBox2.mem_ofIBox (IBox2.mem_ofInt 0)
   have hfold := mem_evalP0Mid_fold hblen hbasis pMidBlocks hL _ 0 h0
@@ -998,8 +1002,8 @@ theorem norm_P0_prefix_le {C m : ℕ} (hC : 46580 ≤ C) {B : ℤ}
   have hsc : (0 : ℝ) < (iScale2 : ℝ) := by unfold iScale2; positivity
   have hre_abs : |(4 * S).re| ≤ (r : ℝ) / (iScale2 : ℝ) := by
     rw [abs_le]
-    have h1 : (-c.re.lo : ℝ) ≤ (r : ℝ) := by exact_mod_cast le_max_left (-c.re.lo) c.re.hi
-    have h2 : (c.re.hi : ℝ) ≤ (r : ℝ) := by exact_mod_cast le_max_right (-c.re.lo) c.re.hi
+    have h1 : (-c.re.lo : ℝ) ≤ (r : ℝ) := by dsimp [r]; rw [intMaxFast_eq_max]; exact_mod_cast le_max_left (-c.re.lo) c.re.hi
+    have h2 : (c.re.hi : ℝ) ≤ (r : ℝ) := by dsimp [r]; rw [intMaxFast_eq_max]; exact_mod_cast le_max_right (-c.re.lo) c.re.hi
     have hmem_re := h4S.1
     unfold IBox2.mem at hmem_re
     constructor
@@ -1007,8 +1011,8 @@ theorem norm_P0_prefix_le {C m : ℕ} (hC : 46580 ≤ C) {B : ℤ}
     · exact hmem_re.2.trans (div_le_div_of_nonneg_right h2 hsc.le)
   have him_abs : |(4 * S).im| ≤ (i : ℝ) / (iScale2 : ℝ) := by
     rw [abs_le]
-    have h1 : (-c.im.lo : ℝ) ≤ (i : ℝ) := by exact_mod_cast le_max_left (-c.im.lo) c.im.hi
-    have h2 : (c.im.hi : ℝ) ≤ (i : ℝ) := by exact_mod_cast le_max_right (-c.im.lo) c.im.hi
+    have h1 : (-c.im.lo : ℝ) ≤ (i : ℝ) := by dsimp [i]; rw [intMaxFast_eq_max]; exact_mod_cast le_max_left (-c.im.lo) c.im.hi
+    have h2 : (c.im.hi : ℝ) ≤ (i : ℝ) := by dsimp [i]; rw [intMaxFast_eq_max]; exact_mod_cast le_max_right (-c.im.lo) c.im.hi
     have hmem_im := h4S.2
     unfold IBox2.mem at hmem_im
     constructor
@@ -1271,6 +1275,7 @@ theorem norm_P0_prefix_sub_le (C m m0 : ℕ) (hC : 46580 ≤ C) :
                 (moms.getD 0 (IBox2.ofInt 0)))).hi : ℝ) ≤
                 (intMaxFast 0 ((IBox2.ofInt (b : ℤ)).mulFast ((IBox2.expSplit2 (-(a : ℤ)) 4000).mulFast
                 (moms.getD 0 (IBox2.ofInt 0)))).hi : ℝ) := by
+              rw [intMaxFast_eq_max]
               exact_mod_cast le_max_right (0 : ℤ) _
             have hpos : (0 : ℝ) < (iScale2 : ℝ) := by unfold iScale2; positivity
             exact h1.trans (hsc.2.trans (div_le_div_of_nonneg_right hmax hpos.le))

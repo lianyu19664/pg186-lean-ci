@@ -642,7 +642,7 @@ lemma mem_evalPBlocksFold {C m : ℕ} {basis : List CBox2} (hblen : basis.length
       ∀ (aEnd : ℕ),
       (∀ blk ∈ blocks, blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
         blk.2.2.2.length = 38 ∧
-        ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+        ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
           (∑ j ∈ Finset.Ico blk.1 blk.2.1,
             (4 * normWeight C j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p)) →
       (a0 ≤ a1 ∧ (blocks.foldl (fun cur blk => if cur = blk.1 ∧ blk.1 ≤ blk.2.1 then blk.2.1 else 9999999) a1 = aEnd ∧ aEnd ≤ 98264)) →
@@ -675,6 +675,7 @@ lemma mem_evalPBlocksFold {C m : ℕ} {basis : List CBox2} (hblen : basis.length
       simp only [and_self, ↓reduceIte] at hchain
       have hhd := hblks (a, b, jc, moms) (by simp)
       dsimp only at hhd
+      have hmlen : moms.length = 38 := hhd.2.2.1
       have hblk := mem_evalPBlockDegsAux (C := C) (a := a) (b := b) (jc := jc) (m := m)
         hhd.1 hhd.2.1 hblen hbasis 13 0 moms (by omega)
         (fun p hp => by simpa only [pow_zero, mul_one] using hhd.2.2.2 p (by omega))
@@ -709,7 +710,7 @@ lemma mem_evalQBlocksFoldAux {m : ℕ} {basis : List CBox2} (hblen : basis.lengt
       ∀ (aEnd : ℕ),
       (∀ blk ∈ blocks, blk.1 < blk.2.1 ∧ blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
         blk.2.2.2.length = 38 ∧
-        ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+        ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
           (∑ r ∈ Finset.Ico blk.1 blk.2.1,
             (((r : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p)) →
       (a0 ≤ a1 ∧ (blocks.foldl (fun cur blk => if cur = blk.1 ∧ blk.1 < blk.2.1 then blk.2.1 else 9999999) a1 = aEnd ∧ aEnd ≤ 98264)) →
@@ -757,6 +758,7 @@ lemma mem_evalQBlocksFoldAux {m : ℕ} {basis : List CBox2} (hblen : basis.lengt
       have huPow0 : (IBox2.ofInt ((b - a : ℕ) : ℤ)).mem
           (((b - a : ℕ) : ℝ) * (max |10 * radialU a| |10 * radialU (b - 1)|) ^ 0) := by
         simpa only [pow_zero, mul_one, Int.cast_natCast] using IBox2.mem_ofInt ((b - a : ℕ) : ℤ)
+      have hmlen : moms.length = 38 := hhd.2.2.2.1
       have hblk := mem_evalQBlockDegsAux (a := a) (b := b) (jc := jc) (m := m)
         hab hhd.2.1 hhd.2.2.1 hblen hbasis 13 0 moms (IBox2.ofInt ((b - a : ℕ) : ℤ)) (by omega)
         (fun p hp => by simpa only [pow_zero, one_mul] using hhd.2.2.2.2 p (by omega)) huPow0
@@ -843,143 +845,143 @@ lemma mem_uPosBox (m : ℕ) :
 private lemma pBlocksShared_valid (C : ℕ) (hC : 46580 ≤ C) :
     ∀ blk ∈ pBlocksShared, blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
       blk.2.2.2.length = 38 ∧
-      ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ j ∈ Finset.Ico blk.1 blk.2.1,
           (4 * normWeight C j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p) := by
   intro blk hmem
   simp only [pBlocksShared, List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_0 C hC).1, (mem_pMoms_shared_0 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_1 C hC).1, (mem_pMoms_shared_1 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_2 C hC).1, (mem_pMoms_shared_2 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_3 C hC).1, (mem_pMoms_shared_3 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_4 C hC).1, (mem_pMoms_shared_4 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_5 C hC).1, (mem_pMoms_shared_5 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_6 C hC).1, (mem_pMoms_shared_6 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_7 C hC).1, (mem_pMoms_shared_7 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_8 C hC).1, (mem_pMoms_shared_8 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_9 C hC).1, (mem_pMoms_shared_9 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_10 C hC).1, (mem_pMoms_shared_10 C hC).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_shared_11 C hC).1, (mem_pMoms_shared_11 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_0 C hC).1, (mem_pMoms_shared_0 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_1 C hC).1, (mem_pMoms_shared_1 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_2 C hC).1, (mem_pMoms_shared_2 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_3 C hC).1, (mem_pMoms_shared_3 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_4 C hC).1, (mem_pMoms_shared_4 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_5 C hC).1, (mem_pMoms_shared_5 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_6 C hC).1, (mem_pMoms_shared_6 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_7 C hC).1, (mem_pMoms_shared_7 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_8 C hC).1, (mem_pMoms_shared_8 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_9 C hC).1, (mem_pMoms_shared_9 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_10 C hC).1, (mem_pMoms_shared_10 C hC).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_shared_11 C hC).1, (mem_pMoms_shared_11 C hC).2⟩
 
 private lemma pBlocksTail68225_valid :
     ∀ blk ∈ pBlocksTail68225, blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
       blk.2.2.2.length = 38 ∧
-      ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ j ∈ Finset.Ico blk.1 blk.2.1,
           (4 * normWeight 68225 j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p) := by
   intro blk hmem
   simp only [pBlocksTail68225, List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨by omega, by omega, (mem_pMoms_mid_12 68225 (by omega)).1, (mem_pMoms_mid_12 68225 (by omega)).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_hi_13 68225 le_rfl).1, (mem_pMoms_hi_13 68225 le_rfl).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_hi_14 68225 le_rfl).1, (mem_pMoms_hi_14 68225 le_rfl).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_hi_15 68225 le_rfl).1, (mem_pMoms_hi_15 68225 le_rfl).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_hi_16 68225 le_rfl).1, (mem_pMoms_hi_16 68225 le_rfl).2⟩
-  · exact ⟨by omega, by omega, (mem_pMoms_hi_17 68225 le_rfl).1, (mem_pMoms_hi_17 68225 le_rfl).2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_68225_18.1, mem_pMomsT_68225_18.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_68225_19.1, mem_pMomsT_68225_19.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_68225_20.1, mem_pMomsT_68225_20.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_68225_21.1, mem_pMomsT_68225_21.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_68225_22.1, mem_pMomsT_68225_22.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_68225_23.1, mem_pMomsT_68225_23.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_68225_24.1, mem_pMomsT_68225_24.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_68225_25.1, mem_pMomsT_68225_25.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_68225_26.1, mem_pMomsT_68225_26.2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_mid_12 68225 (by omega)).1, (mem_pMoms_mid_12 68225 (by omega)).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_hi_13 68225 le_rfl).1, (mem_pMoms_hi_13 68225 le_rfl).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_hi_14 68225 le_rfl).1, (mem_pMoms_hi_14 68225 le_rfl).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_hi_15 68225 le_rfl).1, (mem_pMoms_hi_15 68225 le_rfl).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_hi_16 68225 le_rfl).1, (mem_pMoms_hi_16 68225 le_rfl).2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_hi_17 68225 le_rfl).1, (mem_pMoms_hi_17 68225 le_rfl).2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_68225_18.1, mem_pMomsT_68225_18.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_68225_19.1, mem_pMomsT_68225_19.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_68225_20.1, mem_pMomsT_68225_20.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_68225_21.1, mem_pMomsT_68225_21.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_68225_22.1, mem_pMomsT_68225_22.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_68225_23.1, mem_pMomsT_68225_23.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_68225_24.1, mem_pMomsT_68225_24.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_68225_25.1, mem_pMomsT_68225_25.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_68225_26.1, mem_pMomsT_68225_26.2⟩
 
 private lemma pBlocksTail49152_valid :
     ∀ blk ∈ pBlocksTail49152, blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
       blk.2.2.2.length = 38 ∧
-      ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ j ∈ Finset.Ico blk.1 blk.2.1,
           (4 * normWeight 49152 j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p) := by
   intro blk hmem
   simp only [pBlocksTail49152, List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨by omega, by omega, (mem_pMoms_mid_12 49152 le_rfl).1, (mem_pMoms_mid_12 49152 le_rfl).2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_13.1, mem_pMomsT_49152_13.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_14.1, mem_pMomsT_49152_14.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_15.1, mem_pMomsT_49152_15.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_16.1, mem_pMomsT_49152_16.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_17.1, mem_pMomsT_49152_17.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_18.1, mem_pMomsT_49152_18.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_19.1, mem_pMomsT_49152_19.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_20.1, mem_pMomsT_49152_20.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_21.1, mem_pMomsT_49152_21.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_22.1, mem_pMomsT_49152_22.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_23.1, mem_pMomsT_49152_23.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_24.1, mem_pMomsT_49152_24.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_25.1, mem_pMomsT_49152_25.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_49152_26.1, mem_pMomsT_49152_26.2⟩
+  · dsimp only; exact ⟨by omega, by omega, (mem_pMoms_mid_12 49152 le_rfl).1, (mem_pMoms_mid_12 49152 le_rfl).2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_13.1, mem_pMomsT_49152_13.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_14.1, mem_pMomsT_49152_14.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_15.1, mem_pMomsT_49152_15.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_16.1, mem_pMomsT_49152_16.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_17.1, mem_pMomsT_49152_17.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_18.1, mem_pMomsT_49152_18.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_19.1, mem_pMomsT_49152_19.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_20.1, mem_pMomsT_49152_20.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_21.1, mem_pMomsT_49152_21.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_22.1, mem_pMomsT_49152_22.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_23.1, mem_pMomsT_49152_23.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_24.1, mem_pMomsT_49152_24.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_25.1, mem_pMomsT_49152_25.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_49152_26.1, mem_pMomsT_49152_26.2⟩
 
 private lemma pBlocksTail46580_valid :
     ∀ blk ∈ pBlocksTail46580, blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
       blk.2.2.2.length = 38 ∧
-      ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ j ∈ Finset.Ico blk.1 blk.2.1,
           (4 * normWeight 46580 j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p) := by
   intro blk hmem
   simp only [pBlocksTail46580, List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_12.1, mem_pMomsT_46580_12.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_13.1, mem_pMomsT_46580_13.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_14.1, mem_pMomsT_46580_14.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_15.1, mem_pMomsT_46580_15.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_16.1, mem_pMomsT_46580_16.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_17.1, mem_pMomsT_46580_17.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_18.1, mem_pMomsT_46580_18.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_19.1, mem_pMomsT_46580_19.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_20.1, mem_pMomsT_46580_20.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_21.1, mem_pMomsT_46580_21.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_22.1, mem_pMomsT_46580_22.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_23.1, mem_pMomsT_46580_23.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_24.1, mem_pMomsT_46580_24.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_25.1, mem_pMomsT_46580_25.2⟩
-  · exact ⟨by omega, by omega, mem_pMomsT_46580_26.1, mem_pMomsT_46580_26.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_12.1, mem_pMomsT_46580_12.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_13.1, mem_pMomsT_46580_13.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_14.1, mem_pMomsT_46580_14.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_15.1, mem_pMomsT_46580_15.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_16.1, mem_pMomsT_46580_16.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_17.1, mem_pMomsT_46580_17.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_18.1, mem_pMomsT_46580_18.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_19.1, mem_pMomsT_46580_19.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_20.1, mem_pMomsT_46580_20.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_21.1, mem_pMomsT_46580_21.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_22.1, mem_pMomsT_46580_22.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_23.1, mem_pMomsT_46580_23.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_24.1, mem_pMomsT_46580_24.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_25.1, mem_pMomsT_46580_25.2⟩
+  · dsimp only; exact ⟨by omega, by omega, mem_pMomsT_46580_26.1, mem_pMomsT_46580_26.2⟩
 
 private lemma qBlocksShell0_valid :
     ∀ blk ∈ qBlocksShell0, blk.1 < blk.2.1 ∧ blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
       blk.2.2.2.length = 38 ∧
-      ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ r ∈ Finset.Ico blk.1 blk.2.1, (((r : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p) := by
   intro blk hmem
   unfold qBlocksShell0 at hmem
   rw [List.mem_append, List.mem_map] at hmem
   rcases hmem with ⟨i, hi, rfl⟩ | hlast
   · rw [List.mem_range] at hi
-    refine ⟨by omega, by omega, by omega, mem_unitMoms_4096.1, fun p hp => ?_⟩
+    dsimp only; refine ⟨by omega, by omega, by omega, mem_unitMoms_4096.1, fun p hp => ?_⟩
     rw [sum_Ico_eq_sum_range_shift (by omega) (by omega) p]
     have h1 : 4096 * (i + 1) - 4096 * i = 4096 := by omega
     have h2 : 4096 * i + 2048 - 4096 * i = 2048 := by omega
     rw [h1, h2]; exact mem_unitMoms_4096.2 p hp
   · simp only [List.mem_singleton] at hlast; subst hlast
-    refine ⟨by omega, by omega, by omega, mem_unitMoms_3181.1, fun p hp => ?_⟩
+    dsimp only; refine ⟨by omega, by omega, by omega, mem_unitMoms_3181.1, fun p hp => ?_⟩
     rw [sum_Ico_eq_sum_range_shift (by omega) (by omega) p]
     exact mem_unitMoms_3181.2 p hp
 
 private lemma qBlocksShell1_valid :
     ∀ blk ∈ qBlocksShell1, blk.1 < blk.2.1 ∧ blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
       blk.2.2.2.length = 38 ∧
-      ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ r ∈ Finset.Ico blk.1 blk.2.1, (((r : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p) := by
   intro blk hmem
   simp only [qBlocksShell1, List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
-  · refine ⟨by omega, by omega, by omega, mem_unitMoms_4096.1, fun p hp => ?_⟩
+  · dsimp only; refine ⟨by omega, by omega, by omega, mem_unitMoms_4096.1, fun p hp => ?_⟩
     rw [sum_Ico_eq_sum_range_shift (by omega) (by omega) p]
     exact mem_unitMoms_4096.2 p hp
-  · refine ⟨by omega, by omega, by omega, mem_unitMoms_2306.1, fun p hp => ?_⟩
+  · dsimp only; refine ⟨by omega, by omega, by omega, mem_unitMoms_2306.1, fun p hp => ?_⟩
     rw [sum_Ico_eq_sum_range_shift (by omega) (by omega) p]
     exact mem_unitMoms_2306.2 p hp
 
 private lemma qBlocksShell2_valid :
     ∀ blk ∈ qBlocksShell2, blk.1 < blk.2.1 ∧ blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
       blk.2.2.2.length = 38 ∧
-      ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ r ∈ Finset.Ico blk.1 blk.2.1, (((r : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p) := by
   intro blk hmem
   simp only [qBlocksShell2, List.mem_singleton] at hmem; subst hmem
-  refine ⟨by omega, by omega, by omega, mem_unitMoms_2665.1, fun p hp => ?_⟩
+  dsimp only; refine ⟨by omega, by omega, by omega, mem_unitMoms_2665.1, fun p hp => ?_⟩
   rw [sum_Ico_eq_sum_range_shift (by omega) (by omega) p]
   exact mem_unitMoms_2665.2 p hp
 
@@ -1058,7 +1060,7 @@ lemma certify_freq_box {m : ℕ} {target : IBox2}
 theorem mem_evalP0Blocks {C m : ℕ} (blocks : List (ℕ × ℕ × ℕ × List IBox2))
     (hblks : ∀ blk ∈ blocks, blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
       blk.2.2.2.length = 38 ∧
-      ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+      ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
         (∑ j ∈ Finset.Ico blk.1 blk.2.1,
           (4 * normWeight C j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p))
     (hchain : blocks.foldl (fun cur blk => if cur = blk.1 ∧ blk.1 ≤ blk.2.1 then blk.2.1 else 9999999) 0 = 98264) :
@@ -1074,7 +1076,7 @@ theorem mem_evalP0Blocks {C m : ℕ} (blocks : List (ℕ × ℕ × ℕ × List I
       acc.mem (∑ j ∈ Finset.Ico 0 a1, ((4 * normWeight C j : ℝ) : ℂ) * Complex.exp (wNeg m * (j : ℂ))) →
       (∀ blk ∈ L, blk.2.2.1 ≤ blk.1 + 2048 ∧ blk.2.1 ≤ blk.2.2.1 + 2048 + 1 ∧
         blk.2.2.2.length = 38 ∧
-        ∀ p (hp : p < 38), (blk.2.2.2[p]'(by omega)).mem
+        ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
           (∑ j ∈ Finset.Ico blk.1 blk.2.1,
             (4 * normWeight C j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p)) →
       L.foldl (fun cur blk => if cur = blk.1 ∧ blk.1 ≤ blk.2.1 then blk.2.1 else 9999999) a1 = 98264 →

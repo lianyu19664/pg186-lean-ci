@@ -25,7 +25,7 @@ def pMomsT_46580_20 : List IBox2 :=
 
 theorem mem_pMomsT_46580_20 :
     pMomsT_46580_20.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_46580_20[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_46580_20[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 76417 80513, (4 * normWeight 46580 j) * (((j : ℝ) - (78465 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 46580) (a := 76417) (b := 80513) (jc := 78465) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 85327566) (boxes := pMomsT_46580_20)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -53,7 +53,7 @@ def pMomsT_68225_21 : List IBox2 :=
 
 theorem mem_pMomsT_68225_21 :
     pMomsT_68225_21.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_68225_21[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_68225_21[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 80513 84609, (4 * normWeight 68225 j) * (((j : ℝ) - (82561 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 68225) (a := 80513) (b := 84609) (jc := 82561) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 76379106) (boxes := pMomsT_68225_21)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -81,7 +81,7 @@ def pMomsT_49152_21 : List IBox2 :=
 
 theorem mem_pMomsT_49152_21 :
     pMomsT_49152_21.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_49152_21[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_49152_21[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 80513 84609, (4 * normWeight 49152 j) * (((j : ℝ) - (82561 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 49152) (a := 80513) (b := 84609) (jc := 82561) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 76379106) (boxes := pMomsT_49152_21)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -109,7 +109,7 @@ def pMomsT_46580_21 : List IBox2 :=
 
 theorem mem_pMomsT_46580_21 :
     pMomsT_46580_21.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_46580_21[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_46580_21[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 80513 84609, (4 * normWeight 46580 j) * (((j : ℝ) - (82561 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 46580) (a := 80513) (b := 84609) (jc := 82561) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 76379106) (boxes := pMomsT_46580_21)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -137,7 +137,7 @@ def pMomsT_68225_22 : List IBox2 :=
 
 theorem mem_pMomsT_68225_22 :
     pMomsT_68225_22.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_68225_22[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_68225_22[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 84609 88705, (4 * normWeight 68225 j) * (((j : ℝ) - (86657 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 68225) (a := 84609) (b := 88705) (jc := 86657) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 68759863) (boxes := pMomsT_68225_22)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -165,7 +165,7 @@ def pMomsT_49152_22 : List IBox2 :=
 
 theorem mem_pMomsT_49152_22 :
     pMomsT_49152_22.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_49152_22[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_49152_22[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 84609 88705, (4 * normWeight 49152 j) * (((j : ℝ) - (86657 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 49152) (a := 84609) (b := 88705) (jc := 86657) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 68759863) (boxes := pMomsT_49152_22)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -193,7 +193,7 @@ def pMomsT_46580_22 : List IBox2 :=
 
 theorem mem_pMomsT_46580_22 :
     pMomsT_46580_22.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_46580_22[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_46580_22[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 84609 88705, (4 * normWeight 46580 j) * (((j : ℝ) - (86657 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 46580) (a := 84609) (b := 88705) (jc := 86657) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 68759863) (boxes := pMomsT_46580_22)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -221,7 +221,7 @@ def pMomsT_68225_23 : List IBox2 :=
 
 theorem mem_pMomsT_68225_23 :
     pMomsT_68225_23.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_68225_23[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_68225_23[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 88705 92801, (4 * normWeight 68225 j) * (((j : ℝ) - (90753 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 68225) (a := 88705) (b := 92801) (jc := 90753) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 62219654) (boxes := pMomsT_68225_23)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -249,7 +249,7 @@ def pMomsT_49152_23 : List IBox2 :=
 
 theorem mem_pMomsT_49152_23 :
     pMomsT_49152_23.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_49152_23[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_49152_23[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 88705 92801, (4 * normWeight 49152 j) * (((j : ℝ) - (90753 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 49152) (a := 88705) (b := 92801) (jc := 90753) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 62219654) (boxes := pMomsT_49152_23)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -277,7 +277,7 @@ def pMomsT_46580_23 : List IBox2 :=
 
 theorem mem_pMomsT_46580_23 :
     pMomsT_46580_23.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_46580_23[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_46580_23[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 88705 92801, (4 * normWeight 46580 j) * (((j : ℝ) - (90753 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 46580) (a := 88705) (b := 92801) (jc := 90753) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 62219654) (boxes := pMomsT_46580_23)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -305,7 +305,7 @@ def pMomsT_68225_24 : List IBox2 :=
 
 theorem mem_pMomsT_68225_24 :
     pMomsT_68225_24.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_68225_24[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_68225_24[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 92801 93160, (4 * normWeight 68225 j) * (((j : ℝ) - (92980 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 68225) (a := 92801) (b := 93160) (jc := 92980) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 4957674) (boxes := pMomsT_68225_24)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -333,7 +333,7 @@ def pMomsT_49152_24 : List IBox2 :=
 
 theorem mem_pMomsT_49152_24 :
     pMomsT_49152_24.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_49152_24[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_49152_24[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 92801 93160, (4 * normWeight 49152 j) * (((j : ℝ) - (92980 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 49152) (a := 92801) (b := 93160) (jc := 92980) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 4957674) (boxes := pMomsT_49152_24)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -361,7 +361,7 @@ def pMomsT_46580_24 : List IBox2 :=
 
 theorem mem_pMomsT_46580_24 :
     pMomsT_46580_24.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_46580_24[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_46580_24[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 92801 93160, (4 * normWeight 46580 j) * (((j : ℝ) - (92980 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 46580) (a := 92801) (b := 93160) (jc := 92980) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 4957674) (boxes := pMomsT_46580_24)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -389,7 +389,7 @@ def pMomsT_68225_25 : List IBox2 :=
 
 theorem mem_pMomsT_68225_25 :
     pMomsT_68225_25.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_68225_25[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_68225_25[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 93160 97256, (4 * normWeight 68225 j) * (((j : ℝ) - (95208 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 68225) (a := 93160) (b := 97256) (jc := 95208) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 56105618) (boxes := pMomsT_68225_25)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -417,7 +417,7 @@ def pMomsT_49152_25 : List IBox2 :=
 
 theorem mem_pMomsT_49152_25 :
     pMomsT_49152_25.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_49152_25[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_49152_25[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 93160 97256, (4 * normWeight 49152 j) * (((j : ℝ) - (95208 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 49152) (a := 93160) (b := 97256) (jc := 95208) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 56105618) (boxes := pMomsT_49152_25)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -445,7 +445,7 @@ def pMomsT_46580_25 : List IBox2 :=
 
 theorem mem_pMomsT_46580_25 :
     pMomsT_46580_25.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_46580_25[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_46580_25[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 93160 97256, (4 * normWeight 46580 j) * (((j : ℝ) - (95208 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime2_block_tight (C := 46580) (a := 93160) (b := 97256) (jc := 95208) (W := 2048) (P := 38) (Dp := 12) (errTot := 225973010) (boxes := pMomsT_46580_25)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -472,7 +472,7 @@ def pMomsT_68225_26 : List IBox2 :=
 
 theorem mem_pMomsT_68225_26 :
     pMomsT_68225_26.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_68225_26[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_68225_26[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 97256 98264, (4 * normWeight 68225 j) * (((j : ℝ) - (97760 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 68225) (a := 97256) (b := 98264) (jc := 97760) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 12610096) (boxes := pMomsT_68225_26)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -500,7 +500,7 @@ def pMomsT_49152_26 : List IBox2 :=
 
 theorem mem_pMomsT_49152_26 :
     pMomsT_49152_26.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_49152_26[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_49152_26[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 97256 98264, (4 * normWeight 49152 j) * (((j : ℝ) - (97760 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime1_block_tight (C := 49152) (a := 97256) (b := 98264) (jc := 97760) (W := 2048) (P := 38) (Dp := 12) (Dr := 10) (errTot := 12610096) (boxes := pMomsT_49152_26)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -528,7 +528,7 @@ def pMomsT_46580_26 : List IBox2 :=
 
 theorem mem_pMomsT_46580_26 :
     pMomsT_46580_26.length = 38 ∧
-    ∀ p (hp : p < 38), (pMomsT_46580_26[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMomsT_46580_26[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 97256 98264, (4 * normWeight 46580 j) * (((j : ℝ) - (97760 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime2_block_tight (C := 46580) (a := 97256) (b := 98264) (jc := 97760) (W := 2048) (P := 38) (Dp := 12) (errTot := 55353159) (boxes := pMomsT_46580_26)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)

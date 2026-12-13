@@ -25,7 +25,7 @@ def pMoms_shared_6 : List IBox2 :=
 
 theorem mem_pMoms_shared_6 (C : ℕ) (hC : 46580 ≤ C) :
     pMoms_shared_6.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_shared_6[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_shared_6[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 24576 28672, (4 * normWeight C j) * (((j : ℝ) - (26624 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 24576) (b := 28672) (jc := 26624) (W := 2048) (P := 38) (D := 14) (errTot := 119) (boxes := pMoms_shared_6)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -52,7 +52,7 @@ def pMoms_shared_7 : List IBox2 :=
 
 theorem mem_pMoms_shared_7 (C : ℕ) (hC : 46580 ≤ C) :
     pMoms_shared_7.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_shared_7[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_shared_7[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 28672 32768, (4 * normWeight C j) * (((j : ℝ) - (30720 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 28672) (b := 32768) (jc := 30720) (W := 2048) (P := 38) (D := 14) (errTot := 14) (boxes := pMoms_shared_7)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -79,7 +79,7 @@ def pMoms_shared_8 : List IBox2 :=
 
 theorem mem_pMoms_shared_8 (C : ℕ) (hC : 46580 ≤ C) :
     pMoms_shared_8.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_shared_8[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_shared_8[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 32768 36864, (4 * normWeight C j) * (((j : ℝ) - (34816 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 32768) (b := 36864) (jc := 34816) (W := 2048) (P := 38) (D := 14) (errTot := 4) (boxes := pMoms_shared_8)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -106,7 +106,7 @@ def pMoms_shared_9 : List IBox2 :=
 
 theorem mem_pMoms_shared_9 (C : ℕ) (hC : 46580 ≤ C) :
     pMoms_shared_9.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_shared_9[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_shared_9[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 36864 40960, (4 * normWeight C j) * (((j : ℝ) - (38912 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 36864) (b := 40960) (jc := 38912) (W := 2048) (P := 38) (D := 14) (errTot := 3) (boxes := pMoms_shared_9)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -133,7 +133,7 @@ def pMoms_shared_10 : List IBox2 :=
 
 theorem mem_pMoms_shared_10 (C : ℕ) (hC : 46580 ≤ C) :
     pMoms_shared_10.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_shared_10[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_shared_10[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 40960 45056, (4 * normWeight C j) * (((j : ℝ) - (43008 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 40960) (b := 45056) (jc := 43008) (W := 2048) (P := 38) (D := 14) (errTot := 3) (boxes := pMoms_shared_10)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -160,7 +160,7 @@ def pMoms_shared_11 : List IBox2 :=
 
 theorem mem_pMoms_shared_11 (C : ℕ) (hC : 46580 ≤ C) :
     pMoms_shared_11.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_shared_11[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_shared_11[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 45056 46580, (4 * normWeight C j) * (((j : ℝ) - (45818 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 45056) (b := 46580) (jc := 45818) (W := 2048) (P := 38) (D := 14) (errTot := 3) (boxes := pMoms_shared_11)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -187,7 +187,7 @@ def pMoms_mid_12 : List IBox2 :=
 
 theorem mem_pMoms_mid_12 (C : ℕ) (hC : 49152 ≤ C) :
     pMoms_mid_12.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_mid_12[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_mid_12[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 46580 49152, (4 * normWeight C j) * (((j : ℝ) - (47866 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 46580) (b := 49152) (jc := 47866) (W := 2048) (P := 38) (D := 14) (errTot := 3) (boxes := pMoms_mid_12)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -214,7 +214,7 @@ def pMoms_hi_13 : List IBox2 :=
 
 theorem mem_pMoms_hi_13 (C : ℕ) (hC : 68225 ≤ C) :
     pMoms_hi_13.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_hi_13[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_hi_13[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 49152 53248, (4 * normWeight C j) * (((j : ℝ) - (51200 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 49152) (b := 53248) (jc := 51200) (W := 2048) (P := 38) (D := 14) (errTot := 3) (boxes := pMoms_hi_13)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -241,7 +241,7 @@ def pMoms_hi_14 : List IBox2 :=
 
 theorem mem_pMoms_hi_14 (C : ℕ) (hC : 68225 ≤ C) :
     pMoms_hi_14.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_hi_14[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_hi_14[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 53248 57344, (4 * normWeight C j) * (((j : ℝ) - (55296 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 53248) (b := 57344) (jc := 55296) (W := 2048) (P := 38) (D := 14) (errTot := 3) (boxes := pMoms_hi_14)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -268,7 +268,7 @@ def pMoms_hi_15 : List IBox2 :=
 
 theorem mem_pMoms_hi_15 (C : ℕ) (hC : 68225 ≤ C) :
     pMoms_hi_15.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_hi_15[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_hi_15[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 57344 61440, (4 * normWeight C j) * (((j : ℝ) - (59392 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 57344) (b := 61440) (jc := 59392) (W := 2048) (P := 38) (D := 14) (errTot := 3) (boxes := pMoms_hi_15)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -295,7 +295,7 @@ def pMoms_hi_16 : List IBox2 :=
 
 theorem mem_pMoms_hi_16 (C : ℕ) (hC : 68225 ≤ C) :
     pMoms_hi_16.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_hi_16[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_hi_16[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 61440 65536, (4 * normWeight C j) * (((j : ℝ) - (63488 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 61440) (b := 65536) (jc := 63488) (W := 2048) (P := 38) (D := 14) (errTot := 3) (boxes := pMoms_hi_16)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -322,7 +322,7 @@ def pMoms_hi_17 : List IBox2 :=
 
 theorem mem_pMoms_hi_17 (C : ℕ) (hC : 68225 ≤ C) :
     pMoms_hi_17.length = 38 ∧
-    ∀ p (hp : p < 38), (pMoms_hi_17[p]'(by omega)).mem
+    ∀ p (hp : p < 38), (pMoms_hi_17[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 65536 68225, (4 * normWeight C j) * (((j : ℝ) - (66880 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime0_block (C := C) (a := 65536) (b := 68225) (jc := 66880) (W := 2048) (P := 38) (D := 14) (errTot := 3) (boxes := pMoms_hi_17)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
