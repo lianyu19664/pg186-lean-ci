@@ -50,4 +50,4 @@ jobs:
       - name: Build target (parallel lake build + memory-capped profile check)
         run: |
           TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCert' }}"
-          timeout 480 lake build --keep-going $TARGET
+          timeout 480 lake build $TARGET
