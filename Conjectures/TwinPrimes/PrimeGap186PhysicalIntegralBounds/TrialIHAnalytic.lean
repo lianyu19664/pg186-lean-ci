@@ -522,9 +522,11 @@ theorem dickmanRho_poly_on_two_three {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 11 /
   have hf_int : IntervalIntegrable (fun s : ℝ => (1 - Real.log (1 + s)) / (2 + s)) volume 0 x := by
     apply ContinuousOn.intervalIntegrable
     rw [Set.uIcc_of_le hx0]
-    refine ContinuousOn.div ?_ (continuousOn_const.add continuousOn_id) (fun s hs => by linarith [hs.1])
+    refine ContinuousOn.div ?_ (continuousOn_const.add continuousOn_id)
+      (fun s hs => by change (2 : ℝ) + s ≠ 0; linarith [hs.1])
     refine continuousOn_const.sub ?_
-    exact ContinuousOn.log (continuousOn_const.add continuousOn_id) (fun s hs => by linarith [hs.1])
+    exact ContinuousOn.log (continuousOn_const.add continuousOn_id)
+      (fun s hs => by change (1 : ℝ) + s ≠ 0; linarith [hs.1])
   have hq_int : IntervalIntegrable dickmanQPoly volume 0 x :=
     (by unfold dickmanQPoly; fun_prop : Continuous dickmanQPoly).intervalIntegrable 0 x
   have hdiff : (1 - Real.log 2 - ∫ t in (2 : ℝ)..(2 + x), (1 - Real.log (t - 1)) / t) -
@@ -540,7 +542,7 @@ theorem dickmanRho_poly_on_two_three {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 11 /
     have hs1 : s ≤ 11 / 100 := hs.2.trans hx1
     have h2s : (0 : ℝ) < 2 + s := by linarith
     have hident := dickmanQPoly_mul_identity s
-    have hlog := log_one_add_sub_taylor_abs_le (x := s) (by rw [abs_of_nonneg hs0]; linarith) 9
+    have hlog := log_one_add_sub_taylor_abs_le (x := s) (by rw [abs_of_nonneg hs0]; linarith) 8
     have hnum_eq : dickmanQPoly s - (1 - Real.log (1 + s)) / (2 + s) =
         ((Real.log (1 + s) - ∑ k ∈ Finset.range 9, (-1 : ℝ) ^ k * s ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) +
           (-42811 / 322560 : ℝ) * s ^ 10) / (2 + s) := by
@@ -553,7 +555,7 @@ theorem dickmanRho_poly_on_two_three {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 11 /
         (-1 : ℝ) ^ k * s ^ (k + 1) / ((k + 1 : ℕ) : ℝ)| ≤
         (1 / 10 : ℝ) * (1 / (1 - (11 / 100 : ℝ))) * s ^ 10 := by
       refine hlog.trans ?_
-      have h10 : ((9 + 1 : ℕ) : ℝ) = 10 := by norm_num
+      have h10 : ((8 + 2 : ℕ) : ℝ) = 10 := by norm_num
       rw [h10]
       have hdiv_le : s ^ 10 / (10 * (1 - s)) ≤ s ^ 10 / (10 * (1 - (11 / 100 : ℝ))) :=
         div_le_div_of_nonneg_left (pow_nonneg hs0 10) (by norm_num) (by linarith)
@@ -571,7 +573,9 @@ theorem dickmanRho_poly_on_two_three {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 11 /
   set C0 : ℝ := ((1 / 10 : ℝ) * (1 / (1 - (11 / 100 : ℝ))) + (42811 / 322560 : ℝ)) / 2
   have hC0_int : IntervalIntegrable (fun s : ℝ => C0 * s ^ 10) volume 0 x :=
     (by fun_prop : Continuous _).intervalIntegrable 0 x
-  have hlo := intervalIntegral.integral_mono_on hx0 hC0_int.neg (hq_int.sub hf_int)
+  have hC0_neg_int : IntervalIntegrable (fun s : ℝ => -(C0 * s ^ 10)) volume 0 x :=
+    (by fun_prop : Continuous _).intervalIntegrable 0 x
+  have hlo := intervalIntegral.integral_mono_on hx0 hC0_neg_int (hq_int.sub hf_int)
     (fun s hs => by
       have h := (abs_le.mp (hpt s hs)).1
       dsimp [C0]; linarith)
@@ -638,7 +642,7 @@ private lemma dickmanQPoly_lipschitz {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 11
       (35 / 96 : ℝ) * |x ^ 4 - y ^ 4| + (271 / 960 : ℝ) * |x ^ 5 - y ^ 5| +
       (431 / 1920 : ℝ) * |x ^ 6 - y ^ 6| + (4937 / 26880 : ℝ) * |x ^ 7 - y ^ 7| +
       (8297 / 53760 : ℝ) * |x ^ 8 - y ^ 8| + (42811 / 322560 : ℝ) * |x ^ 9 - y ^ 9| := by
-    have ha := abs_add_le
+    have ha : ∀ a b : ℝ, |a + b| ≤ |a| + |b| := abs_add_le
     have hm : ∀ (c z : ℝ), |c * z| = |c| * |z| := abs_mul
     calc _ ≤ |(-3 / 4 : ℝ) * (x - y) + (5 / 8 : ℝ) * (x ^ 2 - y ^ 2) + (-23 / 48 : ℝ) * (x ^ 3 - y ^ 3) +
               (35 / 96 : ℝ) * (x ^ 4 - y ^ 4) + (-271 / 960 : ℝ) * (x ^ 5 - y ^ 5) +
@@ -762,12 +766,12 @@ theorem rhoBar_two_three_midpoint_bound {C j : ℕ} (hC : 0 < C)
       have hq_cont : Continuous (fun u : ℝ => dickmanQPoly (xmid + u) - dickmanQPoly xmid) := by
         unfold dickmanQPoly; fun_prop
       have h1 := intervalIntegral.integral_mono_on hδ0
-        (continuous_neg.intervalIntegrable 0 δ)
-        (hq_cont.intervalIntegrable 0 δ)
+        ((by fun_prop : Continuous (fun u : ℝ => -u)).intervalIntegrable (μ := volume) 0 δ)
+        (hq_cont.intervalIntegrable (μ := volume) 0 δ)
         (fun u hu => by have h := (abs_le.mp (hpt u hu)).1; linarith)
       have h2 := intervalIntegral.integral_mono_on hδ0
-        (hq_cont.intervalIntegrable 0 δ)
-        (continuous_id.intervalIntegrable 0 δ)
+        (hq_cont.intervalIntegrable (μ := volume) 0 δ)
+        ((by fun_prop : Continuous (fun u : ℝ => u)).intervalIntegrable (μ := volume) 0 δ)
         (fun u hu => by have h := (abs_le.mp (hpt u hu)).2; linarith)
       rw [intervalIntegral.integral_neg, integral_id, zero_pow (by decide), sub_zero] at h1
       rw [integral_id, zero_pow (by decide), sub_zero] at h2
@@ -783,12 +787,12 @@ theorem rhoBar_two_three_midpoint_bound {C j : ℕ} (hC : 0 < C)
       have hq_cont : Continuous (fun u : ℝ => dickmanQPoly (xmid + u) - dickmanQPoly xmid) := by
         unfold dickmanQPoly; fun_prop
       have h1 := intervalIntegral.integral_mono_on hδ_le
-        (continuous_id.intervalIntegrable δ 0)
-        (hq_cont.intervalIntegrable δ 0)
+        ((by fun_prop : Continuous (fun u : ℝ => u)).intervalIntegrable (μ := volume) δ 0)
+        (hq_cont.intervalIntegrable (μ := volume) δ 0)
         (fun u hu => by have h := (abs_le.mp (hpt u hu)).1; linarith)
       have h2 := intervalIntegral.integral_mono_on hδ_le
-        (hq_cont.intervalIntegrable δ 0)
-        (continuous_neg.intervalIntegrable δ 0)
+        (hq_cont.intervalIntegrable (μ := volume) δ 0)
+        ((by fun_prop : Continuous (fun u : ℝ => -u)).intervalIntegrable (μ := volume) δ 0)
         (fun u hu => by have h := (abs_le.mp (hpt u hu)).2; linarith)
       rw [integral_id, zero_pow (by decide), zero_sub] at h1
       rw [intervalIntegral.integral_neg, integral_id, zero_pow (by decide), zero_sub, neg_neg] at h2
@@ -846,7 +850,26 @@ theorem rhoBar_two_three_midpoint_bound {C j : ℕ} (hC : 0 < C)
   rw [hrho_eq, abs_le]
   have hlo_m := mul_le_mul_of_nonneg_left hlo_i hCr.le
   have hhi_m := mul_le_mul_of_nonneg_left hhi_i hCr.le
-  constructor <;> nlinarith [hC_hh, hC_hh3]
+  have hL_hi : (C : ℝ) * ((2 * hhalf) * ((4 : ℝ) / (10 : ℝ) ^ 12) + hhalf ^ 3 / 3) =
+      (4 : ℝ) / (10 : ℝ) ^ 12 + 1 / (24 * (C : ℝ) ^ 2) := by
+    calc (C : ℝ) * ((2 * hhalf) * ((4 : ℝ) / (10 : ℝ) ^ 12) + hhalf ^ 3 / 3)
+        = ((C : ℝ) * (2 * hhalf)) * ((4 : ℝ) / (10 : ℝ) ^ 12) + (C : ℝ) * (hhalf ^ 3 / 3) := by ring
+      _ = (4 : ℝ) / (10 : ℝ) ^ 12 + 1 / (24 * (C : ℝ) ^ 2) := by rw [hC_hh, hC_hh3, one_mul]
+  have hL_lo : (C : ℝ) * -((2 * hhalf) * ((4 : ℝ) / (10 : ℝ) ^ 12) + hhalf ^ 3 / 3) =
+      -((4 : ℝ) / (10 : ℝ) ^ 12 + 1 / (24 * (C : ℝ) ^ 2)) := by
+    rw [mul_neg, hL_hi]
+  have hR_mid : (C : ℝ) * ((∫ δ in (-hhalf)..hhalf, dickmanRho (2 + (xmid + δ))) -
+      (2 * hhalf) * (1 - Real.log 2 - dickmanRhoPoly xmid)) =
+      (C : ℝ) * (∫ δ in (-hhalf)..hhalf, dickmanRho (2 + (xmid + δ))) -
+        (1 - Real.log 2 - dickmanRhoPoly xmid) := by
+    calc (C : ℝ) * ((∫ δ in (-hhalf)..hhalf, dickmanRho (2 + (xmid + δ))) -
+          (2 * hhalf) * (1 - Real.log 2 - dickmanRhoPoly xmid))
+        = (C : ℝ) * (∫ δ in (-hhalf)..hhalf, dickmanRho (2 + (xmid + δ))) -
+          ((C : ℝ) * (2 * hhalf)) * (1 - Real.log 2 - dickmanRhoPoly xmid) := by ring
+      _ = _ := by rw [hC_hh, one_mul]
+  rw [hL_lo, hR_mid] at hlo_m
+  rw [hL_hi, hR_mid] at hhi_m
+  exact ⟨hlo_m, hhi_m⟩
 
 end DickmanTwoThreePoly
 

@@ -214,11 +214,11 @@ def mergedTrialTuplesLit : List (List ℕ × List ℤ) :=
 
 private lemma merged_step_1 :
     mergedStepRange [0, 1, 2, 3, 4, 5, 6, 7] [] = mergedChk1 := by
-  decide
+  decide +kernel
 
 private lemma merged_step_2 :
     mergedStepRange [8, 9, 10] mergedChk1 = mergedTrialTuplesLit := by
-  decide
+  decide +kernel
 
 theorem mergedTrialTuples_eq_lit : mergedTrialTuples = mergedTrialTuplesLit := by
   have hfin : List.finRange 11 = [0, 1, 2, 3, 4, 5, 6, 7] ++ [8, 9, 10] := by decide
@@ -358,7 +358,7 @@ theorem shellFreqTerm_eq_rescaled (M : ℕ) (σ : ℝ) (A B_end C m : ℕ) :
     refine congrArg List.sum (List.map_congr_left (fun entry hentry => ?_))
     exact hfac entry hentry
   rw [hmap, ← mul_assoc]
-  congr 1
+  refine congrArg (· * (mergedTrialTuplesLit.map (evalMergedEntry Q (fun B => blockGenPoly C B z))).sum) ?_
   unfold rescaledOuterDivNat
   push_cast
   have h4ne : ((4 : ℂ) ^ 40) ≠ 0 := by norm_num
@@ -482,7 +482,8 @@ theorem mem_evalRescaledTable2 {M A B_end C m : ℕ} {σ : ℝ}
             have he : e < 13 := hlt e (by simp)
             have hes : ∀ x ∈ es, x < 13 := fun x hx => hlt x (by simp [hx])
             have hm := CBox2.mem_mulFast hacc (hP e he)
-            simpa only [mul_assoc] using ih hes _ _ hm
+            rw [← mul_assoc]
+            exact ih hes (acc.mulFast (Pboxes.getD e (CBox2.ofIBox (IBox2.ofInt 0)))) (accVal * Ps e) hm
       have h1 : (CBox2.ofIBox (IBox2.ofInt 1)).mem (1 : ℂ) := by
         simpa only [Int.cast_one, Complex.ofReal_one] using CBox2.mem_ofIBox (IBox2.mem_ofInt 1)
       simpa only [one_mul] using hstep entry.1 he_lt _ 1 h1
