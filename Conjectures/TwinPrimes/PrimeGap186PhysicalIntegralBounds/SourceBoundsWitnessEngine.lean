@@ -37,7 +37,7 @@ lemma physicalSourceRadialMask_lower_le (g : Fin 6) (j d r : ℕ)
     exact hne (ite_eq_right_of_eq_false _ _ (eq_false hnot))
   by_cases hk : physicalSourceComponentKind g j = 0
   · simp only [hk, ↓reduceIte] at hm
-    cases hclip : physicalSourceLowClipping g j with
+    cases hclip : physicalSourceLowClipping g (physicalSourceComponentEndpoints g j).2 with
     | none =>
       rw [hclip] at hm
       exact absurd rfl hm
@@ -55,35 +55,60 @@ lemma physicalSourceRadialMask_lower_le (g : Fin 6) (j d r : ℕ)
   · simp only [hk, ↓reduceIte] at hm
     exact hcase _ _ (le_refl _) hm
 
+private lemma omegaPrefix_zero (ν : Fin 2) : physicalSourceOmegaPrefix ν 0 = 0 := rfl
+
+private lemma omegaPrefix_succ (ν : Fin 2) (t : ℕ) :
+    physicalSourceOmegaPrefix ν (t + 1) =
+      let Ω : ℚ := if ν = 0 then 12499 / 1000000 else 253 / 20000
+      let ε : ℚ := if ν = 0 then 1 / 1000000 else 1 / 10000000
+      let E : ℚ := physicalSourceRho *
+        (physicalSourceOuterRadius + physicalSourceInnerRadius ν) - 1 / 2
+      let cs := physicalSourceAffine ν t
+      let prev := physicalSourceOmegaPrefix ν t
+      if prev = Ω then Ω else
+        min Ω ((cs.1 - ε - E + 2 * prev - 1 / 10000000) / cs.2) := rfl
+
 lemma group0_lowerRadius_floor :
     (⌊(physicalSourceGroup 0).lowerRadius / trialMesh⌋ : ℤ) = 89236 := by
   rw [Int.floor_eq_iff]
-  decide
+  norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ, omegaPrefix_zero,
+    physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
+    physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
 
 lemma group1_lowerRadius_floor :
     (⌊(physicalSourceGroup 1).lowerRadius / trialMesh⌋ : ℤ) = 95638 := by
   rw [Int.floor_eq_iff]
-  decide
+  norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ, omegaPrefix_zero,
+    physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
+    physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
 
 lemma group2_lowerRadius_floor :
     (⌊(physicalSourceGroup 2).lowerRadius / trialMesh⌋ : ℤ) = 84969 := by
   rw [Int.floor_eq_iff]
-  decide
+  norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ, omegaPrefix_zero,
+    physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
+    physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
 
 lemma group3_lowerRadius_floor :
     (⌊(physicalSourceGroup 3).lowerRadius / trialMesh⌋ : ℤ) = 87233 := by
   rw [Int.floor_eq_iff]
-  decide
+  norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ, omegaPrefix_zero,
+    physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
+    physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
 
 lemma group4_lowerRadius_floor :
     (⌊(physicalSourceGroup 4).lowerRadius / trialMesh⌋ : ℤ) = 85200 := by
   rw [Int.floor_eq_iff]
-  decide
+  norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ, omegaPrefix_zero,
+    physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
+    physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
 
 lemma group5_lowerRadius_floor :
     (⌊(physicalSourceGroup 5).lowerRadius / trialMesh⌋ : ℤ) = 87288 := by
   rw [Int.floor_eq_iff]
-  decide
+  norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ, omegaPrefix_zero,
+    physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
+    physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
 
 /-- Unconditional cap bound `≤ 49152` for all rows of Group 0 (`outerOrderTwoBounds`). -/
 theorem outer0_hcap (j r : ℕ) (hm : physicalSourceRadialMask 0 j 40 r ≠ 0) :

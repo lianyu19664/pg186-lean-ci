@@ -53,7 +53,7 @@ theorem abel_high_freq_tail_bound' {H C m_hi m_cut : ℕ} (hC : 0 < C)
         _ ≤ w0_hi / ((95 / 96 : ℝ) * (Real.pi * (m : ℝ) / ((2 * H : ℕ) : ℝ))) :=
             div_le_div₀ hw0_nn hw0 (by positivity) hsin
         _ = (w0_hi * ((2 * H : ℕ) : ℝ) / ((95 / 96 : ℝ) * Real.pi)) * (1 / (m : ℝ)) := by
-            field_simp [h2Hpos.ne', hmr.ne', Real.pi_ne_zero]; ring
+            field_simp [h2Hpos.ne', hmr.ne', Real.pi_ne_zero]
         _ ≤ A_const * (1 / (m : ℝ)) := mul_le_mul_of_nonneg_right hA (by positivity)
     calc ‖shellGenPoly C 0 (Complex.exp (-(σ : ℂ)) * rootOfUnity (2 * H) ^ m)‖ ^ 34
         ≤ (A_const * (1 / (m : ℝ))) ^ 34 := pow_le_pow_left₀ (norm_nonneg _) hbound 34
@@ -110,7 +110,7 @@ theorem abel_high_freq_tail_bound' {H C m_hi m_cut : ℕ} (hC : 0 < C)
       _ ≤ A_const ^ 34 * ((1 / (m_hi : ℝ)) ^ 34 + (1 / (33 : ℝ)) * (1 / (m_hi : ℝ)) ^ 33) := by
           refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg hA_nn 34)
           have h := sum_inv_pow_le (m_hi := m_hi) (m_end := m_cut) (p := 34) hm_hi (by decide)
-          simpa only [Nat.reduceSub] using h
+          simpa only [Nat.reduceSub, Nat.cast_ofNat] using h
   have hsum2 : ∑ m ∈ Finset.Ico m_cut H,
       ‖shellGenPoly C 0 (Complex.exp (-(σ : ℂ)) * rootOfUnity (2 * H) ^ m)‖ ^ 34 ≤
       ((H - m_cut : ℕ) : ℝ) * (w0_hi / (23 / 100 : ℝ)) ^ 34 := by
@@ -164,9 +164,9 @@ lemma norm_genPoly_tv_le {N M m : ℕ} (hN : 0 < N) (hm0 : 0 < m) (hmM : m < M)
         ((-2 * Real.sin θ : ℝ) : ℂ) * Complex.I := by
       rw [Complex.exp_mul_I, Complex.exp_mul_I]
       have hc : Complex.cos ((-(θ : ℝ) : ℂ)) = Complex.cos (θ : ℂ) := by
-        rw [Complex.ofReal_neg, Complex.cos_neg]
+        rw [Complex.cos_neg]
       have hs : Complex.sin ((-(θ : ℝ) : ℂ)) = -Complex.sin (θ : ℂ) := by
-        rw [Complex.ofReal_neg, Complex.sin_neg]
+        rw [Complex.sin_neg]
       rw [hc, hs, ← Complex.ofReal_sin]; push_cast; ring
     rw [hdiff, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs,
       abs_of_neg (by linarith)]
@@ -190,7 +190,7 @@ lemma norm_genPoly_tv_le {N M m : ℕ} (hN : 0 < N) (hm0 : 0 < m) (hmM : m < M)
     rw [sub_mul, one_mul, Finset.mul_sum]
     have h1 : ∑ j ∈ Finset.range (K + 1), (a j : ℂ) * z ^ j =
         (a 0 : ℂ) + ∑ j ∈ Finset.range K, (a (j + 1) : ℂ) * z ^ (j + 1) := by
-      rw [Finset.sum_range_succ']; simp [pow_zero]
+      rw [Finset.sum_range_succ']; simp only [pow_zero, mul_one]; ring
     have h2 : ∑ j ∈ Finset.range (K + 1), z * ((a j : ℂ) * z ^ j) =
         (∑ j ∈ Finset.range K, (a j : ℂ) * z ^ (j + 1)) + (a K : ℂ) * z ^ (K + 1) := by
       rw [Finset.sum_range_succ]
@@ -203,6 +203,8 @@ lemma norm_genPoly_tv_le {N M m : ℕ} (hN : 0 < N) (hm0 : 0 < m) (hmM : m < M)
         ∑ j ∈ Finset.range K, ((a (j + 1) - a j : ℝ) : ℂ) * z ^ (j + 1) := by
       rw [← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl (fun j _ => ?_); push_cast; ring
+    have hpowK : z ^ K.succ = z ^ (K + 1) := rfl
+    rw [hpowK]
     linear_combination h3
   have hnum_le : ‖((1 : ℂ) - z) * (∑ j ∈ Finset.range N, (a j : ℂ) * z ^ j)‖ ≤
       a 0 + a (N - 1) + ∑ j ∈ Finset.range (N - 1), |a (j + 1) - a j| := by
@@ -248,6 +250,7 @@ lemma tv_prod_antitone_le {N : ℕ} (hN : 0 < N) (v u : ℕ → ℝ)
       v 0 * u 0 - v (N - 1) * u (N - 1) := by
     obtain ⟨K, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
     simp only [Nat.succ_sub_one]
+    clear hsum hN
     induction K with
     | zero => simp
     | succ k ih =>
@@ -344,7 +347,7 @@ lemma sum_Ico_max_le_cutSumTV (v u : ℕ → ℝ)
       simp only [List.head?_cons, Option.some.injEq] at hhead
       subst hhead
       rw [List.pairwise_cons] at hpair
-      have hxy : a ≤ y := hpair.1 y (by simp)
+      have hxy : x ≤ y := hpair.1 y (by simp)
       have hyb : y ≤ b := by
         cases rest with
         | nil =>
@@ -359,26 +362,26 @@ lemma sum_Ico_max_le_cutSumTV (v u : ℕ → ℝ)
         (fun j => v (j + 1) * max (u (j + 1) - u j) 0) hxy hyb).symm
       rw [hsplit, cutSumTV]
       refine add_le_add ?_ ?_
-      · calc ∑ j ∈ Finset.Ico a y, v (j + 1) * max (u (j + 1) - u j) 0
-            ≤ ∑ j ∈ Finset.Ico a y, v a * (u (j + 1) - u j) := by
+      · calc ∑ j ∈ Finset.Ico x y, v (j + 1) * max (u (j + 1) - u j) 0
+            ≤ ∑ j ∈ Finset.Ico x y, v x * (u (j + 1) - u j) := by
               refine Finset.sum_le_sum (fun j hj => ?_)
               rw [Finset.mem_Ico] at hj
               have hdu : 0 ≤ u (j + 1) - u j := sub_nonneg.mpr (hmono j hj.1 (by omega))
               rw [max_eq_left hdu]
-              exact mul_le_mul_of_nonneg_right (hv_anti a (j + 1) (by omega)) hdu
-          _ = v a * ∑ j ∈ Finset.Ico a y, (u (j + 1) - u j) := by rw [← Finset.mul_sum]
-          _ = v a * (u y - u a) := by
+              exact mul_le_mul_of_nonneg_right (hv_anti x (j + 1) (by omega)) hdu
+          _ = v x * ∑ j ∈ Finset.Ico x y, (u (j + 1) - u j) := by rw [← Finset.mul_sum]
+          _ = v x * (u y - u x) := by
               congr 1
-              have htele : ∀ k : ℕ, ∑ j ∈ Finset.Ico a (a + k), (u (j + 1) - u j) = u (a + k) - u a := by
+              have htele : ∀ k : ℕ, ∑ j ∈ Finset.Ico x (x + k), (u (j + 1) - u j) = u (x + k) - u x := by
                 intro k
                 induction k with
                 | zero => simp
                 | succ m ih =>
-                    have hle : a ≤ a + m := Nat.le_add_right a m
-                    rw [show a + (m + 1) = (a + m) + 1 by omega, Finset.sum_Ico_succ_top hle, ih]
+                    have hle : x ≤ x + m := Nat.le_add_right x m
+                    rw [show x + (m + 1) = (x + m) + 1 by omega, Finset.sum_Ico_succ_top hle, ih]
                     ring
-              have hky : y = a + (y - a) := by omega
-              rw [hky, htele (y - a)]
+              have hky : y = x + (y - x) := by omega
+              rw [hky, htele (y - x)]
       · exact sum_Ico_max_le_cutSumTV v u hv_nn hv_anti (y :: rest) y b
           rfl (by simpa using hlast) hpair.2 (fun j hj1 hj2 => hmono j (by omega) hj2)
 
@@ -401,11 +404,13 @@ theorem norm_shellGenPoly_tv_abel_le {M C e m : ℕ} (hC : 0 < C) (he : 1 ≤ e)
     have hre : ((Real.exp (-(j : ℝ) / 4000) : ℝ) : ℂ) =
         Complex.exp ((j : ℂ) * -((1 / 4000 : ℝ) : ℂ)) := by
       rw [Complex.ofReal_exp]; congr 1; push_cast; ring
-    dsimp [v, u]; push_cast; rw [hre]; ring
+    dsimp [v, u]; push_cast; rw [show (j : ℂ) * -(1 / 4000 : ℂ) = -(j : ℂ) / 4000 by ring]; ring
   rw [hgen]
   have hv_nn : ∀ j, 0 ≤ v j := fun j => normWeight_nonneg C j
   have hu_nn : ∀ j, 0 ≤ u j := fun j => by
-    dsimp [u]; unfold trialCellMidpoint; positivity
+    dsimp [u]
+    have hmid : (0 : ℚ) ≤ trialCellMidpoint j := by unfold trialCellMidpoint trialMesh; positivity
+    exact mul_nonneg (pow_nonneg (by exact_mod_cast hmid) e) (Real.exp_pos _).le
   have hv_anti : ∀ j₁ j₂, j₁ ≤ j₂ → v j₂ ≤ v j₁ := fun j₁ j₂ h => normWeight_antitone hC h
   have htv1 := norm_genPoly_tv_le (N := 98264) (M := M) (m := m) (by decide) hm0 hmM
     (fun j => v j * u j) (fun j => mul_nonneg (hv_nn j) (hu_nn j))
@@ -457,13 +462,13 @@ end HighFreqAndAbelBounds
 section DickmanTwoThreePoly
 
 /-- Exact degree-9 telescoping polynomial for `(1 - log(1 + s)) / (2 + s)`. -/
-def dickmanQPoly (s : ℝ) : ℝ :=
+noncomputable def dickmanQPoly (s : ℝ) : ℝ :=
   (1 / 2 : ℝ) + (-3 / 4 : ℝ) * s + (5 / 8 : ℝ) * s ^ 2 + (-23 / 48 : ℝ) * s ^ 3 +
   (35 / 96 : ℝ) * s ^ 4 + (-271 / 960 : ℝ) * s ^ 5 + (431 / 1920 : ℝ) * s ^ 6 +
   (-4937 / 26880 : ℝ) * s ^ 7 + (8297 / 53760 : ℝ) * s ^ 8 + (-42811 / 322560 : ℝ) * s ^ 9
 
 /-- Antiderivative `∫_0^x dickmanQPoly s ds` subtracted from `1 - log 2`. -/
-def dickmanRhoPoly (x : ℝ) : ℝ :=
+noncomputable def dickmanRhoPoly (x : ℝ) : ℝ :=
   (1 / 2 : ℝ) * x + (-3 / 8 : ℝ) * x ^ 2 + (5 / 24 : ℝ) * x ^ 3 + (-23 / 192 : ℝ) * x ^ 4 +
   (7 / 96 : ℝ) * x ^ 5 + (-271 / 5760 : ℝ) * x ^ 6 + (431 / 13440 : ℝ) * x ^ 7 +
   (-4937 / 215040 : ℝ) * x ^ 8 + (8297 / 483840 : ℝ) * x ^ 9 + (-42811 / 3225600 : ℝ) * x ^ 10
@@ -489,7 +494,9 @@ lemma hasDerivAt_dickmanRhoPoly (x : ℝ) :
     ((hasDerivAt_pow 8 x).const_mul (-4937 / 215040 : ℝ))).add
     (((hasDerivAt_pow 9 x).const_mul (8297 / 483840 : ℝ)).add
     ((hasDerivAt_pow 10 x).const_mul (-42811 / 3225600 : ℝ)))
-  convert h using 1 <;> ring
+  convert h using 1
+  · funext y; simp only [Pi.add_apply]; ring
+  · ring
 
 /-- High-precision polynomial bound for `dickmanRho (2 + x)` on `x ∈ [0, 11/100]`. -/
 theorem dickmanRho_poly_on_two_three {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 11 / 100) :
@@ -515,9 +522,9 @@ theorem dickmanRho_poly_on_two_three {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 11 /
   have hf_int : IntervalIntegrable (fun s : ℝ => (1 - Real.log (1 + s)) / (2 + s)) volume 0 x := by
     apply ContinuousOn.intervalIntegrable
     rw [Set.uIcc_of_le hx0]
-    refine ContinuousOn.div ?_ (by fun_prop) (fun s hs => by linarith [hs.1])
+    refine ContinuousOn.div ?_ (continuousOn_const.add continuousOn_id) (fun s hs => by linarith [hs.1])
     refine continuousOn_const.sub ?_
-    exact ContinuousOn.log (by fun_prop) (fun s hs => by linarith [hs.1])
+    exact ContinuousOn.log (continuousOn_const.add continuousOn_id) (fun s hs => by linarith [hs.1])
   have hq_int : IntervalIntegrable dickmanQPoly volume 0 x :=
     (by unfold dickmanQPoly; fun_prop : Continuous dickmanQPoly).intervalIntegrable 0 x
   have hdiff : (1 - Real.log 2 - ∫ t in (2 : ℝ)..(2 + x), (1 - Real.log (t - 1)) / t) -
@@ -621,9 +628,8 @@ private lemma dickmanQPoly_lipschitz {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 11
       (431 / 1920 : ℝ) * (x ^ 6 - y ^ 6) + (-4937 / 26880 : ℝ) * (x ^ 7 - y ^ 7) +
       (8297 / 53760 : ℝ) * (x ^ 8 - y ^ 8) + (-42811 / 322560 : ℝ) * (x ^ 9 - y ^ 9) := by ring
   rw [hdiff]
-  have h1 := hpow 0; have h2 := hpow 1; have h3 := hpow 2; have h4 := hpow 3
+  have h2 := hpow 1; have h3 := hpow 2; have h4 := hpow 3
   have h5 := hpow 4; have h6 := hpow 5; have h7 := hpow 6; have h8 := hpow 7; have h9 := hpow 8
-  simp only [pow_one] at h1
   have htri : |(-3 / 4 : ℝ) * (x - y) + (5 / 8 : ℝ) * (x ^ 2 - y ^ 2) + (-23 / 48 : ℝ) * (x ^ 3 - y ^ 3) +
       (35 / 96 : ℝ) * (x ^ 4 - y ^ 4) + (-271 / 960 : ℝ) * (x ^ 5 - y ^ 5) +
       (431 / 1920 : ℝ) * (x ^ 6 - y ^ 6) + (-4937 / 26880 : ℝ) * (x ^ 7 - y ^ 7) +
@@ -693,9 +699,9 @@ theorem rhoBar_two_three_midpoint_bound {C j : ℕ} (hC : 0 < C)
       rw [trialCellWeight_eq_scale (mul_pos hCr trialMesh_pos)]
       have hl : (j : ℝ) * (trialMesh : ℝ) / ((C : ℝ) * (trialMesh : ℝ)) = (j : ℝ) / (C : ℝ) := by
         field_simp [trialMesh_pos.ne']
-      have hr : ((j : ℝ) + 1) * (trialMesh : ℝ) / ((C : ℝ) * (trialMesh : ℝ)) =
+      have hr : ((j + 1 : ℕ) : ℝ) * (trialMesh : ℝ) / ((C : ℝ) * (trialMesh : ℝ)) =
           ((j + 1 : ℕ) : ℝ) / (C : ℝ) := by
-        push_cast; field_simp [trialMesh_pos.ne']
+        field_simp [trialMesh_pos.ne']
       rw [hl, hr]; ring
     rw [h2]
     have hcanc : (trialMesh : ℝ) * (C : ℝ) *
@@ -753,13 +759,15 @@ theorem rhoBar_two_three_midpoint_bound {C j : ℕ} (hC : 0 < C)
           ⟨by linarith [hmid_mem.1, hu.1], by linarith [hmem.2, hu.2]⟩
         have hlip := dickmanQPoly_lipschitz hu_mem.1 hu_mem.2 hmid_mem.1 hmid_mem.2
         simpa only [add_sub_cancel_left, abs_of_nonneg hu.1] using hlip
+      have hq_cont : Continuous (fun u : ℝ => dickmanQPoly (xmid + u) - dickmanQPoly xmid) := by
+        unfold dickmanQPoly; fun_prop
       have h1 := intervalIntegral.integral_mono_on hδ0
-        ((by fun_prop : Continuous _).intervalIntegrable 0 δ)
-        (((by unfold dickmanQPoly; fun_prop : Continuous _).sub continuous_const).intervalIntegrable 0 δ)
+        (continuous_neg.intervalIntegrable 0 δ)
+        (hq_cont.intervalIntegrable 0 δ)
         (fun u hu => by have h := (abs_le.mp (hpt u hu)).1; linarith)
       have h2 := intervalIntegral.integral_mono_on hδ0
-        (((by unfold dickmanQPoly; fun_prop : Continuous _).sub continuous_const).intervalIntegrable 0 δ)
-        ((by fun_prop : Continuous _).intervalIntegrable 0 δ)
+        (hq_cont.intervalIntegrable 0 δ)
+        (continuous_id.intervalIntegrable 0 δ)
         (fun u hu => by have h := (abs_le.mp (hpt u hu)).2; linarith)
       rw [intervalIntegral.integral_neg, integral_id, zero_pow (by decide), sub_zero] at h1
       rw [integral_id, zero_pow (by decide), sub_zero] at h2
@@ -772,13 +780,15 @@ theorem rhoBar_two_three_midpoint_bound {C j : ℕ} (hC : 0 < C)
           ⟨by linarith [hmem.1, hu.1], by linarith [hmid_mem.2, hu.2]⟩
         have hlip := dickmanQPoly_lipschitz hu_mem.1 hu_mem.2 hmid_mem.1 hmid_mem.2
         simpa only [add_sub_cancel_left, abs_of_nonpos hu.2] using hlip
+      have hq_cont : Continuous (fun u : ℝ => dickmanQPoly (xmid + u) - dickmanQPoly xmid) := by
+        unfold dickmanQPoly; fun_prop
       have h1 := intervalIntegral.integral_mono_on hδ_le
-        ((by fun_prop : Continuous _).intervalIntegrable δ 0)
-        (((by unfold dickmanQPoly; fun_prop : Continuous _).sub continuous_const).intervalIntegrable δ 0)
+        (continuous_id.intervalIntegrable δ 0)
+        (hq_cont.intervalIntegrable δ 0)
         (fun u hu => by have h := (abs_le.mp (hpt u hu)).1; linarith)
       have h2 := intervalIntegral.integral_mono_on hδ_le
-        (((by unfold dickmanQPoly; fun_prop : Continuous _).sub continuous_const).intervalIntegrable δ 0)
-        ((by fun_prop : Continuous _).intervalIntegrable δ 0)
+        (hq_cont.intervalIntegrable δ 0)
+        (continuous_neg.intervalIntegrable δ 0)
         (fun u hu => by have h := (abs_le.mp (hpt u hu)).2; linarith)
       rw [integral_id, zero_pow (by decide), zero_sub] at h1
       rw [intervalIntegral.integral_neg, integral_id, zero_pow (by decide), zero_sub, neg_neg] at h2
@@ -822,7 +832,9 @@ theorem rhoBar_two_three_midpoint_bound {C j : ℕ} (hC : 0 < C)
       intervalIntegral.integral_const, smul_eq_mul,
       intervalIntegral.integral_div, integral_pow]
     ring
-  have hlo_i := intervalIntegral.integral_mono_on hhh hint_err.neg (hint_rho.sub hint_lin)
+  have hint_nerr : IntervalIntegrable (fun δ : ℝ => -((4 : ℝ) / (10 : ℝ) ^ 12 + δ ^ 2 / 2)) volume (-hhalf) hhalf :=
+    (by fun_prop : Continuous (fun δ : ℝ => -((4 : ℝ) / (10 : ℝ) ^ 12 + δ ^ 2 / 2))).intervalIntegrable _ _
+  have hlo_i := intervalIntegral.integral_mono_on hhh hint_nerr (hint_rho.sub hint_lin)
     (fun δ hδ => by have h := (abs_le.mp (hpt_all δ hδ)).1; linarith)
   have hhi_i := intervalIntegral.integral_mono_on hhh (hint_rho.sub hint_lin) hint_err
     (fun δ hδ => by have h := (abs_le.mp (hpt_all δ hδ)).2; linarith)
