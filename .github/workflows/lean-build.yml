@@ -8,7 +8,7 @@ on:
       target:
         description: 'Lake build target'
         required: false
-        default: 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine'
+        default: 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCert'
 
 jobs:
   build:
@@ -38,7 +38,8 @@ jobs:
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.ConvolutionCert \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.CellReduction \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.NormalizerBounds \
-            Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds
+            Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds \
+            Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
       - name: Save base Lake build cache
         uses: actions/cache/save@v4
         with:
@@ -48,7 +49,7 @@ jobs:
           key: lake-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHBounds.lean') }}-${{ github.run_id }}
       - name: Build target (memory-capped 8192 MiB + profiler)
         run: |
-          TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine' }}"
+          TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCert' }}"
           FILE="$(echo "$TARGET" | tr '.' '/').lean"
           echo "Checking $FILE with -M 8192 -Dprofiler=true -Dprofiler.threshold=1000"
           timeout 240 lake env lean -M 8192 -Dprofiler=true -Dprofiler.threshold=1000 "$FILE"
