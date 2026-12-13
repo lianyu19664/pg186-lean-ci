@@ -795,7 +795,7 @@ theorem rhoBar_two_three_midpoint_bound {C j : ℕ} (hC : 0 < C)
         ((by fun_prop : Continuous (fun u : ℝ => -u)).intervalIntegrable (μ := volume) δ 0)
         (fun u hu => by have h := (abs_le.mp (hpt u hu)).2; linarith)
       rw [integral_id, zero_pow (by decide), zero_sub] at h1
-      rw [intervalIntegral.integral_neg, integral_id, zero_pow (by decide), zero_sub, neg_neg] at h2
+      rw [intervalIntegral.integral_neg, integral_id, zero_pow (by decide), zero_sub] at h2
       rw [abs_le]; exact ⟨by linarith, by linarith⟩
   have hpt_all : ∀ δ ∈ Set.Icc (-hhalf) hhalf,
       |dickmanRho (2 + (xmid + δ)) - (1 - Real.log 2 - dickmanRhoPoly xmid - dickmanQPoly xmid * δ)| ≤
