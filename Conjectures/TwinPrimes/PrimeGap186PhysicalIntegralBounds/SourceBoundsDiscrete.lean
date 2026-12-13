@@ -237,10 +237,12 @@ lemma lintegral_pi_radial_decomp {d : ℕ} (rLo rHi : ℕ)
       split_ifs
       · rw [lintegral_indicator (hmeas_cell r j)]
       · rw [lintegral_zero]
-    · split_ifs
+    · intro _
+      split_ifs
       · exact hF.indicator (hmeas_cell r j)
       · exact measurable_const
-  · refine Finset.measurable_sum _ (fun j _ => ?_)
+  · intro _
+    refine Finset.measurable_sum _ (fun j _ => ?_)
     split_ifs
     · exact hF.indicator (hmeas_cell r j)
     · exact measurable_const
