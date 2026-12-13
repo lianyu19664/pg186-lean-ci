@@ -118,10 +118,7 @@ lemma oneMarkedBlockGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (d N_tr : ℕ
       star (oneMarkedBlockGenPoly d N_tr f0 f1 B (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m)) := by
   unfold oneMarkedBlockGenPoly
   split_ifs with hB
-  · rw [Complex.star_def, map_add, map_mul, map_mul, map_mul, map_pow, Complex.conj_natCast,
-      ← Complex.star_def, sourceShellGenPoly_conj hM σ N_tr f1 0 hm,
-      ← Complex.star_def, sourceShellGenPoly_conj hM σ N_tr f0 0 hm]
-    have hprod_conj : ∀ (L : List ℕ),
+  · have hprod_conj : ∀ (L : List ℕ),
         (L.map (fun e => sourceShellGenPoly N_tr f0 e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)))).prod =
           (starRingEnd ℂ) ((L.map (fun e => sourceShellGenPoly N_tr f0 e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m))).prod) := by
       intro L
@@ -130,7 +127,9 @@ lemma oneMarkedBlockGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (d N_tr : ℕ
       | cons e rest ih =>
         simp only [List.map_cons, List.prod_cons, map_mul, ih]
         rw [sourceShellGenPoly_conj hM σ N_tr f0 e hm, Complex.star_def]
-    rw [hprod_conj B]
+    rw [Complex.star_def, map_add, map_mul, map_mul, map_mul, map_pow, Complex.conj_natCast,
+      sourceShellGenPoly_conj hM σ N_tr f1 0 hm, sourceShellGenPoly_conj hM σ N_tr f0 0 hm,
+      hprod_conj B, Complex.star_def]
     congr 1
     rw [map_list_sum, List.map_map]
     refine congrArg List.sum (List.map_congr_left (fun idx _ => ?_))
