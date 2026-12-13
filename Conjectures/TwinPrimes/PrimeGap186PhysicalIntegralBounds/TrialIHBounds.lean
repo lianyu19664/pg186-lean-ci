@@ -629,7 +629,8 @@ lemma radialDFTWeight_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (A B_end k : ℕ) {
   refine Finset.sum_congr rfl (fun r _ => ?_)
   rw [star_mul', star_mul', star_pow, Complex.star_def, Complex.conj_ofReal, Complex.conj_ofReal, ← Complex.star_def]
   refine congrArg (((radialU r : ℂ) ^ k * (Real.exp (σ * (r : ℝ)) : ℂ)) * ·) ?_
-  rw [rootOfUnity_neg_comm, rootOfUnity_neg_comm, rootOfUnity_zpow_conj hM (-(r : ℤ)) hm]
+  rw [rootOfUnity_neg_comm M (M - m) r, rootOfUnity_neg_comm M m r]
+  exact rootOfUnity_zpow_conj hM (-(r : ℤ)) hm
 
 /-- Conjugate symmetry of `shellGenPoly` at `z_m = exp(-σ) * ω_M^m`. -/
 lemma shellGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (C e : ℕ) {m : ℕ} (hm : m ≤ M) :
@@ -773,14 +774,20 @@ private lemma radialDFTWeight_sum_eq (M : ℕ) (σ : ℝ) (A B_end m : ℕ) (s�
             Complex.exp ((σ : ℂ) * (r : ℂ)) * (rootOfUnity M ^ (-(r : ℤ))) ^ m := by
         unfold radialDFTWeight
         simp_rw [Finset.mul_sum]
+        have hswap1 : ∀ d₁ : Fin 7,
+            (∑ d₂ : Fin 7, ∑ r ∈ Finset.Ico A B_end,
+              (((trialCoefficientInteger s₁ d₁ : ℝ) / 10000000000) *
+                ((trialCoefficientInteger s₂ d₂ : ℝ) / 10000000000) : ℂ) *
+              (((radialU r ^ (d₁.val + d₂.val) * Real.exp (σ * (r : ℝ))) : ℂ) *
+                (rootOfUnity M ^ (-(m : ℤ))) ^ r)) =
+            ∑ r ∈ Finset.Ico A B_end, ∑ d₂ : Fin 7,
+              (((trialCoefficientInteger s₁ d₁ : ℝ) / 10000000000) *
+                ((trialCoefficientInteger s₂ d₂ : ℝ) / 10000000000) : ℂ) *
+              (((radialU r ^ (d₁.val + d₂.val) * Real.exp (σ * (r : ℝ))) : ℂ) *
+                (rootOfUnity M ^ (-(m : ℤ))) ^ r) := fun _ => Finset.sum_comm
+        simp_rw [hswap1]
         rw [Finset.sum_comm]
-        trans ∑ r ∈ Finset.Ico A B_end, ∑ d₁ : Fin 7, ∑ d₂ : Fin 7,
-            (((trialCoefficientInteger s₁ d₁ : ℝ) / 10000000000) *
-              ((trialCoefficientInteger s₂ d₂ : ℝ) / 10000000000) : ℂ) *
-            (((radialU r ^ (d₁.val + d₂.val) * Real.exp (σ * (r : ℝ))) : ℂ) *
-              (rootOfUnity M ^ (-(m : ℤ))) ^ r)
-        · refine Finset.sum_congr rfl (fun d₁ _ => Finset.sum_comm (s := (Finset.univ : Finset (Fin 7))) (t := Finset.Ico A B_end))
-        · refine Finset.sum_congr rfl (fun r _ => ?_)
+        refine Finset.sum_congr rfl (fun r _ => ?_)
           rw [Finset.sum_mul, Finset.sum_mul]
           refine Finset.sum_congr rfl (fun d₁ _ => ?_)
           rw [Finset.sum_mul, Finset.sum_mul]
