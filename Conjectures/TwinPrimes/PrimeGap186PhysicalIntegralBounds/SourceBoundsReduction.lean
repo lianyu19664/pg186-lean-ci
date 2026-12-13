@@ -646,7 +646,7 @@ lemma sum_kind0Weight0_exp_le {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
             rcases hX with ⟨_, _, hXc, _⟩
             exact hXc
           · intro n₁ _ n₂ _ hne
-            rw [Set.disjoint_left]
+            rw [Function.onFun, Set.disjoint_left]
             intro X h1 h2
             exact hne (h1.2.symm.trans h2.2)
           · intro n _
