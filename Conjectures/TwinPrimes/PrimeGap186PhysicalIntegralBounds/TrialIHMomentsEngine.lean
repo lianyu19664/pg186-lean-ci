@@ -1663,7 +1663,7 @@ theorem merge_two_subblocks {a m b jc1 W1 jc2 W2 jc W P : ℕ} {g : ℕ → ℝ}
     ∀ p (hp : p < P),
       (Bout[p]'(by
         have hlen := (checkBoxListSub_sound hchk).1
-        rw [addBoxLists_length (by rw [rebaseMoms2_length _ _ P B1 (by omega), rebaseMoms2_length _ _ P B2 (by omega)]),
+        rw [addBoxLists_length _ _ (by rw [rebaseMoms2_length _ _ P B1 (by omega), rebaseMoms2_length _ _ P B2 (by omega)]),
           rebaseMoms2_length _ _ P B1 (by omega)] at hlen
         omega)).mem
         (∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ p) := by
@@ -1672,7 +1672,7 @@ theorem merge_two_subblocks {a m b jc1 W1 jc2 W2 jc W P : ℕ} {g : ℕ → ℝ}
       (addBoxLists
         (rebaseMoms2 (IBox2.ofRat ((jc1 : ℤ) - (jc : ℤ)) (W : ℤ)) (IBox2.ofRat (W1 : ℤ) (W : ℤ)) P B1)
         (rebaseMoms2 (IBox2.ofRat ((jc2 : ℤ) - (jc : ℤ)) (W : ℤ)) (IBox2.ofRat (W2 : ℤ) (W : ℤ)) P B2)).length = P := by
-    rw [addBoxLists_length (by rw [rebaseMoms2_length _ _ P B1 (by omega), rebaseMoms2_length _ _ P B2 (by omega)]),
+    rw [addBoxLists_length _ _ (by rw [rebaseMoms2_length _ _ P B1 (by omega), rebaseMoms2_length _ _ P B2 (by omega)]),
       rebaseMoms2_length _ _ P B1 (by omega)]
   have hlen : Bout.length = P := by rw [← hsub.1, hadd_len]
   refine ⟨hlen, fun p hp => ?_⟩
