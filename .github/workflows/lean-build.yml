@@ -33,15 +33,17 @@ jobs:
         run: lake exe cache get
       - name: Build base modules (through ConvolutionCert)
         run: lake build Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.ConvolutionCert
-      - name: Build target
-        run: |
-          TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds' }}"
-          timeout 240 lake build "$TARGET"
-      - name: Save Lake build cache
-        if: always()
+      - name: Save base Lake build cache
         uses: actions/cache/save@v4
         with:
           path: |
             .lake/packages
             .lake/build
-          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}-${{ github.run_id }}
+          key: lake-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean') }}-${{ github.run_id }}
+      - name: Build target (memory-capped)
+        run: |
+          TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds' }}"
+          FILE="$(echo "$TARGET" | tr '.' '/').lean"
+          echo "Checking $FILE with -M 5500 -Dprofiler=true"
+          timeout 240 lake env lean -M 5500 -Dprofiler=true "$FILE"
+          lake build "$TARGET"
