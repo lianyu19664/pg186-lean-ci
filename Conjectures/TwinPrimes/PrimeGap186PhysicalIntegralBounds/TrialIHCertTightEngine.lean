@@ -70,8 +70,8 @@ private lemma rhoBar_one_two_taylor_tail {j : ℕ} {x R1 R2 : ℝ}
     have h1mx : (0 : ℝ) < (2 * (j : ℝ) + 1) ^ 2 := by positivity
     have hx_eq : x = 1 / (2 * (j : ℝ) + 1) := by
       rw [eq_div_iff (by linarith only [hj_pos])]
-      linarith only [h2jx]
-    rw [hx_eq, div_pow, one_pow, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+      rw [mul_comm]; exact h2jx
+    rw [hx_eq, div_pow, one_pow, mul_one_div, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith only [hj_pos]
   calc |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2|
       ≤ x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := htri

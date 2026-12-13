@@ -1099,7 +1099,7 @@ theorem norm_P0_tail_16384_le (C m : ℕ) (hC : 0 < C) :
       have ha : (trialMesh : ℝ) / (cNorm : ℝ) * rhoBar C 16384 ≤ (501 / 1000000 : ℝ) * 1 :=
         mul_le_mul hmesh_div hrho hr0 (by norm_num)
       exact mul_le_mul ha hprof hp0 (by norm_num)
-    have hcomm : (trialMesh : ℝ) / (cNorm : ℝ) * (trialProfileValue 16384 : ℝ) ^ 2 * rhoBar C 16384 =
+    have hcomm : (trialMesh : ℝ) * rhoBar C 16384 * (trialProfileValue 16384 : ℝ) ^ 2 / (cNorm : ℝ) =
         (trialMesh : ℝ) / (cNorm : ℝ) * rhoBar C 16384 * (trialProfileValue 16384 : ℝ) ^ 2 := by ring
     rw [hcomm]
     exact h1.trans (by norm_num)
@@ -1149,44 +1149,38 @@ def l0PrefixSumHi : ℤ :=
 
 private lemma l0PrefixSumHi_le : l0PrefixSumHi ≤ 1780 * iScale2 := by decide +kernel
 
+private lemma abs_two_sin_half_le (θ : ℝ) : |2 * Real.sin (θ / 2)| ≤ |θ| := by
+  have hs : |Real.sin (θ / 2)| ≤ |θ / 2| := Real.abs_sin_le_abs
+  rw [abs_div, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at hs
+  rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+  linarith only [hs]
+
+private lemma norm_exp_I_sub_le (x y : ℝ) :
+    ‖Complex.exp ((x : ℂ) * Complex.I) - Complex.exp ((y : ℂ) * Complex.I)‖ ≤ |x - y| := by
+  have hfac : Complex.exp ((x : ℂ) * Complex.I) - Complex.exp ((y : ℂ) * Complex.I) =
+      Complex.exp (((x + y) / 2 : ℝ) * Complex.I) *
+        (Complex.exp (((x - y) / 2 : ℝ) * Complex.I) -
+         Complex.exp ((-((x - y) / 2) : ℝ) * Complex.I)) := by
+    rw [mul_sub, ← Complex.exp_add, ← Complex.exp_add]
+    have e1 : (((x + y) / 2 : ℝ) : ℂ) * Complex.I + (((x - y) / 2 : ℝ) : ℂ) * Complex.I = (x : ℂ) * Complex.I := by
+      push_cast; ring
+    have e2 : (((x + y) / 2 : ℝ) : ℂ) * Complex.I + ((-((x - y) / 2) : ℝ) : ℂ) * Complex.I = (y : ℂ) * Complex.I := by
+      push_cast; ring
+    rw [e1, e2]
+  rw [hfac, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+  have h2i : Complex.exp (((x - y) / 2 : ℝ) * Complex.I) -
+      Complex.exp ((-((x - y) / 2) : ℝ) * Complex.I) =
+      ((2 * Real.sin ((x - y) / 2) : ℝ) : ℂ) * Complex.I := by
+    rw [Complex.exp_mul_I, Complex.exp_mul_I, Complex.ofReal_neg, Complex.cos_neg,
+      Complex.sin_neg, ← Complex.ofReal_sin]
+    push_cast; ring
+  rw [h2i, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
+  exact abs_two_sin_half_le (x - y)
+
 private lemma norm_rootOfUnity_pow_sub_le (M m m0 j : ℕ) (hM : 0 < M) :
     ‖(rootOfUnity M ^ m) ^ j - (rootOfUnity M ^ m0) ^ j‖ ≤
       (2 * Real.pi / (M : ℝ)) * (j : ℝ) * |(m : ℝ) - (m0 : ℝ)| := by
   rw [← pow_mul, ← pow_mul, rootOfUnity_pow, rootOfUnity_pow]
-  have harg : ‖Complex.exp ((2 * Real.pi * ((m * j : ℕ) : ℝ) / (M : ℝ) : ℝ) * Complex.I) -
-      Complex.exp ((2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ) : ℝ) * Complex.I)‖ ≤
-      |2 * Real.pi * ((m * j : ℕ) : ℝ) / (M : ℝ) - 2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ)| := by
-    have hsin : ∀ θ : ℝ, |2 * Real.sin (θ / 2)| ≤ |θ| := by
-      intro θ
-      have hs : |Real.sin (θ / 2)| ≤ |θ / 2| := Real.abs_sin_le_abs
-      rw [abs_div, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at hs
-      rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
-      linarith only [hs]
-    have hdiff : ∀ x y : ℝ,
-        ‖Complex.exp ((x : ℂ) * Complex.I) - Complex.exp ((y : ℂ) * Complex.I)‖ ≤ |x - y| := by
-      intro x y
-      have hfac : Complex.exp ((x : ℂ) * Complex.I) - Complex.exp ((y : ℂ) * Complex.I) =
-          Complex.exp (((x + y) / 2 : ℝ) * Complex.I) *
-            (Complex.exp (((x - y) / 2 : ℝ) * Complex.I) -
-             Complex.exp ((-((x - y) / 2) : ℝ) * Complex.I)) := by
-        rw [mul_sub, ← Complex.exp_add, ← Complex.exp_add]
-        have e1 : (((x + y) / 2 : ℝ) : ℂ) * Complex.I + (((x - y) / 2 : ℝ) : ℂ) * Complex.I = (x : ℂ) * Complex.I := by
-          push_cast; ring
-        have e2 : (((x + y) / 2 : ℝ) : ℂ) * Complex.I + ((-((x - y) / 2) : ℝ) : ℂ) * Complex.I = (y : ℂ) * Complex.I := by
-          push_cast; ring
-        rw [e1, e2]
-      rw [hfac, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
-      have h2i : Complex.exp (((x - y) / 2 : ℝ) * Complex.I) -
-          Complex.exp ((-((x - y) / 2) : ℝ) * Complex.I) =
-          ((2 * Real.sin ((x - y) / 2) : ℝ) : ℂ) * Complex.I := by
-        rw [Complex.exp_mul_I, Complex.exp_mul_I, Complex.ofReal_neg, Complex.cos_neg,
-          Complex.sin_neg, ← Complex.ofReal_sin]
-        push_cast; ring
-      rw [h2i, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
-      exact hsin (x - y)
-    exact hdiff _ _
-  have hcast : ∀ n : ℕ, (2 * Real.pi * (n : ℝ) / (M : ℝ) : ℂ) * Complex.I =
-      ((2 * Real.pi * (n : ℝ) / (M : ℝ) : ℝ) : ℂ) * Complex.I := fun _ => by push_cast; rfl
   have hrew : (2 * Real.pi * ((m * j : ℕ) : ℝ) / (M : ℝ)) -
       (2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ)) =
       (2 * Real.pi / (M : ℝ)) * (j : ℝ) * ((m : ℝ) - (m0 : ℝ)) := by
@@ -1194,15 +1188,16 @@ private lemma norm_rootOfUnity_pow_sub_le (M m m0 j : ℕ) (hM : 0 < M) :
   have harg_eq : ∀ k : ℕ, 2 * Real.pi * Complex.I * ((k * j : ℕ) : ℂ) / (M : ℂ) =
       ((2 * Real.pi * ((k * j : ℕ) : ℝ) / (M : ℝ) : ℝ) : ℂ) * Complex.I := fun k => by
     push_cast; ring
+  have hpiM : (0 : ℝ) ≤ 2 * Real.pi / (M : ℝ) := by positivity
   calc ‖Complex.exp (2 * Real.pi * Complex.I * ((m * j : ℕ) : ℂ) / (M : ℂ)) -
         Complex.exp (2 * Real.pi * Complex.I * ((m0 * j : ℕ) : ℂ) / (M : ℂ))‖
-      = ‖Complex.exp ((2 * Real.pi * ((m * j : ℕ) : ℝ) / (M : ℝ) : ℝ) * Complex.I) -
-        Complex.exp ((2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ) : ℝ) * Complex.I)‖ := by
+      = ‖Complex.exp (((2 * Real.pi * ((m * j : ℕ) : ℝ) / (M : ℝ) : ℝ) : ℂ) * Complex.I) -
+        Complex.exp (((2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ) : ℝ) : ℂ) * Complex.I)‖ := by
           rw [harg_eq m, harg_eq m0]
     _ ≤ |2 * Real.pi * ((m * j : ℕ) : ℝ) / (M : ℝ) -
-        2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ)| := harg
+        2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ)| := norm_exp_I_sub_le _ _
     _ = (2 * Real.pi / (M : ℝ)) * (j : ℝ) * |(m : ℝ) - (m0 : ℝ)| := by
-        rw [hrew, abs_mul, abs_mul, abs_of_nonneg (by positivity), abs_of_nonneg (Nat.cast_nonneg j)]
+        rw [hrew, abs_mul, abs_mul, abs_of_nonneg hpiM, abs_of_nonneg (Nat.cast_nonneg j)]
 
 private lemma mem_getD_zero_of_len16 {l : List IBox2} {x : ℝ}
     (hlen : l.length = 16) (h : (l[0]'(by omega)).mem x) :
