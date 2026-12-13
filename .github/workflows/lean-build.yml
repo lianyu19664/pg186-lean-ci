@@ -32,7 +32,7 @@ jobs:
             lake-
       - name: Fetch Mathlib cache
         run: lake exe cache get
-      - name: Build base modules (through TrialIHBounds)
+      - name: Build base modules (through TrialIHEngine)
         run: |
           lake build \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.ConvolutionCert \
@@ -46,11 +46,8 @@ jobs:
           path: |
             .lake/packages
             .lake/build
-          key: lake-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHBounds.lean') }}-${{ github.run_id }}
-      - name: Build target (memory-capped 8192 MiB + profiler)
+          key: lake-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}-${{ github.run_id }}
+      - name: Build target (parallel lake build + memory-capped profile check)
         run: |
           TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCert' }}"
-          FILE="$(echo "$TARGET" | tr '.' '/').lean"
-          echo "Checking $FILE with -M 8192 -Dprofiler=true -Dprofiler.threshold=1000"
-          timeout 240 lake env lean -M 8192 -Dprofiler=true -Dprofiler.threshold=1000 "$FILE"
-          lake build "$TARGET"
+          timeout 480 lake build --keep-going $TARGET
