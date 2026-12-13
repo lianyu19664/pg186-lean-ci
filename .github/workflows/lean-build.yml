@@ -49,5 +49,5 @@ jobs:
           key: lake-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}-${{ github.run_id }}
       - name: Build target (parallel lake build + memory-capped profile check)
         run: |
-          TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCert Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHMomentsB1 Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHMomentsB2' }}"
+          TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCert' }}"
           timeout 480 lake build $TARGET

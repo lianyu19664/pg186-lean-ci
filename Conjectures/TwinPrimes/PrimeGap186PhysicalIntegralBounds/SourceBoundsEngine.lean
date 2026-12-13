@@ -9,10 +9,10 @@ namespace PrimeGap186
 section NormalizerAndRatioBridge
 
 /-- Lower bound constant for `trialIH` from `Tables.lean` / `PhysicalBounds.lean`. -/
-def sourceIHLo : ℝ := (23685317816 : ℝ) / (10 : ℝ) ^ 24
+noncomputable def sourceIHLo : ℝ := (23685317816 : ℝ) / (10 : ℝ) ^ 24
 
 /-- Certified lower bound on `trialPhysicalNormalizer` from `NormalizerBounds.lean`. -/
-def sourceNormLo40 : ℝ := ((212181325411814 : ℝ) / (10 : ℝ) ^ 16) ^ 40
+noncomputable def sourceNormLo40 : ℝ := ((212181325411814 : ℝ) / (10 : ℝ) ^ 16) ^ 40
 
 lemma sourceIHLo_pos : 0 < sourceIHLo := by
   unfold sourceIHLo
@@ -69,16 +69,15 @@ lemma sourceShellGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f 
     sourceShellGenPoly N_tr f e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)) =
       star (sourceShellGenPoly N_tr f e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m)) := by
   unfold sourceShellGenPoly genPoly
-  rw [map_sum]
+  rw [Complex.star_def, map_sum]
   refine Finset.sum_congr rfl (fun j _ => ?_)
-  rw [map_mul, Complex.star_def, Complex.conj_ofReal, map_pow, map_mul]
-  have hexp : star (Complex.exp (-(σ : ℂ))) = Complex.exp (-(σ : ℂ)) := by
-    rw [Complex.star_def, ← Complex.exp_conj, map_neg, Complex.conj_ofReal]
-  have hrot : rootOfUnity M ^ (M - m) = star (rootOfUnity M ^ m) := by
+  rw [map_mul, Complex.conj_ofReal, map_pow, map_mul]
+  have hexp : (starRingEnd ℂ) (Complex.exp (-(σ : ℂ))) = Complex.exp (-(σ : ℂ)) := by
+    rw [← Complex.exp_conj, map_neg, Complex.conj_ofReal]
+  have hrot : rootOfUnity M ^ (M - m) = (starRingEnd ℂ) (rootOfUnity M ^ m) := by
     have h := rootOfUnity_zpow_conj hM 1 hm
     simp only [zpow_one, one_mul, zpow_natCast] at h
-    exact h
-  rw [Complex.star_def] at hexp hrot
+    simpa [Complex.star_def] using h
   rw [hexp, hrot]
 
 /-- 1-marked discrete convolution for a block tuple `B` in dimension `d`:
@@ -119,25 +118,25 @@ lemma oneMarkedBlockGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (d N_tr : ℕ
       star (oneMarkedBlockGenPoly d N_tr f0 f1 B (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m)) := by
   unfold oneMarkedBlockGenPoly
   split_ifs with hB
-  · rw [map_add, map_mul, map_mul, map_mul, map_pow,
-      sourceShellGenPoly_conj hM σ N_tr f1 0 hm, sourceShellGenPoly_conj hM σ N_tr f0 0 hm]
-    have hnat : star ((d - B.length : ℕ) : ℂ) = ((d - B.length : ℕ) : ℂ) := by
-      rw [Complex.star_def, Complex.conj_natCast]
+  · rw [Complex.star_def, map_add, map_mul, map_mul, map_mul, map_pow, Complex.conj_natCast,
+      ← Complex.star_def, sourceShellGenPoly_conj hM σ N_tr f1 0 hm,
+      ← Complex.star_def, sourceShellGenPoly_conj hM σ N_tr f0 0 hm]
     have hprod_conj : ∀ (L : List ℕ),
         (L.map (fun e => sourceShellGenPoly N_tr f0 e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)))).prod =
-          star ((L.map (fun e => sourceShellGenPoly N_tr f0 e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m))).prod) := by
+          (starRingEnd ℂ) ((L.map (fun e => sourceShellGenPoly N_tr f0 e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m))).prod) := by
       intro L
       induction L with
       | nil => simp
       | cons e rest ih =>
-        simp only [List.map_cons, List.prod_cons, map_mul, sourceShellGenPoly_conj hM σ N_tr f0 e hm, ih]
-    rw [hnat, hprod_conj B]
+        simp only [List.map_cons, List.prod_cons, map_mul, ih]
+        rw [sourceShellGenPoly_conj hM σ N_tr f0 e hm, Complex.star_def]
+    rw [hprod_conj B]
     congr 1
     rw [map_list_sum, List.map_map]
     refine congrArg List.sum (List.map_congr_left (fun idx _ => ?_))
-    simp only [Function.comp_def, map_mul, map_pow,
-      sourceShellGenPoly_conj hM σ N_tr f1 (B.get idx) hm,
-      sourceShellGenPoly_conj hM σ N_tr f0 0 hm, hprod_conj (B.eraseIdx idx.val)]
+    simp only [Function.comp_def, map_mul, map_pow, hprod_conj (B.eraseIdx idx.val)]
+    rw [sourceShellGenPoly_conj hM σ N_tr f1 (B.get idx) hm,
+      sourceShellGenPoly_conj hM σ N_tr f0 0 hm, Complex.star_def]
   · simp
 
 /-- 3-partition discrete convolution for `kind = 2` (`Nat.choose (∑ N_i) 3`) in dimension `d`:
@@ -191,7 +190,8 @@ lemma threePartitionGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (d N_tr : ℕ
   have hnat : ∀ k : ℕ, star (k : ℂ) = (k : ℂ) := fun k => by
     rw [Complex.star_def, Complex.conj_natCast]
   unfold threePartitionGenPoly
-  simp only [map_add, map_mul, map_pow, hnat, hgp]
+  simp only [Complex.star_def, map_add, map_mul, map_pow, Complex.conj_natCast]
+  simp only [← Complex.star_def, hgp]
 
 end MarkedAndPartitionConvolutions
 
@@ -252,44 +252,25 @@ theorem dft_radial_sum_upper_le {M D r1 r2 : ℕ} (hM : 0 < M) (hr12 : r1 ≤ r2
 /-- Three-region DFT real-part upper bound for conjugate-symmetric frequency terms `F`:
 splits `∑ m ∈ Finset.range M, F m` into exact low modes `0..K₁`, norm-bounded mid modes `K₁+1..K₂`,
 and high-frequency tail `K₂+1..M/2`. -/
-theorem dft_three_region_upper_le {M K₁ K₂ : ℕ} (hM : 0 < M)
-    (hK12 : K₁ ≤ K₂) (hK2M : 2 * K₂ < M)
+theorem dft_three_region_upper_le {H K m_hi : ℕ} (hH : 0 < H)
+    (hK1 : 1 ≤ K) (hKm : K ≤ m_hi) (hmH : m_hi ≤ H)
     (F : ℕ → ℂ)
-    (hconj : ∀ m, 1 ≤ m → m ≤ M / 2 → F (M - m) = star (F m))
+    (hconj : ∀ m, 1 ≤ m → m < H → F (2 * H - m) = star (F m))
     {loUpper midUpper hiUpper : ℝ}
-    (hlo : (F 0).re + 2 * ∑ m ∈ Finset.Icc 1 K₁, (F m).re ≤ loUpper)
-    (hmid : 2 * ∑ m ∈ Finset.Icc (K₁ + 1) K₂, ‖F m‖ ≤ midUpper)
-    (hhi : 2 * ∑ m ∈ Finset.Icc (K₂ + 1) (M / 2), ‖F m‖ ≤ hiUpper) :
-    (1 / (M : ℝ)) * (∑ m ∈ Finset.range M, F m).re ≤
-      (loUpper + midUpper + hiUpper) / (M : ℝ) := by
-  have hsplit := dft_sum_re_three_region hM hK12 hK2M F hconj
-  have hMpos : (0 : ℝ) < (M : ℝ) := Nat.cast_pos.mpr hM
-  have hsum_le : (∑ m ∈ Finset.range M, F m).re ≤ loUpper + midUpper + hiUpper := by
-    have hmid_re : ∑ m ∈ Finset.Icc (K₁ + 1) K₂, (F m).re ≤
-        ∑ m ∈ Finset.Icc (K₁ + 1) K₂, ‖F m‖ :=
-      Finset.sum_le_sum (fun m _ => Complex.re_le_norm (F m))
-    have hhi_re : ∑ m ∈ Finset.Icc (K₂ + 1) (M / 2), (F m).re ≤
-        ∑ m ∈ Finset.Icc (K₂ + 1) (M / 2), ‖F m‖ :=
-      Finset.sum_le_sum (fun m _ => Complex.re_le_norm (F m))
-    by_cases heven : Even M
-    · have hhalf_le : (F (M / 2)).re ≤ ‖F (M / 2)‖ := Complex.re_le_norm _
-      have hhi_even : 2 * ∑ m ∈ Finset.Icc (K₂ + 1) (M / 2 - 1), (F m).re + (F (M / 2)).re ≤
-          2 * ∑ m ∈ Finset.Icc (K₂ + 1) (M / 2), ‖F m‖ := by
-        have hlt : K₂ + 1 ≤ M / 2 := by omega
-        have hIcc : Finset.Icc (K₂ + 1) (M / 2) =
-            insert (M / 2) (Finset.Icc (K₂ + 1) (M / 2 - 1)) := by
-          ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-        have hnotmem : M / 2 ∉ Finset.Icc (K₂ + 1) (M / 2 - 1) := by
-          simp only [Finset.mem_Icc]; omega
-        rw [hIcc, Finset.sum_insert hnotmem]
-        have hsub_le : ∑ m ∈ Finset.Icc (K₂ + 1) (M / 2 - 1), (F m).re ≤
-            ∑ m ∈ Finset.Icc (K₂ + 1) (M / 2 - 1), ‖F m‖ :=
-          Finset.sum_le_sum (fun m _ => Complex.re_le_norm (F m))
-        linarith [norm_nonneg (F (M / 2))]
-      rw [hsplit, if_pos heven]
-      linarith
-    · rw [hsplit, if_neg heven]
-      linarith
+    (hlo : (F 0).re + 2 * ∑ m ∈ Finset.Ico 1 K, (F m).re ≤ loUpper)
+    (hmid : 2 * ∑ m ∈ Finset.Ico K m_hi, ‖F m‖ ≤ midUpper)
+    (hhi : 2 * ∑ m ∈ Finset.Ico m_hi H, ‖F m‖ + ‖F H‖ ≤ hiUpper) :
+    (1 / ((2 * H : ℕ) : ℝ)) * (∑ m ∈ Finset.range (2 * H), F m).re ≤
+      (loUpper + midUpper + hiUpper) / ((2 * H : ℕ) : ℝ) := by
+  have hsplit := dft_sum_re_three_region hK1 hKm hmH F hconj
+  have hMpos : (0 : ℝ) < ((2 * H : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hmid_re : ∑ m ∈ Finset.Ico K m_hi, (F m).re ≤ ∑ m ∈ Finset.Ico K m_hi, ‖F m‖ :=
+    Finset.sum_le_sum (fun m _ => Complex.re_le_norm (F m))
+  have hhi_re : ∑ m ∈ Finset.Ico m_hi H, (F m).re ≤ ∑ m ∈ Finset.Ico m_hi H, ‖F m‖ :=
+    Finset.sum_le_sum (fun m _ => Complex.re_le_norm (F m))
+  have hH_re : (F H).re ≤ ‖F H‖ := Complex.re_le_norm (F H)
+  have hsum_le : (∑ m ∈ Finset.range (2 * H), F m).re ≤ loUpper + midUpper + hiUpper := by
+    rw [hsplit]; linarith
   rw [one_div, inv_mul_eq_div]
   exact div_le_div_of_nonneg_right hsum_le hMpos.le
 
@@ -323,7 +304,7 @@ lemma int_exp_neg_div_le_mul_log {a b α : ℝ} (ha : 0 < a) (hab : a ≤ b) (h�
 
 /-- Elementary lower bound on `Ein(x) = ∫ v in Ioc 0 x, (1 - exp(-v)) / v` for `0 ≤ x`:
 since `(1 - exp(-v)) / v ≥ exp(-x)` on `v ∈ (0, x]`, `Ein(x) ≥ x * exp(-x)` (and `≥ 0`). -/
-lemma ein_nonneg (x : ℝ) (hx : 0 ≤ x) :
+lemma ein_nonneg (x : ℝ) (_hx : 0 ≤ x) :
     0 ≤ ∫ v in Set.Ioc (0 : ℝ) x, (1 - Real.exp (-v)) / v := by
   refine setIntegral_nonneg measurableSet_Ioc (fun v hv => ?_)
   have hv0 : 0 < v := hv.1
