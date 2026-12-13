@@ -366,7 +366,7 @@ lemma kind0_laplace_exact {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
       refine lintegral_congr (fun t => ?_)
       by_cases ht : 0 < t
       · simp [ht]
-      · simp [Set.mem_Ioi, ht, hsupp t (not_lt.mp ht)]
+      · rw [Set.indicator_of_notMem (by simp [Set.mem_Ioi, ht]), hsupp t (not_lt.mp ht), ENNReal.ofReal_zero]
     rw [hlhs_Ioi]
     have hint_t : IntegrableOn (fun t : ℝ => dickmanRho (t / a) * Real.exp (-s * t)) (Set.Ioi (0 : ℝ)) := by
       have hexp := integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hs) 0
@@ -586,7 +586,7 @@ lemma sum_kind0Weight0_exp_le {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
             ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))
             ∂trialPhysicalMeasure) *
             ENNReal.ofReal (Real.exp (-s * (n : ℝ) * (trialMesh : ℝ))) :=
-          mul_le_mul_right h1 _
+          mul_le_mul' h1 le_rfl
       _ = ∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n},
             ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)) -
               s * (n : ℝ) * (trialMesh : ℝ))) ∂trialPhysicalMeasure := by
@@ -638,7 +638,7 @@ lemma sum_kind0Weight0_exp_le {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
             ∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0},
               ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)) -
                 s * (X.mass : ℝ))) ∂trialPhysicalMeasure := by
-          refine mul_le_mul_left ?_ _
+          refine mul_le_mul' le_rfl ?_
           rw [← lintegral_biUnion_finset (s := Finset.range N)
             (f := fun n => {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n})]
           · refine lintegral_mono_set (fun X hX => ?_)
@@ -720,16 +720,20 @@ lemma kind1_second_atom_indicator_le {d : ℕ} (X : Fin d → FiniteMeasure ℝ)
         simp [hne]
       calc (1 : ℝ≥0∞) = if (X i : Measure ℝ) (Set.Ioc r q) ≠ 0 then 1 else 0 := hterm.symm
         _ ≤ ∑ k : Fin d, if (X k : Measure ℝ) (Set.Ioc r q) ≠ 0 then (1 : ℝ≥0∞) else 0 :=
-          Finset.single_le_sum (fun _ _ => zero_le _) (Finset.mem_univ i)
+          Finset.single_le_sum (fun _ _ => bot_le) (Finset.mem_univ i)
     exact not_lt_of_ge hge hlt
   have hN0 : physicalSourceCountMeasure X (Set.Ioc r q) = 0 := by
     rw [physicalSourceCountMeasure_eq_sum]
-    simp only [Measure.coe_finset_sum, Finset.sum_apply]
-    refine Finset.sum_eq_zero (fun i _ => ?_)
-    exact unweightedCount_apply_zero_of_measure_zero measurableSet_Ioc (hall_zero i)
+    have hzero : ∀ s : Finset (Fin d), (∑ i ∈ s, unweightedCount (X i)) (Set.Ioc r q) = 0 := by
+      intro s
+      refine Finset.induction_on s (by simp) (fun a s' ha ih => ?_)
+      rw [Finset.sum_insert ha, add_apply, ih, add_zero]
+      exact unweightedCount_apply_zero_of_measure_zero measurableSet_Ioc (hall_zero a)
+    exact hzero Finset.univ
   have hreal : (physicalSourceCountMeasure X + Measure.dirac q).real (Set.Ioc r q) = 1 := by
     rw [Measure.real, add_apply, hN0, zero_add, Measure.dirac_apply' q measurableSet_Ioc,
-      Set.indicator_of_mem (Set.mem_Ioc.mpr ⟨hrq, le_refl q⟩), ENNReal.toReal_one]
+      Set.indicator_of_mem (Set.mem_Ioc.mpr ⟨hrq, le_refl q⟩)]
+    simp
   linarith
 
 end Kind1Reduction
@@ -889,9 +893,10 @@ lemma kind2_laplace_exact {a c s : ℝ} (ha : 0 < a) (hac : a ≤ c)
     positivity
   rw [← ENNReal.ofReal_pow hIm_nn, ← mul_assoc,
     ← ENNReal.ofReal_natCast (Nat.factorial m),
-    ← div_eq_inv_mul,
-    ← ENNReal.ofReal_div_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos m)),
+    ← ENNReal.ofReal_inv_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos m)),
+    ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity)]
+  congr 1; ring
 
 end Kind2Reduction
 
