@@ -371,12 +371,14 @@ theorem shellFreqTerm_eq_merged (M : ℕ) (σ : ℝ) (A B_end C m : ℕ) :
     rw [list_mul_sum, List.map_map]
     refine congrArg List.sum (List.map_congr_left (fun k hk => ?_))
     rw [List.mem_range] at hk
-    have hlt : k < (scaledRadialPairCoeffs p.1 s₁ s₂).length := by
-      rw [scaledRadialPairCoeffs_length]; exact hk
+    have hlt : k < ((List.range 13).map (fun k => (p.1 : ℤ) * radialPairCoeff s₁ s₂ k)).length := by
+      simp only [List.length_map, List.length_range]; exact hk
     have hget : (scaledRadialPairCoeffs p.1 s₁ s₂).getD k 0 = (p.1 : ℤ) * radialPairCoeff s₁ s₂ k := by
+      unfold scaledRadialPairCoeffs
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt, Option.getD_some,
-        scaledRadialPairCoeffs, List.getElem_map, List.getElem_range]
+        List.getElem_map, List.getElem_range]
     rw [hget]
+    simp only [Function.comp_def]
     push_cast; ring
   rw [hscale]
   change (((List.range 13).map (fun k => ((radialPairCoeff s₁ s₂ k : ℤ) : ℂ) * Q k)).sum) *
