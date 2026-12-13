@@ -17,35 +17,52 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Restore elan & Mathlib cache
+      - name: Restore elan & Mathlib SquashFS cache
         id: mathlib-cache
         uses: actions/cache/restore@v4
         with:
-          path: |
-            ~/.elan
-            .lake/packages
-          key: mathlib-env-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          path: /tmp/mathlib-sqsh
+          key: mathlib-sqsh-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
 
-      - name: Install elan
+      - name: Mount SquashFS environment (cache hit)
+        if: steps.mathlib-cache.outputs.cache-hit == 'true'
         run: |
-          if [ ! -x "$HOME/.elan/bin/lake" ]; then
-            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          fi
+          mkdir -p "$HOME/.elan" .lake/packages \
+            /tmp/mnt/elan_ro /tmp/mnt/elan_up /tmp/mnt/elan_wk \
+            /tmp/mnt/pkg_ro  /tmp/mnt/pkg_up  /tmp/mnt/pkg_wk
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/elan.sqsh /tmp/mnt/elan_ro
+          sudo mount -t overlay overlay \
+            -o lowerdir=/tmp/mnt/elan_ro,upperdir=/tmp/mnt/elan_up,workdir=/tmp/mnt/elan_wk \
+            "$HOME/.elan"
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/packages.sqsh /tmp/mnt/pkg_ro
+          sudo mount -t overlay overlay \
+            -o lowerdir=/tmp/mnt/pkg_ro,upperdir=/tmp/mnt/pkg_up,workdir=/tmp/mnt/pkg_wk \
+            .lake/packages
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Fetch Mathlib cache
+      - name: Install elan & fetch Mathlib (cache miss)
         if: steps.mathlib-cache.outputs.cache-hit != 'true'
-        run: lake exe cache get
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
 
-      - name: Save elan & Mathlib cache
+      - name: Pack SquashFS images (cache miss)
+        if: steps.mathlib-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools
+          mkdir -p /tmp/mathlib-sqsh
+          mksquashfs "$HOME/.elan" /tmp/mathlib-sqsh/elan.sqsh -comp zstd -Xcompression-level 1 -noappend
+          mksquashfs .lake/packages /tmp/mathlib-sqsh/packages.sqsh -comp zstd -Xcompression-level 1 -noappend
+
+      - name: Save elan & Mathlib SquashFS cache
         if: steps.mathlib-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
-          path: |
-            ~/.elan
-            .lake/packages
-          key: mathlib-env-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          path: /tmp/mathlib-sqsh
+          key: mathlib-sqsh-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
 
       - name: Restore Lake build cache
         id: lake-build-cache
