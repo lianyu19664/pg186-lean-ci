@@ -1,5 +1,4 @@
-import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.CellReduction
-import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.NormalizerBounds
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.DiscreteDefs
 
 set_option maxHeartbeats 4000000
 

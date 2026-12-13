@@ -28,22 +28,27 @@ jobs:
             .lake/build
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
           restore-keys: |
+            lake-base-
             lake-
       - name: Fetch Mathlib cache
         run: lake exe cache get
-      - name: Build base modules (through ConvolutionCert)
-        run: lake build Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.ConvolutionCert
+      - name: Build base modules (through ConvolutionCert, CellReduction, NormalizerBounds)
+        run: |
+          lake build \
+            Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.ConvolutionCert \
+            Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.CellReduction \
+            Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.NormalizerBounds
       - name: Save base Lake build cache
         uses: actions/cache/save@v4
         with:
           path: |
             .lake/packages
             .lake/build
-          key: lake-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean') }}-${{ github.run_id }}
-      - name: Build target (memory-capped)
+          key: lake-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean') }}-${{ github.run_id }}
+      - name: Build target (memory-capped 8192 MiB + profiler)
         run: |
           TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds' }}"
           FILE="$(echo "$TARGET" | tr '.' '/').lean"
-          echo "Checking $FILE with -M 5500 -Dprofiler=true"
-          timeout 240 lake env lean -M 5500 -Dprofiler=true "$FILE"
+          echo "Checking $FILE with -M 8192 -Dprofiler=true -Dprofiler.threshold=1000"
+          timeout 240 lake env lean -M 8192 -Dprofiler=true -Dprofiler.threshold=1000 "$FILE"
           lake build "$TARGET"

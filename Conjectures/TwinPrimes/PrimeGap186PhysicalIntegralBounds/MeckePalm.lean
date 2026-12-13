@@ -1,5 +1,5 @@
 import Conjectures.EmberEdisonNumberTheory.PrimeGap186PhysicalIntegralInterface.PhysicalBounds
-import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.DickmanDensity
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.FragmentRestriction
 
 open scoped BigOperators ENNReal NNReal Topology
 open MeasureTheory Set
