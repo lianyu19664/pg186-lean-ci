@@ -160,13 +160,13 @@ private lemma mul_mem_quad_bounds2 {x y a₁ a₂ b₁ b₂ : ℝ}
         · exact (mul_le_mul_of_nonpos_left hy₁ (le_of_not_ge ha)).trans (le_max_left _ _)
       exact h1.trans (h2.trans (le_max_left _ _))
 
-private lemma min_div_of_nonneg (a b c : ℝ) (hc : 0 ≤ c) :
+private lemma min_div_of_nonneg (a b : ℝ) {c : ℝ} (hc : 0 ≤ c) :
     min a b / c = min (a / c) (b / c) := by
   by_cases h : a ≤ b
   · rw [min_eq_left h, min_eq_left (div_le_div_of_nonneg_right h hc)]
   · rw [min_eq_right (le_of_not_ge h), min_eq_right (div_le_div_of_nonneg_right (le_of_not_ge h) hc)]
 
-private lemma max_div_of_nonneg (a b c : ℝ) (hc : 0 ≤ c) :
+private lemma max_div_of_nonneg (a b : ℝ) {c : ℝ} (hc : 0 ≤ c) :
     max a b / c = max (a / c) (b / c) := by
   by_cases h : a ≤ b
   · rw [max_eq_right h, max_eq_right (div_le_div_of_nonneg_right h hc)]
@@ -529,8 +529,11 @@ lemma cos_sin_taylor_bound :
             intro s
             refine Finset.induction_on s (by simp) (fun a s' ha ih => ?_)
             simp only [Finset.sum_insert ha]
-            rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by continuity) 0 y)
-              (Continuous.intervalIntegrable (by continuity) 0 y), ih]
+            have hca : Continuous (fun t : ℝ => (-1 : ℝ) ^ a * t ^ (2 * a + 1) / (Nat.factorial (2 * a + 1) : ℝ)) :=
+              (continuous_const.mul (continuous_id.pow _)).div_const _
+            have hcs : Continuous (fun t : ℝ => ∑ k ∈ s', (-1 : ℝ) ^ k * t ^ (2 * k + 1) / (Nat.factorial (2 * k + 1) : ℝ)) :=
+              continuous_finset_sum s' (fun k _ => (continuous_const.mul (continuous_id.pow _)).div_const _)
+            rw [intervalIntegral.integral_add (hca.intervalIntegrable 0 y) (hcs.intervalIntegrable 0 y), ih]
           rw [hsum_int]
           rw [Finset.sum_range_succ']
           simp only [mul_zero, pow_zero, one_mul, Nat.factorial_zero, Nat.cast_one, div_one]
@@ -594,8 +597,11 @@ lemma cos_sin_taylor_bound :
           intro s
           refine Finset.induction_on s (by simp) (fun a s' ha ih => ?_)
           simp only [Finset.sum_insert ha]
-          rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by continuity) 0 x)
-            (Continuous.intervalIntegrable (by continuity) 0 x), ih]
+          have hca : Continuous (fun t : ℝ => (-1 : ℝ) ^ a * t ^ (2 * a) / (Nat.factorial (2 * a) : ℝ)) :=
+            (continuous_const.mul (continuous_id.pow _)).div_const _
+          have hcs : Continuous (fun t : ℝ => ∑ k ∈ s', (-1 : ℝ) ^ k * t ^ (2 * k) / (Nat.factorial (2 * k) : ℝ)) :=
+            continuous_finset_sum s' (fun k _ => (continuous_const.mul (continuous_id.pow _)).div_const _)
+          rw [intervalIntegral.integral_add (hca.intervalIntegrable 0 x) (hcs.intervalIntegrable 0 x), ih]
         rw [hsum_int]
         refine Finset.sum_congr rfl (fun k _ => ?_)
         rw [intervalIntegral.integral_div, intervalIntegral.integral_const_mul, integral_pow,
@@ -758,7 +764,7 @@ lemma IBox2.mem_cosSinPoly18 {x : ℝ} {u : IBox2} (hx0 : 0 ≤ x) (hx1 : x ≤ 
   have hcSum : 1 + ∑ i ∈ Finset.range 9,
       (-1 : ℝ) ^ (10 - 9 + i) * x ^ (2 * (10 - 9 + i)) / (Nat.factorial (2 * (10 - 9 + i)) : ℝ) =
       ∑ k ∈ Finset.range 10, (-1 : ℝ) ^ k * x ^ (2 * k) / (Nat.factorial (2 * k) : ℝ) := by
-    rw [Finset.sum_range_succ']
+    conv_rhs => rw [Finset.sum_range_succ']
     simp only [mul_zero, pow_zero, one_mul, Nat.factorial_zero, Nat.cast_one, div_one, Nat.reduceSub]
     rw [add_comm (1 : ℝ)]; congr 1
     refine Finset.sum_congr rfl (fun k _ => ?_)
@@ -766,7 +772,7 @@ lemma IBox2.mem_cosSinPoly18 {x : ℝ} {u : IBox2} (hx0 : 0 ≤ x) (hx1 : x ≤ 
   have hsSum : x + ∑ i ∈ Finset.range 9,
       (-1 : ℝ) ^ (10 - 9 + i) * x ^ (2 * (10 - 9 + i) + 1) / (Nat.factorial (2 * (10 - 9 + i) + 1) : ℝ) =
       ∑ k ∈ Finset.range 10, (-1 : ℝ) ^ k * x ^ (2 * k + 1) / (Nat.factorial (2 * k + 1) : ℝ) := by
-    rw [Finset.sum_range_succ']
+    conv_rhs => rw [Finset.sum_range_succ']
     simp only [mul_zero, zero_add, pow_zero, one_mul, pow_one, Nat.factorial_one, Nat.cast_one, div_one,
       Nat.reduceSub]
     rw [add_comm x]; congr 1
@@ -1584,6 +1590,8 @@ theorem mem_evalBlockFromBasis2 {a b jc W Nt : ℕ} (hW : 0 < W)
     refine Finset.sum_congr rfl (fun n _ => ?_)
     ring
   rw [heq_main] at hmul
+  have hwn : ‖w * (W : ℂ)‖ = ‖w‖ * (W : ℝ) := by rw [norm_mul, Complex.norm_natCast]
+  rw [hwn] at herr
   exact CBox2.mem_widen hmul (hbd.trans herr)
 
 end FastMomentBasisEngine
