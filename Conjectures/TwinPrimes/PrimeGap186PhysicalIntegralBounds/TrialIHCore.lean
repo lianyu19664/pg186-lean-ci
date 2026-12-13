@@ -558,7 +558,6 @@ lemma cos_sin_taylor_bound :
             have h2k : ((2 * k + 1 : ℕ) : ℝ) + 1 = ((2 * (k + 1) : ℕ) : ℝ) := by push_cast; ring
             rw [h2k]
             field_simp [hf1, hf2]
-            ring
           rw [hcongr]; ring
         rw [hIntR, hIntS] at hlo hhi
         rw [abs_le]
@@ -615,6 +614,7 @@ lemma cos_sin_taylor_bound :
         have hf1 : (Nat.factorial (2 * k) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
         have hf2 : ((2 * k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
         field_simp [hf1, hf2]
+        push_cast
         ring
       rw [hIntR2, hIntC] at hlo hhi
       rw [abs_le]
