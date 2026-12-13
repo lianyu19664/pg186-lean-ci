@@ -8,7 +8,7 @@ on:
       target:
         description: 'Lake build target'
         required: false
-        default: 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.PoissonMeasure'
+        default: 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.FragmentRestriction'
 
 jobs:
   build:
@@ -32,5 +32,5 @@ jobs:
         run: lake exe cache get
       - name: Build target
         run: |
-          TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.PoissonMeasure' }}"
+          TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.FragmentRestriction' }}"
           lake build "$TARGET"
