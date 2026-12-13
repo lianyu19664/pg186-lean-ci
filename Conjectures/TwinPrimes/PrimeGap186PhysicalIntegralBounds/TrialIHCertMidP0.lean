@@ -1099,6 +1099,9 @@ theorem norm_P0_tail_16384_le (C m : ℕ) (hC : 0 < C) :
       have ha : (trialMesh : ℝ) / (cNorm : ℝ) * rhoBar C 16384 ≤ (501 / 1000000 : ℝ) * 1 :=
         mul_le_mul hmesh_div hrho hr0 (by norm_num)
       exact mul_le_mul ha hprof hp0 (by norm_num)
+    have hcomm : (trialMesh : ℝ) / (cNorm : ℝ) * (trialProfileValue 16384 : ℝ) ^ 2 * rhoBar C 16384 =
+        (trialMesh : ℝ) / (cNorm : ℝ) * rhoBar C 16384 * (trialProfileValue 16384 : ℝ) ^ 2 := by ring
+    rw [hcomm]
     exact h1.trans (by norm_num)
   have hsum_le : ∑ j ∈ Finset.Ico (16384 : ℕ) 98264, normWeight C j * Real.exp (-(j : ℝ) / 4000) ≤
       (88 / 10000000 : ℝ) * ∑ j ∈ Finset.Ico (16384 : ℕ) 98264, Real.exp (-(j : ℝ) / 4000) := by
@@ -1126,8 +1129,8 @@ theorem norm_P0_tail_16384_le (C m : ℕ) (hC : 0 < C) :
         field_simp [h1mr.ne', (sub_ne_zero.mpr hr_lt.ne)]; ring
       rw [hrew, div_le_iff₀ h1mr]
       have hpow_nn : 0 ≤ r ^ (98264 - 16384) := pow_nonneg hr_pos.le _
-      have hden := one_sub_exp_neg_inv_4000_ge
-      nlinarith
+      have hden : (1 : ℝ) / 4001 ≤ 1 - r := one_sub_exp_neg_inv_4000_ge
+      nlinarith only [hpow_nn, hden, h1mr]
     have := mul_le_mul_of_nonneg_left hfrac (Real.exp_pos _).le
     linarith
   have hexp := exp_neg_16384_le
@@ -1176,9 +1179,9 @@ private lemma norm_rootOfUnity_pow_sub_le (M m m0 j : ℕ) (hM : 0 < M) :
       have h2i : Complex.exp (((x - y) / 2 : ℝ) * Complex.I) -
           Complex.exp ((-((x - y) / 2) : ℝ) * Complex.I) =
           ((2 * Real.sin ((x - y) / 2) : ℝ) : ℂ) * Complex.I := by
-        apply Complex.ext
-        · simp [Complex.exp_ofReal_mul_I_re, Real.cos_neg]
-        · simp [Complex.exp_ofReal_mul_I_im, Real.sin_neg]; ring
+        rw [Complex.exp_mul_I, Complex.exp_mul_I, Complex.ofReal_neg, Complex.cos_neg,
+          Complex.sin_neg, ← Complex.ofReal_sin]
+        push_cast; ring
       rw [h2i, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
       exact hsin (x - y)
     exact hdiff _ _
@@ -1314,38 +1317,38 @@ theorem norm_P0_prefix_sub_le (C m m0 : ℕ) (hC : 46580 ≤ C) :
         rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_0 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_0 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_1 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_1 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_2 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_2 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_3 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_3 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_4 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_4 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_5 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_5 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_6 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_6 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_7 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_7 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_8 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_8 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_9 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_9 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_10 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_10 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_11 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_11 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_12 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_12 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_13 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_13 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_14 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_14 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_15 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_15 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_16 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_16 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_17 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_17 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_18 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_18 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_19 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_19 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_20 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_20 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_21 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_21 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_22 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_22 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_23 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_23 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_24 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_24 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_25 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_25 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_26 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_26 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_27 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_27 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_28 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_28 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_29 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_29 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_30 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_30 C hC).2 0 (by omega))
-      · exact mem_getD_zero_of_len16 (mem_pMidMoms_31 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_31 C hC).2 0 (by omega))
+      · have h0 := (mem_pMidMoms_0 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_0 C hC).1 h0
+      · have h0 := (mem_pMidMoms_1 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_1 C hC).1 h0
+      · have h0 := (mem_pMidMoms_2 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_2 C hC).1 h0
+      · have h0 := (mem_pMidMoms_3 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_3 C hC).1 h0
+      · have h0 := (mem_pMidMoms_4 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_4 C hC).1 h0
+      · have h0 := (mem_pMidMoms_5 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_5 C hC).1 h0
+      · have h0 := (mem_pMidMoms_6 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_6 C hC).1 h0
+      · have h0 := (mem_pMidMoms_7 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_7 C hC).1 h0
+      · have h0 := (mem_pMidMoms_8 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_8 C hC).1 h0
+      · have h0 := (mem_pMidMoms_9 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_9 C hC).1 h0
+      · have h0 := (mem_pMidMoms_10 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_10 C hC).1 h0
+      · have h0 := (mem_pMidMoms_11 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_11 C hC).1 h0
+      · have h0 := (mem_pMidMoms_12 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_12 C hC).1 h0
+      · have h0 := (mem_pMidMoms_13 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_13 C hC).1 h0
+      · have h0 := (mem_pMidMoms_14 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_14 C hC).1 h0
+      · have h0 := (mem_pMidMoms_15 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_15 C hC).1 h0
+      · have h0 := (mem_pMidMoms_16 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_16 C hC).1 h0
+      · have h0 := (mem_pMidMoms_17 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_17 C hC).1 h0
+      · have h0 := (mem_pMidMoms_18 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_18 C hC).1 h0
+      · have h0 := (mem_pMidMoms_19 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_19 C hC).1 h0
+      · have h0 := (mem_pMidMoms_20 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_20 C hC).1 h0
+      · have h0 := (mem_pMidMoms_21 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_21 C hC).1 h0
+      · have h0 := (mem_pMidMoms_22 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_22 C hC).1 h0
+      · have h0 := (mem_pMidMoms_23 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_23 C hC).1 h0
+      · have h0 := (mem_pMidMoms_24 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_24 C hC).1 h0
+      · have h0 := (mem_pMidMoms_25 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_25 C hC).1 h0
+      · have h0 := (mem_pMidMoms_26 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_26 C hC).1 h0
+      · have h0 := (mem_pMidMoms_27 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_27 C hC).1 h0
+      · have h0 := (mem_pMidMoms_28 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_28 C hC).1 h0
+      · have h0 := (mem_pMidMoms_29 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_29 C hC).1 h0
+      · have h0 := (mem_pMidMoms_30 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_30 C hC).1 h0
+      · have h0 := (mem_pMidMoms_31 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_31 C hC).1 h0
     have hf := hfold pMidBlocks hL 0
     simp only [Int.cast_zero, zero_div, add_zero] at hf
     refine le_trans (le_of_eq ?_) hf
@@ -1474,38 +1477,38 @@ theorem sum_normWeight_16384_le (C : ℕ) (hC : 46580 ≤ C) :
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_0 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_0 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_1 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_1 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_2 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_2 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_3 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_3 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_4 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_4 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_5 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_5 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_6 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_6 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_7 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_7 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_8 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_8 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_9 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_9 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_10 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_10 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_11 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_11 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_12 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_12 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_13 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_13 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_14 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_14 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_15 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_15 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_16 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_16 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_17 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_17 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_18 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_18 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_19 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_19 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_20 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_20 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_21 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_21 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_22 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_22 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_23 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_23 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_24 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_24 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_25 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_25 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_26 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_26 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_27 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_27 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_28 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_28 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_29 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_29 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_30 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_30 C hC).2 0 (by omega))
-    · exact mem_getD_zero_of_len16 (mem_pMidMoms_31 C hC).1 (by simpa only [pow_zero, mul_one] using (mem_pMidMoms_31 C hC).2 0 (by omega))
+    · have h0 := (mem_pMidMoms_0 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_0 C hC).1 h0
+    · have h0 := (mem_pMidMoms_1 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_1 C hC).1 h0
+    · have h0 := (mem_pMidMoms_2 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_2 C hC).1 h0
+    · have h0 := (mem_pMidMoms_3 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_3 C hC).1 h0
+    · have h0 := (mem_pMidMoms_4 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_4 C hC).1 h0
+    · have h0 := (mem_pMidMoms_5 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_5 C hC).1 h0
+    · have h0 := (mem_pMidMoms_6 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_6 C hC).1 h0
+    · have h0 := (mem_pMidMoms_7 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_7 C hC).1 h0
+    · have h0 := (mem_pMidMoms_8 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_8 C hC).1 h0
+    · have h0 := (mem_pMidMoms_9 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_9 C hC).1 h0
+    · have h0 := (mem_pMidMoms_10 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_10 C hC).1 h0
+    · have h0 := (mem_pMidMoms_11 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_11 C hC).1 h0
+    · have h0 := (mem_pMidMoms_12 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_12 C hC).1 h0
+    · have h0 := (mem_pMidMoms_13 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_13 C hC).1 h0
+    · have h0 := (mem_pMidMoms_14 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_14 C hC).1 h0
+    · have h0 := (mem_pMidMoms_15 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_15 C hC).1 h0
+    · have h0 := (mem_pMidMoms_16 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_16 C hC).1 h0
+    · have h0 := (mem_pMidMoms_17 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_17 C hC).1 h0
+    · have h0 := (mem_pMidMoms_18 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_18 C hC).1 h0
+    · have h0 := (mem_pMidMoms_19 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_19 C hC).1 h0
+    · have h0 := (mem_pMidMoms_20 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_20 C hC).1 h0
+    · have h0 := (mem_pMidMoms_21 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_21 C hC).1 h0
+    · have h0 := (mem_pMidMoms_22 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_22 C hC).1 h0
+    · have h0 := (mem_pMidMoms_23 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_23 C hC).1 h0
+    · have h0 := (mem_pMidMoms_24 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_24 C hC).1 h0
+    · have h0 := (mem_pMidMoms_25 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_25 C hC).1 h0
+    · have h0 := (mem_pMidMoms_26 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_26 C hC).1 h0
+    · have h0 := (mem_pMidMoms_27 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_27 C hC).1 h0
+    · have h0 := (mem_pMidMoms_28 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_28 C hC).1 h0
+    · have h0 := (mem_pMidMoms_29 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_29 C hC).1 h0
+    · have h0 := (mem_pMidMoms_30 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_30 C hC).1 h0
+    · have h0 := (mem_pMidMoms_31 C hC).2 0 (by omega); simp only [pow_zero, mul_one] at h0; exact mem_getD_zero_of_len16 (mem_pMidMoms_31 C hC).1 h0
   have hf := hfold pMidBlocks hL 0
   simp only [Int.cast_zero, zero_div, add_zero] at hf
   have hsum4 : ∑ j ∈ Finset.range 16384, 4 * normWeight C j ≤ (pMidM0SumHi : ℝ) / (iScale2 : ℝ) := by

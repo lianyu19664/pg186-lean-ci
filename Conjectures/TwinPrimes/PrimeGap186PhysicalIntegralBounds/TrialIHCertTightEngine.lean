@@ -35,6 +35,52 @@ lemma profSq_le_at_start {a j : ℕ} (haj : a ≤ j) :
     mul_nonneg (by norm_num) (div_nonneg trialMesh_pos.le cNorm_pos.le)
   exact mul_le_mul_of_nonneg_left hsq hsc
 
+/-- Algebraic tail bound helper for `rhoBar_one_two_midpoint_bound_tight`. -/
+private lemma rhoBar_one_two_taylor_tail {j : ℕ} {x R1 R2 : ℝ}
+    (hj_pos : (0 : ℝ) < (j : ℝ)) (hx_pos : 0 < x) (hx_le : x ≤ 1 / 21)
+    (h2jx : (2 * (j : ℝ) + 1) * x = 1)
+    (hR1 : |R1| ≤ x ^ 4 / (4 * (1 - x))) (hR2 : |R2| ≤ x ^ 4 / (4 * (1 - x))) :
+    |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2| ≤ 1 / (20 * (j : ℝ) ^ 2) := by
+  have hj1_pos : (0 : ℝ) < (j : ℝ) + 1 := by linarith only [hj_pos]
+  have htri : |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2| ≤
+      x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := by
+    calc |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2|
+        ≤ |x ^ 2 / 6 - ((j : ℝ) + 1) * R1| + |(j : ℝ) * R2| := abs_add_le _ _
+      _ ≤ (|x ^ 2 / 6| + |((j : ℝ) + 1) * R1|) + |(j : ℝ) * R2| :=
+            add_le_add (abs_sub _ _) le_rfl
+      _ = x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := by
+            rw [abs_of_nonneg (by positivity : 0 ≤ x ^ 2 / 6), abs_mul, abs_mul,
+              abs_of_pos hj1_pos, abs_of_pos hj_pos]
+  have hrem_sum : ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| ≤ x ^ 3 / (4 * (1 - x)) := by
+    have h1' := mul_le_mul_of_nonneg_left hR1 hj1_pos.le
+    have h2' := mul_le_mul_of_nonneg_left hR2 hj_pos.le
+    have hcomb : ((j : ℝ) + 1) * (x ^ 4 / (4 * (1 - x))) + (j : ℝ) * (x ^ 4 / (4 * (1 - x))) =
+        x ^ 3 / (4 * (1 - x)) := by
+      have : ((j : ℝ) + 1) * x ^ 4 + (j : ℝ) * x ^ 4 = ((2 * (j : ℝ) + 1) * x) * x ^ 3 := by ring
+      rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, this, h2jx, one_mul]
+    exact (add_le_add h1' h2').trans_eq hcomb
+  have hrem_x2 : x ^ 3 / (4 * (1 - x)) ≤ x ^ 2 / 30 := by
+    rw [div_le_div_iff₀ (by linarith only [hx_le]) (by norm_num)]
+    have hx3 : x ^ 3 = x ^ 2 * x := by ring
+    rw [hx3]
+    have h1 : 30 * x ≤ 4 * (1 - x) := by linarith only [hx_le]
+    have h2 : 0 ≤ x ^ 2 := sq_nonneg x
+    nlinarith only [h1, h2]
+  have hx2_le : x ^ 2 * (1 / 5 : ℝ) ≤ 1 / (20 * (j : ℝ) ^ 2) := by
+    have h1mx : (0 : ℝ) < (2 * (j : ℝ) + 1) ^ 2 := by positivity
+    have hx_eq : x = 1 / (2 * (j : ℝ) + 1) := by
+      rw [eq_div_iff (by linarith only [hj_pos])]
+      linarith only [h2jx]
+    rw [hx_eq, div_pow, one_pow, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith only [hj_pos]
+  calc |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2|
+      ≤ x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := htri
+    _ = x ^ 2 / 6 + (((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2|) := by ring
+    _ ≤ x ^ 2 / 6 + x ^ 3 / (4 * (1 - x)) := add_le_add le_rfl hrem_sum
+    _ ≤ x ^ 2 / 6 + x ^ 2 / 30 := add_le_add le_rfl hrem_x2
+    _ = x ^ 2 * (1 / 5 : ℝ) := by ring
+    _ ≤ 1 / (20 * (j : ℝ) ^ 2) := hx2_le
+
 /-- Tight midpoint error bound `≤ 1 / (20 * j^2)` for `rhoBar C j` on `[C, 2*C)` when `10 ≤ j`. -/
 lemma rhoBar_one_two_midpoint_bound_tight {C j : ℕ} (hC : 0 < C) (hlo : C ≤ j)
     (hhi : j + 1 ≤ 2 * C) (hj10 : 10 ≤ j) :
@@ -111,44 +157,7 @@ lemma rhoBar_one_two_midpoint_bound_tight {C j : ℕ} (hC : 0 < C) (hlo : C ≤ 
     rw [hL1, hL2]
     nlinarith [h2jx]
   rw [hdiff, hdecomp]
-  have htri : |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2| ≤
-      x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := by
-    have hj1_pos : (0 : ℝ) < (j : ℝ) + 1 := by linarith only [hj_pos]
-    calc |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2|
-        ≤ |x ^ 2 / 6 - ((j : ℝ) + 1) * R1| + |(j : ℝ) * R2| := abs_add_le _ _
-      _ ≤ (|x ^ 2 / 6| + |((j : ℝ) + 1) * R1|) + |(j : ℝ) * R2| :=
-            add_le_add (abs_sub _ _) le_rfl
-      _ = x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := by
-            rw [abs_of_nonneg (by positivity : 0 ≤ x ^ 2 / 6), abs_mul, abs_mul,
-              abs_of_pos hj1_pos, abs_of_pos hj_pos]
-  have hrem_sum : ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| ≤ x ^ 3 / (4 * (1 - x)) := by
-    have hj1_nn : (0 : ℝ) ≤ (j : ℝ) + 1 := by linarith only [hj_pos]
-    have h1' := mul_le_mul_of_nonneg_left hR1 hj1_nn
-    have h2' := mul_le_mul_of_nonneg_left hR2 hj_pos.le
-    have hcomb : ((j : ℝ) + 1) * (x ^ 4 / (4 * (1 - x))) + (j : ℝ) * (x ^ 4 / (4 * (1 - x))) =
-        x ^ 3 / (4 * (1 - x)) := by
-      have : ((j : ℝ) + 1) * x ^ 4 + (j : ℝ) * x ^ 4 = ((2 * (j : ℝ) + 1) * x) * x ^ 3 := by ring
-      rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, this, h2jx, one_mul]
-    exact (add_le_add h1' h2').trans_eq hcomb
-  have hrem_x2 : x ^ 3 / (4 * (1 - x)) ≤ x ^ 2 / 30 := by
-    rw [div_le_div_iff₀ (by linarith only [hx_le]) (by norm_num)]
-    have hx3 : x ^ 3 = x ^ 2 * x := by ring
-    rw [hx3]
-    have h1 : 30 * x ≤ 4 * (1 - x) := by linarith only [hx_le]
-    have h2 : 0 ≤ x ^ 2 := sq_nonneg x
-    nlinarith only [h1, h2]
-  have hx2_le : x ^ 2 * (1 / 5 : ℝ) ≤ 1 / (20 * (j : ℝ) ^ 2) := by
-    dsimp [x]
-    rw [div_pow, one_pow, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith only [hj_pos]
-  have hcomb2 : x ^ 2 / 6 + x ^ 2 / 30 = x ^ 2 * (1 / 5 : ℝ) := by ring
-  calc |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2|
-      ≤ x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := htri
-    _ = x ^ 2 / 6 + (((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2|) := by ring
-    _ ≤ x ^ 2 / 6 + x ^ 3 / (4 * (1 - x)) := add_le_add le_rfl hrem_sum
-    _ ≤ x ^ 2 / 6 + x ^ 2 / 30 := add_le_add le_rfl hrem_x2
-    _ = x ^ 2 * (1 / 5 : ℝ) := hcomb2
-    _ ≤ 1 / (20 * (j : ℝ) ^ 2) := hx2_le
+  exact rhoBar_one_two_taylor_tail hj_pos hx_pos hx_le h2jx hR1 hR2
 
 /-- Tight Regime 1 certification theorem using `trialProfileValue a ^ 2` and `1 / (20 * a^2)`. -/
 theorem certify_regime1_block_tight {C a b jc W P Dp Dr : ℕ} {errTot : ℤ} {boxes : List IBox2}
