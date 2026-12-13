@@ -129,15 +129,26 @@ lemma rhoBar_one_two_midpoint_bound_tight {C j : ℕ} (hC : 0 < C) (hlo : C ≤ 
         x ^ 3 / (4 * (1 - x)) := by
       have : ((j : ℝ) + 1) * x ^ 4 + (j : ℝ) * x ^ 4 = ((2 * (j : ℝ) + 1) * x) * x ^ 3 := by ring
       rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, this, h2jx, one_mul]
-    linarith only [h1', h2', hcomb]
+    exact (add_le_add h1' h2').trans_eq hcomb
   have hrem_x2 : x ^ 3 / (4 * (1 - x)) ≤ x ^ 2 / 30 := by
     rw [div_le_div_iff₀ (by linarith only [hx_le]) (by norm_num)]
-    nlinarith only [hx_pos, hx_le]
+    have hx3 : x ^ 3 = x ^ 2 * x := by ring
+    rw [hx3]
+    have h1 : 30 * x ≤ 4 * (1 - x) := by linarith only [hx_le]
+    have h2 : 0 ≤ x ^ 2 := sq_nonneg x
+    nlinarith only [h1, h2]
   have hx2_le : x ^ 2 * (1 / 5 : ℝ) ≤ 1 / (20 * (j : ℝ) ^ 2) := by
     dsimp [x]
     rw [div_pow, one_pow, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith only [hj_pos]
-  linarith only [htri, hrem_sum, hrem_x2, hx2_le]
+  have hcomb2 : x ^ 2 / 6 + x ^ 2 / 30 = x ^ 2 * (1 / 5 : ℝ) := by ring
+  calc |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2|
+      ≤ x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := htri
+    _ = x ^ 2 / 6 + (((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2|) := by ring
+    _ ≤ x ^ 2 / 6 + x ^ 3 / (4 * (1 - x)) := add_le_add le_rfl hrem_sum
+    _ ≤ x ^ 2 / 6 + x ^ 2 / 30 := add_le_add le_rfl hrem_x2
+    _ = x ^ 2 * (1 / 5 : ℝ) := hcomb2
+    _ ≤ 1 / (20 * (j : ℝ) ^ 2) := hx2_le
 
 /-- Tight Regime 1 certification theorem using `trialProfileValue a ^ 2` and `1 / (20 * a^2)`. -/
 theorem certify_regime1_block_tight {C a b jc W P Dp Dr : ℕ} {errTot : ℤ} {boxes : List IBox2}

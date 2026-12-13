@@ -265,7 +265,7 @@ lemma errFromBoxes_sound {remBox expBox sumBox : IBox2} {r e s : ℝ}
   have hmax : (((remBox.mulFast expBox).mulFast sumBox).hi : ℝ) ≤
       (errFromBoxes remBox expBox sumBox : ℝ) := by
     unfold errFromBoxes
-    rw [intMaxFast_eq_max]
+    rw [intMaxFast_eq]
     exact_mod_cast le_max_right 0 _
   have hdiv := div_le_div_of_nonneg_right hmax iScale2_pos.le
   linarith
@@ -573,7 +573,7 @@ lemma mem_evalQBlockDegsAux {a b jc m : ℕ} (hab : a < b)
         have hmax_eq :
             ((intMaxFast (Int.natAbs (10 * ((a : ℤ) + 20) * hNum - 9 * hDen))
               (Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen)) : ℤ) : ℝ) / (hDen : ℝ) = M_u := by
-          rw [intMaxFast_eq_max, Int.cast_max, max_div_of_nonneg _ _ hDen_pos.le, hua, hub]
+          rw [intMaxFast_eq, Int.cast_max, max_div_of_nonneg _ _ hDen_pos.le, hua, hub]
         rw [← hmax_eq]; exact IBox2.mem_ofRat _ (by positivity)
       have hstep_len : (stepMoms2 ((IBox2.ofRat (10 * ((jc : ℤ) + 20) * hNum) hDen).sub (IBox2.ofInt 9))
           (IBox2.ofRat (10 * 2048 * hNum) hDen) moms).length = moms.length - 1 := stepMoms2_length _ _ moms
