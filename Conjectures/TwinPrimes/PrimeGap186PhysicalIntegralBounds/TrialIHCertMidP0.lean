@@ -1131,7 +1131,7 @@ theorem norm_P0_tail_16384_le (C m : ℕ) (hC : 0 < C) :
       have hpow_nn : 0 ≤ r ^ (98264 - 16384) := pow_nonneg hr_pos.le _
       have hden : (1 : ℝ) / 4001 ≤ 1 - r := one_sub_exp_neg_inv_4000_ge
       nlinarith only [hpow_nn, hden, h1mr]
-    have := mul_le_mul_of_nonneg_left hfrac (Real.exp_pos _).le
+    have := mul_le_mul_of_nonneg_left hfrac (Real.exp_pos (-(16384 : ℝ) / 4000)).le
     linarith
   have hexp := exp_neg_16384_le
   nlinarith only [htri, hsum_le, hgeom, hexp]
@@ -1180,24 +1180,17 @@ private lemma norm_exp_I_sub_le (x y : ℝ) :
 private lemma norm_rootOfUnity_pow_sub_le (M m m0 j : ℕ) (hM : 0 < M) :
     ‖(rootOfUnity M ^ m) ^ j - (rootOfUnity M ^ m0) ^ j‖ ≤
       (2 * Real.pi / (M : ℝ)) * (j : ℝ) * |(m : ℝ) - (m0 : ℝ)| := by
-  rw [← pow_mul, ← pow_mul, rootOfUnity_pow, rootOfUnity_pow]
   have hrew : (2 * Real.pi * ((m * j : ℕ) : ℝ) / (M : ℝ)) -
       (2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ)) =
       (2 * Real.pi / (M : ℝ)) * (j : ℝ) * ((m : ℝ) - (m0 : ℝ)) := by
     push_cast; ring
-  have harg_eq : ∀ k : ℕ, 2 * Real.pi * Complex.I * ((k * j : ℕ) : ℂ) / (M : ℂ) =
+  have harg_eq : ∀ k : ℕ, ((k * j : ℕ) : ℂ) * (2 * Real.pi * Complex.I / (M : ℂ)) =
       ((2 * Real.pi * ((k * j : ℕ) : ℝ) / (M : ℝ) : ℝ) : ℂ) * Complex.I := fun k => by
     push_cast; ring
   have hpiM : (0 : ℝ) ≤ 2 * Real.pi / (M : ℝ) := by positivity
-  calc ‖Complex.exp (2 * Real.pi * Complex.I * ((m * j : ℕ) : ℂ) / (M : ℂ)) -
-        Complex.exp (2 * Real.pi * Complex.I * ((m0 * j : ℕ) : ℂ) / (M : ℂ))‖
-      = ‖Complex.exp (((2 * Real.pi * ((m * j : ℕ) : ℝ) / (M : ℝ) : ℝ) : ℂ) * Complex.I) -
-        Complex.exp (((2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ) : ℝ) : ℂ) * Complex.I)‖ := by
-          rw [harg_eq m, harg_eq m0]
-    _ ≤ |2 * Real.pi * ((m * j : ℕ) : ℝ) / (M : ℝ) -
-        2 * Real.pi * ((m0 * j : ℕ) : ℝ) / (M : ℝ)| := norm_exp_I_sub_le _ _
-    _ = (2 * Real.pi / (M : ℝ)) * (j : ℝ) * |(m : ℝ) - (m0 : ℝ)| := by
-        rw [hrew, abs_mul, abs_mul, abs_of_nonneg hpiM, abs_of_nonneg (Nat.cast_nonneg j)]
+  rw [← pow_mul, ← pow_mul, rootOfUnity_pow, rootOfUnity_pow, harg_eq m, harg_eq m0]
+  refine (norm_exp_I_sub_le _ _).trans_eq ?_
+  rw [hrew, abs_mul, abs_mul, abs_of_nonneg hpiM, abs_of_nonneg (Nat.cast_nonneg j)]
 
 private lemma mem_getD_zero_of_len16 {l : List IBox2} {x : ℝ}
     (hlen : l.length = 16) (h : (l[0]'(by omega)).mem x) :
