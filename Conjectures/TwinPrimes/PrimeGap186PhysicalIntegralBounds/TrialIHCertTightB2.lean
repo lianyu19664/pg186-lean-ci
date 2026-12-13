@@ -448,7 +448,7 @@ theorem mem_pMomsT_46580_25 :
     ∀ p (hp : p < 38), (pMomsT_46580_25[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 93160 97256, (4 * normWeight 46580 j) * (((j : ℝ) - (95208 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime2_block_tight (C := 46580) (a := 93160) (b := 97256) (jc := 95208) (W := 2048) (P := 38) (Dp := 12) (errTot := 225973010) (boxes := pMomsT_46580_25)
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialProfileValue, trialProfile, trialCellMidpoint, trialMesh, cNorm, iScale2])
     (by decide +kernel)
@@ -531,7 +531,7 @@ theorem mem_pMomsT_46580_26 :
     ∀ p (hp : p < 38), (pMomsT_46580_26[p]'(Nat.lt_of_lt_of_eq hp rfl)).mem
       (∑ j ∈ Finset.Ico 97256 98264, (4 * normWeight 46580 j) * (((j : ℝ) - (97760 : ℝ)) / (2048 : ℝ)) ^ p) := by
   exact certify_regime2_block_tight (C := 46580) (a := 97256) (b := 98264) (jc := 97760) (W := 2048) (P := 38) (Dp := 12) (errTot := 55353159) (boxes := pMomsT_46580_26)
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialProfileValue, trialProfile, trialCellMidpoint, trialMesh, cNorm, iScale2])
     (by decide +kernel)
