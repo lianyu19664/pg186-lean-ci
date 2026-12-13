@@ -13,24 +13,35 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Install elan
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Cache Mathlib & Lake build
-        uses: actions/cache@v4
+      - name: Restore Mathlib & Lake build cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             .lake/packages
             .lake/build
-          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}
+          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
           restore-keys: |
             lake-
       - name: Fetch Mathlib cache
         run: lake exe cache get
+      - name: Build base modules (through ConvolutionCert)
+        run: lake build Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.ConvolutionCert
       - name: Build target
         run: |
           TARGET="${{ github.event.inputs.target || 'Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds' }}"
-          lake build "$TARGET"
+          timeout 240 lake build "$TARGET"
+      - name: Save Lake build cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/packages
+            .lake/build
+          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}-${{ github.run_id }}
