@@ -52,9 +52,9 @@ lemma sum_prod_eq_multiConv {d : ℕ} (a : Fin d → ℕ → ℝ) (r : ℕ) :
   | zero =>
     simp only [multiConv, Finset.univ_unique, Finset.sum_singleton]
     by_cases hr : 0 = r
-    · subst hr; simp only [Finset.sum_empty, ↓reduceIte, Finset.prod_empty]
+    · subst hr; simp only [Finset.univ_eq_empty, Finset.sum_empty, Finset.prod_empty, ↓reduceIte]
     · have hr' : r ≠ 0 := Ne.symm hr
-      simp only [Finset.sum_empty, hr, hr', ↓reduceIte]
+      simp only [Finset.univ_eq_empty, Finset.sum_empty, hr, hr', ↓reduceIte]
   | succ n ih =>
     let e : (Fin (n + 1) → Fin (r + 1)) ≃ Fin (r + 1) × (Fin n → Fin (r + 1)) :=
       { toFun := fun j => (j 0, fun i => j i.succ)
