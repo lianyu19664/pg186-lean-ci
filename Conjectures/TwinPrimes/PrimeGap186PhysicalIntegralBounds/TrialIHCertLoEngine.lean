@@ -185,12 +185,6 @@ def evalP0Blocks (blocks : List (ℕ × ℕ × ℕ × List IBox2)) (m : ℕ) : C
     acc.add (evalBlockFromBasis2 z_jc moms basisP err))
     (CBox2.ofIBox (IBox2.ofInt 0))
 
-/-- Weighted real part of the 3-shell DFT sum at frequency `m`. -/
-noncomputable def threeShellFreqRe (m : ℕ) : ℝ :=
-  (if m = 0 then (1 : ℝ) else 2) *
-    (shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m +
-     shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m +
-     shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m).re
 
 /-!
 ### Soundness Proofs for `evalAllShellsAtFreq2` and `evalP0Blocks`

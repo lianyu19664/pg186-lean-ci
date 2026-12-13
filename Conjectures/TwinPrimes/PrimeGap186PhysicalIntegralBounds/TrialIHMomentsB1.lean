@@ -32,7 +32,7 @@ theorem mem_pMoms_46580_12 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_49152_13 : List IBox2 :=
 [
@@ -60,7 +60,7 @@ theorem mem_pMoms_49152_13 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_46580_13 : List IBox2 :=
 [
@@ -88,7 +88,7 @@ theorem mem_pMoms_46580_13 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_49152_14 : List IBox2 :=
 [
@@ -116,7 +116,7 @@ theorem mem_pMoms_49152_14 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_46580_14 : List IBox2 :=
 [
@@ -144,7 +144,7 @@ theorem mem_pMoms_46580_14 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_49152_15 : List IBox2 :=
 [
@@ -172,7 +172,7 @@ theorem mem_pMoms_49152_15 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_46580_15 : List IBox2 :=
 [
@@ -200,7 +200,7 @@ theorem mem_pMoms_46580_15 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_49152_16 : List IBox2 :=
 [
@@ -228,7 +228,7 @@ theorem mem_pMoms_49152_16 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_46580_16 : List IBox2 :=
 [
@@ -256,7 +256,7 @@ theorem mem_pMoms_46580_16 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_49152_17 : List IBox2 :=
 [
@@ -284,7 +284,7 @@ theorem mem_pMoms_49152_17 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_46580_17 : List IBox2 :=
 [
@@ -312,7 +312,7 @@ theorem mem_pMoms_46580_17 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_68225_18 : List IBox2 :=
 [
@@ -340,7 +340,7 @@ theorem mem_pMoms_68225_18 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_49152_18 : List IBox2 :=
 [
@@ -368,7 +368,7 @@ theorem mem_pMoms_49152_18 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_46580_18 : List IBox2 :=
 [
@@ -396,7 +396,7 @@ theorem mem_pMoms_46580_18 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_68225_19 : List IBox2 :=
 [
@@ -424,7 +424,7 @@ theorem mem_pMoms_68225_19 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_49152_19 : List IBox2 :=
 [
@@ -452,7 +452,7 @@ theorem mem_pMoms_49152_19 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_46580_19 : List IBox2 :=
 [
@@ -480,7 +480,7 @@ theorem mem_pMoms_46580_19 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_68225_20 : List IBox2 :=
 [
@@ -508,7 +508,7 @@ theorem mem_pMoms_68225_20 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_49152_20 : List IBox2 :=
 [
@@ -536,7 +536,7 @@ theorem mem_pMoms_49152_20 :
     (by norm_num [trialCellMidpoint, trialMesh])
     (by omega)
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 end TrialIHMomentsB1
 

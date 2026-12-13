@@ -24,7 +24,7 @@ private lemma mem_pMidMoms_0 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_1 : List IBox2 :=
 [
@@ -44,7 +44,7 @@ private lemma mem_pMidMoms_1 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_2 : List IBox2 :=
 [
@@ -64,7 +64,7 @@ private lemma mem_pMidMoms_2 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_3 : List IBox2 :=
 [
@@ -84,7 +84,7 @@ private lemma mem_pMidMoms_3 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_4 : List IBox2 :=
 [
@@ -104,7 +104,7 @@ private lemma mem_pMidMoms_4 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_5 : List IBox2 :=
 [
@@ -124,7 +124,7 @@ private lemma mem_pMidMoms_5 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_6 : List IBox2 :=
 [
@@ -144,7 +144,7 @@ private lemma mem_pMidMoms_6 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_7 : List IBox2 :=
 [
@@ -164,7 +164,7 @@ private lemma mem_pMidMoms_7 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_8 : List IBox2 :=
 [
@@ -184,7 +184,7 @@ private lemma mem_pMidMoms_8 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_9 : List IBox2 :=
 [
@@ -204,7 +204,7 @@ private lemma mem_pMidMoms_9 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_10 : List IBox2 :=
 [
@@ -224,7 +224,7 @@ private lemma mem_pMidMoms_10 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_11 : List IBox2 :=
 [
@@ -244,7 +244,7 @@ private lemma mem_pMidMoms_11 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_12 : List IBox2 :=
 [
@@ -264,7 +264,7 @@ private lemma mem_pMidMoms_12 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_13 : List IBox2 :=
 [
@@ -284,7 +284,7 @@ private lemma mem_pMidMoms_13 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_14 : List IBox2 :=
 [
@@ -304,7 +304,7 @@ private lemma mem_pMidMoms_14 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_15 : List IBox2 :=
 [
@@ -324,7 +324,7 @@ private lemma mem_pMidMoms_15 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_16 : List IBox2 :=
 [
@@ -344,7 +344,7 @@ private lemma mem_pMidMoms_16 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_17 : List IBox2 :=
 [
@@ -364,7 +364,7 @@ private lemma mem_pMidMoms_17 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_18 : List IBox2 :=
 [
@@ -384,7 +384,7 @@ private lemma mem_pMidMoms_18 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_19 : List IBox2 :=
 [
@@ -404,7 +404,7 @@ private lemma mem_pMidMoms_19 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_20 : List IBox2 :=
 [
@@ -424,7 +424,7 @@ private lemma mem_pMidMoms_20 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_21 : List IBox2 :=
 [
@@ -444,7 +444,7 @@ private lemma mem_pMidMoms_21 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_22 : List IBox2 :=
 [
@@ -464,7 +464,7 @@ private lemma mem_pMidMoms_22 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_23 : List IBox2 :=
 [
@@ -484,7 +484,7 @@ private lemma mem_pMidMoms_23 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_24 : List IBox2 :=
 [
@@ -504,7 +504,7 @@ private lemma mem_pMidMoms_24 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_25 : List IBox2 :=
 [
@@ -524,7 +524,7 @@ private lemma mem_pMidMoms_25 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_26 : List IBox2 :=
 [
@@ -544,7 +544,7 @@ private lemma mem_pMidMoms_26 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_27 : List IBox2 :=
 [
@@ -564,7 +564,7 @@ private lemma mem_pMidMoms_27 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_28 : List IBox2 :=
 [
@@ -584,7 +584,7 @@ private lemma mem_pMidMoms_28 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_29 : List IBox2 :=
 [
@@ -604,7 +604,7 @@ private lemma mem_pMidMoms_29 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_30 : List IBox2 :=
 [
@@ -624,7 +624,7 @@ private lemma mem_pMidMoms_30 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMidMoms_31 : List IBox2 :=
 [
@@ -644,7 +644,7 @@ private lemma mem_pMidMoms_31 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMidBlocks : List (ℕ × ℕ × ℕ × List IBox2) := [
   (0, 512, 256, pMidMoms_0),
@@ -1037,7 +1037,7 @@ theorem norm_P0_prefix_le {C m : ℕ} (hC : 46580 ≤ C) {B : ℤ}
 
 lemma exp_neg_16384_le : Real.exp (-(16384 : ℝ) / 4000) ≤ 1665 / 100000 := by
   have h := IBox2.mem_expSplit2 (-16384) (den := 4000) (by norm_num)
-  have hhi : (IBox2.expSplit2 (-16384) 4000).hi ≤ 1665 * 10 ^ 15 := by decide
+  have hhi : (IBox2.expSplit2 (-16384) 4000).hi ≤ 1665 * 10 ^ 15 := by decide +kernel
   have h1 : Real.exp (-(16384 : ℝ) / 4000) ≤ ((IBox2.expSplit2 (-16384) 4000).hi : ℝ) / (iScale2 : ℝ) := by
     convert h.2 using 1; push_cast; ring_nf
   have h2 : ((IBox2.expSplit2 (-16384) 4000).hi : ℝ) / (iScale2 : ℝ) ≤ 1665 / 100000 := by
@@ -1047,7 +1047,7 @@ lemma exp_neg_16384_le : Real.exp (-(16384 : ℝ) / 4000) ≤ 1665 / 100000 := b
 
 private lemma one_sub_exp_neg_inv_4000_ge : (1 : ℝ) / 4001 ≤ 1 - Real.exp (-(1 : ℝ) / 4000) := by
   have h := IBox2.mem_expSplit2 (-1) (den := 4000) (by norm_num)
-  have hhi : (IBox2.expSplit2 (-1) 4000).hi ≤ 99975003200000000000 := by decide
+  have hhi : (IBox2.expSplit2 (-1) 4000).hi ≤ 99975003200000000000 := by decide +kernel
   have h1 : Real.exp (-(1 : ℝ) / 4000) ≤ ((IBox2.expSplit2 (-1) 4000).hi : ℝ) / (iScale2 : ℝ) := by
     convert h.2 using 1; push_cast; ring_nf
   have h2 : ((IBox2.expSplit2 (-1) 4000).hi : ℝ) / (iScale2 : ℝ) ≤ 999750032 / 1000000000 := by
@@ -1138,7 +1138,7 @@ def l0PrefixSumHi : ℤ :=
     let term := (IBox2.ofInt (b : ℤ)).mulFast (e.mulFast m0)
     acc + intMaxFast 0 term.hi) 0
 
-private lemma l0PrefixSumHi_le : l0PrefixSumHi ≤ 1780 * iScale2 := by decide
+private lemma l0PrefixSumHi_le : l0PrefixSumHi ≤ 1780 * iScale2 := by decide +kernel
 
 private lemma norm_rootOfUnity_pow_sub_le (M m m0 j : ℕ) (hM : 0 < M) :
     ‖(rootOfUnity M ^ m) ^ j - (rootOfUnity M ^ m0) ^ j‖ ≤
@@ -1419,7 +1419,7 @@ theorem norm_P0_le_on_Ico {C a b m0 R : ℕ} (hC : 46580 ≤ C)
 def pMidM0SumHi : ℤ :=
   pMidBlocks.foldl (fun acc blk => acc + (blk.2.2.2.getD 0 (IBox2.ofInt 0)).hi) 0
 
-private lemma pMidM0SumHi_le : pMidM0SumHi ≤ 185 * 10 ^ 18 := by decide
+private lemma pMidM0SumHi_le : pMidM0SumHi ≤ 185 * 10 ^ 18 := by decide +kernel
 
 theorem sum_normWeight_16384_le (C : ℕ) (hC : 46580 ≤ C) :
     ∑ j ∈ Finset.range 16384, normWeight C j ≤ 4625 / 10000 := by

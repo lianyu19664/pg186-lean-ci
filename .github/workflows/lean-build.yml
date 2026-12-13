@@ -20,18 +20,29 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Restore Mathlib & Lake build cache
+
+      - name: Restore Mathlib packages cache
+        id: mathlib-cache
+        uses: actions/cache@v4
+        with:
+          path: .lake/packages
+          key: mathlib-pkg-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      - name: Fetch Mathlib cache
+        if: steps.mathlib-cache.outputs.cache-hit != 'true'
+        run: lake exe cache get
+
+      - name: Restore Lake build cache
+        id: lake-build-cache
         uses: actions/cache/restore@v4
         with:
-          path: |
-            .lake/packages
-            .lake/build
-          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          path: .lake/build
+          key: lake-build-final-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
           restore-keys: |
-            lake-base-
-            lake-
-      - name: Fetch Mathlib cache
-        run: lake exe cache get
+            lake-build-final-
+            lake-build-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}
+            lake-build-base-
+
       - name: Build base modules (through TrialIHEngine)
         run: |
           lake build \
@@ -40,14 +51,24 @@ jobs:
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.NormalizerBounds \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
+
       - name: Save base Lake build cache
+        if: steps.lake-build-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
+        continue-on-error: true
         with:
-          path: |
-            .lake/packages
-            .lake/build
-          key: lake-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}-${{ github.run_id }}
+          path: .lake/build
+          key: lake-build-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}
+
       - name: Build target (parallel lake build + memory-capped profile check)
         run: |
           TARGET="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsWitnessEngine Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCert"
           timeout 480 lake build $TARGET
+
+      - name: Save final Lake build cache
+        if: always() && steps.lake-build-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .lake/build
+          key: lake-build-final-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}

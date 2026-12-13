@@ -1,4 +1,5 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCore
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
 
 open scoped BigOperators
 open MeasureTheory
@@ -872,5 +873,13 @@ theorem rhoBar_two_three_midpoint_bound {C j : ℕ} (hC : 0 < C)
   exact ⟨hlo_m, hhi_m⟩
 
 end DickmanTwoThreePoly
+
+
+/-- Weighted real part of the 3-shell DFT sum at frequency `m`. -/
+noncomputable def threeShellFreqRe (m : ℕ) : ℝ :=
+  (if m = 0 then (1 : ℝ) else 2) *
+    (shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m +
+     shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m +
+     shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m).re
 
 end PrimeGap186

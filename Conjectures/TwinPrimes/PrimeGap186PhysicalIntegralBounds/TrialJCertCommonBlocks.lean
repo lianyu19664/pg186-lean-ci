@@ -116,19 +116,19 @@ lemma mem_normWeightLtCPolyBox (jc W D : ℕ)
     PolyMem (normWeightLtCPolyBox jc W D)
       (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc W D)) := by
   have htc : (IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mem (trialCellMidpoint jc : ℝ) := by
-    have h1 := IBox.mem_ofRat ((2 * (jc : ℤ) + 1) * 2742997) (by decide : (0 : ℤ) < 2 * 258046918656)
+    have h1 := IBox.mem_ofRat ((2 * (jc : ℤ) + 1) * 2742997) (by decide +kernel : (0 : ℤ) < 2 * 258046918656)
     have heq : (((2 * (jc : ℤ) + 1) * 2742997 : ℤ) : ℝ) / ((2 * 258046918656 : ℤ) : ℝ) = (trialCellMidpoint jc : ℝ) := by
       unfold trialCellMidpoint trialMesh; push_cast; ring
     rwa [heq] at h1
   have hwh : (IBox.ofRat ((W : ℤ) * 2742997) 258046918656).mem ((W : ℝ) * (trialMesh : ℝ)) := by
-    have h1 := IBox.mem_ofRat ((W : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
+    have h1 := IBox.mem_ofRat ((W : ℤ) * 2742997) (by decide +kernel : (0 : ℤ) < 258046918656)
     have heq : (((W : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (W : ℝ) * (trialMesh : ℝ) := by
       unfold trialMesh; push_cast; ring
     rwa [heq] at h1
   have h100 : (IBox.ofRat 1 100).mem (1 / 100 : ℝ) := by
-    simpa using IBox.mem_ofRat 1 (by decide : (0 : ℤ) < 100)
+    simpa using IBox.mem_ofRat 1 (by decide +kernel : (0 : ℤ) < 100)
   have h907 : (IBox.ofRat 907 5).mem (907 / 5 : ℝ) := by
-    simpa using IBox.mem_ofRat 907 (by decide : (0 : ℤ) < 5)
+    simpa using IBox.mem_ofRat 907 (by decide +kernel : (0 : ℤ) < 5)
   have hA1m : ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 1 100))).mem
       (1 + (trialCellMidpoint jc : ℝ) / 100) := by
     have h := IBox.mem_add (by simpa using IBox.mem_ofInt 1) (IBox.mem_mulFast htc h100)
@@ -151,17 +151,17 @@ lemma mem_normWeightLtCPolyBox (jc W D : ℕ)
     rwa [heq] at h
   have hsc : (IBox.ofRat (2742997 * 10000000000000000) (258046918656 * 212181325411832)).mem
       ((trialMesh : ℝ) / (cNorm : ℝ)) := by
-    have h1 := IBox.mem_ofRat (2742997 * 10000000000000000) (by decide : (0 : ℤ) < 258046918656 * 212181325411832)
+    have h1 := IBox.mem_ofRat (2742997 * 10000000000000000) (by decide +kernel : (0 : ℤ) < 258046918656 * 212181325411832)
     have heq : ((2742997 * 10000000000000000 : ℤ) : ℝ) / ((258046918656 * 212181325411832 : ℤ) : ℝ) =
         (trialMesh : ℝ) / (cNorm : ℝ) := by unfold trialMesh cNorm; norm_num
     rwa [heq] at h1
   unfold normWeightLtCPolyBox profSqPoly
   dsimp only
   refine PolyMem.scale hsc (PolyMem.add (PolyMem.add ?_ ?_) (PolyMem.add ?_ ?_))
-  · exact PolyMem.scale (by simpa using IBox.mem_ofRat 441 (by decide : (0 : ℤ) < 40000)) (PolyMem_invLinSqCoeffsBox hA1m hB1m hA1 D)
-  · exact PolyMem.scale (by simpa using IBox.mem_ofRat 32041 (by decide : (0 : ℤ) < 40000)) (PolyMem_invLinSqCoeffsBox hA2m hB2m hA2 D)
-  · exact PolyMem.scale (by simpa using IBox.mem_ofRat (-3759) (by decide : (0 : ℤ) < 362780000)) (PolyMem_invLinCoeffsBox hA1m hB1m hA1 D)
-  · exact PolyMem.scale (by simpa using IBox.mem_ofRat 3409413 (by decide : (0 : ℤ) < 18139000)) (PolyMem_invLinCoeffsBox hA2m hB2m hA2 D)
+  · exact PolyMem.scale (by simpa using IBox.mem_ofRat 441 (by decide +kernel : (0 : ℤ) < 40000)) (PolyMem_invLinSqCoeffsBox hA1m hB1m hA1 D)
+  · exact PolyMem.scale (by simpa using IBox.mem_ofRat 32041 (by decide +kernel : (0 : ℤ) < 40000)) (PolyMem_invLinSqCoeffsBox hA2m hB2m hA2 D)
+  · exact PolyMem.scale (by simpa using IBox.mem_ofRat (-3759) (by decide +kernel : (0 : ℤ) < 362780000)) (PolyMem_invLinCoeffsBox hA1m hB1m hA1 D)
+  · exact PolyMem.scale (by simpa using IBox.mem_ofRat 3409413 (by decide +kernel : (0 : ℤ) < 18139000)) (PolyMem_invLinCoeffsBox hA2m hB2m hA2 D)
 
 /-- The 56 adaptive blocks `(a, b, jc, W)` partitioning `[0, 35265)`. -/
 def commonJBlocks : List (ℕ × ℕ × ℕ × ℕ) := [
@@ -244,11 +244,11 @@ def commonBlockMomsCompute (idx Nt : ℕ) : List IBox :=
 
 lemma commonJBlocks_chain :
     List.Chain' (fun p q : ℕ × ℕ => p.1 ≤ p.2 ∧ p.2 = q.1)
-      (commonJBlocks.map (fun t => (t.1, t.2.1))) := by decide
+      (commonJBlocks.map (fun t => (t.1, t.2.1))) := by decide +kernel
 
 lemma commonJBlocks_bounds :
     commonJBlocks.all (fun t => decide (t.1 ≤ t.2.1 ∧ t.2.1 ≤ 35265 ∧ 0 < t.2.2.2 ∧
-      t.2.2.1 - t.1 ≤ t.2.2.2 ∧ t.2.1 - 1 - t.2.2.1 ≤ t.2.2.2)) = true := by decide
+      t.2.2.1 - t.1 ≤ t.2.2.2 ∧ t.2.1 - 1 - t.2.2.1 ≤ t.2.2.2)) = true := by decide +kernel
 
 /-- On `j < C`, `normWeight C j` equals `(trialMesh / cNorm) * (trialProfileValue j)^2`. -/
 lemma normWeight_eq_of_lt {C j : ℕ} (hC : 0 < C) (hj : j < C) :
@@ -296,19 +296,19 @@ lemma mem_normWeightLtCErrBox (jc W D : ℕ)
     (normWeightLtCErrBox jc W D).mem
       (((trialMesh : ℝ) / (cNorm : ℝ)) * profSqPolyErr jc W D) := by
   have htc : (IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mem (trialCellMidpoint jc : ℝ) := by
-    have h1 := IBox.mem_ofRat ((2 * (jc : ℤ) + 1) * 2742997) (by decide : (0 : ℤ) < 2 * 258046918656)
+    have h1 := IBox.mem_ofRat ((2 * (jc : ℤ) + 1) * 2742997) (by decide +kernel : (0 : ℤ) < 2 * 258046918656)
     have heq : (((2 * (jc : ℤ) + 1) * 2742997 : ℤ) : ℝ) / ((2 * 258046918656 : ℤ) : ℝ) = (trialCellMidpoint jc : ℝ) := by
       unfold trialCellMidpoint trialMesh; push_cast; ring
     rwa [heq] at h1
   have hwh : (IBox.ofRat ((W : ℤ) * 2742997) 258046918656).mem ((W : ℝ) * (trialMesh : ℝ)) := by
-    have h1 := IBox.mem_ofRat ((W : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
+    have h1 := IBox.mem_ofRat ((W : ℤ) * 2742997) (by decide +kernel : (0 : ℤ) < 258046918656)
     have heq : (((W : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (W : ℝ) * (trialMesh : ℝ) := by
       unfold trialMesh; push_cast; ring
     rwa [heq] at h1
   have h100 : (IBox.ofRat 1 100).mem (1 / 100 : ℝ) := by
-    simpa using IBox.mem_ofRat 1 (by decide : (0 : ℤ) < 100)
+    simpa using IBox.mem_ofRat 1 (by decide +kernel : (0 : ℤ) < 100)
   have h907 : (IBox.ofRat 907 5).mem (907 / 5 : ℝ) := by
-    simpa using IBox.mem_ofRat 907 (by decide : (0 : ℤ) < 5)
+    simpa using IBox.mem_ofRat 907 (by decide +kernel : (0 : ℤ) < 5)
   have hA1m : ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 1 100))).mem
       (1 + (trialCellMidpoint jc : ℝ) / 100) := by
     have h := IBox.mem_add (by simpa using IBox.mem_ofInt 1) (IBox.mem_mulFast htc h100)
@@ -343,7 +343,7 @@ lemma mem_normWeightLtCErrBox (jc W D : ℕ)
   have homr2 := IBox.mem_sub (by simpa using IBox.mem_ofInt 1) hr2
   have hsc : (IBox.ofRat (2742997 * 10000000000000000) (258046918656 * 212181325411832)).mem
       ((trialMesh : ℝ) / (cNorm : ℝ)) := by
-    have h1 := IBox.mem_ofRat (2742997 * 10000000000000000) (by decide : (0 : ℤ) < 258046918656 * 212181325411832)
+    have h1 := IBox.mem_ofRat (2742997 * 10000000000000000) (by decide +kernel : (0 : ℤ) < 258046918656 * 212181325411832)
     have heq : ((2742997 * 10000000000000000 : ℤ) : ℝ) / ((258046918656 * 212181325411832 : ℤ) : ℝ) =
         (trialMesh : ℝ) / (cNorm : ℝ) := by unfold trialMesh cNorm; norm_num
     rwa [heq] at h1
@@ -361,11 +361,11 @@ lemma mem_normWeightLtCErrBox (jc W D : ℕ)
   have ht4 := IBox.mem_mulFast (IBox.mem_pow hr2 D) hD4m
   have hcomb := IBox.mem_mulFast hsc (IBox.mem_add
     (IBox.mem_add
-      (IBox.mem_mulFast (by simpa using IBox.mem_ofRat 441 (by decide : (0 : ℤ) < 40000)) ht1)
-      (IBox.mem_mulFast (by simpa using IBox.mem_ofRat 32041 (by decide : (0 : ℤ) < 40000)) ht2))
+      (IBox.mem_mulFast (by simpa using IBox.mem_ofRat 441 (by decide +kernel : (0 : ℤ) < 40000)) ht1)
+      (IBox.mem_mulFast (by simpa using IBox.mem_ofRat 32041 (by decide +kernel : (0 : ℤ) < 40000)) ht2))
     (IBox.mem_add
-      (IBox.mem_mulFast (by simpa using IBox.mem_ofRat 3759 (by decide : (0 : ℤ) < 362780000)) ht3)
-      (IBox.mem_mulFast (by simpa using IBox.mem_ofRat 3409413 (by decide : (0 : ℤ) < 18139000)) ht4)))
+      (IBox.mem_mulFast (by simpa using IBox.mem_ofRat 3759 (by decide +kernel : (0 : ℤ) < 362780000)) ht3)
+      (IBox.mem_mulFast (by simpa using IBox.mem_ofRat 3409413 (by decide +kernel : (0 : ℤ) < 18139000)) ht4)))
   unfold normWeightLtCErrBox profSqPolyErr
   dsimp only at hcomb ⊢
   convert hcomb using 1
@@ -391,9 +391,9 @@ def checkCommonJBlock (blk : ℕ × ℕ × ℕ × ℕ) (errInt : ℤ) : Bool :=
   decide (0 ≤ errInt) && decide ((normWeightLtCErrBox jc W 10).hi ≤ errInt)
 
 lemma commonJBlocks_err_ok :
-    (List.zipWith checkCommonJBlock commonJBlocks commonJBlockErrs).all id = true := by decide
+    (List.zipWith checkCommonJBlock commonJBlocks commonJBlockErrs).all id = true := by decide +kernel
 
-lemma commonJBlocks_len_eq : commonJBlocks.length = 57 ∧ commonJBlockErrs.length = 57 := by decide
+lemma commonJBlocks_len_eq : commonJBlocks.length = 57 ∧ commonJBlockErrs.length = 57 := by decide +kernel
 
 end TrialJCertCommonBlocks
 

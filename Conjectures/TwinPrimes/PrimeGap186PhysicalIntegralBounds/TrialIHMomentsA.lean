@@ -27,7 +27,7 @@ theorem mem_unitMoms_4096 :
     unitMoms_4096.length = 38 ∧
     ∀ p (hp : p < 38), (unitMoms_4096[p]'(by omega)).mem
       (∑ i ∈ Finset.range 4096, (((i : ℝ) - (2048 : ℝ)) / (2048 : ℝ)) ^ p) := by
-  have h := certify_unit_pows (L := 4096) (ic := 2048) (W := 2048) (P := 37) (boxes := unitMoms_4096) (by omega) (by decide)
+  have h := certify_unit_pows (L := 4096) (ic := 2048) (W := 2048) (P := 37) (boxes := unitMoms_4096) (by omega) (by decide +kernel)
   exact ⟨h.1, fun p hp => h.2 p (by omega)⟩
 
 def unitMoms_3181 : List IBox2 :=
@@ -51,7 +51,7 @@ theorem mem_unitMoms_3181 :
     unitMoms_3181.length = 38 ∧
     ∀ p (hp : p < 38), (unitMoms_3181[p]'(by omega)).mem
       (∑ i ∈ Finset.range 3181, (((i : ℝ) - (1590 : ℝ)) / (2048 : ℝ)) ^ p) := by
-  have h := certify_unit_pows (L := 3181) (ic := 1590) (W := 2048) (P := 37) (boxes := unitMoms_3181) (by omega) (by decide)
+  have h := certify_unit_pows (L := 3181) (ic := 1590) (W := 2048) (P := 37) (boxes := unitMoms_3181) (by omega) (by decide +kernel)
   exact ⟨h.1, fun p hp => h.2 p (by omega)⟩
 
 def unitMoms_2306 : List IBox2 :=
@@ -75,7 +75,7 @@ theorem mem_unitMoms_2306 :
     unitMoms_2306.length = 38 ∧
     ∀ p (hp : p < 38), (unitMoms_2306[p]'(by omega)).mem
       (∑ i ∈ Finset.range 2306, (((i : ℝ) - (1153 : ℝ)) / (2048 : ℝ)) ^ p) := by
-  have h := certify_unit_pows (L := 2306) (ic := 1153) (W := 2048) (P := 37) (boxes := unitMoms_2306) (by omega) (by decide)
+  have h := certify_unit_pows (L := 2306) (ic := 1153) (W := 2048) (P := 37) (boxes := unitMoms_2306) (by omega) (by decide +kernel)
   exact ⟨h.1, fun p hp => h.2 p (by omega)⟩
 
 def unitMoms_2665 : List IBox2 :=
@@ -99,7 +99,7 @@ theorem mem_unitMoms_2665 :
     unitMoms_2665.length = 38 ∧
     ∀ p (hp : p < 38), (unitMoms_2665[p]'(by omega)).mem
       (∑ i ∈ Finset.range 2665, (((i : ℝ) - (1332 : ℝ)) / (2048 : ℝ)) ^ p) := by
-  have h := certify_unit_pows (L := 2665) (ic := 1332) (W := 2048) (P := 37) (boxes := unitMoms_2665) (by omega) (by decide)
+  have h := certify_unit_pows (L := 2665) (ic := 1332) (W := 2048) (P := 37) (boxes := unitMoms_2665) (by omega) (by decide +kernel)
   exact ⟨h.1, fun p hp => h.2 p (by omega)⟩
 
 private def pMoms_b0_s0 : List IBox2 :=
@@ -127,7 +127,7 @@ private theorem mem_pMoms_b0_s0 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMoms_b0_s1 : List IBox2 :=
 [
@@ -154,7 +154,7 @@ private theorem mem_pMoms_b0_s1 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMoms_b0_s2 : List IBox2 :=
 [
@@ -181,7 +181,7 @@ private theorem mem_pMoms_b0_s2 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMoms_b0_s3 : List IBox2 :=
 [
@@ -208,7 +208,7 @@ private theorem mem_pMoms_b0_s3 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMoms_b0_s4 : List IBox2 :=
 [
@@ -235,7 +235,7 @@ private theorem mem_pMoms_b0_s4 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMoms_b0_s5 : List IBox2 :=
 [
@@ -262,7 +262,7 @@ private theorem mem_pMoms_b0_s5 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMoms_b0_s6 : List IBox2 :=
 [
@@ -289,7 +289,7 @@ private theorem mem_pMoms_b0_s6 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMoms_b0_s7 : List IBox2 :=
 [
@@ -316,7 +316,7 @@ private theorem mem_pMoms_b0_s7 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMoms_b0_m01 : List IBox2 :=
 [
@@ -342,7 +342,7 @@ private theorem mem_pMoms_b0_m01 (C : ℕ) (hC : 46580 ≤ C) :
   have h1 := mem_pMoms_b0_s0 C hC
   have h2 := mem_pMoms_b0_s1 C hC
   exact merge_two_subblocks (a := 0) (m := 32) (b := 64) (jc1 := 16) (W1 := 16) (jc2 := 48) (W2 := 16) (jc := 32) (W := 32) (P := 38) (g := fun j => 4 * normWeight C j) (B1 := pMoms_b0_s0) (B2 := pMoms_b0_s1) (Bout := pMoms_b0_m01)
-    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide +kernel)
 
 private def pMoms_b0_m23 : List IBox2 :=
 [
@@ -368,7 +368,7 @@ private theorem mem_pMoms_b0_m23 (C : ℕ) (hC : 46580 ≤ C) :
   have h1 := mem_pMoms_b0_s2 C hC
   have h2 := mem_pMoms_b0_s3 C hC
   exact merge_two_subblocks (a := 64) (m := 128) (b := 256) (jc1 := 96) (W1 := 32) (jc2 := 192) (W2 := 64) (jc := 160) (W := 96) (P := 38) (g := fun j => 4 * normWeight C j) (B1 := pMoms_b0_s2) (B2 := pMoms_b0_s3) (Bout := pMoms_b0_m23)
-    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide +kernel)
 
 private def pMoms_b0_m45 : List IBox2 :=
 [
@@ -394,7 +394,7 @@ private theorem mem_pMoms_b0_m45 (C : ℕ) (hC : 46580 ≤ C) :
   have h1 := mem_pMoms_b0_s4 C hC
   have h2 := mem_pMoms_b0_s5 C hC
   exact merge_two_subblocks (a := 256) (m := 512) (b := 1024) (jc1 := 384) (W1 := 128) (jc2 := 768) (W2 := 256) (jc := 640) (W := 384) (P := 38) (g := fun j => 4 * normWeight C j) (B1 := pMoms_b0_s4) (B2 := pMoms_b0_s5) (Bout := pMoms_b0_m45)
-    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide +kernel)
 
 private def pMoms_b0_m67 : List IBox2 :=
 [
@@ -420,7 +420,7 @@ private theorem mem_pMoms_b0_m67 (C : ℕ) (hC : 46580 ≤ C) :
   have h1 := mem_pMoms_b0_s6 C hC
   have h2 := mem_pMoms_b0_s7 C hC
   exact merge_two_subblocks (a := 1024) (m := 2048) (b := 4096) (jc1 := 1536) (W1 := 512) (jc2 := 3072) (W2 := 1024) (jc := 2560) (W := 1536) (P := 38) (g := fun j => 4 * normWeight C j) (B1 := pMoms_b0_s6) (B2 := pMoms_b0_s7) (Bout := pMoms_b0_m67)
-    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide +kernel)
 
 private def pMoms_b0_m03 : List IBox2 :=
 [
@@ -446,7 +446,7 @@ private theorem mem_pMoms_b0_m03 (C : ℕ) (hC : 46580 ≤ C) :
   have h1 := mem_pMoms_b0_m01 C hC
   have h2 := mem_pMoms_b0_m23 C hC
   exact merge_two_subblocks (a := 0) (m := 64) (b := 256) (jc1 := 32) (W1 := 32) (jc2 := 160) (W2 := 96) (jc := 128) (W := 128) (P := 38) (g := fun j => 4 * normWeight C j) (B1 := pMoms_b0_m01) (B2 := pMoms_b0_m23) (Bout := pMoms_b0_m03)
-    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide +kernel)
 
 private def pMoms_b0_m47 : List IBox2 :=
 [
@@ -472,7 +472,7 @@ private theorem mem_pMoms_b0_m47 (C : ℕ) (hC : 46580 ≤ C) :
   have h1 := mem_pMoms_b0_m45 C hC
   have h2 := mem_pMoms_b0_m67 C hC
   exact merge_two_subblocks (a := 256) (m := 1024) (b := 4096) (jc1 := 640) (W1 := 384) (jc2 := 2560) (W2 := 1536) (jc := 2176) (W := 1920) (P := 38) (g := fun j => 4 * normWeight C j) (B1 := pMoms_b0_m45) (B2 := pMoms_b0_m67) (Bout := pMoms_b0_m47)
-    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide +kernel)
 
 def pMoms_shared_0 : List IBox2 :=
 [
@@ -498,7 +498,7 @@ theorem mem_pMoms_shared_0 (C : ℕ) (hC : 46580 ≤ C) :
   have h1 := mem_pMoms_b0_m03 C hC
   have h2 := mem_pMoms_b0_m47 C hC
   exact merge_two_subblocks (a := 0) (m := 256) (b := 4096) (jc1 := 128) (W1 := 128) (jc2 := 2176) (W2 := 1920) (jc := 2048) (W := 2048) (P := 38) (g := fun j => 4 * normWeight C j) (B1 := pMoms_b0_m03) (B2 := pMoms_b0_m47) (Bout := pMoms_shared_0)
-    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide +kernel)
 
 private def pMoms_b1_s0 : List IBox2 :=
 [
@@ -525,7 +525,7 @@ private theorem mem_pMoms_b1_s0 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 private def pMoms_b1_s1 : List IBox2 :=
 [
@@ -552,7 +552,7 @@ private theorem mem_pMoms_b1_s1 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_shared_1 : List IBox2 :=
 [
@@ -578,7 +578,7 @@ theorem mem_pMoms_shared_1 (C : ℕ) (hC : 46580 ≤ C) :
   have h1 := mem_pMoms_b1_s0 C hC
   have h2 := mem_pMoms_b1_s1 C hC
   exact merge_two_subblocks (a := 4096) (m := 6144) (b := 8192) (jc1 := 5120) (W1 := 1024) (jc2 := 7168) (W2 := 1024) (jc := 6144) (W := 2048) (P := 38) (g := fun j => 4 * normWeight C j) (B1 := pMoms_b1_s0) (B2 := pMoms_b1_s1) (Bout := pMoms_shared_1)
-    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide)
+    (by omega) (by omega) (by omega) (by omega) (by omega) h1.1 h2.1 h1.2 h2.2 (by decide +kernel)
 
 def pMoms_shared_2 : List IBox2 :=
 [
@@ -605,7 +605,7 @@ theorem mem_pMoms_shared_2 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_shared_3 : List IBox2 :=
 [
@@ -632,7 +632,7 @@ theorem mem_pMoms_shared_3 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_shared_4 : List IBox2 :=
 [
@@ -659,7 +659,7 @@ theorem mem_pMoms_shared_4 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 def pMoms_shared_5 : List IBox2 :=
 [
@@ -686,7 +686,7 @@ theorem mem_pMoms_shared_5 (C : ℕ) (hC : 46580 ≤ C) :
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (by norm_num [trialCellMidpoint, trialMesh])
     (by norm_num [profSqErrBound, trialCellMidpoint, trialMesh, cNorm, iScale2])
-    (by decide)
+    (by decide +kernel)
 
 end TrialIHMomentsA
 

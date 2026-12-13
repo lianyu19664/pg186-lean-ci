@@ -7,124 +7,124 @@ namespace PrimeGap186
 section TrialIHCertLo2
 
 private lemma freq_40_mem : (⟨73433846, 73433852⟩ : IBox2).mem (threeShellFreqRe 40) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_41_mem : (⟨88255934, 88255940⟩ : IBox2).mem (threeShellFreqRe 41) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_42_mem : (⟨38123228, 38123234⟩ : IBox2).mem (threeShellFreqRe 42) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_43_mem : (⟨-18883714, -18883708⟩ : IBox2).mem (threeShellFreqRe 43) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_44_mem : (⟨-41426362, -41426356⟩ : IBox2).mem (threeShellFreqRe 44) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_45_mem : (⟨-26797598, -26797592⟩ : IBox2).mem (threeShellFreqRe 45) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_46_mem : (⟨1134460, 1134466⟩ : IBox2).mem (threeShellFreqRe 46) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_47_mem : (⟨17917760, 17917766⟩ : IBox2).mem (threeShellFreqRe 47) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_48_mem : (⟨15754206, 15754212⟩ : IBox2).mem (threeShellFreqRe 48) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_49_mem : (⟨3061712, 3061718⟩ : IBox2).mem (threeShellFreqRe 49) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_50_mem : (⟨-7232420, -7232414⟩ : IBox2).mem (threeShellFreqRe 50) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_51_mem : (⟨-8524940, -8524934⟩ : IBox2).mem (threeShellFreqRe 51) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_52_mem : (⟨-3081854, -3081848⟩ : IBox2).mem (threeShellFreqRe 52) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_53_mem : (⟨2701444, 2701450⟩ : IBox2).mem (threeShellFreqRe 53) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_54_mem : (⟨4416668, 4416674⟩ : IBox2).mem (threeShellFreqRe 54) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_55_mem : (⟨2208818, 2208824⟩ : IBox2).mem (threeShellFreqRe 55) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_56_mem : (⟨-895456, -895450⟩ : IBox2).mem (threeShellFreqRe 56) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_57_mem : (⟨-2236776, -2236770⟩ : IBox2).mem (threeShellFreqRe 57) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_58_mem : (⟨-1400940, -1400934⟩ : IBox2).mem (threeShellFreqRe 58) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_59_mem : (⟨226302, 226308⟩ : IBox2).mem (threeShellFreqRe 59) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_60_mem : (⟨1121530, 1121536⟩ : IBox2).mem (threeShellFreqRe 60) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_61_mem : (⟨838604, 838610⟩ : IBox2).mem (threeShellFreqRe 61) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_62_mem : (⟨-5546, -5540⟩ : IBox2).mem (threeShellFreqRe 62) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_63_mem : (⟨-561682, -561676⟩ : IBox2).mem (threeShellFreqRe 63) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_64_mem : (⟨-487508, -487502⟩ : IBox2).mem (threeShellFreqRe 64) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_65_mem : (⟨-50210, -50204⟩ : IBox2).mem (threeShellFreqRe 65) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_66_mem : (⟨282846, 282852⟩ : IBox2).mem (threeShellFreqRe 66) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_67_mem : (⟨279454, 279460⟩ : IBox2).mem (threeShellFreqRe 67) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_68_mem : (⟨51736, 51742⟩ : IBox2).mem (threeShellFreqRe 68) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_69_mem : (⟨-144022, -144016⟩ : IBox2).mem (threeShellFreqRe 69) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_70_mem : (⟨-159418, -159412⟩ : IBox2).mem (threeShellFreqRe 70) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_71_mem : (⟨-39592, -39586⟩ : IBox2).mem (threeShellFreqRe 71) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_72_mem : (⟨74498, 74504⟩ : IBox2).mem (threeShellFreqRe 72) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_73_mem : (⟨91012, 91018⟩ : IBox2).mem (threeShellFreqRe 73) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_74_mem : (⟨27030, 27036⟩ : IBox2).mem (threeShellFreqRe 74) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_75_mem : (⟨-39326, -39320⟩ : IBox2).mem (threeShellFreqRe 75) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_76_mem : (⟨-52204, -52198⟩ : IBox2).mem (threeShellFreqRe 76) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_77_mem : (⟨-17420, -17414⟩ : IBox2).mem (threeShellFreqRe 77) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_78_mem : (⟨21250, 21256⟩ : IBox2).mem (threeShellFreqRe 78) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 private lemma freq_79_mem : (⟨30140, 30146⟩ : IBox2).mem (threeShellFreqRe 79) :=
-  certify_freq_box (by decide)
+  certify_freq_box (by decide +kernel)
 
 theorem loSum_2_bounds :
     (138015490 : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico 40 80, threeShellFreqRe m ∧

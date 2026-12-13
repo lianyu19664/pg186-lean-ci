@@ -1,7 +1,6 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertMidP0
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHAnalytic
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHTuples
-import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLoEngine
 
 open scoped BigOperators
 
@@ -251,17 +250,17 @@ private lemma exp_pos_le_of_decide {b : ℕ} {ub : ℤ}
   exact h1.trans h2
 
 private lemma exp_60000_le : Real.exp ((60000 : ℝ) / 4000) ≤ 3269018 :=
-  exp_pos_le_of_decide (by decide)
+  exp_pos_le_of_decide (by decide +kernel)
 private lemma exp_80000_le : Real.exp ((80000 : ℝ) / 4000) ≤ 485165196 :=
-  exp_pos_le_of_decide (by decide)
+  exp_pos_le_of_decide (by decide +kernel)
 private lemma exp_84648_le : Real.exp ((84648 : ℝ) / 4000) ≤ 1552300000 :=
-  exp_pos_le_of_decide (by decide)
+  exp_pos_le_of_decide (by decide +kernel)
 private lemma exp_89197_le : Real.exp ((89197 : ℝ) / 4000) ≤ 4844871243 :=
-  exp_pos_le_of_decide (by decide)
+  exp_pos_le_of_decide (by decide +kernel)
 private lemma exp_95599_le : Real.exp ((95599 : ℝ) / 4000) ≤ 24001483584 :=
-  exp_pos_le_of_decide (by decide)
+  exp_pos_le_of_decide (by decide +kernel)
 private lemma exp_98264_le : Real.exp ((98264 : ℝ) / 4000) ≤ 46722261909 :=
-  exp_pos_le_of_decide (by decide)
+  exp_pos_le_of_decide (by decide +kernel)
 
 private lemma radialU_mono {r1 r2 : ℕ} (h : r1 ≤ r2) : radialU r1 ≤ radialU r2 := by
   unfold radialU trialMesh
@@ -1099,11 +1098,11 @@ def checkReg2Entry (e : ℕ × ℕ × ℕ × ℕ × ℤ × ℕ × ℕ) : Bool :=
     (B + 236000000000000000 + 2160000000000000000 * (R : ℤ)) * 100000 ≤ (p0_n : ℤ) * 4 * iScale2 ∧
     251658240000000 ≤ inv_s_n * 29845105 * a)
 
-private lemma reg2Slice1_ok : reg2Slice1.all checkReg2Entry = true := by decide
-private lemma reg2Slice2_ok : reg2Slice2.all checkReg2Entry = true := by decide
-private lemma reg2Slice3_ok : reg2Slice3.all checkReg2Entry = true := by decide
-private lemma reg2Slice4_ok : reg2Slice4.all checkReg2Entry = true := by decide
-private lemma reg2Slice5_ok : reg2Slice5.all checkReg2Entry = true := by decide
+private lemma reg2Slice1_ok : reg2Slice1.all checkReg2Entry = true := by decide +kernel
+private lemma reg2Slice2_ok : reg2Slice2.all checkReg2Entry = true := by decide +kernel
+private lemma reg2Slice3_ok : reg2Slice3.all checkReg2Entry = true := by decide +kernel
+private lemma reg2Slice4_ok : reg2Slice4.all checkReg2Entry = true := by decide +kernel
+private lemma reg2Slice5_ok : reg2Slice5.all checkReg2Entry = true := by decide +kernel
 
 def reg2EntryBoundNat (e : ℕ × ℕ × ℕ × ℕ × ℤ × ℕ × ℕ) : ℕ :=
   let (a, b, _, _, _, p0_n, inv_s_n) := e
