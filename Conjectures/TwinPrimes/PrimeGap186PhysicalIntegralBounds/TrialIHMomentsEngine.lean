@@ -34,7 +34,7 @@ private lemma mem_logRat2Aux {u : ℝ} {u2 : IBox2} (hu2 : u2.mem (u ^ 2)) :
       have hnext : (cur.mulFast u2).mem (u ^ (2 * (k + 1) + 1)) := by
         have h1 := IBox2.mem_mulFast hcur hu2
         have hp : u ^ (2 * k + 1) * u ^ 2 = u ^ (2 * (k + 1) + 1) := by
-          rw [← pow_add]; congr 1; omega
+          rw [← pow_add]; exact congrArg (u ^ ·) (by omega)
         rwa [hp] at h1
       have ih := mem_logRat2Aux hu2 rem (k + 1) (cur.mulFast u2) (acc.add (cur.divNat (2 * k + 1)))
         (accVal + u ^ (2 * k + 1) / ((2 * k + 1 : ℕ) : ℝ)) hnext (IBox2.mem_add hacc hterm)
@@ -137,7 +137,7 @@ lemma IBox2.mem_logRat2 {p q : ℤ} (hq : 0 < q) (hpq : q ≤ p) (hp2q : p ≤ 2
         div_le_div₀ (by positivity) hp (by norm_num) hden_ge
       have hnum : (1 / 3 : ℝ) ^ 39 / (39 * (2 / 3 : ℝ)) + (1 / 3 : ℝ) ^ 39 / (39 * (2 / 3 : ℝ)) ≤
           ((1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
-        unfold iScale2; norm_num
+        unfold iScale2; push_cast; norm_num
       linarith
     have htri := abs_sub _ _
     have h39 : ((37 + 2 : ℕ) : ℝ) = 39 := by norm_num
@@ -197,6 +197,79 @@ lemma mem_of_checkBoxListSub {f : ℕ → ℝ} :
   | [], _ :: _, _, hsub, _, _, _ => by simp [checkBoxListSub] at hsub
   | _ :: _, [], _, hsub, _, _, _ => by simp [checkBoxListSub] at hsub
 
+lemma checkBoxListSub_sound {computed target : List IBox2}
+    (h : checkBoxListSub computed target = true) :
+    computed.length = target.length ∧
+    ∀ p (hp : p < computed.length) (x : ℝ),
+      (computed[p]'hp).mem x → (target[p]'(by rw [← checkBoxListSub_length _ _ h]; exact hp)).mem x := by
+  refine ⟨checkBoxListSub_length _ _ h, ?_⟩
+  intro p hp x hx
+  have hgo : ∀ (a b : List IBox2), checkBoxListSub a b = true →
+      ∀ i (hi : i < a.length) (hi' : i < b.length), (a[i]'hi).mem x → (b[i]'hi').mem x := by
+    intro a
+    induction a with
+    | nil => intro b _ i hi; simp at hi
+    | cons a as ih =>
+        intro b hsub i hi hi' hmem
+        cases b with
+        | nil => simp [checkBoxListSub] at hsub
+        | cons b bs =>
+            unfold checkBoxListSub at hsub
+            rw [Bool.and_eq_true] at hsub
+            cases i with
+            | zero => exact mem_of_checkBoxSub hmem hsub.1
+            | succ i => exact ih bs hsub.2 i (Nat.lt_of_succ_lt_succ hi) (Nat.lt_of_succ_lt_succ hi') hmem
+  exact hgo computed target h p hp _ hx
+
+private lemma fdivNat_le_div_real2 (a : ℤ) {d : ℕ} (hd : 0 < d) :
+    ((fdivNat a d : ℤ) : ℝ) ≤ (a : ℝ) / (d : ℝ) := by
+  have hd_r : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hd_z : (0 : ℤ) < (d : ℤ) := Nat.cast_pos.mpr hd
+  rw [le_div_iff₀ hd_r, fdivNat_eq_ediv a hd]
+  have h : (a / (d : ℤ)) * (d : ℤ) ≤ a := Int.ediv_mul_le a hd_z.ne'
+  exact_mod_cast h
+
+private lemma div_real_le_cdivNat2 (a : ℤ) {d : ℕ} (hd : 0 < d) :
+    (a : ℝ) / (d : ℝ) ≤ ((cdivNat a d : ℤ) : ℝ) := by
+  have h := fdivNat_le_div_real2 (-a) hd
+  have hc : ((cdivNat a d : ℤ) : ℝ) = -((fdivNat (-a) d : ℤ) : ℝ) := by
+    unfold cdivNat; push_cast; rfl
+  rw [hc]
+  push_cast at h
+  linarith [neg_div (d : ℝ) (a : ℝ)]
+
+private lemma mul_mem_quad_bounds2 {x y a₁ a₂ b₁ b₂ : ℝ}
+    (hx₁ : a₁ ≤ x) (hx₂ : x ≤ a₂) (hy₁ : b₁ ≤ y) (hy₂ : y ≤ b₂) :
+    min (min (a₁ * b₁) (a₁ * b₂)) (min (a₂ * b₁) (a₂ * b₂)) ≤ x * y ∧
+    x * y ≤ max (max (a₁ * b₁) (a₁ * b₂)) (max (a₂ * b₁) (a₂ * b₂)) := by
+  constructor
+  · by_cases hy : 0 ≤ y
+    · have h1 : a₁ * y ≤ x * y := mul_le_mul_of_nonneg_right hx₁ hy
+      have h2 : min (a₁ * b₁) (a₁ * b₂) ≤ a₁ * y := by
+        by_cases ha : 0 ≤ a₁
+        · exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_left hy₁ ha)
+        · exact (min_le_right _ _).trans (mul_le_mul_of_nonpos_left hy₂ (le_of_not_ge ha))
+      exact ((min_le_left _ _).trans h2).trans h1
+    · have h1 : a₂ * y ≤ x * y := mul_le_mul_of_nonpos_right hx₂ (le_of_not_ge hy)
+      have h2 : min (a₂ * b₁) (a₂ * b₂) ≤ a₂ * y := by
+        by_cases ha : 0 ≤ a₂
+        · exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_left hy₁ ha)
+        · exact (min_le_right _ _).trans (mul_le_mul_of_nonpos_left hy₂ (le_of_not_ge ha))
+      exact ((min_le_right _ _).trans h2).trans h1
+  · by_cases hy : 0 ≤ y
+    · have h1 : x * y ≤ a₂ * y := mul_le_mul_of_nonneg_right hx₂ hy
+      have h2 : a₂ * y ≤ max (a₂ * b₁) (a₂ * b₂) := by
+        by_cases ha : 0 ≤ a₂
+        · exact (mul_le_mul_of_nonneg_left hy₂ ha).trans (le_max_right _ _)
+        · exact (mul_le_mul_of_nonpos_left hy₁ (le_of_not_ge ha)).trans (le_max_left _ _)
+      exact h1.trans (h2.trans (le_max_right _ _))
+    · have h1 : x * y ≤ a₁ * y := mul_le_mul_of_nonpos_right hx₁ (le_of_not_ge hy)
+      have h2 : a₁ * y ≤ max (a₁ * b₁) (a₁ * b₂) := by
+        by_cases ha : 0 ≤ a₁
+        · exact (mul_le_mul_of_nonneg_left hy₂ ha).trans (le_max_right _ _)
+        · exact (mul_le_mul_of_nonpos_left hy₁ (le_of_not_ge ha)).trans (le_max_left _ _)
+      exact h1.trans (h2.trans (le_max_left _ _))
+
 /-- Real-real unscaled interval dot product `∑ a_i * b_i` with ONE division by `iScale2`. -/
 def dotIBoxIBox2Aux : List IBox2 → List IBox2 → ℤ → ℤ → IBox2
   | a :: as, b :: bs, lo, hi =>
@@ -211,8 +284,8 @@ def dotIBoxIBox2 (a b : List IBox2) : IBox2 :=
   dotIBoxIBox2Aux a b 0 0
 
 private lemma mem_dotIBoxIBox2Aux :
-    ∀ (as bs : List IBox2) (xs ys : List ℝ) (lo hi : ℤ) (acc : ℝ),
-      as.length = bs.length → xs.length = as.length → ys.length = bs.length →
+    ∀ (as bs : List IBox2) (xs ys : List ℝ) (lo hi : ℤ) (acc : ℝ)
+      (_hlen : as.length = bs.length) (hxlen : xs.length = as.length) (hylen : ys.length = bs.length),
       (∀ i (h : i < as.length), (as[i]'h).mem (xs[i]'(by omega))) →
       (∀ i (h : i < bs.length), (bs[i]'h).mem (ys[i]'(by omega))) →
       (lo : ℝ) / ((iScale2 : ℝ) * (iScale2 : ℝ)) ≤ acc →
@@ -233,7 +306,7 @@ private lemma mem_dotIBoxIBox2Aux :
         have hd := div_le_div_of_nonneg_right h hs.le
         rw [div_div] at hd; exact hhi.trans hd
   | a :: as, b :: bs, x :: xs, y :: ys, lo, hi, acc, hlen, hxlen, hylen, has, hbs, hlo, hhi => by
-      simp only [dotIBoxIBox2Aux, intMinFast_eq_min, intMaxFast_eq_max]
+      simp only [dotIBoxIBox2Aux, intMinFast_eq, intMaxFast_eq]
       have hs : (0 : ℝ) < (iScale2 : ℝ) := iScale2_pos
       have hs2 : (0 : ℝ) ≤ (iScale2 : ℝ) * (iScale2 : ℝ) := (mul_pos hs hs).le
       have ha0 : a.mem x := by simpa using has 0 (Nat.succ_pos _)
@@ -329,7 +402,7 @@ lemma mem_addBoxLists {f g : ℕ → ℝ} :
           have h := hy (j + 1) (Nat.succ_lt_succ hj)
           have hidx : off + (j + 1) = (off + 1) + j := by omega
           rwa [hidx] at h)
-        i hi
+        i (by simp only [List.length_cons] at hi; omega)
       have hidx : (off + 1) + i = off + (i + 1) := by omega
       rwa [hidx] at ih
   | [], _ :: _, _, hlen, _, _, _, _ => by simp at hlen
@@ -404,7 +477,7 @@ theorem mem_momsFromPoly2 {a b jc W P D : ℕ} (hW : 0 < W)
           refine Finset.sum_le_sum (fun j hj => ?_)
           rw [abs_mul, abs_pow]
           have hs_le : |((j : ℝ) - (jc : ℝ)) / (W : ℝ)| ≤ 1 := by
-            rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+            rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ)), div_le_one (Nat.cast_pos.mpr hW)]
             exact hdist j hj
           have hp_le : |((j : ℝ) - (jc : ℝ)) / (W : ℝ)| ^ p ≤ 1 :=
             (pow_le_pow_left₀ (abs_nonneg _) hs_le p).trans (by simp)
@@ -588,7 +661,7 @@ lemma poly_cauchy_mul_eval {p q : ℕ → ℝ} {D1 D2 : ℕ} (hD1 : 0 < D1) (hD2
         p i * q (k - i) * s ^ k := by
     rw [Finset.sum_filter]
   rw [hinner]
-  refine (Finset.sum_bij (fun j _ => i + j) ?_ ?_ ?_ ?_).symm
+  refine Finset.sum_bij (fun j _ => i + j) ?_ ?_ ?_ ?_
   · intro j hj
     rw [Finset.mem_range] at hj
     rw [Finset.mem_filter, Finset.mem_range]
@@ -696,11 +769,11 @@ theorem mem_profSqPoly2 (jc W D : ℕ) :
   have hd1 : 1 + (1 / 100 : ℝ) * (trialCellMidpoint jc : ℝ) = (d1Num : ℝ) / (d1Den : ℝ) := by
     rw [htc]; simp only [d1Num, d1Den]; push_cast
     have ht : (tDen : ℝ) ≠ 0 := by exact_mod_cast htDen_pos.ne'
-    field_simp [ht]; ring
+    field_simp [ht]
   have hd2 : 1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ) = (d2Num : ℝ) / (d2Den : ℝ) := by
     rw [htc]; simp only [d2Num, d2Den]; push_cast
     have ht : (tDen : ℝ) ≠ 0 := by exact_mod_cast htDen_pos.ne'
-    field_simp [ht]; ring
+    field_simp [ht]
   have hscale_eq :
       4 * ((trialMesh : ℝ) / (cNorm : ℝ)) =
         ((4 * hNum * cNormDen : ℤ) : ℝ) / ((hDen * cNormNum : ℤ) : ℝ) := by
@@ -765,12 +838,17 @@ theorem mem_profSqPoly2 (jc W D : ℕ) :
       ((3409413 / 18139000 : ℝ) * (1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ))⁻¹) :=
     IBox2.mem_mulFast (by simpa using IBox2.mem_ofRat 3409413 (den := 18139000) (by norm_num)) hinv2
   have hsgn : (IBox2.ofInt (if k % 2 = 0 then 1 else -1)).mem ((-1 : ℝ) ^ k) := by
-    have hval : ((if k % 2 = 0 then (1 : ℤ) else -1) : ℝ) = (-1 : ℝ) ^ k := by
-      rcases Nat.even_or_odd' k with ⟨m, rfl | rfl⟩
-      · simp [pow_mul]
-      · simp [pow_succ, pow_mul]
-    rw [← hval]
-    exact IBox2.mem_ofInt _
+    split_ifs with h
+    · have hval : (-1 : ℝ) ^ k = ((1 : ℤ) : ℝ) := by
+        rcases Nat.even_or_odd' k with ⟨m, rfl | rfl⟩
+        · simp [pow_mul]
+        · omega
+      rw [hval]; exact IBox2.mem_ofInt 1
+    · have hval : (-1 : ℝ) ^ k = ((-1 : ℤ) : ℝ) := by
+        rcases Nat.even_or_odd' k with ⟨m, rfl | rfl⟩
+        · omega
+        · simp [pow_succ, pow_mul]
+      rw [hval]; exact IBox2.mem_ofInt (-1)
   have hkp1 : (IBox2.ofInt ((k + 1 : ℕ) : ℤ)).mem (((k + 1 : ℕ) : ℝ)) := by
     simpa using IBox2.mem_ofInt ((k + 1 : ℕ) : ℤ)
   exact IBox2.mem_mulFast hscale
@@ -980,7 +1058,9 @@ theorem profSq_taylor_abs_le {jc W D j : ℕ} (hW : 0 < W)
           unfold A2; rw [abs_mul, abs_of_nonneg (by positivity)]
           exact mul_le_mul_of_nonneg_left he2_sq (by positivity)
         have hA3 : |A3| ≤ (3759 / 362780000 : ℝ) * d1⁻¹ * (r1 ^ (D + 1) / (1 - r1)) := by
-          unfold A3; rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg (by norm_num), abs_of_nonneg (by positivity)]
+          unfold A3
+          have hnum3 : |(-3759 / 362780000 : ℝ)| = (3759 / 362780000 : ℝ) := by norm_num
+          rw [abs_mul, abs_mul, hnum3, abs_of_nonneg (by positivity)]
           exact mul_le_mul_of_nonneg_left he1_lin (by positivity)
         have hA4 : |A4| ≤ (3409413 / 18139000 : ℝ) * d2⁻¹ * (r2 ^ (D + 1) / (1 - r2)) := by
           unfold A4; rw [abs_mul, abs_of_nonneg (by positivity)]
@@ -1042,7 +1122,9 @@ theorem mem_rhoOneTwoPoly2 {C jc W D : ℕ} (hC : 0 < C) (hCjc : C ≤ jc) (hjc2
       have hdiv := IBox2.mem_divNat (Nat.succ_pos m) hpow
       have hsgn : (IBox2.ofInt (if (m + 1) % 2 = 1 then -1 else 1)).mem
           (if (m + 1) % 2 = 1 then (-1 : ℝ) else 1) := by
-        split_ifs <;> simpa using IBox2.mem_ofInt _
+        split_ifs
+        · simpa only [Int.cast_neg, Int.cast_one] using IBox2.mem_ofInt (-1)
+        · simpa only [Int.cast_one] using IBox2.mem_ofInt 1
       exact IBox2.mem_mulFast hdiv hsgn
 
 /-- Pointwise Taylor error bound for `1 - Real.log ((j + 1/2) / C)` at degree `D`. -/
@@ -1221,7 +1303,7 @@ lemma rhoTwoThree_eval_eq {C jc W j : ℕ} (hC : 0 < C) (hW : 0 < W) :
           (if k ≤ d then ((Nat.choose d k : ℕ) : ℝ) * xc ^ (d - k) * rd ^ k * s ^ k else 0) =
         ∑ k ∈ Finset.range (d + 1),
           ((Nat.choose d k : ℕ) : ℝ) * xc ^ (d - k) * rd ^ k * s ^ k := by
-      rw [Finset.sum_filter.symm]
+      rw [← Finset.sum_filter]
       refine Finset.sum_congr ?_ (fun _ _ => rfl)
       ext k; simp only [Finset.mem_filter, Finset.mem_range]; omega
     rw [hfilt]
@@ -1269,7 +1351,6 @@ lemma rhoTwoThree_eval_eq {C jc W j : ℕ} (hC : 0 < C) (hW : 0 < W) :
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, List.getD_eq_getElem,
     List.getElem_cons_zero, List.getElem_cons_succ]
   norm_num
-  ring
 
 /-- Helper: integer bounds `jc ≤ a + W` and `b ≤ jc + W + 1` imply `|j - jc| ≤ W` on `Ico a b`. -/
 lemma dist_le_of_nat_bounds {a b jc W : ℕ} (hlo : jc ≤ a + W) (hhi : b ≤ jc + W + 1) :
@@ -1322,7 +1403,7 @@ theorem certify_regime0_block {C a b jc W P D : ℕ} {errTot : ℤ} {boxes : Lis
         unfold normWeight; rw [rhoBar_eq_one_of_lt hC hjC]; ring
       rw [hnw]
       have hs : |((j : ℝ) - (jc : ℝ)) / (W : ℝ)| ≤ 1 := by
-        rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+        rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ)), div_le_one (Nat.cast_pos.mpr hW)]
         exact hdist j hj
       exact profSq_taylor_abs_le hW hs hr2)
     herr p hp
@@ -1385,7 +1466,7 @@ theorem certify_regime1_block {C a b jc W P Dp Dr : ℕ} {errTot : ℤ} {boxes :
       have hjIco := Finset.mem_Ico.mp hj
       set s : ℝ := ((j : ℝ) - (jc : ℝ)) / (W : ℝ)
       have hs : |s| ≤ 1 := by
-        unfold s; rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+        unfold s; rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ)), div_le_one (Nat.cast_pos.mpr hW)]
         exact hdist j hj
       have hprod_eval :
           ∑ k ∈ Finset.range Dtot,
@@ -1500,7 +1581,7 @@ theorem certify_regime2_block {C a b jc W P Dp : ℕ} {errTot : ℤ} {boxes : Li
       have hjIco := Finset.mem_Ico.mp hj
       set s : ℝ := ((j : ℝ) - (jc : ℝ)) / (W : ℝ)
       have hs : |s| ≤ 1 := by
-        unfold s; rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+        unfold s; rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ)), div_le_one (Nat.cast_pos.mpr hW)]
         exact hdist j hj
       have hprod_eval :
           ∑ k ∈ Finset.range Dtot,
