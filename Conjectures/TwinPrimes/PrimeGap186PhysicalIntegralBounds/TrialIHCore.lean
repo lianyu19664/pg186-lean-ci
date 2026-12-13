@@ -160,6 +160,18 @@ private lemma mul_mem_quad_bounds2 {x y a₁ a₂ b₁ b₂ : ℝ}
         · exact (mul_le_mul_of_nonpos_left hy₁ (le_of_not_ge ha)).trans (le_max_left _ _)
       exact h1.trans (h2.trans (le_max_left _ _))
 
+private lemma min_div_of_nonneg (a b c : ℝ) (hc : 0 ≤ c) :
+    min a b / c = min (a / c) (b / c) := by
+  by_cases h : a ≤ b
+  · rw [min_eq_left h, min_eq_left (div_le_div_of_nonneg_right h hc)]
+  · rw [min_eq_right (le_of_not_ge h), min_eq_right (div_le_div_of_nonneg_right (le_of_not_ge h) hc)]
+
+private lemma max_div_of_nonneg (a b c : ℝ) (hc : 0 ≤ c) :
+    max a b / c = max (a / c) (b / c) := by
+  by_cases h : a ≤ b
+  · rw [max_eq_right h, max_eq_right (div_le_div_of_nonneg_right h hc)]
+  · rw [max_eq_left (le_of_not_ge h), max_eq_left (div_le_div_of_nonneg_right (le_of_not_ge h) hc)]
+
 lemma IBox2.mem_mulFast {x y : ℝ} {a b : IBox2} (hx : a.mem x) (hy : b.mem y) :
     (a.mulFast b).mem (x * y) := by
   unfold IBox2.mem IBox2.mulFast
@@ -506,7 +518,7 @@ lemma cos_sin_taylor_bound :
               ((2 * N + 1 : ℕ) + 1 : ℝ) * (Nat.factorial (2 * N + 1) : ℝ) := by
             have h2 : 2 * (N + 1) = (2 * N + 1) + 1 := by omega
             rw [h2, Nat.factorial_succ]; push_cast; ring
-          rw [h1, div_div, hfac]; ring
+          rw [h1, div_div, hfac]
         have hIntS : ∫ t in (0 : ℝ)..y, S t =
             1 - ∑ k ∈ Finset.range (N + 1),
               (-1 : ℝ) ^ k * y ^ (2 * k) / (Nat.factorial (2 * k) : ℝ) := by
@@ -517,8 +529,8 @@ lemma cos_sin_taylor_bound :
             intro s
             refine Finset.induction_on s (by simp) (fun a s' ha ih => ?_)
             simp only [Finset.sum_insert ha]
-            rw [intervalIntegral.integral_add ((by fun_prop : Continuous _).intervalIntegrable 0 y)
-              ((by fun_prop : Continuous _).intervalIntegrable 0 y), ih]
+            rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by continuity) 0 y)
+              (Continuous.intervalIntegrable (by continuity) 0 y), ih]
           rw [hsum_int]
           rw [Finset.sum_range_succ']
           simp only [mul_zero, pow_zero, one_mul, Nat.factorial_zero, Nat.cast_one, div_one]
@@ -582,8 +594,8 @@ lemma cos_sin_taylor_bound :
           intro s
           refine Finset.induction_on s (by simp) (fun a s' ha ih => ?_)
           simp only [Finset.sum_insert ha]
-          rw [intervalIntegral.integral_add ((by fun_prop : Continuous _).intervalIntegrable 0 x)
-            ((by fun_prop : Continuous _).intervalIntegrable 0 x), ih]
+          rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by continuity) 0 x)
+            (Continuous.intervalIntegrable (by continuity) 0 x), ih]
         rw [hsum_int]
         refine Finset.sum_congr rfl (fun k _ => ?_)
         rw [intervalIntegral.integral_div, intervalIntegral.integral_const_mul, integral_pow,
@@ -639,8 +651,8 @@ private lemma mem_cosSinPoly18Aux {x : ℝ} {u2 : IBox2} (hu2 : u2.mem (x ^ 2)) 
             (((2 * k - 1) * (2 * k) : ℕ) : ℝ) * (Nat.factorial (2 * (9 - (rem + 1))) : ℝ) := by
           have h2 : 2 * (9 - rem) = (2 * (9 - (rem + 1)) + 1) + 1 := by omega
           have h3 : 2 * (9 - (rem + 1)) + 1 = 2 * k - 1 := by omega
-          have h4 : 2 * (9 - rem) = 2 * k := by omega
-          rw [h2, Nat.factorial_succ, Nat.factorial_succ, h3, ← h2, h4]
+          have h4 : 2 * k - 1 + 1 = 2 * k := by omega
+          rw [h2, Nat.factorial_succ, Nat.factorial_succ, h3, h4]
           push_cast; ring
         have hval : -((-1 : ℝ) ^ (9 - (rem + 1)) * x ^ (2 * (9 - (rem + 1))) /
             (Nat.factorial (2 * (9 - (rem + 1))) : ℝ) * x ^ 2 / (((2 * k - 1) * (2 * k) : ℕ) : ℝ)) =
@@ -662,8 +674,7 @@ private lemma mem_cosSinPoly18Aux {x : ℝ} {u2 : IBox2} (hu2 : u2.mem (x ^ 2)) 
             (((2 * k) * (2 * k + 1) : ℕ) : ℝ) * (Nat.factorial (2 * (9 - (rem + 1)) + 1) : ℝ) := by
           have h2 : 2 * (9 - rem) + 1 = (2 * (9 - (rem + 1)) + 1 + 1) + 1 := by omega
           have h3 : 2 * (9 - (rem + 1)) + 1 + 1 = 2 * k := by omega
-          have h4 : 2 * (9 - rem) + 1 = 2 * k + 1 := by omega
-          rw [h2, Nat.factorial_succ, Nat.factorial_succ, h3, ← h2, h4]
+          rw [h2, Nat.factorial_succ, Nat.factorial_succ, h3]
           push_cast; ring
         have hval : -((-1 : ℝ) ^ (9 - (rem + 1)) * x ^ (2 * (9 - (rem + 1)) + 1) /
             (Nat.factorial (2 * (9 - (rem + 1)) + 1) : ℝ) * x ^ 2 / (((2 * k) * (2 * k + 1) : ℕ) : ℝ)) =
@@ -749,7 +760,7 @@ lemma IBox2.mem_cosSinPoly18 {x : ℝ} {u : IBox2} (hx0 : 0 ≤ x) (hx1 : x ≤ 
       ∑ k ∈ Finset.range 10, (-1 : ℝ) ^ k * x ^ (2 * k) / (Nat.factorial (2 * k) : ℝ) := by
     rw [Finset.sum_range_succ']
     simp only [mul_zero, pow_zero, one_mul, Nat.factorial_zero, Nat.cast_one, div_one, Nat.reduceSub]
-    rw [add_comm]; congr 1
+    rw [add_comm (1 : ℝ)]; congr 1
     refine Finset.sum_congr rfl (fun k _ => ?_)
     rw [Nat.add_comm 1 k]
   have hsSum : x + ∑ i ∈ Finset.range 9,
@@ -758,7 +769,7 @@ lemma IBox2.mem_cosSinPoly18 {x : ℝ} {u : IBox2} (hx0 : 0 ≤ x) (hx1 : x ≤ 
     rw [Finset.sum_range_succ']
     simp only [mul_zero, zero_add, pow_zero, one_mul, pow_one, Nat.factorial_one, Nat.cast_one, div_one,
       Nat.reduceSub]
-    rw [add_comm]; congr 1
+    rw [add_comm x]; congr 1
     refine Finset.sum_congr rfl (fun k _ => ?_)
     rw [Nat.add_comm 1 k]
   have hbd := cos_sin_taylor_bound 10 x hx0
@@ -1386,8 +1397,11 @@ lemma mem_stepMoms2 {c d : IBox2} {α β : ℝ} (hc : c.mem α) (hd : d.mem β) 
   | [_], _, _, _, _, hi => by simp [stepMoms2] at hi
   | a :: b :: rest, f, off, hL, 0, _ => by
       simp only [stepMoms2, List.getElem_cons_zero, add_zero]
-      have ha : a.mem (f off) := by simpa only [List.getElem_cons_zero, add_zero] using hL 0 (by simp)
-      have hb : b.mem (f (off + 1)) := by simpa only [List.getElem_cons_succ, List.getElem_cons_zero] using hL 1 (by simp)
+      have ha : a.mem (f off) := by
+        have h0 := hL 0 (by simp)
+        change a.mem (f (off + 0)) at h0
+        rwa [add_zero] at h0
+      have hb : b.mem (f (off + 1)) := hL 1 (by simp)
       exact IBox2.mem_add (IBox2.mem_mulFast hc ha) (IBox2.mem_mulFast hd hb)
   | a :: b :: rest, f, off, hL, i + 1, hi => by
       simp only [stepMoms2, List.getElem_cons_succ] at hi ⊢
@@ -1400,7 +1414,7 @@ lemma mem_stepMoms2 {c d : IBox2} {α β : ℝ} (hc : c.mem α) (hd : d.mem β) 
       have ih := mem_stepMoms2 hc hd (b :: rest) f (off + 1) hL' i (Nat.lt_of_succ_lt_succ hi)
       have h1 : (off + 1) + i = off + (i + 1) := by omega
       have h2 : (off + 1) + i + 1 = off + (i + 1) + 1 := by omega
-      rwa [h1, h2] at ih
+      rwa [h1] at ih
 
 /-- Rebase moment list `[∑ g(j) x_j^n]` to `[∑ g(j) (α + β x_j)^k]` via iterated `stepMoms2`. -/
 def rebaseMoms2 (c d : IBox2) : ℕ → List IBox2 → List IBox2
@@ -1557,7 +1571,7 @@ theorem mem_evalBlockFromBasis2 {a b jc W Nt : ℕ} (hW : 0 < W)
     exact hmoms n hn
   have hdot := mem_dotIBoxCBox2 htake_len hbasis_len htake hbasis
   have hmul := CBox2.mem_mulFast hexp hdot
-  have hbd := block_exp_taylor_bound hW hdist g w Nt
+  have hbd := block_exp_taylor_bound hW hdist g w (fun z hz => complex_exp_sub_sum_le hz Nt)
   have heq_main : Complex.exp (w * (jc : ℂ)) *
       ∑ n ∈ Finset.range Nt,
         ((∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ n : ℝ) : ℂ) *
