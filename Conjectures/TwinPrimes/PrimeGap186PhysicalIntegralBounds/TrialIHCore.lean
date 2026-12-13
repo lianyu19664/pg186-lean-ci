@@ -529,10 +529,10 @@ lemma cos_sin_taylor_bound :
             intro s
             refine Finset.induction_on s (by simp) (fun a s' ha ih => ?_)
             simp only [Finset.sum_insert ha]
-            have hca : Continuous (fun t : ℝ => (-1 : ℝ) ^ a * t ^ (2 * a + 1) / (Nat.factorial (2 * a + 1) : ℝ)) :=
-              (continuous_const.mul (continuous_id.pow _)).div_const _
-            have hcs : Continuous (fun t : ℝ => ∑ k ∈ s', (-1 : ℝ) ^ k * t ^ (2 * k + 1) / (Nat.factorial (2 * k + 1) : ℝ)) :=
-              continuous_finset_sum s' (fun k _ => (continuous_const.mul (continuous_id.pow _)).div_const _)
+            have hca : Continuous (fun t : ℝ => (-1 : ℝ) ^ a * t ^ (2 * a + 1) / (Nat.factorial (2 * a + 1) : ℝ)) := by
+              fun_prop
+            have hcs : Continuous (fun t : ℝ => ∑ k ∈ s', (-1 : ℝ) ^ k * t ^ (2 * k + 1) / (Nat.factorial (2 * k + 1) : ℝ)) := by
+              fun_prop
             rw [intervalIntegral.integral_add (hca.intervalIntegrable 0 y) (hcs.intervalIntegrable 0 y), ih]
           rw [hsum_int]
           rw [Finset.sum_range_succ']
@@ -555,6 +555,8 @@ lemma cos_sin_taylor_bound :
             have hf1 : (Nat.factorial (2 * k + 1) : ℝ) ≠ 0 :=
               Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
             have hf2 : ((2 * (k + 1) : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+            have h2k : ((2 * k + 1 : ℕ) : ℝ) + 1 = ((2 * (k + 1) : ℕ) : ℝ) := by push_cast; ring
+            rw [h2k]
             field_simp [hf1, hf2]
             ring
           rw [hcongr]; ring
@@ -597,10 +599,10 @@ lemma cos_sin_taylor_bound :
           intro s
           refine Finset.induction_on s (by simp) (fun a s' ha ih => ?_)
           simp only [Finset.sum_insert ha]
-          have hca : Continuous (fun t : ℝ => (-1 : ℝ) ^ a * t ^ (2 * a) / (Nat.factorial (2 * a) : ℝ)) :=
-            (continuous_const.mul (continuous_id.pow _)).div_const _
-          have hcs : Continuous (fun t : ℝ => ∑ k ∈ s', (-1 : ℝ) ^ k * t ^ (2 * k) / (Nat.factorial (2 * k) : ℝ)) :=
-            continuous_finset_sum s' (fun k _ => (continuous_const.mul (continuous_id.pow _)).div_const _)
+          have hca : Continuous (fun t : ℝ => (-1 : ℝ) ^ a * t ^ (2 * a) / (Nat.factorial (2 * a) : ℝ)) := by
+            fun_prop
+          have hcs : Continuous (fun t : ℝ => ∑ k ∈ s', (-1 : ℝ) ^ k * t ^ (2 * k) / (Nat.factorial (2 * k) : ℝ)) := by
+            fun_prop
           rw [intervalIntegral.integral_add (hca.intervalIntegrable 0 x) (hcs.intervalIntegrable 0 x), ih]
         rw [hsum_int]
         refine Finset.sum_congr rfl (fun k _ => ?_)
@@ -767,8 +769,6 @@ lemma IBox2.mem_cosSinPoly18 {x : ℝ} {u : IBox2} (hx0 : 0 ≤ x) (hx1 : x ≤ 
     conv_rhs => rw [Finset.sum_range_succ']
     simp only [mul_zero, pow_zero, one_mul, Nat.factorial_zero, Nat.cast_one, div_one, Nat.reduceSub]
     rw [add_comm (1 : ℝ)]; congr 1
-    refine Finset.sum_congr rfl (fun k _ => ?_)
-    rw [Nat.add_comm 1 k]
   have hsSum : x + ∑ i ∈ Finset.range 9,
       (-1 : ℝ) ^ (10 - 9 + i) * x ^ (2 * (10 - 9 + i) + 1) / (Nat.factorial (2 * (10 - 9 + i) + 1) : ℝ) =
       ∑ k ∈ Finset.range 10, (-1 : ℝ) ^ k * x ^ (2 * k + 1) / (Nat.factorial (2 * k + 1) : ℝ) := by
@@ -776,8 +776,6 @@ lemma IBox2.mem_cosSinPoly18 {x : ℝ} {u : IBox2} (hx0 : 0 ≤ x) (hx1 : x ≤ 
     simp only [mul_zero, zero_add, pow_zero, one_mul, pow_one, Nat.factorial_one, Nat.cast_one, div_one,
       Nat.reduceSub]
     rw [add_comm x]; congr 1
-    refine Finset.sum_congr rfl (fun k _ => ?_)
-    rw [Nat.add_comm 1 k]
   have hbd := cos_sin_taylor_bound 10 x hx0
   have herr_c : x ^ 20 / (Nat.factorial 20 : ℝ) ≤ ((1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
     have hp := pow_le_pow_left₀ hx0 hx1 20
@@ -1312,19 +1310,19 @@ private lemma mem_dotIBoxCBox2Aux :
       set diHi : ℤ := max (max (m.lo * b.im.lo) (m.lo * b.im.hi)) (max (m.hi * b.im.lo) (m.hi * b.im.hi))
       have hdr1 : (drLo : ℝ) / ((iScale2 : ℝ) * (iScale2 : ℝ)) ≤ x * z.re := by
         dsimp [drLo]
-        simp only [Int.cast_min, Int.cast_mul, min_div_of_nonneg _ _ hs2, div_mul_div_comm]
+        simp only [Int.cast_min, Int.cast_mul, min_div_of_nonneg _ _ hs2, ← div_mul_div_comm]
         exact hqr.1
       have hdr2 : x * z.re ≤ (drHi : ℝ) / ((iScale2 : ℝ) * (iScale2 : ℝ)) := by
         dsimp [drHi]
-        simp only [Int.cast_max, Int.cast_mul, max_div_of_nonneg _ _ hs2, div_mul_div_comm]
+        simp only [Int.cast_max, Int.cast_mul, max_div_of_nonneg _ _ hs2, ← div_mul_div_comm]
         exact hqr.2
       have hdi1 : (diLo : ℝ) / ((iScale2 : ℝ) * (iScale2 : ℝ)) ≤ x * z.im := by
         dsimp [diLo]
-        simp only [Int.cast_min, Int.cast_mul, min_div_of_nonneg _ _ hs2, div_mul_div_comm]
+        simp only [Int.cast_min, Int.cast_mul, min_div_of_nonneg _ _ hs2, ← div_mul_div_comm]
         exact hqi.1
       have hdi2 : x * z.im ≤ (diHi : ℝ) / ((iScale2 : ℝ) * (iScale2 : ℝ)) := by
         dsimp [diHi]
-        simp only [Int.cast_max, Int.cast_mul, max_div_of_nonneg _ _ hs2, div_mul_div_comm]
+        simp only [Int.cast_max, Int.cast_mul, max_div_of_nonneg _ _ hs2, ← div_mul_div_comm]
         exact hqi.2
       have hacc_re : (acc + (x : ℂ) * z).re = acc.re + x * z.re := by simp [Complex.mul_re]
       have hacc_im : (acc + (x : ℂ) * z).im = acc.im + x * z.im := by simp [Complex.mul_im]
@@ -1578,18 +1576,6 @@ theorem mem_evalBlockFromBasis2 {a b jc W Nt : ℕ} (hW : 0 < W)
   have hdot := mem_dotIBoxCBox2 htake_len hbasis_len htake hbasis
   have hmul := CBox2.mem_mulFast hexp hdot
   have hbd := block_exp_taylor_bound hW hdist g w (fun z hz => complex_exp_sub_sum_le hz Nt)
-  have heq_main : Complex.exp (w * (jc : ℂ)) *
-      ∑ n ∈ Finset.range Nt,
-        ((∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ n : ℝ) : ℂ) *
-          ((w * (W : ℂ)) ^ n / (Nat.factorial n : ℂ)) =
-      Complex.exp (w * (jc : ℂ)) *
-      ∑ n ∈ Finset.range Nt,
-        ((∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ n : ℝ) : ℂ) *
-          (w * (W : ℂ)) ^ n / (Nat.factorial n : ℂ) := by
-    congr 1
-    refine Finset.sum_congr rfl (fun n _ => ?_)
-    ring
-  rw [heq_main] at hmul
   have hwn : ‖w * (W : ℂ)‖ = ‖w‖ * (W : ℝ) := by rw [norm_mul, Complex.norm_natCast]
   rw [hwn] at herr
   exact CBox2.mem_widen hmul (hbd.trans herr)

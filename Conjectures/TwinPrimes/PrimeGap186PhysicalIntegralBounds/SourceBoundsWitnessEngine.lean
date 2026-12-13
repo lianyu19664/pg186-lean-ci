@@ -14,14 +14,14 @@ lemma physicalSourceRadialMask_lower_le (g : Fin 6) (j d r : ℕ)
     (⌊(physicalSourceGroup g).lowerRadius / trialMesh⌋ : ℤ) - (d : ℤ) + 1 ≤ (r : ℤ) := by
   unfold physicalSourceRadialMask at hm
   dsimp only at hm
-  have hcase : ∀ c : ℚ, (physicalSourceGroup g).lowerRadius ≤ c →
+  have hcase : ∀ (c : ℚ) (rmax : ℕ), (physicalSourceGroup g).lowerRadius ≤ c →
       (if j < physicalSourceRowCount g ∧
-          r ≤ (if g.val < 2 then 98263 else if g.val < 4 then 89524 else 89914) ∧
+          r ≤ rmax ∧
           (⌊c / trialMesh⌋ : ℤ) - (d : ℤ) + 1 ≤ (r : ℤ) ∧
           (r : ℤ) ≤ (⌊(physicalSourceGroup g).upperRadius / trialMesh⌋ : ℤ)
         then (1 : ℝ) else 0) ≠ 0 →
       (⌊(physicalSourceGroup g).lowerRadius / trialMesh⌋ : ℤ) - (d : ℤ) + 1 ≤ (r : ℤ) := by
-    intro c hc hne
+    intro c rmax hc hne
     by_contra hlt
     have hmesh : (0 : ℚ) < trialMesh := by unfold trialMesh; norm_num
     have hdiv : (physicalSourceGroup g).lowerRadius / trialMesh ≤ c / trialMesh :=
@@ -29,45 +29,59 @@ lemma physicalSourceRadialMask_lower_le (g : Fin 6) (j d r : ℕ)
     have hfl : (⌊(physicalSourceGroup g).lowerRadius / trialMesh⌋ : ℤ) ≤ ⌊c / trialMesh⌋ :=
       Int.floor_mono hdiv
     have hnot : ¬ (j < physicalSourceRowCount g ∧
-        r ≤ (if g.val < 2 then 98263 else if g.val < 4 then 89524 else 89914) ∧
+        r ≤ rmax ∧
         (⌊c / trialMesh⌋ : ℤ) - (d : ℤ) + 1 ≤ (r : ℤ) ∧
         (r : ℤ) ≤ (⌊(physicalSourceGroup g).upperRadius / trialMesh⌋ : ℤ)) := by
       intro hcond
       omega
     exact hne (ite_eq_right_of_eq_false _ _ (eq_false hnot))
   by_cases hk : physicalSourceComponentKind g j = 0
-  · rw [if_pos hk] at hm
+  · simp only [hk, ↓reduceIte] at hm
     unfold physicalSourceLowClipping at hm
     dsimp only at hm
     split_ifs at hm with hne
-    · exact hcase _ (le_max_left _ _) hm
-    · exact absurd rfl hm
-  · rw [if_neg hk] at hm
-    exact hcase _ (le_refl _) hm
+    · dsimp only at hm
+      exact hcase _ _ (le_max_left _ _) hm
+    · dsimp only at hm
+      exact absurd rfl hm
+  · simp only [hk, ↓reduceIte] at hm
+    exact hcase _ _ (le_refl _) hm
 
 lemma group0_lowerRadius_floor :
     (⌊(physicalSourceGroup 0).lowerRadius / trialMesh⌋ : ℤ) = 89236 := by
-  decide
+  rw [Int.floor_eq_iff]
+  unfold physicalSourceGroup trialMesh
+  norm_num
 
 lemma group1_lowerRadius_floor :
     (⌊(physicalSourceGroup 1).lowerRadius / trialMesh⌋ : ℤ) = 95638 := by
-  decide
+  rw [Int.floor_eq_iff]
+  unfold physicalSourceGroup trialMesh
+  norm_num
 
 lemma group2_lowerRadius_floor :
     (⌊(physicalSourceGroup 2).lowerRadius / trialMesh⌋ : ℤ) = 84969 := by
-  decide
+  rw [Int.floor_eq_iff]
+  unfold physicalSourceGroup trialMesh
+  norm_num
 
 lemma group3_lowerRadius_floor :
     (⌊(physicalSourceGroup 3).lowerRadius / trialMesh⌋ : ℤ) = 87233 := by
-  decide
+  rw [Int.floor_eq_iff]
+  unfold physicalSourceGroup trialMesh
+  norm_num
 
 lemma group4_lowerRadius_floor :
     (⌊(physicalSourceGroup 4).lowerRadius / trialMesh⌋ : ℤ) = 85200 := by
-  decide
+  rw [Int.floor_eq_iff]
+  unfold physicalSourceGroup trialMesh
+  norm_num
 
 lemma group5_lowerRadius_floor :
     (⌊(physicalSourceGroup 5).lowerRadius / trialMesh⌋ : ℤ) = 87288 := by
-  decide
+  rw [Int.floor_eq_iff]
+  unfold physicalSourceGroup trialMesh
+  norm_num
 
 /-- Unconditional cap bound `≤ 49152` for all rows of Group 0 (`outerOrderTwoBounds`). -/
 theorem outer0_hcap (j r : ℕ) (hm : physicalSourceRadialMask 0 j 40 r ≠ 0) :
@@ -128,7 +142,7 @@ lemma normLo40_div_cNorm40_ge :
     push_cast
     norm_num
   rw [hratio]
-  have hge : (-1 : ℝ) ≤ -18 / (212181325411832 : ℝ) := by norm_num
+  have hge : (-2 : ℝ) ≤ -18 / (212181325411832 : ℝ) := by norm_num
   have hbern := one_add_mul_le_pow hge 40
   have hlin : (99999999999 : ℝ) / (10 : ℝ) ^ 11 ≤
       1 + (40 : ℕ) * (-18 / (212181325411832 : ℝ)) := by
@@ -264,8 +278,8 @@ noncomputable def mkInnerMassWitness_norm (g : Fin 6) (hg : 2 ≤ g.val) (j targ
       (pow_pos cNorm_pos 40).le
     hcap := by
       fin_cases g
-      · exfalso; omega
-      · exfalso; omega
+      · exfalso; dsimp at hg; omega
+      · exfalso; dsimp at hg; omega
       · exact inner2_hcap j
       · exact inner3_hcap j
       · exact inner4_hcap j
@@ -275,7 +289,7 @@ noncomputable def mkInnerMassWitness_norm (g : Fin 6) (hg : 2 ≤ g.val) (j targ
 
 /-- Canonical maximal `cNorm ^ 40`-scaled bound for any integer table target `target : ℕ`,
 retaining 99.999999995+ of the target ceiling with zero `IBox` rounding loss. -/
-def sourceTargetBound (target : ℕ) : ℝ :=
+noncomputable def sourceTargetBound (target : ℕ) : ℝ :=
   (((target : ℝ) * 23685317815) / (40 * (10 : ℝ) ^ 42)) * (cNorm : ℝ) ^ 40
 
 lemma sourceTargetBound_nonneg (target : ℕ) : 0 ≤ sourceTargetBound target := by
@@ -299,4 +313,3 @@ lemma sourceTargetBound_hnum (target : ℕ) :
 end WitnessConstructors
 
 end PrimeGap186
-
