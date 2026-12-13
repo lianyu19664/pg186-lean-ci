@@ -230,19 +230,17 @@ lemma lintegral_pi_radial_decomp {d : ℕ} (rLo rHi : ℕ)
       ext X; simp only [Set.mem_setOf_eq, Set.mem_pi, Set.mem_univ, true_implies]
     rw [heq]
     exact MeasurableSet.univ_pi (fun k => (measurableSet_singleton (j k).val).preimage measurable_trialCellIndex)
-  rw [lintegral_finset_sum_ennreal _ _ (fun r _ => ?_)]
+  rw [lintegral_finset_sum_ennreal _ _ (fun r => ?_)]
   · refine Finset.sum_congr rfl (fun r _ => ?_)
-    rw [lintegral_finset_sum_ennreal _ _ (fun j _ => ?_)]
+    rw [lintegral_finset_sum_ennreal _ _ (fun j => ?_)]
     · refine Finset.sum_congr rfl (fun j _ => ?_)
       split_ifs
       · rw [lintegral_indicator (hmeas_cell r j)]
       · rw [lintegral_zero]
-    · intro j _
-      split_ifs
+    · split_ifs
       · exact hF.indicator (hmeas_cell r j)
       · exact measurable_const
-  · intro r _
-    refine Finset.measurable_sum _ (fun j _ => ?_)
+  · refine Finset.measurable_sum _ (fun j _ => ?_)
     split_ifs
     · exact hF.indicator (hmeas_cell r j)
     · exact measurable_const
