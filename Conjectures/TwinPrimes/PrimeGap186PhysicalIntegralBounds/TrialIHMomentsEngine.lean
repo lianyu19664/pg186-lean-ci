@@ -17,7 +17,7 @@ def logRat2Aux (u2 : IBox2) : ℕ → ℕ → IBox2 → IBox2 → IBox2
 def IBox2.logRat2 (p q : ℤ) : IBox2 :=
   let u := IBox2.ofRat (p - q) (p + q)
   let u2 := u.mulFast u
-  let s := logRat2Aux u2 19 0 u (IBox2.ofInt 0)
+  let s := logRat2Aux u2 20 0 u (IBox2.ofInt 0)
   (s.add s).widen 1
 
 private lemma mem_logRat2Aux {u : ℝ} {u2 : IBox2} (hu2 : u2.mem (u ^ 2)) :
@@ -76,7 +76,7 @@ lemma IBox2.mem_logRat2 {p q : ℤ} (hq : 0 < q) (hpq : q ≤ p) (hp2q : p ≤ 2
     rwa [heq] at h1
   have hu2_box : ((IBox2.ofRat (p - q) (p + q)).mulFast (IBox2.ofRat (p - q) (p + q))).mem (u ^ 2) := by
     rw [sq]; exact IBox2.mem_mulFast hu_box hu_box
-  have haux := mem_logRat2Aux hu2_box 19 0 (IBox2.ofRat (p - q) (p + q)) (IBox2.ofInt 0) 0
+  have haux := mem_logRat2Aux hu2_box 20 0 (IBox2.ofRat (p - q) (p + q)) (IBox2.ofInt 0) 0
     (by simpa only [mul_zero, zero_add, pow_one] using hu_box)
     (by simpa only [Int.cast_zero] using IBox2.mem_ofInt 0)
   simp only [zero_add] at haux
@@ -87,13 +87,13 @@ lemma IBox2.mem_logRat2 {p q : ℤ} (hq : 0 < q) (hpq : q ≤ p) (hp2q : p ≤ 2
     rw [← Real.log_div h1u.ne' hmu.ne']
     congr 1
     dsimp [u]; field_simp [hpqr.ne', hqr.ne']; ring
-  have hb1 := log_one_add_sub_taylor_abs_le (x := u) (by rw [abs_of_nonneg hu0]; linarith) 37
-  have hb2 := log_one_add_sub_taylor_abs_le (x := -u) (by rw [abs_neg, abs_of_nonneg hu0]; linarith) 37
+  have hb1 := log_one_add_sub_taylor_abs_le (x := u) (by rw [abs_of_nonneg hu0]; linarith) 39
+  have hb2 := log_one_add_sub_taylor_abs_le (x := -u) (by rw [abs_neg, abs_of_nonneg hu0]; linarith) 39
   have hsum_pair :
-      (∑ k ∈ Finset.range 38, (-1 : ℝ) ^ k * u ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) -
-      (∑ k ∈ Finset.range 38, (-1 : ℝ) ^ k * (-u) ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) =
-      (∑ i ∈ Finset.range 19, u ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ)) +
-      (∑ i ∈ Finset.range 19, u ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ)) := by
+      (∑ k ∈ Finset.range 40, (-1 : ℝ) ^ k * u ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) -
+      (∑ k ∈ Finset.range 40, (-1 : ℝ) ^ k * (-u) ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) =
+      (∑ i ∈ Finset.range 20, u ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ)) +
+      (∑ i ∈ Finset.range 20, u ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ)) := by
     rw [← Finset.sum_sub_distrib, ← two_mul]
     have heven_odd : ∀ n : ℕ,
         ∑ k ∈ Finset.range (2 * n),
@@ -114,34 +114,34 @@ lemma IBox2.mem_logRat2 {p q : ℤ} (hq : 0 < q) (hpq : q ≤ p) (hp2q : p ≤ 2
             rw [neg_eq_neg_one_mul, mul_pow, show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
               pow_mul]; norm_num
           rw [h1, h2, h3, h4]; ring
-    exact heven_odd 19
+    exact heven_odd 20
   have herr_tot : |Real.log ((p : ℝ) / (q : ℝ)) -
-      ((∑ i ∈ Finset.range 19, u ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ)) +
-       (∑ i ∈ Finset.range 19, u ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ)))| ≤
+      ((∑ i ∈ Finset.range 20, u ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ)) +
+       (∑ i ∈ Finset.range 20, u ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ)))| ≤
       ((1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
     rw [hlog_eq, ← hsum_pair]
     have hsplit : (Real.log (1 + u) - Real.log (1 - u)) -
-        ((∑ k ∈ Finset.range 38, (-1 : ℝ) ^ k * u ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) -
-         (∑ k ∈ Finset.range 38, (-1 : ℝ) ^ k * (-u) ^ (k + 1) / ((k + 1 : ℕ) : ℝ))) =
-        (Real.log (1 + u) - ∑ k ∈ Finset.range 38, (-1 : ℝ) ^ k * u ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) -
-        (Real.log (1 + -u) - ∑ k ∈ Finset.range 38, (-1 : ℝ) ^ k * (-u) ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) := by
+        ((∑ k ∈ Finset.range 40, (-1 : ℝ) ^ k * u ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) -
+         (∑ k ∈ Finset.range 40, (-1 : ℝ) ^ k * (-u) ^ (k + 1) / ((k + 1 : ℕ) : ℝ))) =
+        (Real.log (1 + u) - ∑ k ∈ Finset.range 40, (-1 : ℝ) ^ k * u ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) -
+        (Real.log (1 + -u) - ∑ k ∈ Finset.range 40, (-1 : ℝ) ^ k * (-u) ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) := by
       rw [← sub_eq_add_neg]; ring
     rw [hsplit]
     have habs_u : |u| = u := abs_of_nonneg hu0
     have habs_nu : |-u| = u := by rw [abs_neg, habs_u]
     rw [habs_u] at hb1; rw [habs_nu] at hb2
-    have hbound : u ^ 39 / (39 * (1 - u)) + u ^ 39 / (39 * (1 - u)) ≤ ((1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
-      have hp := pow_le_pow_left₀ hu0 hu13 39
-      have hden_ge : 39 * (2 / 3 : ℝ) ≤ 39 * (1 - u) := by linarith
-      have hdiv : u ^ 39 / (39 * (1 - u)) ≤ (1 / 3 : ℝ) ^ 39 / (39 * (2 / 3 : ℝ)) :=
+    have hbound : u ^ 41 / (41 * (1 - u)) + u ^ 41 / (41 * (1 - u)) ≤ ((1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
+      have hp := pow_le_pow_left₀ hu0 hu13 41
+      have hden_ge : 41 * (2 / 3 : ℝ) ≤ 41 * (1 - u) := by linarith
+      have hdiv : u ^ 41 / (41 * (1 - u)) ≤ (1 / 3 : ℝ) ^ 41 / (41 * (2 / 3 : ℝ)) :=
         div_le_div₀ (by positivity) hp (by norm_num) hden_ge
-      have hnum : (1 / 3 : ℝ) ^ 39 / (39 * (2 / 3 : ℝ)) + (1 / 3 : ℝ) ^ 39 / (39 * (2 / 3 : ℝ)) ≤
+      have hnum : (1 / 3 : ℝ) ^ 41 / (41 * (2 / 3 : ℝ)) + (1 / 3 : ℝ) ^ 41 / (41 * (2 / 3 : ℝ)) ≤
           ((1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
         unfold iScale2; push_cast; norm_num
       linarith
     have htri := abs_sub _ _
-    have h39 : ((37 + 2 : ℕ) : ℝ) = 39 := by norm_num
-    rw [h39] at hb1 hb2
+    have h41 : ((39 + 2 : ℕ) : ℝ) = 41 := by norm_num
+    rw [h41] at hb1 hb2
     linarith
   exact IBox2.mem_widen h2s herr_tot
 
@@ -315,13 +315,23 @@ private lemma mem_dotIBoxIBox2Aux :
       set dlo : ℤ := min (min (a.lo * b.lo) (a.lo * b.hi)) (min (a.hi * b.lo) (a.hi * b.hi))
       set dhi : ℤ := max (max (a.lo * b.lo) (a.lo * b.hi)) (max (a.hi * b.lo) (a.hi * b.hi))
       have hd1 : (dlo : ℝ) / ((iScale2 : ℝ) * (iScale2 : ℝ)) ≤ x * y := by
+        refine le_trans ?_ hq.1
         dsimp [dlo]
-        simp only [Int.cast_min, Int.cast_mul, min_div_of_nonneg _ _ hs2, div_mul_div_comm]
-        exact hq.1
+        refine le_min (le_min ?_ ?_) (le_min ?_ ?_) <;>
+          (rw [div_mul_div_comm]; apply div_le_div_of_nonneg_right _ hs2; push_cast)
+        · exact (min_le_left _ _).trans (min_le_left _ _)
+        · exact (min_le_left _ _).trans (min_le_right _ _)
+        · exact (min_le_right _ _).trans (min_le_left _ _)
+        · exact (min_le_right _ _).trans (min_le_right _ _)
       have hd2 : x * y ≤ (dhi : ℝ) / ((iScale2 : ℝ) * (iScale2 : ℝ)) := by
+        refine le_trans hq.2 ?_
         dsimp [dhi]
-        simp only [Int.cast_max, Int.cast_mul, max_div_of_nonneg _ _ hs2, div_mul_div_comm]
-        exact hq.2
+        refine max_le (max_le ?_ ?_) (max_le ?_ ?_) <;>
+          (rw [div_mul_div_comm]; apply div_le_div_of_nonneg_right _ hs2; push_cast)
+        · exact (le_max_left _ _).trans (le_max_left _ _)
+        · exact (le_max_right _ _).trans (le_max_left _ _)
+        · exact (le_max_left _ _).trans (le_max_right _ _)
+        · exact (le_max_right _ _).trans (le_max_right _ _)
       have ih := mem_dotIBoxIBox2Aux as bs xs ys (lo + dlo) (hi + dhi) (acc + x * y)
         (by simp at hlen; exact hlen) (by simp at hxlen; exact hxlen) (by simp at hylen; exact hylen)
         (fun i h => by simpa using has (i + 1) (Nat.succ_lt_succ h))
@@ -1654,8 +1664,7 @@ theorem merge_two_subblocks {a m b jc1 W1 jc2 W2 jc W P : ℕ} {g : ℕ → ℝ}
     ∀ p (hp : p < P),
       (Bout[p]'(by
         have hlen := (checkBoxListSub_sound hchk).1
-        rw [addBoxLists_length, rebaseMoms2_length _ _ P B1 (by omega),
-          rebaseMoms2_length _ _ P B2 (by omega), min_self] at hlen
+        rw [addBoxLists_length, rebaseMoms2_length _ _ P B1 (by omega)] at hlen
         omega)).mem
         (∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ p) := by
   have hsub := checkBoxListSub_sound hchk
@@ -1663,8 +1672,7 @@ theorem merge_two_subblocks {a m b jc1 W1 jc2 W2 jc W P : ℕ} {g : ℕ → ℝ}
       (addBoxLists
         (rebaseMoms2 (IBox2.ofRat ((jc1 : ℤ) - (jc : ℤ)) (W : ℤ)) (IBox2.ofRat (W1 : ℤ) (W : ℤ)) P B1)
         (rebaseMoms2 (IBox2.ofRat ((jc2 : ℤ) - (jc : ℤ)) (W : ℤ)) (IBox2.ofRat (W2 : ℤ) (W : ℤ)) P B2)).length = P := by
-    rw [addBoxLists_length, rebaseMoms2_length _ _ P B1 (by omega),
-      rebaseMoms2_length _ _ P B2 (by omega), min_self]
+    rw [addBoxLists_length, rebaseMoms2_length _ _ P B1 (by omega)]
   have hlen : Bout.length = P := by rw [← hsub.1, hadd_len]
   refine ⟨hlen, fun p hp => ?_⟩
   have hWr : (W : ℝ) ≠ 0 := (Nat.cast_pos.mpr hW).ne'
@@ -1712,7 +1720,7 @@ theorem merge_two_subblocks {a m b jc1 W1 jc2 W2 jc W P : ℕ} {g : ℕ → ℝ}
       simpa only [zero_add, heq2] using hr)
     p (by rw [hadd_len]; exact hp)
   simp only [zero_add] at hsum
-  rw [← Finset.sum_Ico_consecutive _ ham hmb] at hsum
+  rw [Finset.sum_Ico_consecutive _ ham hmb] at hsum
   exact hsub.2 p (by rw [hadd_len]; exact hp) _ hsum
 
 /-- Direct certification of unit power-sum moments `∑_{i<L} ((i - ic) / W)^p` for `p < P + 1`. -/
