@@ -114,19 +114,22 @@ def IBox2.mulFast (a b : IBox2) : IBox2 :=
 private lemma fdivNat_le_div_real2 (a : ℤ) {d : ℕ} (hd : 0 < d) :
     ((fdivNat a d : ℤ) : ℝ) ≤ (a : ℝ) / (d : ℝ) := by
   have hd_r : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-  rw [le_div_iff₀ hd_r]
-  have h := fdivNat_mul_le a hd
+  have hd_z : (0 : ℤ) < (d : ℤ) := Nat.cast_pos.mpr hd
+  rw [le_div_iff₀ hd_r, fdivNat_eq_ediv a hd]
+  have h : (a / (d : ℤ)) * (d : ℤ) ≤ a := Int.ediv_mul_le a hd_z.ne'
   exact_mod_cast h
 
 private lemma div_real_le_cdivNat2 (a : ℤ) {d : ℕ} (hd : 0 < d) :
     (a : ℝ) / (d : ℝ) ≤ ((cdivNat a d : ℤ) : ℝ) := by
-  have hd_r : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-  rw [div_le_iff₀ hd_r]
-  have h := le_cdivNat_mul a hd
-  exact_mod_cast h
+  have h := fdivNat_le_div_real2 (-a) hd
+  have hc : ((cdivNat a d : ℤ) : ℝ) = -((fdivNat (-a) d : ℤ) : ℝ) := by
+    unfold cdivNat; push_cast; rfl
+  rw [hc]
+  push_cast at h
+  linarith [neg_div (d : ℝ) (a : ℝ)]
 
 private lemma mul_mem_quad_bounds2 {x y a₁ a₂ b₁ b₂ : ℝ}
-    (hx₁ : a₁ ≤ x) (hx₂ : x ≤ a₂) (hy₁ : b₁ ≤ y) (hy₂ : b₂ ≤ y) :
+    (hx₁ : a₁ ≤ x) (hx₂ : x ≤ a₂) (hy₁ : b₁ ≤ y) (hy₂ : y ≤ b₂) :
     min (min (a₁ * b₁) (a₁ * b₂)) (min (a₂ * b₁) (a₂ * b₂)) ≤ x * y ∧
     x * y ≤ max (max (a₁ * b₁) (a₁ * b₂)) (max (a₂ * b₁) (a₂ * b₂)) := by
   constructor
@@ -160,7 +163,7 @@ private lemma mul_mem_quad_bounds2 {x y a₁ a₂ b₁ b₂ : ℝ}
 lemma IBox2.mem_mulFast {x y : ℝ} {a b : IBox2} (hx : a.mem x) (hy : b.mem y) :
     (a.mulFast b).mem (x * y) := by
   unfold IBox2.mem IBox2.mulFast
-  simp only [intMinFast_eq_min, intMaxFast_eq_max]
+  simp only [intMinFast_eq, intMaxFast_eq]
   have hs : (0 : ℝ) < (iScale2 : ℝ) := iScale2_pos
   have hq := mul_mem_quad_bounds2 hx.1 hx.2 hy.1 hy.2
   set loI : ℤ := min (min (a.lo * b.lo) (a.lo * b.hi)) (min (a.hi * b.lo) (a.hi * b.hi))
@@ -216,7 +219,6 @@ lemma IBox2.mem_pow {x : ℝ} {a : IBox2} (ha : a.mem x) :
       have ih := IBox2.mem_pow ha ((n + 2) / 2)
       have hsq := IBox2.mem_mulFast ih ih
       rw [IBox2.pow]
-      dsimp only
       split_ifs with hev
       · have heq : x ^ ((n + 2) / 2) * x ^ ((n + 2) / 2) = x ^ (n + 2) := by
           rw [← pow_add]; congr 1; omega
@@ -334,7 +336,6 @@ private lemma mem_expPoly18Aux {x : ℝ} {r : IBox2} (hr : r.mem x) :
           rw [heq1, heq2, pow_succ, Nat.factorial_succ]
           push_cast
           field_simp [hfne, hne]
-          ring
         rwa [hval] at h1
       have ih := mem_expPoly18Aux hr k (by omega)
         ((cur.mulFast r).divNat (19 - (k + 1)))
@@ -408,10 +409,10 @@ lemma IBox2.mem_expSplit2 (num : ℤ) {den : ℤ} (hden : 0 < den) :
   have hdiv_le : n * (2 * den) ≤ 2 * num + den := Int.ediv_mul_le (2 * num + den) h2den.ne'
   have hdiv_lt : 2 * num + den < (n + 1) * (2 * den) := by
     have hrem := Int.emod_lt_of_pos (2 * num + den) h2den
-    have heq := Int.ediv_add_emod (2 * num + den) (2 * den)
+    have heq := Int.mul_ediv_add_emod (2 * num + den) (2 * den)
     linarith
   have hr_bounds : -den ≤ 2 * r ∧ 2 * r ≤ den := by
-    dsimp [r]; omega
+    dsimp [r]; constructor <;> linarith
   have hden_r : (0 : ℝ) < (den : ℝ) := by exact_mod_cast hden
   have hsmall : |(r : ℝ) / (den : ℝ)| ≤ 1 / 2 := by
     rw [abs_le]
@@ -501,16 +502,24 @@ lemma cos_sin_taylor_bound :
           dsimp [R]
           rw [intervalIntegral.integral_div, integral_pow, zero_pow (by omega), sub_zero]
           have h1 : 2 * N + 1 + 1 = 2 * (N + 1) := by omega
-          rw [h1, div_div]
-          congr 1
-          have h2 : 2 * (N + 1) = (2 * N + 1) + 1 := by omega
-          rw [h2, Nat.factorial_succ]
-          push_cast; ring
+          have hfac : (Nat.factorial (2 * (N + 1)) : ℝ) =
+              ((2 * N + 1 : ℕ) + 1 : ℝ) * (Nat.factorial (2 * N + 1) : ℝ) := by
+            have h2 : 2 * (N + 1) = (2 * N + 1) + 1 := by omega
+            rw [h2, Nat.factorial_succ]; push_cast; ring
+          rw [h1, div_div, hfac]; ring
         have hIntS : ∫ t in (0 : ℝ)..y, S t =
             1 - ∑ k ∈ Finset.range (N + 1),
               (-1 : ℝ) ^ k * y ^ (2 * k) / (Nat.factorial (2 * k) : ℝ) := by
           dsimp [S]
-          rw [intervalIntegral.integral_finset_sum (fun k _ => (by fun_prop : Continuous _).intervalIntegrable 0 y)]
+          have hsum_int : ∀ s : Finset ℕ,
+              ∫ t in (0 : ℝ)..y, ∑ k ∈ s, (-1 : ℝ) ^ k * t ^ (2 * k + 1) / (Nat.factorial (2 * k + 1) : ℝ) =
+                ∑ k ∈ s, ∫ t in (0 : ℝ)..y, (-1 : ℝ) ^ k * t ^ (2 * k + 1) / (Nat.factorial (2 * k + 1) : ℝ) := by
+            intro s
+            refine Finset.induction_on s (by simp) (fun a s' ha ih => ?_)
+            simp only [Finset.sum_insert ha]
+            rw [intervalIntegral.integral_add ((by fun_prop : Continuous _).intervalIntegrable 0 y)
+              ((by fun_prop : Continuous _).intervalIntegrable 0 y), ih]
+          rw [hsum_int]
           rw [Finset.sum_range_succ']
           simp only [mul_zero, pow_zero, one_mul, Nat.factorial_zero, Nat.cast_one, div_one]
           have hcongr : ∑ k ∈ Finset.range N,
@@ -567,7 +576,15 @@ lemma cos_sin_taylor_bound :
           ∑ k ∈ Finset.range (N + 1),
             (-1 : ℝ) ^ k * x ^ (2 * k + 1) / (Nat.factorial (2 * k + 1) : ℝ) := by
         dsimp [C]
-        rw [intervalIntegral.integral_finset_sum (fun k _ => (by fun_prop : Continuous _).intervalIntegrable 0 x)]
+        have hsum_int : ∀ s : Finset ℕ,
+            ∫ t in (0 : ℝ)..x, ∑ k ∈ s, (-1 : ℝ) ^ k * t ^ (2 * k) / (Nat.factorial (2 * k) : ℝ) =
+              ∑ k ∈ s, ∫ t in (0 : ℝ)..x, (-1 : ℝ) ^ k * t ^ (2 * k) / (Nat.factorial (2 * k) : ℝ) := by
+          intro s
+          refine Finset.induction_on s (by simp) (fun a s' ha ih => ?_)
+          simp only [Finset.sum_insert ha]
+          rw [intervalIntegral.integral_add ((by fun_prop : Continuous _).intervalIntegrable 0 x)
+            ((by fun_prop : Continuous _).intervalIntegrable 0 x), ih]
+        rw [hsum_int]
         refine Finset.sum_congr rfl (fun k _ => ?_)
         rw [intervalIntegral.integral_div, intervalIntegral.integral_const_mul, integral_pow,
           zero_pow (by omega), sub_zero]
@@ -623,15 +640,15 @@ private lemma mem_cosSinPoly18Aux {x : ℝ} {u2 : IBox2} (hu2 : u2.mem (x ^ 2)) 
           have h2 : 2 * (9 - rem) = (2 * (9 - (rem + 1)) + 1) + 1 := by omega
           have h3 : 2 * (9 - (rem + 1)) + 1 = 2 * k - 1 := by omega
           have h4 : 2 * (9 - rem) = 2 * k := by omega
-          rw [h2, Nat.factorial_succ, Nat.factorial_succ]
-          push_cast; rw [h3, ← h2, h4]; push_cast; ring
+          rw [h2, Nat.factorial_succ, Nat.factorial_succ, h3, ← h2, h4]
+          push_cast; ring
         have hval : -((-1 : ℝ) ^ (9 - (rem + 1)) * x ^ (2 * (9 - (rem + 1))) /
             (Nat.factorial (2 * (9 - (rem + 1))) : ℝ) * x ^ 2 / (((2 * k - 1) * (2 * k) : ℕ) : ℝ)) =
             (-1 : ℝ) ^ (9 - rem) * x ^ (2 * (9 - rem)) / (Nat.factorial (2 * (9 - rem)) : ℝ) := by
           rw [hf_eq]
           have hp1 : 9 - rem = (9 - (rem + 1)) + 1 := by omega
           have hp2 : 2 * (9 - rem) = 2 * (9 - (rem + 1)) + 2 := by omega
-          rw [hp1, pow_succ, hp2, pow_add]
+          rw [hp2, pow_add, hp1, pow_succ]
           have hne1 : (Nat.factorial (2 * (9 - (rem + 1))) : ℝ) ≠ 0 :=
             Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
           have hne2 : (((2 * k - 1) * (2 * k) : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hc_den.ne'
@@ -646,15 +663,15 @@ private lemma mem_cosSinPoly18Aux {x : ℝ} {u2 : IBox2} (hu2 : u2.mem (x ^ 2)) 
           have h2 : 2 * (9 - rem) + 1 = (2 * (9 - (rem + 1)) + 1 + 1) + 1 := by omega
           have h3 : 2 * (9 - (rem + 1)) + 1 + 1 = 2 * k := by omega
           have h4 : 2 * (9 - rem) + 1 = 2 * k + 1 := by omega
-          rw [h2, Nat.factorial_succ, Nat.factorial_succ]
-          push_cast; rw [h3, ← h2, h4]; push_cast; ring
+          rw [h2, Nat.factorial_succ, Nat.factorial_succ, h3, ← h2, h4]
+          push_cast; ring
         have hval : -((-1 : ℝ) ^ (9 - (rem + 1)) * x ^ (2 * (9 - (rem + 1)) + 1) /
             (Nat.factorial (2 * (9 - (rem + 1)) + 1) : ℝ) * x ^ 2 / (((2 * k) * (2 * k + 1) : ℕ) : ℝ)) =
             (-1 : ℝ) ^ (9 - rem) * x ^ (2 * (9 - rem) + 1) / (Nat.factorial (2 * (9 - rem) + 1) : ℝ) := by
           rw [hf_eq]
           have hp1 : 9 - rem = (9 - (rem + 1)) + 1 := by omega
           have hp2 : 2 * (9 - rem) + 1 = (2 * (9 - (rem + 1)) + 1) + 2 := by omega
-          rw [hp1, pow_succ, hp2, pow_add]
+          rw [hp2, pow_add, hp1, pow_succ]
           have hne1 : (Nat.factorial (2 * (9 - (rem + 1)) + 1) : ℝ) ≠ 0 :=
             Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
           have hne2 : (((2 * k) * (2 * k + 1) : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hs_den.ne'
@@ -732,26 +749,18 @@ lemma IBox2.mem_cosSinPoly18 {x : ℝ} {u : IBox2} (hx0 : 0 ≤ x) (hx1 : x ≤ 
       ∑ k ∈ Finset.range 10, (-1 : ℝ) ^ k * x ^ (2 * k) / (Nat.factorial (2 * k) : ℝ) := by
     rw [Finset.sum_range_succ']
     simp only [mul_zero, pow_zero, one_mul, Nat.factorial_zero, Nat.cast_one, div_one, Nat.reduceSub]
-    have hc : ∑ k ∈ Finset.range 9,
-        (-1 : ℝ) ^ (1 + k) * x ^ (2 * (1 + k)) / (Nat.factorial (2 * (1 + k)) : ℝ) =
-        ∑ k ∈ Finset.range 9,
-          (-1 : ℝ) ^ (k + 1) * x ^ (2 * (k + 1)) / (Nat.factorial (2 * (k + 1)) : ℝ) := by
-      refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [Nat.add_comm 1 k]
-    rw [hc]; ring
+    rw [add_comm]; congr 1
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    rw [Nat.add_comm 1 k]
   have hsSum : x + ∑ i ∈ Finset.range 9,
       (-1 : ℝ) ^ (10 - 9 + i) * x ^ (2 * (10 - 9 + i) + 1) / (Nat.factorial (2 * (10 - 9 + i) + 1) : ℝ) =
       ∑ k ∈ Finset.range 10, (-1 : ℝ) ^ k * x ^ (2 * k + 1) / (Nat.factorial (2 * k + 1) : ℝ) := by
     rw [Finset.sum_range_succ']
     simp only [mul_zero, zero_add, pow_zero, one_mul, pow_one, Nat.factorial_one, Nat.cast_one, div_one,
       Nat.reduceSub]
-    have hc : ∑ k ∈ Finset.range 9,
-        (-1 : ℝ) ^ (1 + k) * x ^ (2 * (1 + k) + 1) / (Nat.factorial (2 * (1 + k) + 1) : ℝ) =
-        ∑ k ∈ Finset.range 9,
-          (-1 : ℝ) ^ (k + 1) * x ^ (2 * (k + 1) + 1) / (Nat.factorial (2 * (k + 1) + 1) : ℝ) := by
-      refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [Nat.add_comm 1 k]
-    rw [hc]; ring
+    rw [add_comm]; congr 1
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    rw [Nat.add_comm 1 k]
   have hbd := cos_sin_taylor_bound 10 x hx0
   have herr_c : x ^ 20 / (Nat.factorial 20 : ℝ) ≤ ((1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
     have hp := pow_le_pow_left₀ hx0 hx1 20
@@ -763,9 +772,10 @@ lemma IBox2.mem_cosSinPoly18 {x : ℝ} {u : IBox2} (hx0 : 0 ≤ x) (hx1 : x ≤ 
     have hc : (4 / 5 : ℝ) ^ 21 / (Nat.factorial 21 : ℝ) ≤ ((1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
       unfold iScale2; norm_num [Nat.factorial]
     exact (div_le_div_of_nonneg_right hp (by positivity)).trans hc
+  obtain ⟨haux1, haux2⟩ := haux
   constructor
-  · exact IBox2.mem_widen (by rwa [hcSum] at haux.1) (hbd.1.trans herr_c)
-  · exact IBox2.mem_widen (by rwa [hsSum] at haux.2) (hbd.2.trans herr_s)
+  · exact IBox2.mem_widen (by rwa [hcSum] at haux1) (hbd.1.trans herr_c)
+  · exact IBox2.mem_widen (by rwa [hsSum] at haux2) (hbd.2.trans herr_s)
 
 /-- Exact octant reduction for `(cos(2π k / M), sin(2π k / M))` when `M = 8 * K`. -/
 def IBox2.cosSinOctant2 (K k : ℕ) : IBox2 × IBox2 :=
@@ -806,32 +816,32 @@ lemma IBox2.mem_cosSinOctant2 {K : ℕ} (hK : 0 < K) (k : ℕ) :
   have hrem_lt : rem < K := Nat.mod_lt km hK
   have hkm_eq : km = q * K + rem := by
     have h := Nat.div_add_mod km K
-    omega
+    dsimp [q, rem]; linarith
   have hper_c : Real.cos (2 * Real.pi * (k : ℝ) / ((8 * K : ℕ) : ℝ)) =
       Real.cos (2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ)) := by
     have hdiv : (k : ℝ) = (km : ℝ) + ((k / (8 * K) : ℕ) : ℝ) * ((8 * K : ℕ) : ℝ) := by
       have h := Nat.div_add_mod k (8 * K)
-      have h' : k = km + (k / (8 * K)) * (8 * K) := by dsimp [km]; omega
+      have h' : k = km + (k / (8 * K)) * (8 * K) := by dsimp [km]; linarith
       exact_mod_cast h'
     rw [hdiv]
     have hne : ((8 * K : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr h8K.ne'
     have harg : 2 * Real.pi * ((km : ℝ) + ((k / (8 * K) : ℕ) : ℝ) * ((8 * K : ℕ) : ℝ)) /
         ((8 * K : ℕ) : ℝ) =
         2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) + ((k / (8 * K) : ℕ) : ℝ) * (2 * Real.pi) := by
-      field_simp [hne]; ring
+      field_simp [hne]
     rw [harg, Real.cos_add_nat_mul_two_pi]
   have hper_s : Real.sin (2 * Real.pi * (k : ℝ) / ((8 * K : ℕ) : ℝ)) =
       Real.sin (2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ)) := by
     have hdiv : (k : ℝ) = (km : ℝ) + ((k / (8 * K) : ℕ) : ℝ) * ((8 * K : ℕ) : ℝ) := by
       have h := Nat.div_add_mod k (8 * K)
-      have h' : k = km + (k / (8 * K)) * (8 * K) := by dsimp [km]; omega
+      have h' : k = km + (k / (8 * K)) * (8 * K) := by dsimp [km]; linarith
       exact_mod_cast h'
     rw [hdiv]
     have hne : ((8 * K : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr h8K.ne'
     have harg : 2 * Real.pi * ((km : ℝ) + ((k / (8 * K) : ℕ) : ℝ) * ((8 * K : ℕ) : ℝ)) /
         ((8 * K : ℕ) : ℝ) =
         2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) + ((k / (8 * K) : ℕ) : ℝ) * (2 * Real.pi) := by
-      field_simp [hne]; ring
+      field_simp [hne]
     rw [harg, Real.sin_add_nat_mul_two_pi]
   rw [hper_c, hper_s]
   have h4K : (0 : ℤ) < 4 * (K : ℤ) := by omega
@@ -891,48 +901,49 @@ lemma IBox2.mem_cosSinOctant2 {K : ℕ} (hK : 0 < K) (k : ℕ) :
   have hangle_comp : 2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) =
       ((q : ℝ) + 1) * (Real.pi / 4) - Real.pi * (((K - rem : ℕ) : ℝ) / (4 * (K : ℝ))) := by
     rw [hkm_cast, hsub_cast]; push_cast; field_simp [hKr.ne']; ring
-  have hq_cases : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 ∨ q = 4 ∨ q = 5 ∨ q = 6 ∨ q = 7 := by omega
+  have hq_cases : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 ∨ q = 4 ∨ q = 5 ∨ q = 6 ∨ q = 7 := by
+    clear_value q; omega
   rcases hq_cases with hq | hq | hq | hq | hq | hq | hq | hq
-  · rw [hq] at hangle ⊢
+  · rw [hq] at hangle; simp only [show km / K = 0 from hq]
     simp only [Nat.cast_zero, zero_mul, zero_add] at hangle
     rw [hangle]; exact hrem_poly
-  · rw [hq] at hangle_comp ⊢
+  · rw [hq] at hangle_comp; simp only [show km / K = 1 from hq]
     have ha : 2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) =
         Real.pi / 2 - Real.pi * (((K - rem : ℕ) : ℝ) / (4 * (K : ℝ))) := by
       rw [hangle_comp]; push_cast; ring
     rw [ha, Real.cos_pi_div_two_sub, Real.sin_pi_div_two_sub]
     exact ⟨hcomp_poly.2, hcomp_poly.1⟩
-  · rw [hq] at hangle ⊢
+  · rw [hq] at hangle; simp only [show km / K = 2 from hq]
     have ha : 2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) =
         Real.pi * ((rem : ℝ) / (4 * (K : ℝ))) + Real.pi / 2 := by
       rw [hangle]; push_cast; ring
     rw [ha, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two]
     exact ⟨IBox2.mem_neg hrem_poly.2, hrem_poly.1⟩
-  · rw [hq] at hangle_comp ⊢
+  · rw [hq] at hangle_comp; simp only [show km / K = 3 from hq]
     have ha : 2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) =
         Real.pi - Real.pi * (((K - rem : ℕ) : ℝ) / (4 * (K : ℝ))) := by
       rw [hangle_comp]; push_cast; ring
     rw [ha, Real.cos_pi_sub, Real.sin_pi_sub]
     exact ⟨IBox2.mem_neg hcomp_poly.1, hcomp_poly.2⟩
-  · rw [hq] at hangle ⊢
+  · rw [hq] at hangle; simp only [show km / K = 4 from hq]
     have ha : 2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) =
         Real.pi * ((rem : ℝ) / (4 * (K : ℝ))) + Real.pi := by
       rw [hangle]; push_cast; ring
     rw [ha, Real.cos_add_pi, Real.sin_add_pi]
     exact ⟨IBox2.mem_neg hrem_poly.1, IBox2.mem_neg hrem_poly.2⟩
-  · rw [hq] at hangle_comp ⊢
+  · rw [hq] at hangle_comp; simp only [show km / K = 5 from hq]
     have ha : 2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) =
         (Real.pi / 2 - Real.pi * (((K - rem : ℕ) : ℝ) / (4 * (K : ℝ)))) + Real.pi := by
       rw [hangle_comp]; push_cast; ring
     rw [ha, Real.cos_add_pi, Real.sin_add_pi, Real.cos_pi_div_two_sub, Real.sin_pi_div_two_sub]
     exact ⟨IBox2.mem_neg hcomp_poly.2, IBox2.mem_neg hcomp_poly.1⟩
-  · rw [hq] at hangle ⊢
+  · rw [hq] at hangle; simp only [show km / K = 6 from hq]
     have ha : 2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) =
         (Real.pi * ((rem : ℝ) / (4 * (K : ℝ))) + Real.pi / 2) + Real.pi := by
       rw [hangle]; push_cast; ring
     rw [ha, Real.cos_add_pi, Real.sin_add_pi, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two, neg_neg]
     exact ⟨hrem_poly.2, IBox2.mem_neg hrem_poly.1⟩
-  · rw [hq] at hangle_comp ⊢
+  · rw [hq] at hangle_comp; simp only [show km / K = 7 from hq]
     have ha : 2 * Real.pi * (km : ℝ) / ((8 * K : ℕ) : ℝ) =
         -(Real.pi * (((K - rem : ℕ) : ℝ) / (4 * (K : ℝ)))) + 2 * Real.pi := by
       rw [hangle_comp]; push_cast; ring
@@ -952,22 +963,22 @@ def CBox2.ofIBox (a : IBox2) : CBox2 := ⟨a, IBox2.ofInt 0⟩
 
 lemma CBox2.mem_ofIBox {x : ℝ} {a : IBox2} (ha : a.mem x) :
     (CBox2.ofIBox a).mem (x : ℂ) := by
-  exact ⟨by simpa only [Complex.ofReal_re] using ha,
-    by simpa only [Complex.ofReal_im, Int.cast_zero] using IBox2.mem_ofInt 0⟩
+  exact ⟨by simpa only [CBox2.ofIBox, Complex.ofReal_re] using ha,
+    by simpa only [CBox2.ofIBox, Complex.ofReal_im, Int.cast_zero] using IBox2.mem_ofInt 0⟩
 
 def CBox2.add (a b : CBox2) : CBox2 := ⟨a.re.add b.re, a.im.add b.im⟩
 
 lemma CBox2.mem_add {z w : ℂ} {a b : CBox2} (ha : a.mem z) (hb : b.mem w) :
     (a.add b).mem (z + w) :=
-  ⟨by simpa only [Complex.add_re] using IBox2.mem_add ha.1 hb.1,
-   by simpa only [Complex.add_im] using IBox2.mem_add ha.2 hb.2⟩
+  ⟨by simpa only [CBox2.add, Complex.add_re] using IBox2.mem_add ha.1 hb.1,
+   by simpa only [CBox2.add, Complex.add_im] using IBox2.mem_add ha.2 hb.2⟩
 
 def CBox2.neg (a : CBox2) : CBox2 := ⟨a.re.neg, a.im.neg⟩
 
 lemma CBox2.mem_neg {z : ℂ} {a : CBox2} (ha : a.mem z) :
     a.neg.mem (-z) :=
-  ⟨by simpa only [Complex.neg_re] using IBox2.mem_neg ha.1,
-   by simpa only [Complex.neg_im] using IBox2.mem_neg ha.2⟩
+  ⟨by simpa only [CBox2.neg, Complex.neg_re] using IBox2.mem_neg ha.1,
+   by simpa only [CBox2.neg, Complex.neg_im] using IBox2.mem_neg ha.2⟩
 
 def CBox2.sub (a b : CBox2) : CBox2 := a.add b.neg
 
@@ -981,8 +992,8 @@ def CBox2.mulFast (a b : CBox2) : CBox2 :=
 
 lemma CBox2.mem_mulFast {z w : ℂ} {a b : CBox2} (ha : a.mem z) (hb : b.mem w) :
     (a.mulFast b).mem (z * w) :=
-  ⟨by simpa only [Complex.mul_re] using IBox2.mem_sub (IBox2.mem_mulFast ha.1 hb.1) (IBox2.mem_mulFast ha.2 hb.2),
-   by simpa only [Complex.mul_im] using IBox2.mem_add (IBox2.mem_mulFast ha.1 hb.2) (IBox2.mem_mulFast ha.2 hb.1)⟩
+  ⟨by simpa only [CBox2.mulFast, Complex.mul_re] using IBox2.mem_sub (IBox2.mem_mulFast ha.1 hb.1) (IBox2.mem_mulFast ha.2 hb.2),
+   by simpa only [CBox2.mulFast, Complex.mul_im] using IBox2.mem_add (IBox2.mem_mulFast ha.1 hb.2) (IBox2.mem_mulFast ha.2 hb.1)⟩
 
 def CBox2.pow (a : CBox2) : ℕ → CBox2
   | 0 => CBox2.ofIBox (IBox2.ofInt 1)
@@ -1001,7 +1012,6 @@ lemma CBox2.mem_pow {z : ℂ} {a : CBox2} (ha : a.mem z) :
       have ih := CBox2.mem_pow ha ((n + 2) / 2)
       have hsq := CBox2.mem_mulFast ih ih
       rw [CBox2.pow]
-      dsimp only
       split_ifs with hev
       · have heq : z ^ ((n + 2) / 2) * z ^ ((n + 2) / 2) = z ^ (n + 2) := by
           rw [← pow_add]; congr 1; omega
@@ -1201,7 +1211,7 @@ private lemma mem_evalBasis2Aux {z : ℂ} {u : CBox2} (hu : u.mem z) :
         have hkne : ((k + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
         have hval : z ^ k / (Nat.factorial k : ℂ) * z / ((k + 1 : ℕ) : ℂ) =
             z ^ (k + 1) / (Nat.factorial (k + 1) : ℂ) := by
-          rw [pow_succ, Nat.factorial_succ]; push_cast; field_simp [hfne, hkne]; ring
+          rw [pow_succ, Nat.factorial_succ]; push_cast; field_simp [hfne, hkne]
         rwa [hval] at h1
       have ih := mem_evalBasis2Aux hu rem (k + 1) ((cur.mulFast u).divNat (k + 1)) hnext i (by omega)
       have hidx : k + 1 + i = k + (i + 1) := by omega
@@ -1215,7 +1225,7 @@ lemma mem_evalBasis2 {z : ℂ} {u : CBox2} (hu : u.mem z) (Nt : ℕ) :
   have h0 : (CBox2.ofIBox (IBox2.ofInt 1)).mem (z ^ 0 / (Nat.factorial 0 : ℂ)) := by
     simpa only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, Int.cast_one,
       Complex.ofReal_one] using CBox2.mem_ofIBox (IBox2.mem_ofInt 1)
-  simpa only [zero_add] using mem_evalBasis2Aux hu Nt 0 _ h0 i hi
+  simpa only [evalBasis2, zero_add] using mem_evalBasis2Aux hu Nt 0 _ h0 i hi
 
 /-- Fast unscaled interval dot product `∑ (m_i : ℝ) * b_i` with ONE final division by `iScale2`. -/
 def dotIBoxCBox2Aux : List IBox2 → List CBox2 → ℤ → ℤ → ℤ → ℤ → CBox2
@@ -1239,7 +1249,7 @@ def dotIBoxCBox2 (moms : List IBox2) (basis : List CBox2) : CBox2 :=
 private lemma mem_dotIBoxCBox2Aux :
     ∀ (ms : List IBox2) (bs : List CBox2) (xs : List ℝ) (zs : List ℂ)
       (rLo rHi iLo iHi : ℤ) (acc : ℂ),
-      ms.length = bs.length → xs.length = ms.length → zs.length = bs.length →
+      (hlen : ms.length = bs.length) → (hxlen : xs.length = ms.length) → (hzlen : zs.length = bs.length) →
       (∀ i (hi : i < ms.length), (ms[i]'hi).mem (xs[i]'(by omega))) →
       (∀ i (hi : i < bs.length), (bs[i]'hi).mem (zs[i]'(by omega))) →
       (rLo : ℝ) / ((iScale2 : ℝ) * (iScale2 : ℝ)) ≤ acc.re →
@@ -1272,7 +1282,7 @@ private lemma mem_dotIBoxCBox2Aux :
         rw [div_div] at hd; exact hi2.trans hd
   | m :: ms, b :: bs, x :: xs, z :: zs, rLo, rHi, iLo, iHi, acc,
       hlen, hxlen, hzlen, hms, hbs, hr1, hr2, hi1, hi2 => by
-      simp only [dotIBoxCBox2Aux, intMinFast_eq_min, intMaxFast_eq_max]
+      simp only [dotIBoxCBox2Aux, intMinFast_eq, intMaxFast_eq]
       have hs : (0 : ℝ) < (iScale2 : ℝ) := iScale2_pos
       have hs2 : (0 : ℝ) ≤ (iScale2 : ℝ) * (iScale2 : ℝ) := (mul_pos hs hs).le
       have hm0 : m.mem x := by simpa using hms 0 (Nat.succ_pos _)
@@ -1376,8 +1386,8 @@ lemma mem_stepMoms2 {c d : IBox2} {α β : ℝ} (hc : c.mem α) (hd : d.mem β) 
   | [_], _, _, _, _, hi => by simp [stepMoms2] at hi
   | a :: b :: rest, f, off, hL, 0, _ => by
       simp only [stepMoms2, List.getElem_cons_zero, add_zero]
-      have ha : a.mem (f off) := by simpa using hL 0 (by simp)
-      have hb : b.mem (f (off + 1)) := by simpa using hL 1 (by simp)
+      have ha : a.mem (f off) := by simpa only [List.getElem_cons_zero, add_zero] using hL 0 (by simp)
+      have hb : b.mem (f (off + 1)) := by simpa only [List.getElem_cons_succ, List.getElem_cons_zero] using hL 1 (by simp)
       exact IBox2.mem_add (IBox2.mem_mulFast hc ha) (IBox2.mem_mulFast hd hb)
   | a :: b :: rest, f, off, hL, i + 1, hi => by
       simp only [stepMoms2, List.getElem_cons_succ] at hi ⊢
@@ -1387,7 +1397,7 @@ lemma mem_stepMoms2 {c d : IBox2} {α β : ℝ} (hc : c.mem α) (hd : d.mem β) 
         have h := hL (j + 1) (by simp at hj ⊢; omega)
         have hidx : off + (j + 1) = (off + 1) + j := by omega
         rwa [hidx] at h
-      have ih := mem_stepMoms2 hc hd (b :: rest) f (off + 1) hL' i hi
+      have ih := mem_stepMoms2 hc hd (b :: rest) f (off + 1) hL' i (Nat.lt_of_succ_lt_succ hi)
       have h1 : (off + 1) + i = off + (i + 1) := by omega
       have h2 : (off + 1) + i + 1 = off + (i + 1) + 1 := by omega
       rwa [h1, h2] at ih
@@ -1410,7 +1420,7 @@ lemma rebaseMoms2_length (c d : IBox2) :
 
 lemma mem_rebaseMoms2 {c d : IBox2} {α β : ℝ} (hc : c.mem α) (hd : d.mem β)
     {s : Finset ℕ} (g x : ℕ → ℝ) :
-    ∀ (k p : ℕ) (L : List IBox2), k ≤ L.length →
+    ∀ (k p : ℕ) (L : List IBox2) (hk : k ≤ L.length),
       (∀ i (hi : i < L.length),
         (L[i]'hi).mem (∑ j ∈ s, g j * (α + β * x j) ^ p * x j ^ i)) →
       ∀ r (hr : r < k),
@@ -1421,7 +1431,7 @@ lemma mem_rebaseMoms2 {c d : IBox2} {α β : ℝ} (hc : c.mem α) (hd : d.mem β
   | k + 1, p, m :: ms, hk, hL, 0, _ => by
       simp only [rebaseMoms2, List.getElem_cons_zero, add_zero]
       have h0 := hL 0 (Nat.succ_pos _)
-      simpa only [pow_zero, mul_one] using h0
+      simpa only [List.getElem_cons_zero, pow_zero, mul_one] using h0
   | k + 1, p, m :: ms, hk, hL, r + 1, hr => by
       simp only [rebaseMoms2, List.getElem_cons_succ]
       have hstep_len : k ≤ (stepMoms2 c d (m :: ms)).length := by
@@ -1547,7 +1557,7 @@ theorem mem_evalBlockFromBasis2 {a b jc W Nt : ℕ} (hW : 0 < W)
     exact hmoms n hn
   have hdot := mem_dotIBoxCBox2 htake_len hbasis_len htake hbasis
   have hmul := CBox2.mem_mulFast hexp hdot
-  have hbd := block_exp_taylor_bound hW hdist w g Nt
+  have hbd := block_exp_taylor_bound hW hdist g w Nt
   have heq_main : Complex.exp (w * (jc : ℂ)) *
       ∑ n ∈ Finset.range Nt,
         ((∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ n : ℝ) : ℂ) *
