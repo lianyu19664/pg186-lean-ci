@@ -85,6 +85,12 @@ lemma scaledRadialPairCoeffs_length (mult : ℕ) (s₁ s₂ : Fin 11) :
     (scaledRadialPairCoeffs mult s₁ s₂).length = 13 := by
   simp only [scaledRadialPairCoeffs, List.length_map, List.length_range]
 
+private lemma list_mul_sum {R : Type*} [Semiring R] (a : R) (L : List R) :
+    a * L.sum = (L.map (fun x => a * x)).sum := by
+  induction L with
+  | nil => simp only [List.sum_nil, mul_zero, List.map_nil]
+  | cons x xs ih => simp only [List.sum_cons, mul_add, List.map_cons, ih]
+
 private lemma list_sum_flatMap {α M : Type*} [AddCommMonoid M] (L : List α) (f : α → List M) :
     (L.flatMap f).sum = (L.map (fun a => (f a).sum)).sum := by
   induction L with
@@ -355,14 +361,14 @@ theorem shellFreqTerm_eq_merged (M : ℕ) (σ : ℝ) (A B_end C m : ℕ) :
   rw [radial_pair_sum_eq_range13 s₁ s₂ Q]
   rw [expandSignature_eq_map_nat, List.map_map, mul_assoc]
   congr 1
-  rw [List.mul_sum]
+  rw [list_mul_sum, List.map_map]
   refine congrArg List.sum (List.map_congr_left (fun p _ => ?_))
   simp only [Function.comp_def, evalMergedEntry]
   rw [show Bval (sortNatList p.2) = Bval p.2 from blockGenPoly_sortNatList C p.2 z]
   have hscale : ((List.range 13).map (fun k =>
       (((scaledRadialPairCoeffs p.1 s₁ s₂).getD k 0 : ℤ) : ℂ) * Q k)).sum =
       (p.1 : ℂ) * ((List.range 13).map (fun k => ((radialPairCoeff s₁ s₂ k : ℤ) : ℂ) * Q k)).sum := by
-    rw [List.mul_sum]
+    rw [list_mul_sum, List.map_map]
     refine congrArg List.sum (List.map_congr_left (fun k hk => ?_))
     rw [List.mem_range] at hk
     have hlt : k < (scaledRadialPairCoeffs p.1 s₁ s₂).length := by
@@ -534,11 +540,10 @@ theorem norm_shellGenPoly_zero_abel_le {M C m : ℕ} (hC : 0 < C) (hm0 : 0 < m) 
     unfold shellGenPoly genPoly
     rw [Finset.range_eq_Ico]
     refine Finset.sum_congr rfl (fun j _ => ?_)
-    simp only [pow_zero, mul_one, mul_pow, ← Complex.exp_nat_mul, ← pow_mul, rootOfUnity_pow]
+    simp only [pow_zero, mul_one, mul_pow, ← Complex.exp_nat_mul, rootOfUnity_pow]
     push_cast
-    rw [Complex.ofReal_exp]
-    have harg1 : (j : ℂ) * -(σ : ℂ) = (-((σ : ℂ) * (j : ℂ))) := by ring
-    have harg2 : (2 : ℂ) * ↑Real.pi * Complex.I * ↑(m * j) / ↑M = Complex.I * (θ : ℂ) * (j : ℂ) := by
+    have harg1 : (j : ℂ) * -(σ : ℂ) = -(σ : ℂ) * (j : ℂ) := by ring
+    have harg2 : (j : ℂ) * ((m : ℂ) * (2 * ↑Real.pi * Complex.I / ↑M)) = Complex.I * (θ : ℂ) * (j : ℂ) := by
       dsimp [θ]; push_cast; ring
     rw [harg1, harg2]
     ring
@@ -558,9 +563,9 @@ theorem norm_shellGenPoly_zero_abel_le {M C m : ℕ} (hC : 0 < C) (hm0 : 0 < m) 
     (by decide : 0 < 98264), ↓reduceIte] at habel
   exact habel
 
-/-- Elementary sine lower bound `0.99 * x ≤ sin x` on `[0, 1/4]`. -/
-lemma sin_ge_99_100_mul {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 4) :
-    (99 / 100 : ℝ) * x ≤ Real.sin x := by
+/-- Elementary sine lower bound `(95/96) * x ≤ sin x` on `[0, 1/4]`. -/
+lemma sin_ge_95_96_mul {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 4) :
+    (95 / 96 : ℝ) * x ≤ Real.sin x := by
   have h := (abs_le.mp (sin_taylor5_bound hx0)).1
   have hsq : x ^ 2 ≤ 1 / 16 := by nlinarith only [hx0, hx1]
   have hx5 : 0 ≤ x ^ 5 := pow_nonneg hx0 5
@@ -578,8 +583,8 @@ lemma sin_ge_23_100 {x : ℝ} (hx1 : 1 / 4 ≤ x) (hx2 : x ≤ Real.pi / 2) :
     (23 / 100 : ℝ) ≤ Real.sin x := by
   have hmono : Real.sin (1 / 4) ≤ Real.sin x :=
     Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith only [Real.pi_gt_three]) hx2 hx1
-  have hbase : (99 / 100 : ℝ) * (1 / 4) ≤ Real.sin (1 / 4) :=
-    sin_ge_99_100_mul (by norm_num) (le_refl _)
+  have hbase : (95 / 96 : ℝ) * (1 / 4) ≤ Real.sin (1 / 4) :=
+    sin_ge_95_96_mul (by norm_num) (le_refl _)
   linarith only [hmono, hbase]
 
 private lemma sum_Ico_sub_succ (f : ℕ → ℝ) (a : ℕ) :
@@ -718,7 +723,7 @@ theorem abel_high_freq_tail_bound {H C m_hi m_cut : ℕ} (hC : 0 < C)
     (hcut_lo : (1 / 4 : ℝ) ≤ Real.pi * ((m_cut : ℝ)) / ((2 * H : ℕ) : ℝ) ∨ m_cut = H)
     {σ A_const w0_hi : ℝ} (hσ : 0 ≤ σ)
     (hw0 : normWeight C 0 ≤ w0_hi)
-    (hA : w0_hi * ((2 * H : ℕ) : ℝ) / ((99 / 100 : ℝ) * Real.pi) ≤ A_const) :
+    (hA : w0_hi * ((2 * H : ℕ) : ℝ) / ((95 / 96 : ℝ) * Real.pi) ≤ A_const) :
     2 * (∑ m ∈ Finset.Ico m_hi H,
         ‖shellGenPoly C 0 (Complex.exp (-(σ : ℂ)) * rootOfUnity (2 * H) ^ m)‖ ^ 34) +
       ‖shellGenPoly C 0 (Complex.exp (-(σ : ℂ)) * rootOfUnity (2 * H) ^ H)‖ ^ 34 ≤
@@ -744,14 +749,14 @@ theorem abel_high_freq_tail_bound {H C m_hi m_cut : ℕ} (hC : 0 < C)
       dsimp [x]
       exact div_le_div_of_nonneg_right
         (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (by omega)) Real.pi_pos.le) h2Hpos.le
-    have hsin : (99 / 100 : ℝ) * x ≤ Real.sin x := sin_ge_99_100_mul hx0 hx1
-    have hsin_pos : 0 < (99 / 100 : ℝ) * x := by
+    have hsin : (95 / 96 : ℝ) * x ≤ Real.sin x := sin_ge_95_96_mul hx0 hx1
+    have hsin_pos : 0 < (95 / 96 : ℝ) * x := by
       dsimp [x]; positivity
     have hdiv : normWeight C 0 / Real.sin x ≤ A_const * (1 / (m : ℝ)) := by
       calc normWeight C 0 / Real.sin x
-          ≤ w0_hi / ((99 / 100 : ℝ) * x) :=
+          ≤ w0_hi / ((95 / 96 : ℝ) * x) :=
             div_le_div₀ hw0_nn hw0 hsin_pos hsin
-        _ = (w0_hi * ((2 * H : ℕ) : ℝ) / ((99 / 100 : ℝ) * Real.pi)) * (1 / (m : ℝ)) := by
+        _ = (w0_hi * ((2 * H : ℕ) : ℝ) / ((95 / 96 : ℝ) * Real.pi)) * (1 / (m : ℝ)) := by
             dsimp [x]; field_simp [h2Hpos.ne', Real.pi_ne_zero, hmr.ne']
         _ ≤ A_const * (1 / (m : ℝ)) :=
             mul_le_mul_of_nonneg_right hA (by positivity)
@@ -998,7 +1003,7 @@ private lemma IBox.mem_divNat {x : ℝ} {a : IBox} {d : ℕ} (hd : 0 < d) (ha : 
   have hcl := le_intDivCeil a.hi hdi
   constructor
   · have h1 : ((a.lo / (d : ℤ) : ℤ) : ℝ) ≤ (a.lo : ℝ) / (d : ℝ) := by
-      simpa only [Int.cast_natCast] using hfl
+      simpa only [intDivFloor, Int.cast_natCast] using hfl
     have h2 : (a.lo : ℝ) / (d : ℝ) / (iScale : ℝ) = ((a.lo : ℝ) / (iScale : ℝ)) / (d : ℝ) := by ring
     calc ((a.lo / (d : ℤ) : ℤ) : ℝ) / (iScale : ℝ)
         ≤ ((a.lo : ℝ) / (d : ℝ)) / (iScale : ℝ) := div_le_div_of_nonneg_right h1 hs.le
