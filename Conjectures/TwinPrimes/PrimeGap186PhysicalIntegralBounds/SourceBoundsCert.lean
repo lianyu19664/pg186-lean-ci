@@ -40,7 +40,7 @@ lemma checkSourceUpperIBox_sound {bBox rhsBox : IBox} {val40B : ℝ} {target : �
     _ = ((target : ℝ) / (10 : ℝ) ^ 18) * sourceIHLo * sourceNormLo40 := by ring
 
 /-- Certified unnormalized witness for `physicalSourceOuterRoot g j` against `target`. -/
-structure OuterRootWitness (g : Fin 6) (j target : ℕ) : Prop where
+structure OuterRootWitness (g : Fin 6) (j target : ℕ) : Type where
   B : ℝ
   hB_nonneg : 0 ≤ B
   hlintegral : ∀ i : Fin 40,
@@ -53,7 +53,7 @@ structure OuterRootWitness (g : Fin 6) (j target : ℕ) : Prop where
   hnum : 40 * B ≤ ((target : ℝ) / (10 : ℝ) ^ 18) * sourceIHLo * sourceNormLo40
 
 /-- Certified unnormalized witness for `physicalSourceOuterFace 0 j` (cap `≤ 49152`) against `target`. -/
-structure OuterFace0Witness (j target : ℕ) : Prop where
+structure OuterFace0Witness (j target : ℕ) : Type where
   B : ℝ
   hB_nonneg : 0 ≤ B
   hcap : ∀ r : ℕ, physicalSourceRadialMask 0 j 40 r ≠ 0 →
@@ -68,7 +68,7 @@ structure OuterFace0Witness (j target : ℕ) : Prop where
   hnum : 40 * B ≤ ((target : ℝ) / (10 : ℝ) ^ 18) * sourceIHLo * sourceNormLo40
 
 /-- Certified unnormalized witness for `physicalSourceOuterFace 1 j` (cap `≤ 46580`) against `target`. -/
-structure OuterFace1Witness (j target : ℕ) : Prop where
+structure OuterFace1Witness (j target : ℕ) : Type where
   B : ℝ
   hB_nonneg : 0 ≤ B
   hcap : ∀ r : ℕ, physicalSourceRadialMask 1 j 40 r ≠ 0 →
@@ -82,7 +82,7 @@ structure OuterFace1Witness (j target : ℕ) : Prop where
   hnum : 40 * B ≤ ((target : ℝ) / (10 : ℝ) ^ 18) * sourceIHLo * sourceNormLo40
 
 /-- Certified unnormalized witness for `physicalSourceInnerMass g j` (cap `≤ 46580`) against `target`. -/
-structure InnerMassWitness (g : Fin 6) (j target : ℕ) : Prop where
+structure InnerMassWitness (g : Fin 6) (j target : ℕ) : Type where
   B : ℝ
   hB_nonneg : 0 ≤ B
   hcap : ∀ r : ℕ, physicalSourceRadialMask g j 39 r ≠ 0 →
