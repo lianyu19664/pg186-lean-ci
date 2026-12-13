@@ -139,10 +139,9 @@ lemma IBox2.mem_logRat2 {p q : ℤ} (hq : 0 < q) (hpq : q ≤ p) (hp2q : p ≤ 2
           ((1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
         unfold iScale2; push_cast; norm_num
       linarith
-    have htri := abs_sub _ _
     have h41 : ((39 + 2 : ℕ) : ℝ) = 41 := by norm_num
     rw [h41] at hb1 hb2
-    linarith
+    exact (abs_sub _ _).trans (by linarith)
   exact IBox2.mem_widen h2s herr_tot
 
 /-- Check whether `computed` is contained inside `target` elementwise (`target.lo ≤ computed.lo` and `computed.hi ≤ target.hi`). -/
@@ -1664,7 +1663,8 @@ theorem merge_two_subblocks {a m b jc1 W1 jc2 W2 jc W P : ℕ} {g : ℕ → ℝ}
     ∀ p (hp : p < P),
       (Bout[p]'(by
         have hlen := (checkBoxListSub_sound hchk).1
-        rw [addBoxLists_length, rebaseMoms2_length _ _ P B1 (by omega)] at hlen
+        rw [addBoxLists_length (by rw [rebaseMoms2_length _ _ P B1 (by omega), rebaseMoms2_length _ _ P B2 (by omega)]),
+          rebaseMoms2_length _ _ P B1 (by omega)] at hlen
         omega)).mem
         (∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ p) := by
   have hsub := checkBoxListSub_sound hchk
@@ -1672,7 +1672,8 @@ theorem merge_two_subblocks {a m b jc1 W1 jc2 W2 jc W P : ℕ} {g : ℕ → ℝ}
       (addBoxLists
         (rebaseMoms2 (IBox2.ofRat ((jc1 : ℤ) - (jc : ℤ)) (W : ℤ)) (IBox2.ofRat (W1 : ℤ) (W : ℤ)) P B1)
         (rebaseMoms2 (IBox2.ofRat ((jc2 : ℤ) - (jc : ℤ)) (W : ℤ)) (IBox2.ofRat (W2 : ℤ) (W : ℤ)) P B2)).length = P := by
-    rw [addBoxLists_length, rebaseMoms2_length _ _ P B1 (by omega)]
+    rw [addBoxLists_length (by rw [rebaseMoms2_length _ _ P B1 (by omega), rebaseMoms2_length _ _ P B2 (by omega)]),
+      rebaseMoms2_length _ _ P B1 (by omega)]
   have hlen : Bout.length = P := by rw [← hsub.1, hadd_len]
   refine ⟨hlen, fun p hp => ?_⟩
   have hWr : (W : ℝ) ≠ 0 := (Nat.cast_pos.mpr hW).ne'
