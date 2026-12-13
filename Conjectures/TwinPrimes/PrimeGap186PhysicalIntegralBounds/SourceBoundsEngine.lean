@@ -134,7 +134,7 @@ lemma oneMarkedBlockGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (d N_tr : ℕ
     rw [map_list_sum, List.map_map]
     refine congrArg List.sum (List.map_congr_left (fun idx _ => ?_))
     simp only [Function.comp_def, map_mul, map_pow, hprod_conj (B.eraseIdx idx.val)]
-    rw [sourceShellGenPoly_conj hM σ N_tr f1 (B.get idx) hm,
+    simp only [sourceShellGenPoly_conj hM σ N_tr f1 (B.get idx) hm,
       sourceShellGenPoly_conj hM σ N_tr f0 0 hm, Complex.star_def]
   · simp
 
