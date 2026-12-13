@@ -1,5 +1,5 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsReduction
-import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJPolyEngine
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
 
 open scoped BigOperators ENNReal NNReal
 open Real Complex MeasureTheory Set
@@ -60,6 +60,27 @@ end NormalizerAndRatioBridge
 
 section MarkedAndPartitionConvolutions
 
+/-- Truncated weighted shell generating polynomial for source bounds. -/
+noncomputable def sourceShellGenPoly (N_tr : ℕ) (f : ℕ → ℝ) (e : ℕ) (z : ℂ) : ℂ :=
+  genPoly N_tr (fun j => f j * (trialCellMidpoint j : ℝ) ^ e) z
+
+lemma sourceShellGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f : ℕ → ℝ) (e : ℕ)
+    {m : ℕ} (hm : m ≤ M) :
+    sourceShellGenPoly N_tr f e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)) =
+      star (sourceShellGenPoly N_tr f e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m)) := by
+  unfold sourceShellGenPoly genPoly
+  rw [map_sum]
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  rw [map_mul, Complex.star_def, Complex.conj_ofReal, map_pow, map_mul]
+  have hexp : star (Complex.exp (-(σ : ℂ))) = Complex.exp (-(σ : ℂ)) := by
+    rw [Complex.star_def, ← Complex.exp_conj, map_neg, Complex.conj_ofReal]
+  have hrot : rootOfUnity M ^ (M - m) = star (rootOfUnity M ^ m) := by
+    have h := rootOfUnity_zpow_conj hM 1 hm
+    simp only [zpow_one, one_mul, zpow_natCast] at h
+    exact h
+  rw [Complex.star_def] at hexp hrot
+  rw [hexp, hrot]
+
 /-- 1-marked discrete convolution for a block tuple `B` in dimension `d`:
 one coordinate carries `f1` and the remaining `d - 1` coordinates carry `f0`,
 summed over which coordinate (either one of the `B.length` block coordinates or
@@ -76,18 +97,18 @@ def oneMarkedBlockConv (d : ℕ) (f0 f1 : ℕ → ℝ) (B : List ℕ) (r : ℕ) 
 /-- Generating polynomial corresponding to `oneMarkedBlockConv d (truncSeq N f0) (truncSeq N f1) B`. -/
 noncomputable def oneMarkedBlockGenPoly (d N_tr : ℕ) (f0 f1 : ℕ → ℝ) (B : List ℕ) (z : ℂ) : ℂ :=
   if B.length ≤ d then
-    ((d - B.length : ℕ) : ℂ) * shellGenPolyN N_tr f1 0 z *
-      (B.map (fun e => shellGenPolyN N_tr f0 e z)).prod *
-      (shellGenPolyN N_tr f0 0 z) ^ (d - 1 - B.length) +
+    ((d - B.length : ℕ) : ℂ) * sourceShellGenPoly N_tr f1 0 z *
+      (B.map (fun e => sourceShellGenPoly N_tr f0 e z)).prod *
+      (sourceShellGenPoly N_tr f0 0 z) ^ (d - 1 - B.length) +
     ((List.finRange B.length).map (fun idx =>
-      shellGenPolyN N_tr f1 (B.get idx) z *
-        ((B.eraseIdx idx.val).map (fun e => shellGenPolyN N_tr f0 e z)).prod *
-        (shellGenPolyN N_tr f0 0 z) ^ (d - B.length))).sum
+      sourceShellGenPoly N_tr f1 (B.get idx) z *
+        ((B.eraseIdx idx.val).map (fun e => sourceShellGenPoly N_tr f0 e z)).prod *
+        (sourceShellGenPoly N_tr f0 0 z) ^ (d - B.length))).sum
   else 0
 
-lemma shellGenPolyN_zero (N_tr : ℕ) (f : ℕ → ℝ) (z : ℂ) :
-    shellGenPolyN N_tr f 0 z = genPoly N_tr f z := by
-  unfold shellGenPolyN genPoly
+lemma sourceShellGenPoly_zero (N_tr : ℕ) (f : ℕ → ℝ) (z : ℂ) :
+    sourceShellGenPoly N_tr f 0 z = genPoly N_tr f z := by
+  unfold sourceShellGenPoly genPoly
   refine Finset.sum_congr rfl (fun j _ => ?_)
   simp only [pow_zero, mul_one]
 
@@ -99,24 +120,24 @@ lemma oneMarkedBlockGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (d N_tr : ℕ
   unfold oneMarkedBlockGenPoly
   split_ifs with hB
   · rw [map_add, map_mul, map_mul, map_mul, map_pow,
-      shellGenPolyN_conj hM σ N_tr f1 0 hm, shellGenPolyN_conj hM σ N_tr f0 0 hm]
+      sourceShellGenPoly_conj hM σ N_tr f1 0 hm, sourceShellGenPoly_conj hM σ N_tr f0 0 hm]
     have hnat : star ((d - B.length : ℕ) : ℂ) = ((d - B.length : ℕ) : ℂ) := by
       rw [Complex.star_def, Complex.conj_natCast]
     have hprod_conj : ∀ (L : List ℕ),
-        (L.map (fun e => shellGenPolyN N_tr f0 e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)))).prod =
-          star ((L.map (fun e => shellGenPolyN N_tr f0 e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m))).prod) := by
+        (L.map (fun e => sourceShellGenPoly N_tr f0 e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)))).prod =
+          star ((L.map (fun e => sourceShellGenPoly N_tr f0 e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m))).prod) := by
       intro L
       induction L with
       | nil => simp
       | cons e rest ih =>
-        simp only [List.map_cons, List.prod_cons, map_mul, shellGenPolyN_conj hM σ N_tr f0 e hm, ih]
+        simp only [List.map_cons, List.prod_cons, map_mul, sourceShellGenPoly_conj hM σ N_tr f0 e hm, ih]
     rw [hnat, hprod_conj B]
     congr 1
     rw [map_list_sum, List.map_map]
     refine congrArg List.sum (List.map_congr_left (fun idx _ => ?_))
     simp only [Function.comp_def, map_mul, map_pow,
-      shellGenPolyN_conj hM σ N_tr f1 (B.get idx) hm,
-      shellGenPolyN_conj hM σ N_tr f0 0 hm, hprod_conj (B.eraseIdx idx.val)]
+      sourceShellGenPoly_conj hM σ N_tr f1 (B.get idx) hm,
+      sourceShellGenPoly_conj hM σ N_tr f0 0 hm, hprod_conj (B.eraseIdx idx.val)]
   · simp
 
 /-- 3-partition discrete convolution for `kind = 2` (`Nat.choose (∑ N_i) 3`) in dimension `d`:
@@ -165,8 +186,8 @@ lemma threePartitionGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (d N_tr : ℕ
       genPoly N_tr f (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)) =
         star (genPoly N_tr f (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m)) := by
     intro f
-    rw [← shellGenPolyN_zero, ← shellGenPolyN_zero]
-    exact shellGenPolyN_conj hM σ N_tr f 0 hm
+    rw [← sourceShellGenPoly_zero, ← sourceShellGenPoly_zero]
+    exact sourceShellGenPoly_conj hM σ N_tr f 0 hm
   have hnat : ∀ k : ℕ, star (k : ℂ) = (k : ℂ) := fun k => by
     rw [Complex.star_def, Complex.conj_natCast]
   unfold threePartitionGenPoly

@@ -1,5 +1,6 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.CellReduction
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.NormalizerBounds
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.DickmanBounds
 
 open scoped BigOperators ENNReal NNReal Topology
 open MeasureTheory Set Filter
@@ -81,7 +82,7 @@ lemma physicalSourceCover_nonneg (g : Fin 6) (j : ℕ) {d : ℕ}
   dsimp only
   split_ifs with hcap hk0 hk1
   · refine mul_nonneg (physicalSourceRadialMask_nonneg g j d _) ?_
-    exact mul_nonneg Measure.real_nonneg (Real.exp_nonneg _)
+    exact mul_nonneg ENNReal.toReal_nonneg (Real.exp_nonneg _)
   · refine mul_nonneg (physicalSourceRadialMask_nonneg g j d _) ?_
     refine setIntegral_nonneg measurableSet_Ioc (fun q _ => ?_)
     split_ifs <;> norm_num
@@ -110,7 +111,7 @@ lemma trialEnlargedMask_le_one (Y : Fin 39 → FiniteMeasure ℝ) :
   split_ifs <;> norm_num
 
 /-- Cell-level upper bound on `physicalSourceFaceWeight Y` depending only on the radial sum `rY`. -/
-def faceWeightCell (rY : ℕ) : ℝ :=
+noncomputable def faceWeightCell (rY : ℕ) : ℝ :=
   if rY ≤ 89524 then (1 : ℝ)
   else if rY ≤ 89914 then (24777924435 / 25000000000 : ℝ)
   else (843183 / 1000000000 : ℝ)
@@ -316,8 +317,7 @@ lemma kind0_laplace_exact {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
       congr 2
       rw [← Finset.mul_sum]; ring
     simp_rw [hprod]
-    rw [lintegral_const_mul _ (Finset.measurable_prod Finset.univ (fun k _ =>
-      ((measurable_const.mul (measurable_pi_apply k)).exp).ennreal_ofReal))]
+    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     rw [lintegral_pi_fintype_prod (fun _ : Fin n => (logIntensity a c : Measure ℝ))
       (fun _ u => ENNReal.ofReal (Real.exp ((θ - s) * u)))
       (fun _ => ((measurable_const.mul measurable_id).exp).ennreal_ofReal)]
@@ -342,6 +342,7 @@ lemma kind0_laplace_exact {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
       have hu_pos : 0 < u := ha.trans hu.1
       rw [← ENNReal.ofReal_mul (by positivity)]
       congr 1; ring
+    simp only [Pi.mul_apply]
     rw [setLIntegral_congr_fun measurableSet_Ioc hmul_eq]
     have hint : IntegrableOn (fun u : ℝ => Real.exp ((θ - s) * u) / u) (Set.Ioc a c) := by
       have hcont : ContinuousOn (fun u : ℝ => Real.exp ((θ - s) * u) / u) (Set.Icc a c) :=
@@ -358,14 +359,14 @@ lemma kind0_laplace_exact {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
     have hsupp : ∀ t : ℝ, t ≤ 0 → dickmanRho (t / a) * Real.exp (-s * t) = 0 := by
       intro t ht
       have hdiv : t / a ≤ 0 := div_nonpos_of_nonpos_of_nonneg ht ha.le
-      rw [dickmanRho_eq_zero_of_nonpos hdiv, zero_mul]
+      rw [dickmanRho_of_nonpos hdiv, zero_mul]
     have hlhs_Ioi : ∫⁻ t : ℝ, ENNReal.ofReal (dickmanRho (t / a) * Real.exp (-s * t)) =
         ∫⁻ t in Set.Ioi (0 : ℝ), ENNReal.ofReal (dickmanRho (t / a) * Real.exp (-s * t)) := by
       rw [← lintegral_indicator measurableSet_Ioi]
       refine lintegral_congr (fun t => ?_)
       by_cases ht : 0 < t
       · simp [ht]
-      · simp [ht, hsupp t (not_lt.mp ht)]
+      · simp [Set.mem_Ioi, ht, hsupp t (not_lt.mp ht)]
     rw [hlhs_Ioi]
     have hint_t : IntegrableOn (fun t : ℝ => dickmanRho (t / a) * Real.exp (-s * t)) (Set.Ioi (0 : ℝ)) := by
       have hexp := integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hs) 0
@@ -390,7 +391,7 @@ lemma kind0_laplace_exact {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
           simpa [smul_eq_mul] using hscale.symm
         calc ∫ t in Set.Ioi (0 : ℝ), dickmanRho (t / a) * Real.exp (-s * t)
             = a * (a⁻¹ * ∫ t in Set.Ioi (0 : ℝ), dickmanRho (t / a) * Real.exp (-s * t)) := by
-              field_simp [ha.ne']
+              rw [← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul]
           _ = a * ∫ u in Set.Ioi (0 : ℝ), dickmanRho ((a * u) / a) * Real.exp (-s * (a * u)) := by
               rw [h1]
       rw [hinv]
@@ -473,7 +474,7 @@ lemma kind0_marked_laplace_exact {a b c θ s : ℝ} (ha : 0 < a) (hab : a ≤ b)
             s * (X.mass : ℝ))) ∂trialPhysicalMeasure := by
     intro q hq
     have hq_pos : 0 < q := ha.trans hq.1
-    have hbase := trialPhysicalMeasure_split_exp_low ha (hab.trans hbc) hc _ hg
+    have hbase := trialPhysicalMeasure_split_exp_low (θ := θ) ha (hab.trans hbc) hc _ hg
     have hrew2 : ∀ X : FiniteMeasure ℝ,
         ENNReal.ofReal (Real.exp (-θ * (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))) *
           ENNReal.ofReal (Real.exp ((θ - s) * (X.mass : ℝ))) =
@@ -539,7 +540,7 @@ lemma kind0_marked_laplace_exact {a b c θ s : ℝ} (ha : 0 < a) (hab : a ≤ b)
     congr 2; ring
   rw [setLIntegral_congr_fun measurableSet_Ioc hq_pull]
   rw [kind0_laplace_exact ha (hab.trans hbc) hc hs]
-  rw [lintegral_mul_const _ (((measurable_const.mul measurable_id).exp.div measurable_id).ennreal_ofReal)]
+  rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
   have hint_q : IntegrableOn (fun q : ℝ => Real.exp ((θ - s) * q) / q) (Set.Ioc a b) := by
     have hcont : ContinuousOn (fun q : ℝ => Real.exp ((θ - s) * q) / q) (Set.Icc a b) :=
       (Continuous.continuousOn (Real.continuous_exp.comp (continuous_const.mul continuous_id))).div
@@ -585,7 +586,7 @@ lemma sum_kind0Weight0_exp_le {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
             ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))
             ∂trialPhysicalMeasure) *
             ENNReal.ofReal (Real.exp (-s * (n : ℝ) * (trialMesh : ℝ))) :=
-          mul_le_mul_right' h1 _
+          mul_le_mul_right h1 _
       _ = ∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n},
             ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)) -
               s * (n : ℝ) * (trialMesh : ℝ))) ∂trialPhysicalMeasure := by
@@ -637,7 +638,7 @@ lemma sum_kind0Weight0_exp_le {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
             ∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0},
               ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)) -
                 s * (X.mass : ℝ))) ∂trialPhysicalMeasure := by
-          refine mul_le_mul_left' ?_ _
+          refine mul_le_mul_left ?_ _
           rw [← lintegral_biUnion_finset (s := Finset.range N)
             (f := fun n => {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n})]
           · refine lintegral_mono_set (fun X hX => ?_)
@@ -709,27 +710,26 @@ lemma kind1_second_atom_indicator_le {d : ℕ} (X : Fin d → FiniteMeasure ℝ)
     (1 : ℝ≥0∞) ≤ ∑ i : Fin d,
       if (X i : Measure ℝ) (Set.Ioc r q) ≠ 0 then (1 : ℝ≥0∞) else 0 := by
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   have hall_zero : ∀ i : Fin d, (X i : Measure ℝ) (Set.Ioc r q) = 0 := by
     intro i
     by_contra hne
     have hge : (1 : ℝ≥0∞) ≤ ∑ k : Fin d,
         if (X k : Measure ℝ) (Set.Ioc r q) ≠ 0 then (1 : ℝ≥0∞) else 0 := by
-      have hterm : (if (X i : Measure ℝ) (Set.Ioc r q) ≠ 0 then (1 : ℝ≥0∞) else 0) = 1 :=
-        if_pos hne
+      have hterm : (if (X i : Measure ℝ) (Set.Ioc r q) ≠ 0 then (1 : ℝ≥0∞) else 0) = 1 := by
+        simp [hne]
       calc (1 : ℝ≥0∞) = if (X i : Measure ℝ) (Set.Ioc r q) ≠ 0 then 1 else 0 := hterm.symm
         _ ≤ ∑ k : Fin d, if (X k : Measure ℝ) (Set.Ioc r q) ≠ 0 then (1 : ℝ≥0∞) else 0 :=
-          Finset.single_le_sum (f := fun k => if (X k : Measure ℝ) (Set.Ioc r q) ≠ 0 then (1 : ℝ≥0∞) else 0)
-            (fun _ _ => zero_le _) (Finset.mem_univ i)
+          Finset.single_le_sum (fun _ _ => zero_le _) (Finset.mem_univ i)
     exact not_lt_of_ge hge hlt
   have hN0 : physicalSourceCountMeasure X (Set.Ioc r q) = 0 := by
     rw [physicalSourceCountMeasure_eq_sum]
-    simp only [Measure.finset_sum_apply]
+    simp only [Measure.coe_finset_sum, Finset.sum_apply]
     refine Finset.sum_eq_zero (fun i _ => ?_)
     exact unweightedCount_apply_zero_of_measure_zero measurableSet_Ioc (hall_zero i)
   have hreal : (physicalSourceCountMeasure X + Measure.dirac q).real (Set.Ioc r q) = 1 := by
-    rw [Measure.real, Measure.add_apply, hN0, zero_add, Measure.dirac_apply' q measurableSet_Ioc,
-      Set.indicator_of_mem ⟨hrq, le_refl q⟩, ENNReal.toReal_one]
+    rw [Measure.real, add_apply, hN0, zero_add, Measure.dirac_apply' q measurableSet_Ioc,
+      Set.indicator_of_mem (Set.mem_Ioc.mpr ⟨hrq, le_refl q⟩), ENNReal.toReal_one]
   linarith
 
 end Kind1Reduction
@@ -847,8 +847,11 @@ lemma kind2_laplace_exact {a c s : ℝ} (ha : 0 < a) (hac : a ≤ c)
       ring
     simp_rw [hstep, ENNReal.tsum_mul_left]
   simp_rw [hv_pull]
-  rw [lintegral_mul_const _ (Finset.measurable_prod Finset.univ (fun r _ =>
-    ((measurable_const.mul (measurable_pi_apply r)).exp).ennreal_ofReal))]
+  have hmeas_v : Measurable (fun v : Fin m → ℝ =>
+      ∏ r : Fin m, ENNReal.ofReal (Real.exp (-s * v r))) :=
+    Finset.measurable_prod Finset.univ (fun r _ =>
+      ((measurable_const.mul (measurable_pi_apply r)).exp).ennreal_ofReal)
+  rw [lintegral_mul_const _ hmeas_v]
   rw [lintegral_pi_fintype_prod (fun _ : Fin m => (logIntensity a c : Measure ℝ))
     (fun _ u => ENNReal.ofReal (Real.exp (-s * u)))
     (fun _ => ((measurable_const.mul measurable_id).exp).ennreal_ofReal)]
@@ -868,6 +871,7 @@ lemma kind2_laplace_exact {a c s : ℝ} (ha : 0 < a) (hac : a ≤ c)
       have hu_pos : 0 < u := ha.trans hu.1
       rw [← ENNReal.ofReal_mul (by positivity)]
       congr 1; ring
+    simp only [Pi.mul_apply]
     rw [setLIntegral_congr_fun measurableSet_Ioc hmul_eq]
     have hint : IntegrableOn (fun u : ℝ => Real.exp (-s * u) / u) (Set.Ioc a c) := by
       have hcont : ContinuousOn (fun u : ℝ => Real.exp (-s * u) / u) (Set.Icc a c) :=
