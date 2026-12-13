@@ -639,8 +639,8 @@ lemma sum_kind0Weight0_exp_le {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
               ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)) -
                 s * (X.mass : ℝ))) ∂trialPhysicalMeasure := by
           refine mul_le_mul' le_rfl ?_
-          rw [← lintegral_biUnion_finset (t := Finset.range N)
-            (s := fun n => {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n})]
+          rw [← lintegral_biUnion_finset (s := Finset.range N)
+            (t := fun n => {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n})]
           · refine lintegral_mono_set (fun X hX => ?_)
             simp only [Set.mem_iUnion, Finset.mem_coe] at hX
             rcases hX with ⟨_, _, hXc, _⟩
