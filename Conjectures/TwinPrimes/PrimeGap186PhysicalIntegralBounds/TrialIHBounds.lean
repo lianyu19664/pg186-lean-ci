@@ -788,13 +788,13 @@ private lemma radialDFTWeight_sum_eq (M : ℕ) (σ : ℝ) (A B_end m : ℕ) (s�
         simp_rw [hswap1]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl (fun r _ => ?_)
-          rw [Finset.sum_mul, Finset.sum_mul]
-          refine Finset.sum_congr rfl (fun d₁ _ => ?_)
-          rw [Finset.sum_mul, Finset.sum_mul]
-          refine Finset.sum_congr rfl (fun d₂ _ => ?_)
-          rw [rootOfUnity_neg_comm, Complex.ofReal_pow, Complex.ofReal_exp,
-            Complex.ofReal_mul, Complex.ofReal_natCast]
-          ring
+        rw [Finset.sum_mul, Finset.sum_mul]
+        refine Finset.sum_congr rfl (fun d₁ _ => ?_)
+        rw [Finset.sum_mul, Finset.sum_mul]
+        refine Finset.sum_congr rfl (fun d₂ _ => ?_)
+        rw [rootOfUnity_neg_comm, Complex.ofReal_pow, Complex.ofReal_exp,
+          Complex.ofReal_mul, Complex.ofReal_natCast]
+        ring
     _ = ∑ r ∈ Finset.Ico A B_end,
           ((trialRadialVal s₁ r * trialRadialVal s₂ r : ℝ) : ℂ) *
             Complex.exp ((σ : ℂ) * (r : ℂ)) * (rootOfUnity M ^ (-(r : ℤ))) ^ m := by
