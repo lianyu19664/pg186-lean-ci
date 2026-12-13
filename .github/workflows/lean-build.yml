@@ -16,21 +16,36 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+
+      - name: Restore elan & Mathlib cache
+        id: mathlib-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+          key: mathlib-env-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
       - name: Install elan
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-
-      - name: Restore Mathlib packages cache
-        id: mathlib-cache
-        uses: actions/cache@v4
-        with:
-          path: .lake/packages
-          key: mathlib-pkg-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
 
       - name: Fetch Mathlib cache
         if: steps.mathlib-cache.outputs.cache-hit != 'true'
         run: lake exe cache get
+
+      - name: Save elan & Mathlib cache
+        if: steps.mathlib-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+          key: mathlib-env-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
 
       - name: Restore Lake build cache
         id: lake-build-cache
@@ -53,7 +68,9 @@ jobs:
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
 
       - name: Save base Lake build cache
-        if: steps.lake-build-cache.outputs.cache-hit != 'true'
+        if: >-
+          steps.lake-build-cache.outputs.cache-hit != 'true' &&
+          steps.lake-build-cache.outputs.cache-matched-key != format('lake-build-base-{0}', hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean'))
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
