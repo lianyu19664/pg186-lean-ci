@@ -639,8 +639,8 @@ lemma sum_kind0Weight0_exp_le {a c θ s : ℝ} (ha : 0 < a) (hac : a ≤ c)
               ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)) -
                 s * (X.mass : ℝ))) ∂trialPhysicalMeasure := by
           refine mul_le_mul' le_rfl ?_
-          rw [← lintegral_biUnion_finset (s := Finset.range N)
-            (f := fun n => {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n})]
+          rw [← lintegral_biUnion_finset (t := Finset.range N)
+            (s := fun n => {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n})]
           · refine lintegral_mono_set (fun X hX => ?_)
             simp only [Set.mem_iUnion, Finset.mem_coe] at hX
             rcases hX with ⟨_, _, hXc, _⟩
@@ -720,7 +720,8 @@ lemma kind1_second_atom_indicator_le {d : ℕ} (X : Fin d → FiniteMeasure ℝ)
         simp [hne]
       calc (1 : ℝ≥0∞) = if (X i : Measure ℝ) (Set.Ioc r q) ≠ 0 then 1 else 0 := hterm.symm
         _ ≤ ∑ k : Fin d, if (X k : Measure ℝ) (Set.Ioc r q) ≠ 0 then (1 : ℝ≥0∞) else 0 :=
-          Finset.single_le_sum (fun _ _ => bot_le) (Finset.mem_univ i)
+          Finset.single_le_sum (f := fun k : Fin d => if (X k : Measure ℝ) (Set.Ioc r q) ≠ 0 then (1 : ℝ≥0∞) else 0)
+            (fun _ _ => bot_le) (Finset.mem_univ i)
     exact not_lt_of_ge hge hlt
   have hN0 : physicalSourceCountMeasure X (Set.Ioc r q) = 0 := by
     rw [physicalSourceCountMeasure_eq_sum]
