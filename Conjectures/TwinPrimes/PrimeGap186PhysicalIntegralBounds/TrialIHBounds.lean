@@ -140,9 +140,9 @@ lemma IBox.mem_cosSinTiny {x : ℝ} {u : IBox} (hx0 : 0 ≤ x) (hu : u.mem x) :
       (((u.mulFast u).mulFast (u.mulFast u)).mulFast (IBox.ofRat 1 24))).mem
       (1 - x ^ 2 / 2 + x ^ 4 / 24) := by
     have hr2 : (IBox.ofRat 1 2).mem ((1 : ℝ) / 2) := by
-      simpa only [Int.cast_one, Nat.cast_ofNat] using IBox.mem_ofRat 1 (den := 2) (by decide)
+      simpa only [Int.cast_one, Int.cast_ofNat] using IBox.mem_ofRat 1 (den := 2) (by decide)
     have hr24 : (IBox.ofRat 1 24).mem ((1 : ℝ) / 24) := by
-      simpa only [Int.cast_one, Nat.cast_ofNat] using IBox.mem_ofRat 1 (den := 24) (by decide)
+      simpa only [Int.cast_one, Int.cast_ofNat] using IBox.mem_ofRat 1 (den := 24) (by decide)
     have h := IBox.mem_add (IBox.mem_sub h1 (IBox.mem_mulFast h2 hr2)) (IBox.mem_mulFast h4 hr24)
     have heq : 1 - x ^ 2 * (1 / 2) + x ^ 4 * (1 / 24) = 1 - x ^ 2 / 2 + x ^ 4 / 24 := by ring
     rw [heq] at h
@@ -151,9 +151,9 @@ lemma IBox.mem_cosSinTiny {x : ℝ} {u : IBox} (hx0 : 0 ≤ x) (hu : u.mem x) :
       ((((u.mulFast u).mulFast (u.mulFast u)).mulFast u).mulFast (IBox.ofRat 1 120))).mem
       (x - x ^ 3 / 6 + x ^ 5 / 120) := by
     have hr6 : (IBox.ofRat 1 6).mem ((1 : ℝ) / 6) := by
-      simpa only [Int.cast_one, Nat.cast_ofNat] using IBox.mem_ofRat 1 (den := 6) (by decide)
+      simpa only [Int.cast_one, Int.cast_ofNat] using IBox.mem_ofRat 1 (den := 6) (by decide)
     have hr120 : (IBox.ofRat 1 120).mem ((1 : ℝ) / 120) := by
-      simpa only [Int.cast_one, Nat.cast_ofNat] using IBox.mem_ofRat 1 (den := 120) (by decide)
+      simpa only [Int.cast_one, Int.cast_ofNat] using IBox.mem_ofRat 1 (den := 120) (by decide)
     have h := IBox.mem_add (IBox.mem_sub hu (IBox.mem_mulFast h3 hr6)) (IBox.mem_mulFast h5 hr120)
     have heq : x - x ^ 3 * (1 / 6) + x ^ 5 * (1 / 120) = x - x ^ 3 / 6 + x ^ 5 / 120 := by ring
     rw [heq] at h
@@ -547,7 +547,7 @@ lemma trialRadialVal_eq_sum (s : Fin 11) (r : ℕ) :
   have hcoeff : p.coeff d.val = (trialCoefficientInteger s d : ℚ) / 10000000000 :=
     Polynomial.ofFn_coeff_eq_val_of_lt _ d.isLt
   rw [hcoeff]
-  simp only [Rat.castHom_apply, Rat.cast_div, Rat.cast_intCast, Rat.cast_ofNat]
+  simp only [Rat.castHom, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk, Rat.cast_div, Rat.cast_intCast, Rat.cast_ofNat]
 
 /-- `genPoly` of a coordinate-power sequence `normWeight C j * midpoint(j)^e`. -/
 noncomputable def shellGenPoly (C e : ℕ) (z : ℂ) : ℂ :=
@@ -627,7 +627,7 @@ lemma radialDFTWeight_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (A B_end k : ℕ) {
   unfold radialDFTWeight
   rw [star_sum]
   refine Finset.sum_congr rfl (fun r _ => ?_)
-  rw [star_mul', Complex.star_def, Complex.conj_ofReal, ← Complex.star_def]
+  rw [star_mul', star_mul', star_pow, Complex.star_def, Complex.conj_ofReal, Complex.conj_ofReal, ← Complex.star_def]
   refine congrArg (_ * ·) ?_
   rw [rootOfUnity_neg_comm, rootOfUnity_neg_comm, rootOfUnity_zpow_conj hM (-(r : ℤ)) hm]
 
@@ -653,14 +653,13 @@ lemma blockGenPoly_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (C : ℕ) (B : List �
     blockGenPoly C B (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)) =
       star (blockGenPoly C B (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m)) := by
   unfold blockGenPoly
-  rw [Complex.star_def, map_mul, map_pow, ← Complex.star_def, ← shellGenPoly_conj hM σ C 0 hm]
+  rw [star_mul', star_pow, ← shellGenPoly_conj hM σ C 0 hm]
   refine congrArg (· * _) ?_
   induction B with
-  | nil => simp only [List.map_nil, List.prod_nil, map_one]
+  | nil => simp only [List.map_nil, List.prod_nil, star_one]
   | cons e es ih =>
-      simp only [List.map_cons, List.prod_cons]
-      rw [map_mul, ← Complex.star_def, ← Complex.star_def, ih, shellGenPoly_conj hM σ C e hm]
-      rfl
+      simp only [List.map_cons, List.prod_cons, star_mul']
+      rw [ih, shellGenPoly_conj hM σ C e hm]
 
 /-- Conjugate symmetry of `shellFreqTerm` for `m ≤ M`. -/
 lemma shellFreqTerm_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (A B_end C : ℕ) {m : ℕ} (hm : m ≤ M) :
@@ -671,13 +670,13 @@ lemma shellFreqTerm_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (A B_end C : ℕ) {m 
   refine Finset.sum_congr rfl (fun s₁ _ => ?_)
   rw [star_sum]
   refine Finset.sum_congr rfl (fun s₂ _ => ?_)
-  rw [Complex.star_def, map_mul, ← Complex.star_def, ← Complex.star_def]
+  rw [star_mul']
   refine congrArg₂ (· * ·) ?_ ?_
   · rw [star_sum]
     refine Finset.sum_congr rfl (fun d₁ _ => ?_)
     rw [star_sum]
     refine Finset.sum_congr rfl (fun d₂ _ => ?_)
-    rw [Complex.star_def, map_mul, ← Complex.star_def, ← Complex.star_def]
+    rw [star_mul']
     have hc : star ((((trialCoefficientInteger s₁ d₁ : ℝ) / 10000000000) *
         ((trialCoefficientInteger s₂ d₂ : ℝ) / 10000000000) : ℂ)) =
         (((trialCoefficientInteger s₁ d₁ : ℝ) / 10000000000) *
@@ -780,13 +779,13 @@ private lemma radialDFTWeight_sum_eq (M : ℕ) (σ : ℝ) (A B_end m : ℕ) (s�
               ((trialCoefficientInteger s₂ d₂ : ℝ) / 10000000000) : ℂ) *
             (((radialU r ^ (d₁.val + d₂.val) * Real.exp (σ * (r : ℝ))) : ℂ) *
               (rootOfUnity M ^ (-(m : ℤ))) ^ r)
-        · refine Finset.sum_congr rfl (fun d₁ _ => Finset.sum_comm)
+        · refine Finset.sum_congr rfl (fun d₁ _ => Finset.sum_comm (s := Finset.univ) (t := Finset.Ico A B_end))
         · refine Finset.sum_congr rfl (fun r _ => ?_)
           rw [Finset.sum_mul, Finset.sum_mul]
           refine Finset.sum_congr rfl (fun d₁ _ => ?_)
           rw [Finset.sum_mul, Finset.sum_mul]
           refine Finset.sum_congr rfl (fun d₂ _ => ?_)
-          rw [rootOfUnity_neg_comm, Complex.ofReal_mul, Complex.ofReal_exp,
+          rw [rootOfUnity_neg_comm, Complex.ofReal_pow, Complex.ofReal_exp,
             Complex.ofReal_mul, Complex.ofReal_natCast]
           ring
     _ = ∑ r ∈ Finset.Ico A B_end,
@@ -993,7 +992,7 @@ private lemma shellDFT_sub_shellRaw_eq {M : ℕ} (hMpos : 0 < M) (σ : ℝ) (A B
 
 /-- Triangle inequality + `dft_aliasing_abs_le` per `(s₁, s₂, p)`, keeping `D` symbolic. -/
 private lemma shellDFT_sub_shellRaw_abs_le_sum {M : ℕ} (hM : 98264 ≤ M) {σ : ℝ} (hσ : 0 ≤ σ)
-    {A B_end C D : ℕ} (hAB : A < B_end) (hB : B_end ≤ 98264) :
+    {A B_end C D : ℕ} (hAB : A < B_end) (hB : B_end ≤ 98264) (hBD : B_end ≤ D) :
     |∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
       ((expandSignature 40 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
         p.1 * ((∑ r ∈ Finset.Icc A (B_end - 1),
@@ -1063,7 +1062,7 @@ theorem shellRaw_sub_dft_abs_le {M : ℕ} (hM : 98264 ≤ M) {σ : ℝ} (hσ : 0
   have hMpos : 0 < M := by omega
   generalize hD_eq : 40 * 98264 + 1 = D
   rw [shellDFT_sub_shellRaw_eq hMpos σ A B_end C D hAB hD_eq]
-  refine (shellDFT_sub_shellRaw_abs_le_sum hM hσ hAB hB).trans (le_of_eq ?_)
+  refine (shellDFT_sub_shellRaw_abs_le_sum hM hσ hAB hB (by omega)).trans (le_of_eq ?_)
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl (fun s₁ _ => ?_)
   rw [Finset.mul_sum]
