@@ -117,7 +117,7 @@ lemma rhoBar_one_two_midpoint_bound_tight {C j : ℕ} (hC : 0 < C) (hlo : C ≤ 
     calc |x ^ 2 / 6 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2|
         ≤ |x ^ 2 / 6 - ((j : ℝ) + 1) * R1| + |(j : ℝ) * R2| := abs_add_le _ _
       _ ≤ (|x ^ 2 / 6| + |((j : ℝ) + 1) * R1|) + |(j : ℝ) * R2| :=
-            add_le_add_right (abs_sub _ _) _
+            add_le_add (abs_sub _ _) le_rfl
       _ = x ^ 2 / 6 + ((j : ℝ) + 1) * |R1| + (j : ℝ) * |R2| := by
             rw [abs_of_nonneg (by positivity : 0 ≤ x ^ 2 / 6), abs_mul, abs_mul,
               abs_of_pos hj1_pos, abs_of_pos hj_pos]
