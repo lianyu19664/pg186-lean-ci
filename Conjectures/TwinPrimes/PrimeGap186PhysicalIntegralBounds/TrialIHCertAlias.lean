@@ -40,11 +40,13 @@ private lemma normWeight_cuts_ub (C : ℕ) :
 
 private lemma midpoint_mono {j1 j2 : ℕ} (h : j1 ≤ j2) :
     (trialCellMidpoint j1 : ℝ) ≤ (trialCellMidpoint j2 : ℝ) := by
-  unfold trialCellMidpoint trialMesh
-  have hj : (j1 : ℝ) ≤ (j2 : ℝ) := by exact_mod_cast h
-  have hm : (0 : ℝ) ≤ (2742997 : ℝ) / ((2624989 : ℝ) * 98304) := by positivity
+  unfold trialCellMidpoint
+  have hj : (j1 : ℝ) + (1 : ℝ) / 2 ≤ (j2 : ℝ) + (1 : ℝ) / 2 := by
+    have : (j1 : ℝ) ≤ (j2 : ℝ) := by exact_mod_cast h
+    linarith
+  have hm : (0 : ℝ) ≤ (trialMesh : ℝ) := by unfold trialMesh; positivity
   push_cast
-  exact mul_le_mul_of_nonneg_right (by linarith) hm
+  exact mul_le_mul_of_nonneg_right hj hm
 
 private lemma midpoint_cuts_ub :
     (trialCellMidpoint 16383 : ℝ) ≤ 18 / 100 ∧
@@ -354,15 +356,112 @@ private def aliasPieces2 : List (ℕ × ℕ × ℕ × ℕ) :=
 private def aliasAllPieces : List (ℕ × ℕ × ℕ × ℕ) :=
   aliasPieces0 ++ aliasPieces1 ++ aliasPieces2
 
-private def radUbInt (s : Fin 11) (um : ℕ) : ℕ :=
-  ((List.finRange 7).map (fun d => (trialCoefficientInteger s d).natAbs * um ^ d.val * 1000 ^ (6 - d.val))).sum
+private def trialCoeffAbs : ℕ → ℕ → ℕ
+  | 0, 0 => 10000000000
+  | 0, 1 => 264598476112
+  | 0, 2 => 834262268474
+  | 0, 3 => 3540575351215
+  | 0, 4 => 5377491111325
+  | 0, 5 => 116705356572254
+  | 0, 6 => 121730820431102
+  | 1, 0 => 71070047507
+  | 1, 1 => 7222861788586
+  | 1, 2 => 48747932657986
+  | 1, 3 => 290976672545723
+  | 1, 4 => 1136422724027134
+  | 1, 5 => 2058910631434711
+  | 1, 6 => 1375878942948547
+  | 2, 0 => 6457252424873
+  | 2, 1 => 61201446212885
+  | 2, 2 => 28811649792090
+  | 2, 3 => 2058803084231281
+  | 2, 4 => 9970156747759406
+  | 2, 5 => 38278849934023144
+  | 2, 6 => 34806920812932737
+  | 3, 0 => 16779263512274
+  | 3, 1 => 128033707910825
+  | 3, 2 => 169290603857215
+  | 3, 3 => 7359669931312727
+  | 3, 4 => 35090795379920588
+  | 3, 5 => 120997133235510923
+  | 3, 6 => 141527585901304670
+  | 4, 0 => 28114161526671
+  | 4, 1 => 276375633435566
+  | 4, 2 => 690482702304933
+  | 4, 3 => 15120456749385986
+  | 4, 4 => 47650276584638031
+  | 4, 5 => 372137534144492224
+  | 4, 6 => 2191913505882230103
+  | 5, 0 => 21150553032771
+  | 5, 1 => 379875924448266
+  | 5, 2 => 929062247569514
+  | 5, 3 => 13967219843969236
+  | 5, 4 => 168416050564605519
+  | 5, 5 => 248058724714138769
+  | 5, 6 => 4161797957833172083
+  | 6, 0 => 19004216224617
+  | 6, 1 => 136674974139652
+  | 6, 2 => 183344485344333
+  | 6, 3 => 1114879023072977
+  | 6, 4 => 1119583327002910
+  | 6, 5 => 47568062965320963
+  | 6, 6 => 2537631525616777
+  | 7, 0 => 31171802814567
+  | 7, 1 => 97428388152051
+  | 7, 2 => 526635309233054
+  | 7, 3 => 1222047580792220
+  | 7, 4 => 15846796161434448
+  | 7, 5 => 165623953461271580
+  | 7, 6 => 2358019996221938729
+  | 8, 0 => 53602626608739
+  | 8, 1 => 329397902441121
+  | 8, 2 => 1613505134333316
+  | 8, 3 => 13893066541430270
+  | 8, 4 => 126262434123562668
+  | 8, 5 => 239934302929501943
+  | 8, 6 => 1506861482386002243
+  | 9, 0 => 27653330903418
+  | 9, 1 => 290549334488305
+  | 9, 2 => 1847330641348475
+  | 9, 3 => 28351866831729468
+  | 9, 4 => 61505472221886320
+  | 9, 5 => 424266003419714347
+  | 9, 6 => 2585236507449911535
+  | 10, 0 => 12374547113901
+  | 10, 1 => 244168600145684
+  | 10, 2 => 1603694896120437
+  | 10, 3 => 21603130476787649
+  | 10, 4 => 30285492734943698
+  | 10, 5 => 381987976419637874
+  | 10, 6 => 3605516061450295448
+  | _, _ => 0
 
-/-- Factored per-piece aliasing total (exact algebraic identity, 22x fewer `radUbInt` calls). -/
+private lemma trialCoeffAbs_eq (s : Fin 11) (d : Fin 7) :
+    (trialCoefficientInteger s d).natAbs = trialCoeffAbs s.val d.val := by
+  fin_cases s <;> fin_cases d <;> decide
+
+private def angLen : ℕ → ℕ
+  | 0 => 0
+  | 1 | 2 | 3 | 4 | 5 => 1
+  | 6 | 7 | 8 | 9 => 2
+  | _ => 3
+
+private lemma angLen_eq (s : Fin 11) :
+    (trialAngularList s).length = angLen s.val := by
+  fin_cases s <;> decide
+
+/-- Pure-`Nat` radial upper bound (no `Matrix.vecCons` or `List.finRange` inside kernel reduction). -/
+private def radUbNat (s um : ℕ) : ℕ :=
+  ([0, 1, 2, 3, 4, 5, 6].map (fun d => trialCoeffAbs s d * um ^ d * 1000 ^ (6 - d))).sum
+
+private def radUbInt (s : Fin 11) (um : ℕ) : ℕ := radUbNat s.val um
+
+/-- Factored per-piece aliasing total (pure `Nat`, 22x fewer `radUbNat` calls). -/
 private def aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) : ℕ :=
   let um := pc.2.2.1
   let ed := pc.2.2.2
-  let sAll := ((List.finRange 11).map (fun s => radUbInt s um * 40 ^ (trialAngularList s).length)).sum
-  let r0 := radUbInt 0 um
+  let sAll := ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map (fun s => radUbNat s um * 40 ^ angLen s)).sum
+  let r0 := radUbNat 0 um
   4001 * ed * (191 * sAll * sAll + 136 * r0 * r0)
 
 private def aliasTotInt : ℕ :=
@@ -388,13 +487,15 @@ private lemma aliasPieces_u_ok :
   rcases hpc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     exact ⟨by decide, by unfold radialU trialMesh; norm_num, by unfold radialU trialMesh; norm_num⟩
 
-private lemma fin11_sum_eq_finRange {α : Type*} [AddCommMonoid α] (f : Fin 11 → α) :
-    ∑ s : Fin 11, f s = ((List.finRange 11).map f).sum := by
-  rw [← Finset.sum_toList]
-  have hp : (Finset.univ : Finset (Fin 11)).toList.Perm (List.finRange 11) := by
-    simpa using (List.perm_ext_iff_of_nodup (Finset.nodup_toList _) (List.nodup_finRange 11)).mpr
-      (fun x => by simp)
-  exact (hp.map f).sum_eq
+private lemma fin7_sum_eq_list {α : Type*} [AddCommMonoid α] (f : ℕ → α) :
+    ∑ d : Fin 7, f d.val = ([0, 1, 2, 3, 4, 5, 6].map f).sum := by
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.reduceAdd,
+    List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+
+private lemma fin11_sum_eq_list {α : Type*} [AddCommMonoid α] (f : ℕ → α) :
+    ∑ s : Fin 11, f s.val = ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map f).sum := by
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.reduceAdd,
+    List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
 
 private lemma piece_sum_eq_aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) :
     ∑ s1 : Fin 11, ∑ s2 : Fin 11,
@@ -410,14 +511,16 @@ private lemma piece_sum_eq_aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) :
       4001 * ed * radUbInt s1 um * radUbInt s2 um *
         (40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
           (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191)) =
-      4001 * ed * (191 * ((radUbInt s1 um * 40 ^ (trialAngularList s1).length) *
-          (radUbInt s2 um * 40 ^ (trialAngularList s2).length)) +
-        if s1 = 0 ∧ s2 = 0 then 136 * radUbInt 0 um * radUbInt 0 um else 0) := by
+      4001 * ed * (191 * ((radUbNat s1.val um * 40 ^ angLen s1.val) *
+          (radUbNat s2.val um * 40 ^ angLen s2.val)) +
+        if s1 = 0 ∧ s2 = 0 then 136 * radUbNat 0 um * radUbNat 0 um else 0) := by
     intro s1 s2
+    unfold radUbInt
+    rw [← angLen_eq s1, ← angLen_eq s2]
     by_cases h1 : s1 = 0
     · by_cases h2 : s2 = 0
       · subst h1; subst h2
-        simp only [hlen_zero, Nat.add_zero, pow_zero, mul_one, ↓reduceIte, and_self]
+        simp only [hlen_zero, Nat.add_zero, pow_zero, mul_one, ↓reduceIte, and_self, Fin.val_zero]
         ring
       · have hne : (trialAngularList s1).length + (trialAngularList s2).length ≠ 0 := by
           intro h; exact h2 ((hlen0 s2).mp (by omega))
@@ -427,26 +530,20 @@ private lemma piece_sum_eq_aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) :
         intro h; exact h1 ((hlen0 s1).mp (by omega))
       simp only [hne, h1, false_and, ↓reduceIte, Nat.add_zero, pow_add]
       ring
-  simp only [hterm, ← Finset.mul_sum, Finset.sum_add_distrib]
-  have hprod : ∑ s1 : Fin 11, ∑ s2 : Fin 11,
-      191 * ((radUbInt s1 um * 40 ^ (trialAngularList s1).length) *
-        (radUbInt s2 um * 40 ^ (trialAngularList s2).length)) =
-      191 * (∑ s : Fin 11, radUbInt s um * 40 ^ (trialAngularList s).length) *
-        (∑ s : Fin 11, radUbInt s um * 40 ^ (trialAngularList s).length) := by
-    simp only [← Finset.mul_sum, ← Finset.sum_mul]
-    ring
   have hdiag : ∑ s1 : Fin 11, ∑ s2 : Fin 11,
-      (if s1 = 0 ∧ s2 = 0 then 136 * radUbInt 0 um * radUbInt 0 um else 0) =
-      136 * radUbInt 0 um * radUbInt 0 um := by
+      (if s1 = 0 ∧ s2 = 0 then 136 * radUbNat 0 um * radUbNat 0 um else 0) =
+      136 * radUbNat 0 um * radUbNat 0 um := by
     have hinner : ∀ s1 : Fin 11,
-        ∑ s2 : Fin 11, (if s1 = 0 ∧ s2 = 0 then 136 * radUbInt 0 um * radUbInt 0 um else 0) =
-        if s1 = 0 then 136 * radUbInt 0 um * radUbInt 0 um else 0 := by
+        ∑ s2 : Fin 11, (if s1 = 0 ∧ s2 = 0 then 136 * radUbNat 0 um * radUbNat 0 um else 0) =
+        if s1 = 0 then 136 * radUbNat 0 um * radUbNat 0 um else 0 := by
       intro s1
       by_cases h1 : s1 = 0
       · subst h1; simp [Finset.sum_ite_eq']
       · simp only [h1, false_and, ↓reduceIte, Finset.sum_const_zero]
     simp only [hinner, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-  rw [hprod, hdiag, fin11_sum_eq_finRange]
+  simp only [hterm, ← Finset.mul_sum, Finset.sum_add_distrib]
+  rw [← Finset.sum_mul, hdiag, ← mul_assoc,
+    fin11_sum_eq_list (fun s => radUbNat s um * 40 ^ angLen s)]
   rfl
 
 private lemma exp_sub_one_ge_inv_4001 : (1 : ℝ) / 4001 ≤ Real.exp ((1 : ℝ) / 4000) - 1 := by
@@ -492,35 +589,33 @@ private lemma abs_trialRadialVal_le_of_u {s : Fin 11} {r um : ℕ}
     rw [habs]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hu d.val) (by positivity)
   refine htri.trans (le_of_eq ?_)
-  unfold radUbInt
-  have hsum : ∑ d : Fin 7, ((trialCoefficientInteger s d).natAbs : ℝ) / 10000000000 * ((um : ℝ) / 1000) ^ d.val =
-      ((List.finRange 7).map (fun d : Fin 7 =>
-        ((trialCoefficientInteger s d).natAbs : ℝ) / 10000000000 * ((um : ℝ) / 1000) ^ d.val)).sum := by
-    rw [← Finset.sum_toList]
-    have hfin : (Finset.univ : Finset (Fin 7)).toList.Perm (List.finRange 7) := by
-      simpa using (List.perm_ext_iff_of_nodup (Finset.nodup_toList _) (List.nodup_finRange 7)).mpr
-        (fun x => by simp)
-    exact (hfin.map _).sum_eq
-  rw [hsum]
-  have hcast : ∀ L : List (Fin 7),
-      (L.map (fun d : Fin 7 =>
-        ((trialCoefficientInteger s d).natAbs : ℝ) / 10000000000 * ((um : ℝ) / 1000) ^ d.val)).sum =
-      ((L.map (fun d : Fin 7 =>
-        (trialCoefficientInteger s d).natAbs * um ^ d.val * 1000 ^ (6 - d.val))).sum : ℝ) / (10 : ℝ) ^ 28 := by
+  unfold radUbInt radUbNat
+  have hcoeff : ∑ d : Fin 7, ((trialCoefficientInteger s d).natAbs : ℝ) / 10000000000 * ((um : ℝ) / 1000) ^ d.val =
+      ∑ d : Fin 7, ((trialCoeffAbs s.val d.val : ℝ) / 10000000000 * ((um : ℝ) / 1000) ^ d.val) := by
+    refine Finset.sum_congr rfl (fun d _ => ?_)
+    rw [trialCoeffAbs_eq]
+  rw [hcoeff, fin7_sum_eq_list (fun d => (trialCoeffAbs s.val d : ℝ) / 10000000000 * ((um : ℝ) / 1000) ^ d)]
+  have hcast : ∀ L : List ℕ, (∀ d ∈ L, d ≤ 6) →
+      (L.map (fun d : ℕ =>
+        (trialCoeffAbs s.val d : ℝ) / 10000000000 * ((um : ℝ) / 1000) ^ d)).sum =
+      ((L.map (fun d : ℕ =>
+        trialCoeffAbs s.val d * um ^ d * 1000 ^ (6 - d))).sum : ℝ) / (10 : ℝ) ^ 28 := by
     intro L
     induction L with
-    | nil => simp
+    | nil => intro _; simp
     | cons d rest ih =>
-        simp only [List.map_cons, List.sum_cons, Nat.cast_add, add_div, ih]
+        intro hL
+        have hd : d ≤ 6 := hL d (by simp)
+        simp only [List.map_cons, List.sum_cons, Nat.cast_add, add_div,
+          ih (fun x hx => hL x (by simp [hx]))]
         congr 1
-        have hd : d.val ≤ 6 := by omega
-        have h1000 : (1000 : ℝ) ^ d.val * (1000 : ℝ) ^ (6 - d.val) = (10 : ℝ) ^ 18 := by
+        have h1000 : (1000 : ℝ) ^ d * (1000 : ℝ) ^ (6 - d) = (10 : ℝ) ^ 18 := by
           rw [← pow_add, Nat.add_sub_of_le hd]; norm_num
         push_cast
         rw [div_pow, div_mul_div_comm, div_eq_div_iff (by positivity) (by positivity)]
         have h28 : (10 : ℝ) ^ 28 = 10000000000 * (10 : ℝ) ^ 18 := by norm_num
         rw [h28, ← h1000]; ring
-  exact hcast (List.finRange 7)
+  exact hcast [0, 1, 2, 3, 4, 5, 6] (by decide)
 
 private lemma piece_radial_sum_le (s1 s2 : Fin 11) (pc : ℕ × ℕ × ℕ × ℕ) (hpc : pc ∈ aliasAllPieces) :
     ∑ r ∈ Finset.Ico pc.1 pc.2.1, |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ)) ≤
@@ -537,17 +632,19 @@ private lemma piece_radial_sum_le (s1 s2 : Fin 11) (pc : ℕ × ℕ × ℕ × �
     have hr_u : |radialU r| ≤ (um : ℝ) / 1000 := by
       rw [abs_le]
       have h1 : radialU a ≤ radialU r := by
-        unfold radialU trialMesh
-        have har : (a : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr.1
-        have hm : (0 : ℝ) ≤ (2742997 : ℝ) / ((2624989 : ℝ) * 98304) := by positivity
-        push_cast
-        exact sub_le_sub_right (mul_le_mul_of_nonneg_right (by linarith) hm) _
+        unfold radialU
+        have har : (a : ℝ) + 20 ≤ (r : ℝ) + 20 := by
+          have : (a : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr.1
+          linarith
+        have hm : (0 : ℝ) ≤ (trialMesh : ℝ) := by unfold trialMesh; positivity
+        exact sub_le_sub_right (mul_le_mul_of_nonneg_right har hm) _
       have h2 : radialU r ≤ radialU (b - 1) := by
-        unfold radialU trialMesh
-        have hrb : (r : ℝ) ≤ ((b - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : r ≤ b - 1)
-        have hm : (0 : ℝ) ≤ (2742997 : ℝ) / ((2624989 : ℝ) * 98304) := by positivity
-        push_cast
-        exact sub_le_sub_right (mul_le_mul_of_nonneg_right (by linarith) hm) _
+        unfold radialU
+        have hrb : (r : ℝ) + 20 ≤ ((b - 1 : ℕ) : ℝ) + 20 := by
+          have : (r : ℝ) ≤ ((b - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : r ≤ b - 1)
+          linarith
+        have hm : (0 : ℝ) ≤ (trialMesh : ℝ) := by unfold trialMesh; positivity
+        exact sub_le_sub_right (mul_le_mul_of_nonneg_right hrb hm) _
       exact ⟨hu.2.1.trans h1, h2.trans hu.2.2⟩
     have hr1 := abs_trialRadialVal_le_of_u (s := s1) hr_u
     have hr2 := abs_trialRadialVal_le_of_u (s := s2) hr_u
@@ -642,7 +739,19 @@ private lemma expand_conv_sum_le (C : ℕ) (hC : 46580 ≤ C) (s1 s2 : Fin 11) :
 private lemma exp_neg_524288_le : Real.exp (-(1 / 4000 : ℝ) * (524288 : ℝ)) ≤ 122 / (10 : ℝ) ^ 59 := by
   have heq : -(1 / 4000 : ℝ) * (524288 : ℝ) = (32 : ℕ) * (-(16384 : ℝ) / 4000) := by push_cast; ring
   rw [heq, Real.exp_nat_mul]
-  exact (pow_le_pow_left₀ (Real.exp_pos _).le exp_neg_16384_le 32).trans (by norm_num)
+  have h1 : (Real.exp (-(16384 : ℝ) / 4000)) ^ 2 ≤ 27723 / (10 : ℝ) ^ 8 :=
+    (pow_le_pow_left₀ (Real.exp_pos _).le exp_neg_16384_le 2).trans (by norm_num)
+  have h2 : (Real.exp (-(16384 : ℝ) / 4000)) ^ 4 ≤ 76857 / (10 : ℝ) ^ 12 := by
+    rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul]
+    exact (pow_le_pow_left₀ (by positivity) h1 2).trans (by norm_num)
+  have h3 : (Real.exp (-(16384 : ℝ) / 4000)) ^ 8 ≤ 59070 / (10 : ℝ) ^ 19 := by
+    rw [show (8 : ℕ) = 4 * 2 by decide, pow_mul]
+    exact (pow_le_pow_left₀ (by positivity) h2 2).trans (by norm_num)
+  have h4 : (Real.exp (-(16384 : ℝ) / 4000)) ^ 16 ≤ 34893 / (10 : ℝ) ^ 33 := by
+    rw [show (16 : ℕ) = 8 * 2 by decide, pow_mul]
+    exact (pow_le_pow_left₀ (by positivity) h3 2).trans (by norm_num)
+  rw [show (32 : ℕ) = 16 * 2 by decide, pow_mul]
+  exact (pow_le_pow_left₀ (by positivity) h4 2).trans (by norm_num)
 
 theorem aliasing_abs_le :
     |(1 / (524288 : ℝ)) * (∑ m ∈ Finset.range 524288,
