@@ -46,7 +46,7 @@ lemma IBox.abs_le_absUpper {a : IBox} {x : ℝ} (ha : a.mem x) :
   rw [abs_le]
   constructor
   · have hlo : -(((max (Int.neg a.lo) a.hi : ℤ) : ℝ) / (iScale : ℝ)) ≤ (a.lo : ℝ) / (iScale : ℝ) := by
-      rw [neg_div]
+      rw [← neg_div]
       exact div_le_div_of_nonneg_right (by linarith only [h1]) hs.le
     exact hlo.trans ha.1
   · exact ha.2.trans (div_le_div_of_nonneg_right h2 hs.le)
@@ -75,7 +75,7 @@ lemma CBox.norm_le_of_sq {b : CBox} {z : ℂ} (hb : b.mem z) {rNum : ℤ} (hr : 
   have hnorm_sq : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
     rw [Complex.sq_norm, Complex.normSq_apply]; ring
   have hle_sq : ‖z‖ ^ 2 ≤ ((rNum : ℝ) / (iScale : ℝ)) ^ 2 := by linarith only [hnorm_sq, hre2, him2, hsq_r]
-  have hr_nn : (0 : ℝ) ≤ (rNum : ℝ) / (iScale : ℝ) := div_nonneg (Int.cast_nonneg.mpr hr) hs.le
+  have hr_nn : (0 : ℝ) ≤ (rNum : ℝ) / (iScale : ℝ) := div_nonneg (Int.cast_nonneg.2 hr) hs.le
   nlinarith only [hle_sq, norm_nonneg z, hr_nn]
 
 /-- Evaluate a real polynomial given by its coefficient list `[c_0, c_1, ...]` via Horner's rule. -/
@@ -88,7 +88,7 @@ lemma evalPoly_eq_sum : ∀ (cs : List ℝ) (x : ℝ),
   | [], _ => by simp [evalPoly]
   | c :: cs, x => by
       simp only [evalPoly, evalPoly_eq_sum cs x]
-      rw [Fin.sum_univ_succ]
+      conv_rhs => rw [Fin.sum_univ_succ]
       simp only [Fin.val_zero, pow_zero, mul_one, List.getElem_cons_zero, Fin.val_succ,
         List.getElem_cons_succ, Finset.mul_sum]
       congr 1
@@ -100,14 +100,15 @@ def evalPolyBox : List IBox → IBox → IBox
   | [], _ => IBox.ofInt 0
   | c :: cs, x => c.add (x.mulFast (evalPolyBox cs x))
 
-lemma mem_evalPolyBox : ∀ (csB : List IBox) (cs : List ℝ) (xB : IBox) (x : ℝ),
-    csB.length = cs.length →
+lemma mem_evalPolyBox : ∀ (csB : List IBox) (cs : List ℝ) (xB : IBox) (x : ℝ)
+    (hlen : csB.length = cs.length),
     xB.mem x →
     (∀ i (hi : i < csB.length), (csB[i]'hi).mem (cs[i]'(by omega))) →
     (evalPolyBox csB xB).mem (evalPoly cs x)
   | [], [], _, _, _, _, _ => by
       simpa only [evalPolyBox, evalPoly, Int.cast_zero] using IBox.mem_ofInt 0
   | cB :: csB, c :: cs, xB, x, hlen, hx, hmem => by
+      have hlen' : csB.length = cs.length := by simp only [List.length_cons] at hlen; omega
       have hc : cB.mem c := hmem 0 (by simp)
       have hrest : ∀ i (hi : i < csB.length), (csB[i]'hi).mem (cs[i]'(by omega)) :=
         fun i hi => hmem (i + 1) (by simp; omega)
@@ -228,7 +229,8 @@ lemma mem_polyMomentBox {a b jc W n P : ℕ} (hab : a ≤ b) (hW : 0 < W)
           (cs.getD k.val 0) * (((j : ℝ) - (jc : ℝ)) ^ (k.val + n) / (W : ℝ) ^ (k.val + n)) := by
       refine Finset.sum_congr rfl (fun k _ => Finset.sum_congr rfl (fun j _ => ?_))
       rw [List.getD_eq_getElem _ _ k.isLt]
-    rw [hget, Fin.sum_univ_eq_sum_range]
+    rw [hget]
+    rw [Fin.sum_univ_eq_sum_range (fun k => ∑ j ∈ Finset.Ico a b, (cs.getD k 0) * (((j : ℝ) - (jc : ℝ)) ^ (k + n) / (W : ℝ) ^ (k + n)))]
     refine Finset.sum_congr rfl (fun k hk => ?_)
     rw [Finset.mem_range] at hk
     rw [← Finset.mul_sum, ← Finset.sum_div]
@@ -260,7 +262,10 @@ lemma mem_polyMomentBox {a b jc W n P : ℕ} (hab : a ≤ b) (hW : 0 < W)
         rw [hcast] at hrat
         exact IBox.mem_mulFast hck hrat
   have hmain := hfold csB.length le_rfl
-  rw [hlen, ← hpoly_sum] at hmain
+  have hpoly_sum' : ∑ k ∈ Finset.range csB.length, (cs.getD k 0) * ((sps.getD (k + n) 0 : ℝ) / ((W : ℝ) ^ (k + n))) =
+      ∑ j ∈ Finset.Ico a b, evalPoly cs (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ n := by
+    rw [hlen, ← hpoly_sum]
+  rw [hpoly_sum'] at hmain
   have herr : |(∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ n) -
       (∑ j ∈ Finset.Ico a b, evalPoly cs (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) *
         (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ n)| ≤
@@ -406,7 +411,7 @@ lemma inv_linear_sq_taylor_bound {a tc t r : ℝ} (ha : 0 ≤ a) (htc : 0 ≤ tc
       have h1r_le1 : (1 - r) ^ 2 ≤ 1 := by nlinarith only [hr0, hr1]
       have hnum : ((D + 1 : ℕ) : ℝ) + (D : ℝ) * x ≤ ((D + 1 : ℕ) : ℝ) * (1 + x) ^ 2 := by
         have hD1 : ((D + 1 : ℕ) : ℝ) = (D : ℝ) + 1 := by push_cast; ring
-        rw [hD1]; nlinarith only [hD_nn, hx0]
+        rw [hD1]; nlinarith only [hD_nn, hx0, sq_nonneg x, mul_nonneg hD_nn hx0.le]
       nlinarith only [hlin_nn, h1r_le1, hnum]
   calc |x| ^ D * (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2
       = |x| ^ D * ((((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2) := by ring
