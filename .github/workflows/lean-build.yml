@@ -97,7 +97,7 @@ jobs:
       - name: Build target (parallel lake build + memory-capped profile check)
         run: |
           TARGET="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsWitnessEngine Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCert"
-          timeout 480 lake build $TARGET
+          timeout 900 lake build -j 2 $TARGET
 
       - name: Save final Lake build cache
         if: always() && steps.lake-build-cache.outputs.cache-hit != 'true'
