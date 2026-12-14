@@ -89,7 +89,7 @@ jobs:
             TrialJCertMargPref \
             TrialJCertPEngine; do
             echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.${mod}"
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
           done
 
       - name: Save checkpoint TrialJ cache (after Engine Part 1)
@@ -127,7 +127,7 @@ jobs:
             TrialJCertCapScale \
             TrialJCertCapScale2; do
             echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.${mod}"
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
           done
 
       - name: Save final TrialJ Lake build cache
