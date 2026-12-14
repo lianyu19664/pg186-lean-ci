@@ -5,7 +5,6 @@ open Real Complex
 
 namespace PrimeGap186
 
-section TrialJCertMid
 section TrialJCertMidMoms
 
 lemma normWeight_finite_geom_le {C N₀ N₁ e : ℕ} (hN : N₀ < N₁)
@@ -210,15 +209,32 @@ theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
         ((polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly blk.2.2.1 blk.2.2.2 10))[k]'(by omega)) :=
     fun k hk => PolyMem.getElem hpoly_mem k hk
   have hP : (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly blk.2.2.1 blk.2.2.2 10)).length + n ≤ (10 + Nt) + 1 := by
+    have hlen_add : ∀ p q : List ℝ, (polyAdd p q).length = max p.length q.length := by
+      intro p
+      induction p with
+      | nil => intro q; simp [polyAdd]
+      | cons a ps ih =>
+          intro q
+          cases q with
+          | nil => simp [polyAdd]
+          | cons b qs => simp [polyAdd, ih qs]
     have hlen10 : (profSqPoly blk.2.2.1 blk.2.2.2 10).length = 10 := by
-      simp [profSqPoly, polyAdd, polyScale, invLinCoeffs, invLinSqCoeffs]
+      simp only [profSqPoly, hlen_add, polyScale, List.length_map, invLinCoeffs, invLinSqCoeffs,
+        List.length_range, max_self]
     have : (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly blk.2.2.1 blk.2.2.2 10)).length = 10 := by
-      simp [polyScale, hlen10]
+      simp only [polyScale, List.length_map, hlen10]
     omega
   have hm := mem_polyMomentBox hbd.1 hbd.2.2.1 hdist f
     (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly blk.2.2.1 blk.2.2.2 10))
     (normWeightLtCPolyBox blk.2.2.1 blk.2.2.2 10) hlen_cs hP hcs_mem herr_nn happrox
-  simpa only [commonBlockMomsCompute, hget_blk, hget_err, List.getElem_map, List.getElem_range] using hm
+  have heq : (commonBlockMomsCompute idx Nt)[n]'(by simp [commonBlockMomsCompute, hn]) =
+      polyMomentBox blk.1 blk.2.1 blk.2.2.1 blk.2.2.2 n
+        (normWeightLtCPolyBox blk.2.2.1 blk.2.2.2 10)
+        (shiftedPowSums blk.1 blk.2.1 blk.2.2.1 (10 + Nt)) errInt := by
+    unfold commonBlockMomsCompute
+    simp only [hget_blk, hget_err, List.getElem_map, List.getElem_range]
+  rw [heq]
+  exact hm
 
 /-- Precomputed `P_0` moment table for the first 35 common blocks covering `[0, 20444)` (`Nt = 18`). -/
 def common35P0Moms : List (List IBox) := [
@@ -335,7 +351,6 @@ lemma common35P0Moms_eq (idx : ℕ) (hidx : idx < 35) :
   | 34 => exact common35P0Moms_ok_34
   | _ + 35 => omega
 
-/-- Uniform `IBox`-certified remainder integer for `evalExpBlock` on common block `idx` at frequency `m`. -/
 end TrialJCertMidMoms
 
 end PrimeGap186
