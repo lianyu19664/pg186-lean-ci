@@ -75,11 +75,10 @@ private lemma p0_at_one_le (C : ℕ) (hC : 46580 ≤ C) :
     have h : ∑ j ∈ Finset.Ico a b, normWeight C j ≤ ∑ _j ∈ Finset.Ico a b, U :=
       Finset.sum_le_sum (fun j hj => (normWeight_antitone hC0 (Finset.mem_Ico.mp hj).1).trans hU)
     simpa only [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul] using h
-  have h1 := hpiece 16384 25000 _ hc.1
-  have h2 := hpiece 25000 40000 _ hc.2.1
-  have h3 := hpiece 40000 60000 _ hc.2.2.1
-  have h4 := hpiece 60000 98264 _ hc.2.2.2
-  norm_num at h1 h2 h3 h4
+  have h1 := (hpiece 16384 25000 _ hc.1).trans (by norm_num : ((25000 - 16384 : ℕ) : ℝ) * (88 / 10000000) ≤ 759 / 10000)
+  have h2 := (hpiece 25000 40000 _ hc.2.1).trans (by norm_num : ((40000 - 25000 : ℕ) : ℝ) * (76 / 10000000) ≤ 114 / 1000)
+  have h3 := (hpiece 40000 60000 _ hc.2.2.1).trans (by norm_num : ((60000 - 40000 : ℕ) : ℝ) * (68 / 10000000) ≤ 136 / 1000)
+  have h4 := (hpiece 60000 98264 _ hc.2.2.2).trans (by norm_num : ((98264 - 60000 : ℕ) : ℝ) * (63 / 10000000) ≤ 2411 / 10000)
   linarith
 
 private lemma pe_at_one_le (C e : ℕ) (hC : 46580 ≤ C) (he2 : 2 ≤ e) (he12 : e ≤ 12) :
@@ -143,11 +142,11 @@ private lemma pe_at_one_le (C e : ℕ) (hC : 46580 ≤ C) (he2 : 2 ≤ e) (he12 
           exact mul_le_mul ((normWeight_antitone hC0 hj.1).trans hU) (pow_le_pow_left₀ ht0 ht1 2)
             (sq_nonneg _) ((normWeight_nonneg C a).trans hU))
       simpa only [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul] using h
-    have h1 := hpiece 16384 25000 _ _ (by decide) hc.1 hmc.2.1
-    have h2 := hpiece 25000 40000 _ _ (by decide) hc.2.1 hmc.2.2.1
-    have h3 := hpiece 40000 60000 _ _ (by decide) hc.2.2.1 hmc.2.2.2.1
-    have h4 := hpiece 60000 98264 _ _ (by decide) hc.2.2.2 hmc.2.2.2.2
-    norm_num at h0 h1 h2 h3 h4
+    have h0' := h0.trans (by norm_num : (4625 / 10000 : ℝ) * (18 / 100 : ℝ) ^ 2 ≤ 15 / 1000)
+    have h1 := (hpiece 16384 25000 _ _ (by decide) hc.1 hmc.2.1).trans (by norm_num : ((25000 - 16384 : ℕ) : ℝ) * ((88 / 10000000) * (27 / 100) ^ 2) ≤ 6 / 1000)
+    have h2 := (hpiece 25000 40000 _ _ (by decide) hc.2.1 hmc.2.2.1).trans (by norm_num : ((40000 - 25000 : ℕ) : ℝ) * ((76 / 10000000) * (43 / 100) ^ 2) ≤ 22 / 1000)
+    have h3 := (hpiece 40000 60000 _ _ (by decide) hc.2.2.1 hmc.2.2.2.1).trans (by norm_num : ((60000 - 40000 : ℕ) : ℝ) * ((68 / 10000000) * (64 / 100) ^ 2) ≤ 56 / 1000)
+    have h4 := (hpiece 60000 98264 _ _ (by decide) hc.2.2.2 hmc.2.2.2.2).trans (by norm_num : ((98264 - 60000 : ℕ) : ℝ) * ((63 / 10000000) * (105 / 100) ^ 2) ≤ 266 / 1000)
     linarith
   have h10 : (105 / 100 : ℝ) ^ 10 * (365 / 1000 : ℝ) ≤ 6 / 10 := by
     have p2 : (105 / 100 : ℝ) ^ 2 ≤ 11025 / 10000 := by norm_num

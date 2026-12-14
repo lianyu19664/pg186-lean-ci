@@ -74,6 +74,9 @@ jobs:
             TrialJCertEngine \
             TrialJCertCommon \
             TrialJCertCommonBlocks \
+            TrialJCertMidMomsCore \
+            TrialJCertMidMomsA \
+            TrialJCertMidMomsB \
             TrialJCertMidMoms \
             TrialJCertMidChecksA \
             TrialJCertMidChecksB \
