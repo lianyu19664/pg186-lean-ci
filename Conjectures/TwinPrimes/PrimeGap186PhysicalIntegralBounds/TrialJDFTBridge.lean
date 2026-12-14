@@ -28,9 +28,9 @@ lemma shellGenPolyN_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f : ℕ
     shellGenPolyN N_tr f e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)) =
       star (shellGenPolyN N_tr f e (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m)) := by
   unfold shellGenPolyN genPoly
-  rw [map_sum]
+  rw [Complex.star_def, map_sum]
   refine Finset.sum_congr rfl (fun j _ => ?_)
-  rw [map_mul, Complex.star_def, Complex.conj_ofReal, map_pow, map_mul]
+  rw [map_mul, Complex.conj_ofReal, map_pow, map_mul]
   have hexp : star (Complex.exp (-(σ : ℂ))) = Complex.exp (-(σ : ℂ)) := by
     rw [Complex.star_def, ← Complex.exp_conj, map_neg, Complex.conj_ofReal]
   have hrot : rootOfUnity M ^ (M - m) = star (rootOfUnity M ^ m) := by
@@ -45,12 +45,14 @@ lemma blockGenPoly39_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f : �
     blockGenPoly39 N_tr f B (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)) =
       star (blockGenPoly39 N_tr f B (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m)) := by
   unfold blockGenPoly39
-  rw [map_mul, map_pow, shellGenPolyN_conj hM σ N_tr f 0 hm]
+  rw [Complex.star_def, map_mul, map_pow, ← Complex.star_def, ← Complex.star_def,
+    shellGenPolyN_conj hM σ N_tr f 0 hm]
   congr 1
   induction B with
   | nil => simp
   | cons e rest ih =>
-      simp only [List.map_cons, List.prod_cons, map_mul,
+      rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons,
+        Complex.star_def, map_mul, ← Complex.star_def, ← Complex.star_def,
         shellGenPolyN_conj hM σ N_tr f e hm, ih]
 
 lemma blockGenPoly39_eq_genPoly_blockConv (N_tr : ℕ) (f : ℕ → ℝ) (B : List ℕ) (hB : B.length ≤ 39)
@@ -58,7 +60,7 @@ lemma blockGenPoly39_eq_genPoly_blockConv (N_tr : ℕ) (f : ℕ → ℝ) (B : Li
     blockGenPoly39 N_tr f B z =
       genPoly (39 * N_tr + 1) (blockConv 39 (truncSeq N_tr f) B) z := by
   have haux := genPoly_blockConv (N := N_tr) f z 39 B hB
-  rw [← haux]
+  rw [haux]
   unfold blockGenPoly39 shellGenPolyN
   have h0 : genPoly N_tr (fun j => f j * (trialCellMidpoint j : ℝ) ^ 0) z = genPoly N_tr f z := by
     unfold genPoly
@@ -100,9 +102,9 @@ lemma jRadialDFT_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (W : Fin 11
     (s₁ s₂ : Fin 11) {m : ℕ} (hm : m ≤ M) :
     jRadialDFT M σ N_tr W s₁ s₂ (M - m) = star (jRadialDFT M σ N_tr W s₁ s₂ m) := by
   unfold jRadialDFT
-  rw [map_sum]
+  rw [Complex.star_def, map_sum]
   refine Finset.sum_congr rfl (fun r _ => ?_)
-  rw [map_mul, map_mul, Complex.star_def, Complex.conj_ofReal]
+  rw [map_mul, map_mul, Complex.conj_ofReal]
   have hexp : star (Complex.exp ((σ : ℂ) * (r : ℂ))) = Complex.exp ((σ : ℂ) * (r : ℂ)) := by
     rw [Complex.star_def, ← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_natCast]
   have hrot : (rootOfUnity M ^ (-(r : ℤ))) ^ (M - m) = star ((rootOfUnity M ^ (-(r : ℤ))) ^ m) :=
@@ -122,11 +124,11 @@ lemma jFreqTerm_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f : ℕ →
     (W : Fin 11 → Fin 11 → ℕ → ℝ) {m : ℕ} (hm : m ≤ M) :
     jFreqTerm M σ N_tr f W (M - m) = star (jFreqTerm M σ N_tr f W m) := by
   unfold jFreqTerm
-  rw [map_sum]
+  rw [Complex.star_def, map_sum]
   refine Finset.sum_congr rfl (fun s₁ _ => ?_)
   rw [map_sum]
   refine Finset.sum_congr rfl (fun s₂ _ => ?_)
-  rw [map_mul, jRadialDFT_conj hM σ N_tr W s₁ s₂ hm]
+  rw [map_mul, ← Complex.star_def, ← Complex.star_def, jRadialDFT_conj hM σ N_tr W s₁ s₂ hm]
   congr 1
   have hlist : ∀ (L : List (ℝ × List ℕ)),
       (L.map (fun p => (p.1 : ℂ) * blockGenPoly39 N_tr f p.2
@@ -137,10 +139,10 @@ lemma jFreqTerm_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f : ℕ →
     induction L with
     | nil => simp
     | cons p ps ih =>
-        simp only [List.map_cons, List.sum_cons, map_add, map_mul,
+        rw [List.map_cons, List.sum_cons, List.map_cons, List.sum_cons,
+          Complex.star_def, map_add, map_mul, Complex.conj_ofReal,
+          ← Complex.star_def, ← Complex.star_def,
           blockGenPoly39_conj hM σ N_tr f p.2 hm, ih]
-        congr 1
-        rw [Complex.star_def, Complex.conj_ofReal]
   exact hlist _
 
 private lemma jFreqTerm_eq_genPoly (M : ℕ) (σ : ℝ) (N_tr D : ℕ) (hN : 0 < N_tr)
@@ -363,10 +365,9 @@ theorem jCapSum_sub_dft_abs_le {M : ℕ} (hMpos : 0 < M) {σ σ' : ℝ} (hσ' : 
           rw [← hD_eq]
           exact blockConv_exp_sum_eq_blockGenPoly39 N_tr f p.2 hp_len σ'
         rw [hbg] at hal
-        calc |p.1| * |(∑ r ∈ Finset.Icc 0 (N_tr - 1), _) - _|
-            ≤ |p.1| * (R_sum * E_M * (blockGenPoly39 N_tr f p.2 (Complex.exp (-(σ' : ℂ)))).re) :=
-              mul_le_mul_of_nonneg_left hal (abs_nonneg _)
-          _ = E_M * (R_sum * (|p.1| * (blockGenPoly39 N_tr f p.2 (Complex.exp (-(σ' : ℂ)))).re)) := by ring
+        refine (mul_le_mul_of_nonneg_left hal (abs_nonneg p.1)).trans_eq ?_
+        dsimp only [E_M, R_sum]
+        ring
   exact hlist_abs _ (expandSignature_length_le 39 _)
 
 /-- Maximum block length in `expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)` is 6. -/
@@ -421,7 +422,7 @@ theorem norm_jFreqTerm_le_of_P0_33 {M N_tr m : ℕ} {σ : ℝ}
     unfold jRadialDFT
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun r _ => ?_))
     rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_pow,
-      rootOfUnity_zpow_norm, one_pow, mul_one]
+      norm_zpow, rootOfUnity_norm, one_zpow, one_pow, mul_one]
     have hexp : ‖Complex.exp ((σ : ℂ) * (r : ℂ))‖ = Real.exp (σ * (r : ℝ)) := by
       have harg : (σ : ℂ) * (r : ℂ) = ((σ * (r : ℝ) : ℝ) : ℂ) := by push_cast; rfl
       rw [harg, Complex.norm_exp_ofReal]
@@ -540,7 +541,7 @@ theorem norm_shellGenPolyN_zero_abel_le {M N_tr m : ℕ} (hN : 0 < N_tr)
     rw [Complex.ofReal_mul, Complex.ofReal_exp]
     have hexp1 : Complex.exp ((j : ℂ) * -(σ : ℂ)) = Complex.exp ((-σ * (j : ℝ) : ℝ) : ℂ) := by
       refine congrArg Complex.exp ?_; push_cast; ring
-    have hexp2 : Complex.exp (2 * ↑Real.pi * Complex.I * ↑(m * j) / ↑M) =
+    have hexp2 : Complex.exp ((↑(m * j) : ℂ) * (2 * ↑Real.pi * Complex.I / ↑M)) =
         Complex.exp (Complex.I * ↑(2 * Real.pi * (m : ℝ) / (M : ℝ)) * (j : ℂ)) := by
       refine congrArg Complex.exp ?_; push_cast; ring
     rw [hexp1, hexp2]

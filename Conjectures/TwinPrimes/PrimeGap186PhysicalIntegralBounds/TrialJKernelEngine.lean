@@ -8,7 +8,7 @@ namespace PrimeGap186
 section TrialJKernelEngine
 
 /-- Pointwise polynomial addition on coefficient lists. -/
-def polyAdd : List ℝ → List ℝ → List ℝ
+noncomputable def polyAdd : List ℝ → List ℝ → List ℝ
   | [], q => q
   | p, [] => p
   | a :: ps, b :: qs => (a + b) :: polyAdd ps qs
@@ -22,7 +22,7 @@ lemma evalPoly_polyAdd : ∀ (p q : List ℝ) (x : ℝ),
       ring
 
 /-- Scalar multiplication of a polynomial coefficient list. -/
-def polyScale (c : ℝ) (p : List ℝ) : List ℝ :=
+noncomputable def polyScale (c : ℝ) (p : List ℝ) : List ℝ :=
   p.map (fun a => c * a)
 
 lemma evalPoly_polyScale (c : ℝ) : ∀ (p : List ℝ) (x : ℝ),
@@ -36,7 +36,7 @@ lemma evalPoly_polyScale (c : ℝ) : ∀ (p : List ℝ) (x : ℝ),
       ring
 
 /-- Polynomial multiplication on coefficient lists. -/
-def polyMul : List ℝ → List ℝ → List ℝ
+noncomputable def polyMul : List ℝ → List ℝ → List ℝ
   | [], _ => []
   | a :: ps, q => polyAdd (polyScale a q) (0 :: polyMul ps q)
 
@@ -812,7 +812,7 @@ theorem trialShellKernel_eq_prefix {C_sh A_sh B_sh : ℕ} (hAB : A_sh ≤ B_sh) 
   refine Finset.sum_congr rfl (fun q _ => by rw [hIco_pref q])
 
 /-- Explicit Faulhaber polynomial coefficients for `∑_{t < m} t^k` (`k = 0..10`). -/
-def faulhaberPoly : ℕ → List ℝ
+noncomputable def faulhaberPoly : ℕ → List ℝ
   | 0 => [0, 1]
   | 1 => [0, -1/2, 1/2]
   | 2 => [0, 1/6, -1/2, 1/3]
