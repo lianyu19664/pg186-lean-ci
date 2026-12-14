@@ -340,117 +340,48 @@ private def aliasPieces0 : List (ℕ × ℕ × ℕ × ℕ) :=
   (56000, 64000, 305, 7683507),
   (64000, 72000, 220, 56773859),
   (72000, 80000, 135, 419505227),
-  (80000, 89197, 50, 4350333001)
+  (80000, 89197, 50, 4350333010)
 ]
 
 private def aliasPieces1 : List (ℕ × ℕ × ℕ × ℕ) :=
 [
-  (89197, 95599, 117, 19126859340)
+  (89197, 95599, 117, 19126859400)
 ]
 
 private def aliasPieces2 : List (ℕ × ℕ × ℕ × ℕ) :=
 [
-  (95599, 98264, 145, 22690499200)
+  (95599, 98264, 145, 22690499800)
 ]
 
 private def aliasAllPieces : List (ℕ × ℕ × ℕ × ℕ) :=
   aliasPieces0 ++ aliasPieces1 ++ aliasPieces2
 
-private def trialCoeffAbs : ℕ → ℕ → ℕ
-  | 0, 0 => 10000000000
-  | 0, 1 => 264598476112
-  | 0, 2 => 834262268474
-  | 0, 3 => 3540575351215
-  | 0, 4 => 5377491111325
-  | 0, 5 => 116705356572254
-  | 0, 6 => 121730820431102
-  | 1, 0 => 71070047507
-  | 1, 1 => 7222861788586
-  | 1, 2 => 48747932657986
-  | 1, 3 => 290976672545723
-  | 1, 4 => 1136422724027134
-  | 1, 5 => 2058910631434711
-  | 1, 6 => 1375878942948547
-  | 2, 0 => 6457252424873
-  | 2, 1 => 61201446212885
-  | 2, 2 => 28811649792090
-  | 2, 3 => 2058803084231281
-  | 2, 4 => 9970156747759406
-  | 2, 5 => 38278849934023144
-  | 2, 6 => 34806920812932737
-  | 3, 0 => 16779263512274
-  | 3, 1 => 128033707910825
-  | 3, 2 => 169290603857215
-  | 3, 3 => 7359669931312727
-  | 3, 4 => 35090795379920588
-  | 3, 5 => 120997133235510923
-  | 3, 6 => 141527585901304670
-  | 4, 0 => 28114161526671
-  | 4, 1 => 276375633435566
-  | 4, 2 => 690482702304933
-  | 4, 3 => 15120456749385986
-  | 4, 4 => 47650276584638031
-  | 4, 5 => 372137534144492224
-  | 4, 6 => 2191913505882230103
-  | 5, 0 => 21150553032771
-  | 5, 1 => 379875924448266
-  | 5, 2 => 929062247569514
-  | 5, 3 => 13967219843969236
-  | 5, 4 => 168416050564605519
-  | 5, 5 => 248058724714138769
-  | 5, 6 => 4161797957833172083
-  | 6, 0 => 19004216224617
-  | 6, 1 => 136674974139652
-  | 6, 2 => 183344485344333
-  | 6, 3 => 1114879023072977
-  | 6, 4 => 1119583327002910
-  | 6, 5 => 47568062965320963
-  | 6, 6 => 2537631525616777
-  | 7, 0 => 31171802814567
-  | 7, 1 => 97428388152051
-  | 7, 2 => 526635309233054
-  | 7, 3 => 1222047580792220
-  | 7, 4 => 15846796161434448
-  | 7, 5 => 165623953461271580
-  | 7, 6 => 2358019996221938729
-  | 8, 0 => 53602626608739
-  | 8, 1 => 329397902441121
-  | 8, 2 => 1613505134333316
-  | 8, 3 => 13893066541430270
-  | 8, 4 => 126262434123562668
-  | 8, 5 => 239934302929501943
-  | 8, 6 => 1506861482386002243
-  | 9, 0 => 27653330903418
-  | 9, 1 => 290549334488305
-  | 9, 2 => 1847330641348475
-  | 9, 3 => 28351866831729468
-  | 9, 4 => 61505472221886320
-  | 9, 5 => 424266003419714347
-  | 9, 6 => 2585236507449911535
-  | 10, 0 => 12374547113901
-  | 10, 1 => 244168600145684
-  | 10, 2 => 1603694896120437
-  | 10, 3 => 21603130476787649
-  | 10, 4 => 30285492734943698
-  | 10, 5 => 381987976419637874
-  | 10, 6 => 3605516061450295448
-  | _, _ => 0
+private def trialCoeffAbs (s d : ℕ) : ℕ :=
+  if s = 0 then (if d = 0 then 10000000000 else (if d = 1 then 264598476112 else (if d = 2 then 834262268474 else (if d = 3 then 3540575351215 else (if d = 4 then 5377491111325 else (if d = 5 then 116705356572254 else (if d = 6 then 121730820431102 else 0)))))))
+  else if s = 1 then (if d = 0 then 71070047507 else (if d = 1 then 7222861788586 else (if d = 2 then 48747932657986 else (if d = 3 then 290976672545723 else (if d = 4 then 1136422724027134 else (if d = 5 then 2058910631434711 else (if d = 6 then 1375878942948547 else 0)))))))
+  else if s = 2 then (if d = 0 then 6457252424873 else (if d = 1 then 61201446212885 else (if d = 2 then 28811649792090 else (if d = 3 then 2058803084231281 else (if d = 4 then 9970156747759406 else (if d = 5 then 38278849934023144 else (if d = 6 then 34806920812932737 else 0)))))))
+  else if s = 3 then (if d = 0 then 16779263512274 else (if d = 1 then 128033707910825 else (if d = 2 then 169290603857215 else (if d = 3 then 7359669931312727 else (if d = 4 then 35090795379920588 else (if d = 5 then 120997133235510923 else (if d = 6 then 141527585901304670 else 0)))))))
+  else if s = 4 then (if d = 0 then 28114161526671 else (if d = 1 then 276375633435566 else (if d = 2 then 690482702304933 else (if d = 3 then 15120456749385986 else (if d = 4 then 47650276584638031 else (if d = 5 then 372137534144492224 else (if d = 6 then 2191913505882230103 else 0)))))))
+  else if s = 5 then (if d = 0 then 21150553032771 else (if d = 1 then 379875924448266 else (if d = 2 then 929062247569514 else (if d = 3 then 13967219843969236 else (if d = 4 then 168416050564605519 else (if d = 5 then 248058724714138769 else (if d = 6 then 4161797957833172083 else 0)))))))
+  else if s = 6 then (if d = 0 then 19004216224617 else (if d = 1 then 136674974139652 else (if d = 2 then 183344485344333 else (if d = 3 then 1114879023072977 else (if d = 4 then 1119583327002910 else (if d = 5 then 47568062965320963 else (if d = 6 then 2537631525616777 else 0)))))))
+  else if s = 7 then (if d = 0 then 31171802814567 else (if d = 1 then 97428388152051 else (if d = 2 then 526635309233054 else (if d = 3 then 1222047580792220 else (if d = 4 then 15846796161434448 else (if d = 5 then 165623953461271580 else (if d = 6 then 2358019996221938729 else 0)))))))
+  else if s = 8 then (if d = 0 then 53602626608739 else (if d = 1 then 329397902441121 else (if d = 2 then 1613505134333316 else (if d = 3 then 13893066541430270 else (if d = 4 then 126262434123562668 else (if d = 5 then 239934302929501943 else (if d = 6 then 1506861482386002243 else 0)))))))
+  else if s = 9 then (if d = 0 then 27653330903418 else (if d = 1 then 290549334488305 else (if d = 2 then 1847330641348475 else (if d = 3 then 28351866831729468 else (if d = 4 then 61505472221886320 else (if d = 5 then 424266003419714347 else (if d = 6 then 2585236507449911535 else 0)))))))
+  else if s = 10 then (if d = 0 then 12374547113901 else (if d = 1 then 244168600145684 else (if d = 2 then 1603694896120437 else (if d = 3 then 21603130476787649 else (if d = 4 then 30285492734943698 else (if d = 5 then 381987976419637874 else (if d = 6 then 3605516061450295448 else 0)))))))
+  else 0
 
 private lemma trialCoeffAbs_eq (s : Fin 11) (d : Fin 7) :
     (trialCoefficientInteger s d).natAbs = trialCoeffAbs s.val d.val := by
   fin_cases s <;> fin_cases d <;> decide
 
-private def angLen : ℕ → ℕ
-  | 0 => 0
-  | 1 | 2 | 3 | 4 | 5 => 1
-  | 6 | 7 | 8 | 9 => 2
-  | _ => 3
+private def angLen (s : ℕ) : ℕ :=
+  if s = 0 then 0 else if s ≤ 5 then 1 else if s ≤ 9 then 2 else 3
 
 private lemma angLen_eq (s : Fin 11) :
     (trialAngularList s).length = angLen s.val := by
   fin_cases s <;> decide
 
-/-- Pure-`Nat` radial upper bound (no `Matrix.vecCons` or `List.finRange` inside kernel reduction). -/
+/-- Pure-`Nat` radial upper bound (no `Matrix.vecCons`, `match`, or `List.finRange`). -/
 private def radUbNat (s um : ℕ) : ℕ :=
   ([0, 1, 2, 3, 4, 5, 6].map (fun d => trialCoeffAbs s d * um ^ d * 1000 ^ (6 - d))).sum
 
@@ -467,14 +398,207 @@ private def aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) : ℕ :=
 private def aliasTotInt : ℕ :=
   (aliasAllPieces.map aliasPieceTot).sum
 
-private lemma aliasTotInt_ok : aliasTotInt * 122 ≤ 15 * 10 ^ 92 := by decide +kernel
+private lemma aliasPieceTot_0_eq :
+    aliasPieceTot (0, 8000, 900, 7) = 114338966717114189242568169992518465310800355717201146872078864996000000000000000000000000 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
 
-private lemma aliasPieces_exp_ok :
-    aliasAllPieces.all (fun pc =>
-      let a := pc.1; let b := pc.2.1; let ed := pc.2.2.2
-      decide (((IBox2.expSplit2 (b : ℤ) 4000).sub (IBox2.expSplit2 (a : ℤ) 4000)).hi ≤
-        (ed : ℤ) * iScale2)) = true := by
-  decide +kernel
+private lemma aliasPieceTot_1_eq :
+    aliasPieceTot (8000, 16000, 815, 48) = 246110649903762142221258156407970375714339747924055813342223337747403539869197828125000000 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_2_eq :
+    aliasPieceTot (16000, 24000, 730, 349) = 497103303938118608230424039696638504967534373427081445541923956621462338741132000000000000 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_3_eq :
+    aliasPieceTot (24000, 32000, 645, 2578) = 877833160483070007055110407416834572313725666556607903190663517746375573585182466796875000 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_4_eq :
+    aliasPieceTot (32000, 40000, 560, 19046) = 1284105960492310432715761456357036071029408430582221830420744298161210285621248000000000000 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_5_eq :
+    aliasPieceTot (40000, 48000, 475, 140729) = 1475030521619259454797478086548295977666782181198911146878907166605301280736923217773437500 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_6_eq :
+    aliasPieceTot (48000, 56000, 390, 1039850) = 1233722003175508805642229423032464302511350062374703401069986329677242415939800000000000000 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_7_eq :
+    aliasPieceTot (56000, 64000, 305, 7683507) = 678606137822360921877167842699478970500960808739759755118664618269650394857157098632812500 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_8_eq :
+    aliasPieceTot (64000, 72000, 220, 56773859) = 222281976742482629786605386920679551213454599553670417366657273074088366129152000000000000 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_9_eq :
+    aliasPieceTot (72000, 80000, 135, 419505227) = 48154612363530482556225880289604922419909092517379961790075471109897378705177450195312500 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_10_eq :
+    aliasPieceTot (80000, 89197, 50, 4350333010) = 18172709402351178711330751941577496899134043316426602081876989372919921875000000000000000 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_11_eq :
+    aliasPieceTot (89197, 95599, 117, 19126859400) = 1040930188435554155702942835154152756336000016076565558604843768281582792759971857527487200 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasPieceTot_12_eq :
+    aliasPieceTot (95599, 98264, 145, 22690499800) = 3963850292031770437430785830556778200535497092137701755211986926474809955142088476562500000 := by
+  norm_num [aliasPieceTot, radUbNat, trialCoeffAbs, angLen]
+
+private lemma aliasTotInt_ok : aliasTotInt * 122 ≤ 15 * 10 ^ 92 := by
+  unfold aliasTotInt aliasAllPieces aliasPieces0 aliasPieces1 aliasPieces2
+  simp only [List.cons_append, List.nil_append, List.map_cons, List.map_nil,
+    List.sum_cons, List.sum_nil, add_zero]
+  rw [aliasPieceTot_0_eq, aliasPieceTot_1_eq, aliasPieceTot_2_eq, aliasPieceTot_3_eq,
+    aliasPieceTot_4_eq, aliasPieceTot_5_eq, aliasPieceTot_6_eq, aliasPieceTot_7_eq,
+    aliasPieceTot_8_eq, aliasPieceTot_9_eq, aliasPieceTot_10_eq, aliasPieceTot_11_eq,
+    aliasPieceTot_12_eq]
+  norm_num
+
+private lemma exp_nat_lo (k : ℕ) : (27182818283 / 10 ^ 10 : ℝ) ^ k ≤ Real.exp (k : ℝ) := by
+  have h : (k : ℝ) = (k : ℕ) * (1 : ℝ) := by ring
+  rw [h, Real.exp_nat_mul]
+  exact pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le k
+
+private lemma exp_nat_hi (k : ℕ) : Real.exp (k : ℝ) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ k := by
+  have h : (k : ℝ) = (k : ℕ) * (1 : ℝ) := by ring
+  rw [h, Real.exp_nat_mul]
+  exact pow_le_pow_left₀ (Real.exp_pos _).le Real.exp_one_lt_d9.le k
+
+private lemma exp_taylor8_bounds {x : ℝ} (hx : |x| ≤ 1) :
+    (∑ m ∈ Finset.range 8, x ^ m / (Nat.factorial m : ℝ)) -
+        |x| ^ 8 * ((9 : ℝ) / ((Nat.factorial 8 : ℝ) * 8)) ≤ Real.exp x ∧
+      Real.exp x ≤ (∑ m ∈ Finset.range 8, x ^ m / (Nat.factorial m : ℝ)) +
+        |x| ^ 8 * ((9 : ℝ) / ((Nat.factorial 8 : ℝ) * 8)) := by
+  have hbd := Real.exp_bound hx (n := 8) (by decide)
+  have h1 := (abs_le.mp hbd).1
+  have h2 := (abs_le.mp hbd).2
+  simp only [Nat.succ_eq_add_one] at h1 h2
+  exact ⟨by linarith, by linarith⟩
+
+private lemma exp_89197_bounds :
+    (27182818283 / 10 ^ 10 : ℝ) ^ 22 * (134884 / 100000 : ℝ) ≤ Real.exp ((89197 : ℝ) / 4000) ∧
+    Real.exp ((89197 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 22 * (134885 / 100000 : ℝ) := by
+  have hsplit : (89197 : ℝ) / 4000 = (22 : ℕ) + (1197 / 4000 : ℝ) := by push_cast; ring
+  rw [hsplit, Real.exp_add]
+  have hnat_lo := exp_nat_lo 22
+  have hnat_hi := exp_nat_hi 22
+  have hbd := exp_taylor8_bounds (x := (1197 / 4000 : ℝ)) (by norm_num)
+  have hsum_lo : (134884 / 100000 : ℝ) ≤
+      (∑ m ∈ Finset.range 8, (1197 / 4000 : ℝ) ^ m / (Nat.factorial m : ℝ)) -
+        |(1197 / 4000 : ℝ)| ^ 8 * ((9 : ℝ) / ((Nat.factorial 8 : ℝ) * 8)) := by
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]; norm_num
+  have hsum_hi :
+      (∑ m ∈ Finset.range 8, (1197 / 4000 : ℝ) ^ m / (Nat.factorial m : ℝ)) +
+        |(1197 / 4000 : ℝ)| ^ 8 * ((9 : ℝ) / ((Nat.factorial 8 : ℝ) * 8)) ≤
+      (134885 / 100000 : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]; norm_num
+  exact ⟨mul_le_mul hnat_lo (hsum_lo.trans hbd.1) (by norm_num) (Real.exp_pos _).le,
+    mul_le_mul hnat_hi (hbd.2.trans hsum_hi) (Real.exp_pos _).le (by norm_num)⟩
+
+private lemma exp_95599_bounds :
+    (27182818283 / 10 ^ 10 : ℝ) ^ 24 * (904610 / 1000000 : ℝ) ≤ Real.exp ((95599 : ℝ) / 4000) ∧
+    Real.exp ((95599 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 24 * (904611 / 1000000 : ℝ) := by
+  have hsplit : (95599 : ℝ) / 4000 = (24 : ℕ) + (-401 / 4000 : ℝ) := by push_cast; ring
+  rw [hsplit, Real.exp_add]
+  have hnat_lo := exp_nat_lo 24
+  have hnat_hi := exp_nat_hi 24
+  have hbd := exp_taylor8_bounds (x := (-401 / 4000 : ℝ)) (by norm_num)
+  have hsum_lo : (904610 / 1000000 : ℝ) ≤
+      (∑ m ∈ Finset.range 8, (-401 / 4000 : ℝ) ^ m / (Nat.factorial m : ℝ)) -
+        |(-401 / 4000 : ℝ)| ^ 8 * ((9 : ℝ) / ((Nat.factorial 8 : ℝ) * 8)) := by
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]; norm_num
+  have hsum_hi :
+      (∑ m ∈ Finset.range 8, (-401 / 4000 : ℝ) ^ m / (Nat.factorial m : ℝ)) +
+        |(-401 / 4000 : ℝ)| ^ 8 * ((9 : ℝ) / ((Nat.factorial 8 : ℝ) * 8)) ≤
+      (904611 / 1000000 : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]; norm_num
+  exact ⟨mul_le_mul hnat_lo (hsum_lo.trans hbd.1) (by norm_num) (Real.exp_pos _).le,
+    mul_le_mul hnat_hi (hbd.2.trans hsum_hi) (Real.exp_pos _).le (by norm_num)⟩
+
+private lemma exp_98264_hi :
+    Real.exp ((98264 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 25 * (647913 / 1000000 : ℝ) := by
+  have hsplit : (98264 : ℝ) / 4000 = (25 : ℕ) + (-1736 / 4000 : ℝ) := by push_cast; ring
+  rw [hsplit, Real.exp_add]
+  have hnat_hi := exp_nat_hi 25
+  have hbd := exp_taylor8_bounds (x := (-1736 / 4000 : ℝ)) (by norm_num)
+  have hsum_hi :
+      (∑ m ∈ Finset.range 8, (-1736 / 4000 : ℝ) ^ m / (Nat.factorial m : ℝ)) +
+        |(-1736 / 4000 : ℝ)| ^ 8 * ((9 : ℝ) / ((Nat.factorial 8 : ℝ) * 8)) ≤
+      (647913 / 1000000 : ℝ) := by
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]; norm_num
+  exact mul_le_mul hnat_hi (hbd.2.trans hsum_hi) (Real.exp_pos _).le (by norm_num)
+
+private lemma aliasPiece_exp_diff_le (pc : ℕ × ℕ × ℕ × ℕ) (hpc : pc ∈ aliasAllPieces) :
+    Real.exp ((pc.2.1 : ℝ) / 4000) - Real.exp ((pc.1 : ℝ) / 4000) ≤ (pc.2.2.2 : ℝ) := by
+  simp only [aliasAllPieces, aliasPieces0, aliasPieces1, aliasPieces2,
+    List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hpc
+  rcases hpc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · have hb : Real.exp ((8000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 2 := by
+      simpa only [show (8000 : ℝ) / 4000 = ((2 : ℕ) : ℝ) by norm_num] using exp_nat_hi 2
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 0 ≤ Real.exp ((0 : ℝ) / 4000) := by
+      simpa only [show (0 : ℝ) / 4000 = ((0 : ℕ) : ℝ) by norm_num] using exp_nat_lo 0
+    norm_num at hb ha; linarith
+  · have hb : Real.exp ((16000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 4 := by
+      simpa only [show (16000 : ℝ) / 4000 = ((4 : ℕ) : ℝ) by norm_num] using exp_nat_hi 4
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 2 ≤ Real.exp ((8000 : ℝ) / 4000) := by
+      simpa only [show (8000 : ℝ) / 4000 = ((2 : ℕ) : ℝ) by norm_num] using exp_nat_lo 2
+    norm_num at hb ha; linarith
+  · have hb : Real.exp ((24000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 6 := by
+      simpa only [show (24000 : ℝ) / 4000 = ((6 : ℕ) : ℝ) by norm_num] using exp_nat_hi 6
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 4 ≤ Real.exp ((16000 : ℝ) / 4000) := by
+      simpa only [show (16000 : ℝ) / 4000 = ((4 : ℕ) : ℝ) by norm_num] using exp_nat_lo 4
+    norm_num at hb ha; linarith
+  · have hb : Real.exp ((32000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 8 := by
+      simpa only [show (32000 : ℝ) / 4000 = ((8 : ℕ) : ℝ) by norm_num] using exp_nat_hi 8
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 6 ≤ Real.exp ((24000 : ℝ) / 4000) := by
+      simpa only [show (24000 : ℝ) / 4000 = ((6 : ℕ) : ℝ) by norm_num] using exp_nat_lo 6
+    norm_num at hb ha; linarith
+  · have hb : Real.exp ((40000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 10 := by
+      simpa only [show (40000 : ℝ) / 4000 = ((10 : ℕ) : ℝ) by norm_num] using exp_nat_hi 10
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 8 ≤ Real.exp ((32000 : ℝ) / 4000) := by
+      simpa only [show (32000 : ℝ) / 4000 = ((8 : ℕ) : ℝ) by norm_num] using exp_nat_lo 8
+    norm_num at hb ha; linarith
+  · have hb : Real.exp ((48000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 12 := by
+      simpa only [show (48000 : ℝ) / 4000 = ((12 : ℕ) : ℝ) by norm_num] using exp_nat_hi 12
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 10 ≤ Real.exp ((40000 : ℝ) / 4000) := by
+      simpa only [show (40000 : ℝ) / 4000 = ((10 : ℕ) : ℝ) by norm_num] using exp_nat_lo 10
+    norm_num at hb ha; linarith
+  · have hb : Real.exp ((56000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 14 := by
+      simpa only [show (56000 : ℝ) / 4000 = ((14 : ℕ) : ℝ) by norm_num] using exp_nat_hi 14
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 12 ≤ Real.exp ((48000 : ℝ) / 4000) := by
+      simpa only [show (48000 : ℝ) / 4000 = ((12 : ℕ) : ℝ) by norm_num] using exp_nat_lo 12
+    norm_num at hb ha; linarith
+  · have hb : Real.exp ((64000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 16 := by
+      simpa only [show (64000 : ℝ) / 4000 = ((16 : ℕ) : ℝ) by norm_num] using exp_nat_hi 16
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 14 ≤ Real.exp ((56000 : ℝ) / 4000) := by
+      simpa only [show (56000 : ℝ) / 4000 = ((14 : ℕ) : ℝ) by norm_num] using exp_nat_lo 14
+    norm_num at hb ha; linarith
+  · have hb : Real.exp ((72000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 18 := by
+      simpa only [show (72000 : ℝ) / 4000 = ((18 : ℕ) : ℝ) by norm_num] using exp_nat_hi 18
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 16 ≤ Real.exp ((64000 : ℝ) / 4000) := by
+      simpa only [show (64000 : ℝ) / 4000 = ((16 : ℕ) : ℝ) by norm_num] using exp_nat_lo 16
+    norm_num at hb ha; linarith
+  · have hb : Real.exp ((80000 : ℝ) / 4000) ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 20 := by
+      simpa only [show (80000 : ℝ) / 4000 = ((20 : ℕ) : ℝ) by norm_num] using exp_nat_hi 20
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 18 ≤ Real.exp ((72000 : ℝ) / 4000) := by
+      simpa only [show (72000 : ℝ) / 4000 = ((18 : ℕ) : ℝ) by norm_num] using exp_nat_lo 18
+    norm_num at hb ha; linarith
+  · have hb := exp_89197_bounds.2
+    have ha : (27182818283 / 10 ^ 10 : ℝ) ^ 20 ≤ Real.exp ((80000 : ℝ) / 4000) := by
+      simpa only [show (80000 : ℝ) / 4000 = ((20 : ℕ) : ℝ) by norm_num] using exp_nat_lo 20
+    norm_num at hb ha; linarith
+  · have hb := exp_95599_bounds.2
+    have ha := exp_89197_bounds.1
+    norm_num at hb ha; linarith
+  · have hb := exp_98264_hi
+    have ha := exp_95599_bounds.1
+    norm_num at hb ha; linarith
 
 private lemma aliasPieces_u_ok :
     ∀ pc ∈ aliasAllPieces,
@@ -653,19 +777,8 @@ private lemma piece_radial_sum_le (s1 s2 : Fin 11) (pc : ℕ × ℕ × ℕ × �
   have h1 := Finset.sum_le_sum hterm
   rw [← Finset.mul_sum] at h1
   have hgeom := geom_sum_exp_pos_le hu.1.le
-  have hexp_diff : Real.exp ((b : ℝ) / 4000) - Real.exp ((a : ℝ) / 4000) ≤ (ed : ℝ) := by
-    have hchk := List.all_eq_true.mp aliasPieces_exp_ok (a, b, um, ed) hpc
-    simp only [decide_eq_true_eq] at hchk
-    have hb := IBox2.mem_expSplit2 (b : ℤ) (den := 4000) (by norm_num)
-    have ha := IBox2.mem_expSplit2 (a : ℤ) (den := 4000) (by norm_num)
-    have hsub := IBox2.mem_sub hb ha
-    have hsc : (0 : ℝ) < (iScale2 : ℝ) := by unfold iScale2; positivity
-    have h_le : Real.exp ((b : ℝ) / 4000) - Real.exp ((a : ℝ) / 4000) ≤
-        (((IBox2.expSplit2 (b : ℤ) 4000).sub (IBox2.expSplit2 (a : ℤ) 4000)).hi : ℝ) / (iScale2 : ℝ) := by
-      convert hsub.2 using 1; push_cast; rfl
-    have h_hi : (((IBox2.expSplit2 (b : ℤ) 4000).sub (IBox2.expSplit2 (a : ℤ) 4000)).hi : ℝ) / (iScale2 : ℝ) ≤ (ed : ℝ) := by
-      rw [div_le_iff₀ hsc]; exact_mod_cast hchk
-    exact h_le.trans h_hi
+  have hexp_diff : Real.exp ((b : ℝ) / 4000) - Real.exp ((a : ℝ) / 4000) ≤ (ed : ℝ) :=
+    aliasPiece_exp_diff_le (a, b, um, ed) hpc
   have h2 : ∑ r ∈ Finset.Ico a b, Real.exp ((r : ℝ) / 4000) ≤ 4001 * (ed : ℝ) :=
     hgeom.trans (mul_le_mul_of_nonneg_left hexp_diff (by norm_num))
   refine h1.trans ((mul_le_mul_of_nonneg_left h2 (by positivity)).trans (le_of_eq ?_))
