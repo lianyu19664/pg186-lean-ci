@@ -13,7 +13,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -69,8 +69,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .lake/build
-          key: lake-build-final-v3-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          key: lake-build-final-v4-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
           restore-keys: |
+            lake-build-final-v4-
             lake-build-final-v3-
             lake-build-final-v2-
             lake-build-final-
@@ -94,7 +95,7 @@ jobs:
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
 
-      - name: Build full TrialIHCert sequentially (single-core)
+      - name: Build TrialIHCert Part 1 (Alias, Mid, LoFast, Lo1..6)
         run: |
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
           for mod in \
@@ -106,7 +107,22 @@ jobs:
             TrialIHCertLo3 \
             TrialIHCertLo4 \
             TrialIHCertLo5 \
-            TrialIHCertLo6 \
+            TrialIHCertLo6; do
+            echo "=== Building $mod ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.${mod}"
+          done
+
+      - name: Save checkpoint Lake build cache (after Part 1)
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .lake/build
+          key: lake-build-final-v4-p1-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+
+      - name: Build TrialIHCert Part 2 (Lo7..12, TrialIHCert)
+        run: |
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          for mod in \
             TrialIHCertLo7 \
             TrialIHCertLo8 \
             TrialIHCertLo9 \
@@ -115,7 +131,7 @@ jobs:
             TrialIHCertLo12 \
             TrialIHCert; do
             echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 480 taskset -c 0 lake build "${PREFIX}.${mod}"
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
 
       - name: Save final Lake build cache
@@ -124,4 +140,4 @@ jobs:
         continue-on-error: true
         with:
           path: .lake/build
-          key: lake-build-final-v3-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          key: lake-build-final-v4-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
