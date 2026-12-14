@@ -380,7 +380,7 @@ lemma sum_Ico_blocks {α : Type*} [AddCommMonoid α] (g : ℕ → α) :
         simpa only [List.getLast?_cons_cons] using hlast
       have ih := sum_Ico_blocks g ((b0, b1) :: rest) b0 b rfl hchain_rest hlast_rest
       have hle_b0_b : b0 ≤ b := by
-        clear ih hle0
+        clear ih hle0 hlast
         induction rest generalizing b0 b1 with
         | nil =>
             simp only [List.getLast?_singleton] at hlast_rest

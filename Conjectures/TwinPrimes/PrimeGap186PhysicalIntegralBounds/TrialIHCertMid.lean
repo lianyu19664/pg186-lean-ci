@@ -797,7 +797,8 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
             simp only [List.map_cons, List.sum_cons, Nat.cast_add, ih (fun x hx => hL x (by simp [hx]))]
             dsimp only [Q_hi]; simp only [hk, ↓reduceIte]
             have habs : |(entry.2.getD k 0 : ℝ)| = ((entry.2.getD k 0).natAbs : ℝ) := by
-              rw [← Int.cast_abs, Int.abs_eq_natAbs]; norm_cast
+              rw [← Int.cast_abs]
+              exact_mod_cast Int.abs_eq_natAbs (entry.2.getD k 0)
             rw [habs]; push_cast; ring
       exact hmap (List.range 13) (fun k hk => List.mem_range.mp hk)
     have hp : (entry.1.map Pe_hi).prod =
@@ -864,13 +865,15 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
             induction ds with
             | nil => simp
             | cons d rest ihr =>
-                simp only [List.map_cons, List.sum_cons, List.filter_cons]
+                simp only [List.map_cons, List.sum_cons]
+                rw [add_sub_add_comm, ihr]
+                congr 1
+                rw [List.filter_cons]
                 by_cases h1 : x.1.length = d
                 · simp only [h1, decide_true, ↓reduceIte, List.map_cons, List.sum_cons,
                     Nat.cast_add, add_div, add_mul]
-                  linarith only [ihr]
-                · simp only [h1, decide_false, Bool.false_eq_true, ↓reduceIte]
-                  linarith only [ihr]
+                  ring
+                · simp only [h1, decide_false, Bool.false_eq_true, ↓reduceIte, sub_self]
           have hr7 := hstep (List.range 7)
           have hind : ((List.range 7).map (fun d => if x.1.length = d then
               ((entryCollapsedNum s x : ℝ) / (10 : ℝ) ^ (15 * d)) * S_inv ^ (d + 1) * P0_hi ^ (40 - d)
