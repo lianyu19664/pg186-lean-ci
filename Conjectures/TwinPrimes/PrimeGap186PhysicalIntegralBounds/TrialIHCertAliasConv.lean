@@ -55,31 +55,32 @@ private lemma blockConv_sum_le (C : ℕ) (hC : 46580 ≤ C) (B : List ℕ)
       (6 / 10 : ℝ) ^ B.length * (103 / 100 : ℝ) ^ (40 - B.length) :=
     mul_le_mul (hprod_le B hBe) (pow_le_pow_left₀ (norm_nonneg _) hP0_1 _) (pow_nonneg (norm_nonneg _) _) (by positivity)
   refine hmain.trans ?_
+  have hpnn : ∀ k : ℕ, (0 : ℝ) ≤ (103 / 100 : ℝ) ^ k := fun k => pow_nonneg (by norm_num) k
   have hp2 : (103 / 100 : ℝ) ^ 2 ≤ 10609 / 10000 := by norm_num
   have hp4 : (103 / 100 : ℝ) ^ 4 ≤ 11256 / 10000 := by
     rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul]
-    exact (pow_le_pow_left₀ (by positivity) hp2 2).trans (by norm_num)
+    exact (pow_le_pow_left₀ (hpnn 2) hp2 2).trans (by norm_num)
   have hp8 : (103 / 100 : ℝ) ^ 8 ≤ 12670 / 10000 := by
     rw [show (8 : ℕ) = 4 * 2 by decide, pow_mul]
-    exact (pow_le_pow_left₀ (by positivity) hp4 2).trans (by norm_num)
+    exact (pow_le_pow_left₀ (hpnn 4) hp4 2).trans (by norm_num)
   have hp16 : (103 / 100 : ℝ) ^ 16 ≤ 16053 / 10000 := by
     rw [show (16 : ℕ) = 8 * 2 by decide, pow_mul]
-    exact (pow_le_pow_left₀ (by positivity) hp8 2).trans (by norm_num)
+    exact (pow_le_pow_left₀ (hpnn 8) hp8 2).trans (by norm_num)
   have hp32 : (103 / 100 : ℝ) ^ 32 ≤ 25770 / 10000 := by
     rw [show (32 : ℕ) = 16 * 2 by decide, pow_mul]
-    exact (pow_le_pow_left₀ (by positivity) hp16 2).trans (by norm_num)
+    exact (pow_le_pow_left₀ (hpnn 16) hp16 2).trans (by norm_num)
   have hp40 : (103 / 100 : ℝ) ^ 40 ≤ 327 / 100 := by
     rw [show (40 : ℕ) = 32 + 8 by decide, pow_add]
-    exact (mul_le_mul hp32 hp8 (by positivity) (by positivity)).trans (by norm_num)
+    exact (mul_le_mul hp32 hp8 (hpnn 8) (by norm_num)).trans (by norm_num)
   have hp39 : (103 / 100 : ℝ) ^ 39 ≤ 317 / 100 := by
     have h6 : (103 / 100 : ℝ) ^ 6 ≤ 11942 / 10000 := by
       rw [show (6 : ℕ) = 4 + 2 by decide, pow_add]
-      exact (mul_le_mul hp4 hp2 (by positivity) (by positivity)).trans (by norm_num)
+      exact (mul_le_mul hp4 hp2 (hpnn 2) (by norm_num)).trans (by norm_num)
     have h7 : (103 / 100 : ℝ) ^ 7 ≤ 12301 / 10000 := by
       rw [show (7 : ℕ) = 6 + 1 by decide, pow_add, pow_one]
       exact (mul_le_mul_of_nonneg_right h6 (by norm_num)).trans (by norm_num)
     rw [show (39 : ℕ) = 32 + 7 by decide, pow_add]
-    exact (mul_le_mul hp32 h7 (by positivity) (by positivity)).trans (by norm_num)
+    exact (mul_le_mul hp32 h7 (hpnn 7) (by norm_num)).trans (by norm_num)
   cases B with
   | nil =>
       simp only [List.length_nil, pow_zero, one_mul, Nat.sub_zero, ↓reduceIte]
@@ -94,7 +95,7 @@ private lemma blockConv_sum_le (C : ℕ) (hC : 46580 ≤ C) (B : List ℕ)
         pow_le_pow_right₀ (by norm_num) (by omega)
       have h3 : (6 / 10 : ℝ) ^ (es.length + 1) * (103 / 100 : ℝ) ^ (40 - (es.length + 1)) ≤
           (6 / 10 : ℝ) * (103 / 100 : ℝ) ^ 39 :=
-        mul_le_mul h1 h2 (by positivity) (by norm_num)
+        mul_le_mul h1 h2 (hpnn _) (by norm_num)
       exact h3.trans ((mul_le_mul_of_nonneg_left hp39 (by norm_num)).trans (by norm_num))
 
 /-!
