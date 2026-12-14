@@ -26,7 +26,8 @@ lemma fiberSplit_mem_sig (s : Fin 11) :
     ∀ p ∈ fiberSplit (trialAngularList s),
       (p.2 : Multiset ℕ) = trialAngularSignature (sigIndex p.2) := by
   fin_cases s <;>
-    simp [fiberSplit, trialAngularList, trialAngularSignature, sigIndex]
+    simp [fiberSplit, trialAngularList, trialAngularSignature, sigIndex] <;>
+    first | rfl | exact ⟨rfl, rfl⟩
 
 /-- Scaled integer radial polynomial `10^10 * trialRadialVal s r`. -/
 noncomputable def trialRadialIntVal (s : Fin 11) (r : ℕ) : ℝ :=
@@ -166,7 +167,7 @@ lemma trialShellMarginal_eq_kernel (C_sh A_sh B_sh : ℕ)
     have hcond : inShell (rY + jX) ↔ A_sh ≤ rY + jX ∧ rY + jX < B_sh := hiff (rY + jX)
     by_cases h : A_sh ≤ rY + jX ∧ rY + jX < B_sh
     · have h' : inShell (rY + jX) := hcond.mpr h
-      simp only [h, h', ↓reduceIte]
+      rw [if_pos h', if_pos h]
       rw [← margWeight_eq_cellWeight_mul]
       have h1 : ∀ s' : Fin 11,
           trialRadialVal s' (rY + jX) *
@@ -189,7 +190,8 @@ lemma trialShellMarginal_eq_kernel (C_sh A_sh B_sh : ℕ)
       refine Finset.sum_congr rfl (fun s' _ => ?_)
       ring
     · have h' : ¬ inShell (rY + jX) := fun hh => h (hcond.mp hh)
-      simp only [h, h', ↓reduceIte, zero_mul, mul_zero, Finset.sum_const_zero]
+      rw [if_neg h', if_neg h]
+      simp only [zero_mul, mul_zero, Finset.sum_const_zero]
   rw [Finset.sum_congr rfl hterm, Finset.sum_comm, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun s _ => ?_)
   rw [Finset.sum_mul, Finset.mul_sum]
@@ -213,27 +215,54 @@ lemma trialMarginalOnLayer_eq_kernel (ℓ : Fin 7) (y : Fin 39 → ℕ) :
     (fun u => by omega) y
   have h2 := trialShellMarginal_eq_kernel 46580 95599 98264 (fun r => 95598 < r ∧ r ≤ 98263)
     (fun u => by omega) y
+  simp only [Nat.cast_ofNat] at h0 h1 h2
   unfold trialMarginalOnLayer trialLayerKernel
-  fin_cases ℓ <;>
-    simp only [capLayerIdx, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
-      Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two,
-      show (3 : Fin 7).val = 3 from rfl, show (4 : Fin 7).val = 4 from rfl,
-      show (5 : Fin 7).val = 5 from rfl, show (6 : Fin 7).val = 6 from rfl,
-      Nat.reduceLeDiff, ↓reduceIte, Nat.add_zero, add_zero, h0, h1, h2]
-  all_goals
-    try (
-      unfold trialKernel012 trialKernel01 trialKernel0
-      simp_rw [add_mul, Finset.sum_add_distrib]
-      ring)
-  all_goals
-    try (
-      unfold trialKernel01 trialKernel0
-      simp_rw [add_mul, Finset.sum_add_distrib]
-      ring)
-  all_goals
-    try (
-      unfold trialKernel0
-      ring)
+  fin_cases ℓ
+  · rw [if_pos (by decide : capLayerIdx ⟨0, by omega⟩ ≤ 68225),
+        if_pos (by decide : capLayerIdx ⟨0, by omega⟩ ≤ 49152),
+        if_pos (by decide : capLayerIdx ⟨0, by omega⟩ ≤ 46580),
+        if_pos (by decide : (⟨0, by omega⟩ : Fin 7).val ≤ 4), h0, h1, h2]
+    unfold trialKernel012 trialKernel01 trialKernel0
+    simp_rw [add_mul, Finset.sum_add_distrib]; ring
+  · rw [if_pos (by decide : capLayerIdx ⟨1, by omega⟩ ≤ 68225),
+        if_pos (by decide : capLayerIdx ⟨1, by omega⟩ ≤ 49152),
+        if_pos (by decide : capLayerIdx ⟨1, by omega⟩ ≤ 46580),
+        if_pos (by decide : (⟨1, by omega⟩ : Fin 7).val ≤ 4), h0, h1, h2]
+    unfold trialKernel012 trialKernel01 trialKernel0
+    simp_rw [add_mul, Finset.sum_add_distrib]; ring
+  · rw [if_pos (by decide : capLayerIdx ⟨2, by omega⟩ ≤ 68225),
+        if_pos (by decide : capLayerIdx ⟨2, by omega⟩ ≤ 49152),
+        if_pos (by decide : capLayerIdx ⟨2, by omega⟩ ≤ 46580),
+        if_pos (by decide : (⟨2, by omega⟩ : Fin 7).val ≤ 4), h0, h1, h2]
+    unfold trialKernel012 trialKernel01 trialKernel0
+    simp_rw [add_mul, Finset.sum_add_distrib]; ring
+  · rw [if_pos (by decide : capLayerIdx ⟨3, by omega⟩ ≤ 68225),
+        if_pos (by decide : capLayerIdx ⟨3, by omega⟩ ≤ 49152),
+        if_pos (by decide : capLayerIdx ⟨3, by omega⟩ ≤ 46580),
+        if_pos (by decide : (⟨3, by omega⟩ : Fin 7).val ≤ 4), h0, h1, h2]
+    unfold trialKernel012 trialKernel01 trialKernel0
+    simp_rw [add_mul, Finset.sum_add_distrib]; ring
+  · rw [if_pos (by decide : capLayerIdx ⟨4, by omega⟩ ≤ 68225),
+        if_pos (by decide : capLayerIdx ⟨4, by omega⟩ ≤ 49152),
+        if_pos (by decide : capLayerIdx ⟨4, by omega⟩ ≤ 46580),
+        if_pos (by decide : (⟨4, by omega⟩ : Fin 7).val ≤ 4), h0, h1, h2]
+    unfold trialKernel012 trialKernel01 trialKernel0
+    simp_rw [add_mul, Finset.sum_add_distrib]; ring
+  · rw [if_pos (by decide : capLayerIdx ⟨5, by omega⟩ ≤ 68225),
+        if_pos (by decide : capLayerIdx ⟨5, by omega⟩ ≤ 49152),
+        if_neg (by decide : ¬ capLayerIdx ⟨5, by omega⟩ ≤ 46580),
+        add_zero,
+        if_neg (by decide : ¬ (⟨5, by omega⟩ : Fin 7).val ≤ 4),
+        if_pos (by decide : (⟨5, by omega⟩ : Fin 7).val = 5), h0, h1]
+    unfold trialKernel01 trialKernel0
+    simp_rw [add_mul, Finset.sum_add_distrib]; ring
+  · rw [if_pos (by decide : capLayerIdx ⟨6, by omega⟩ ≤ 68225),
+        if_neg (by decide : ¬ capLayerIdx ⟨6, by omega⟩ ≤ 49152),
+        if_neg (by decide : ¬ capLayerIdx ⟨6, by omega⟩ ≤ 46580),
+        add_zero, add_zero,
+        if_neg (by decide : ¬ (⟨6, by omega⟩ : Fin 7).val ≤ 4),
+        if_neg (by decide : ¬ (⟨6, by omega⟩ : Fin 7).val = 5), h0]
+    unfold trialKernel0; ring
 
 /-- 39-dimensional single-cap discrete sum with radial-angular weight matrix `W` and weight `f`. -/
 noncomputable def jCapSum (N_tr : ℕ) (f : ℕ → ℝ) (W : Fin 11 → Fin 11 → ℕ → ℝ) : ℝ :=
@@ -391,7 +420,7 @@ lemma layerDiscreteSum_extend (ℓ : Fin 7) {M₁ M₂ : ℕ} (hM : M₁ ≤ M�
     simp only [Set.mem_image, Finset.mem_coe, Finset.mem_univ, true_and, not_exists] at hnot
     have hex : ∃ k : Fin 39, M₁ ≤ (y k).val := by
       by_contra hall
-      push_neg at hall
+      push Not at hall
       exact hnot (fun k => ⟨(y k).val, hall k⟩) (by ext k; rfl)
     rw [hsupp (fun k => (y k).val) hex, mul_zero]
   unfold layerDiscreteSum
@@ -400,15 +429,15 @@ lemma layerDiscreteSum_extend (ℓ : Fin 7) {M₁ M₂ : ℕ} (hM : M₁ ≤ M�
   · rw [hext]
 
 /-- Exact rational weights in the 7-cap telescoping of `trialJLambdaH`. -/
-def jAlphaPlus : ℝ := 4955584887 / 5000000000
-def jAlphaTail : ℝ := -843183 / 1000000000
-def jC0 : ℝ := 44415113 / 5000000000
-def jC1 : ℝ := 2479900401 / 2500000000
-def jC2 : ℝ := 843183 / 1000000000
+noncomputable def jAlphaPlus : ℝ := 4955584887 / 5000000000
+noncomputable def jAlphaTail : ℝ := -843183 / 1000000000
+noncomputable def jC0 : ℝ := 44415113 / 5000000000
+noncomputable def jC1 : ℝ := 2479900401 / 2500000000
+noncomputable def jC2 : ℝ := 843183 / 1000000000
 
 /-- Main radial weight on `[0, 98264)`: `+1` on `[0, 84931)`, `+jAlphaPlus` on `[84931, 85162)`,
 `-jC2` on `[85162, 98264)`. -/
-def jMainMask (r : ℕ) : ℝ :=
+noncomputable def jMainMask (r : ℕ) : ℝ :=
   if r < 84931 then 1
   else if r < 85162 then jAlphaPlus
   else if r < 98264 then -jC2
@@ -439,10 +468,28 @@ noncomputable def jWeight35265 (s₁ s₂ : Fin 11) (r : ℕ) : ℝ :=
   (if 87195 ≤ r ∧ r < 89525 then jC0 else 0) * trialKernel012 s₁ r * trialKernel012 s₂ r
 
 /-- Combined radial mask weight on layer `ℓ` for `trialJLambdaH`. -/
-def jCombinedMask (ℓ : Fin 7) (r : ℕ) : ℝ :=
+noncomputable def jCombinedMask (ℓ : Fin 7) (r : ℕ) : ℝ :=
   trialBaseMaskOnLayer ℓ r +
     jAlphaPlus * (trialEnlargedMaskOnLayer ℓ r * (1 - trialBaseMaskOnLayer ℓ r)) +
     jAlphaTail * (trialFullMaskOnLayer ℓ r * (1 - trialEnlargedMaskOnLayer ℓ r))
+
+private lemma trialBaseMaskOnLayer_eq (ℓ : Fin 7) (c T : ℕ) (hc : capLayerIdx ℓ = c)
+    (hiff : ∀ r, (r ≤ 89524 ∧ c ≤ trialBaseCapIdx r) ↔ r ≤ T) (r : ℕ) :
+    trialBaseMaskOnLayer ℓ r = if r ≤ T then 1 else 0 := by
+  unfold trialBaseMaskOnLayer
+  rw [hc, if_congr (hiff r) rfl rfl]
+
+private lemma trialEnlargedMaskOnLayer_eq (ℓ : Fin 7) (c T : ℕ) (hc : capLayerIdx ℓ = c)
+    (hiff : ∀ r, (r ≤ 89914 ∧ c ≤ trialEnlargedCapIdx r) ↔ r ≤ T) (r : ℕ) :
+    trialEnlargedMaskOnLayer ℓ r = if r ≤ T then 1 else 0 := by
+  unfold trialEnlargedMaskOnLayer
+  rw [hc, if_congr (hiff r) rfl rfl]
+
+private lemma trialFullMaskOnLayer_eq (ℓ : Fin 7) (r : ℕ) :
+    trialFullMaskOnLayer ℓ r = if r ≤ 98263 then 1 else 0 := by
+  unfold trialFullMaskOnLayer
+  have hc : capLayerIdx ℓ ≤ 68225 := by fin_cases ℓ <;> decide
+  exact if_congr (and_iff_left hc) rfl rfl
 
 private lemma jCombinedMask_values (r : ℕ) :
     (jCombinedMask 0 r - jCombinedMask 1 r = if 87195 ≤ r ∧ r < 89525 then jC0 else 0) ∧
@@ -452,25 +499,56 @@ private lemma jCombinedMask_values (r : ℕ) :
     (jCombinedMask 4 r = jMainMask r) ∧
     (jCombinedMask 5 r = jMainMask r) ∧
     (jCombinedMask 6 r = jMainMask r) := by
-  unfold jCombinedMask trialBaseMaskOnLayer trialEnlargedMaskOnLayer trialFullMaskOnLayer
-    trialBaseCapIdx trialEnlargedCapIdx capLayerIdx jMainMask
-    jAlphaPlus jAlphaTail jC0 jC1 jC2
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.isValue]
-  by_cases h1 : r ≤ 84930
-  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (repeat (split_ifs <;> try omega)) <;> norm_num
-  · by_cases h2 : r ≤ 85161
-    · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (repeat (split_ifs <;> try omega)) <;> norm_num
-    · by_cases h3 : r ≤ 87194
-      · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (repeat (split_ifs <;> try omega)) <;> norm_num
-      · by_cases h4 : r ≤ 87249
-        · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (repeat (split_ifs <;> try omega)) <;> norm_num
-        · by_cases h5 : r ≤ 89524
-          · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (repeat (split_ifs <;> try omega)) <;> norm_num
-          · by_cases h6 : r ≤ 89914
-            · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (repeat (split_ifs <;> try omega)) <;> norm_num
-            · by_cases h7 : r ≤ 98263
-              · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (repeat (split_ifs <;> try omega)) <;> norm_num
-              · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (repeat (split_ifs <;> try omega)) <;> norm_num
+  have hb0 : trialBaseMaskOnLayer 0 r = if r ≤ 89524 then 1 else 0 :=
+    trialBaseMaskOnLayer_eq 0 35265 89524 rfl (fun k => by unfold trialBaseCapIdx; split_ifs <;> omega) r
+  have hb1 : trialBaseMaskOnLayer 1 r = if r ≤ 87194 then 1 else 0 :=
+    trialBaseMaskOnLayer_eq 1 35419 87194 rfl (fun k => by unfold trialBaseCapIdx; split_ifs <;> omega) r
+  have hb2 : trialBaseMaskOnLayer 2 r = if r ≤ 87194 then 1 else 0 :=
+    trialBaseMaskOnLayer_eq 2 44781 87194 rfl (fun k => by unfold trialBaseCapIdx; split_ifs <;> omega) r
+  have hb3 : trialBaseMaskOnLayer 3 r = if r ≤ 84930 then 1 else 0 :=
+    trialBaseMaskOnLayer_eq 3 44976 84930 rfl (fun k => by unfold trialBaseCapIdx; split_ifs <;> omega) r
+  have hb4 : trialBaseMaskOnLayer 4 r = if r ≤ 84930 then 1 else 0 :=
+    trialBaseMaskOnLayer_eq 4 46580 84930 rfl (fun k => by unfold trialBaseCapIdx; split_ifs <;> omega) r
+  have hb5 : trialBaseMaskOnLayer 5 r = if r ≤ 84930 then 1 else 0 :=
+    trialBaseMaskOnLayer_eq 5 49152 84930 rfl (fun k => by unfold trialBaseCapIdx; split_ifs <;> omega) r
+  have hb6 : trialBaseMaskOnLayer 6 r = if r ≤ 84930 then 1 else 0 :=
+    trialBaseMaskOnLayer_eq 6 68225 84930 rfl (fun k => by unfold trialBaseCapIdx; split_ifs <;> omega) r
+  have he0 : trialEnlargedMaskOnLayer 0 r = if r ≤ 89914 then 1 else 0 :=
+    trialEnlargedMaskOnLayer_eq 0 35265 89914 rfl (fun k => by unfold trialEnlargedCapIdx; split_ifs <;> omega) r
+  have he1 : trialEnlargedMaskOnLayer 1 r = if r ≤ 89914 then 1 else 0 :=
+    trialEnlargedMaskOnLayer_eq 1 35419 89914 rfl (fun k => by unfold trialEnlargedCapIdx; split_ifs <;> omega) r
+  have he2 : trialEnlargedMaskOnLayer 2 r = if r ≤ 87249 then 1 else 0 :=
+    trialEnlargedMaskOnLayer_eq 2 44781 87249 rfl (fun k => by unfold trialEnlargedCapIdx; split_ifs <;> omega) r
+  have he3 : trialEnlargedMaskOnLayer 3 r = if r ≤ 87249 then 1 else 0 :=
+    trialEnlargedMaskOnLayer_eq 3 44976 87249 rfl (fun k => by unfold trialEnlargedCapIdx; split_ifs <;> omega) r
+  have he4 : trialEnlargedMaskOnLayer 4 r = if r ≤ 85161 then 1 else 0 :=
+    trialEnlargedMaskOnLayer_eq 4 46580 85161 rfl (fun k => by unfold trialEnlargedCapIdx; split_ifs <;> omega) r
+  have he5 : trialEnlargedMaskOnLayer 5 r = if r ≤ 85161 then 1 else 0 :=
+    trialEnlargedMaskOnLayer_eq 5 49152 85161 rfl (fun k => by unfold trialEnlargedCapIdx; split_ifs <;> omega) r
+  have he6 : trialEnlargedMaskOnLayer 6 r = if r ≤ 85161 then 1 else 0 :=
+    trialEnlargedMaskOnLayer_eq 6 68225 85161 rfl (fun k => by unfold trialEnlargedCapIdx; split_ifs <;> omega) r
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold jCombinedMask jAlphaPlus jAlphaTail jC0
+    rw [hb0, hb1, he0, he1, trialFullMaskOnLayer_eq, trialFullMaskOnLayer_eq]
+    split_ifs <;> first | omega | norm_num
+  · unfold jCombinedMask jAlphaPlus jAlphaTail jC1
+    rw [hb1, hb2, he1, he2, trialFullMaskOnLayer_eq, trialFullMaskOnLayer_eq]
+    split_ifs <;> first | omega | norm_num
+  · unfold jCombinedMask jAlphaPlus jAlphaTail jC0
+    rw [hb2, hb3, he2, he3, trialFullMaskOnLayer_eq, trialFullMaskOnLayer_eq]
+    split_ifs <;> first | omega | norm_num
+  · unfold jCombinedMask jAlphaPlus jAlphaTail jC1
+    rw [hb3, hb4, he3, he4, trialFullMaskOnLayer_eq, trialFullMaskOnLayer_eq]
+    split_ifs <;> first | omega | norm_num
+  · unfold jCombinedMask jMainMask jAlphaPlus jAlphaTail jC2
+    rw [hb4, he4, trialFullMaskOnLayer_eq]
+    split_ifs <;> first | omega | norm_num
+  · unfold jCombinedMask jMainMask jAlphaPlus jAlphaTail jC2
+    rw [hb5, he5, trialFullMaskOnLayer_eq]
+    split_ifs <;> first | omega | norm_num
+  · unfold jCombinedMask jMainMask jAlphaPlus jAlphaTail jC2
+    rw [hb6, he6, trialFullMaskOnLayer_eq]
+    split_ifs <;> first | omega | norm_num
 
 /-- Exact 7-cap discrete reduction of `PrimeGap186.trialJLambdaH`. -/
 theorem trialJLambdaH_eq_seven_caps :
@@ -520,12 +598,13 @@ theorem trialJLambdaH_eq_seven_caps :
   let S : ℕ → ((Fin 39 → ℕ) → ℝ) → ℝ := fun C G =>
     ∑ y : Fin 39 → Fin 98264,
       (∏ k : Fin 39, trialCellWeight ((C : ℝ) * (trialMesh : ℝ)) (y k).val) * G (fun k => (y k).val)
-  have hS_lin : ∀ (C : ℕ) (a b : ℝ) (G₁ G₂ : (Fin 39 → ℕ) → ℝ),
-      S C (fun y => a * G₁ y + b * G₂ y) = a * S C G₁ + b * S C G₂ := by
-    intro C a b G₁ G₂
-    dsimp [S]
-    simp_rw [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
-    congr 1 <;> (refine Finset.sum_congr rfl (fun y _ => ?_); ring)
+  have hS_lin3 : ∀ (C : ℕ) (a b : ℝ) (G₁ G₂ G₃ : (Fin 39 → ℕ) → ℝ),
+      S C (fun y => G₁ y + a * G₂ y + b * G₃ y) = S C G₁ + a * S C G₂ + b * S C G₃ := by
+    intro C a b G₁ G₂ G₃
+    dsimp only [S]
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun y _ => ?_)
+    ring
   have hS_sub : ∀ (C : ℕ) (G₁ G₂ : (Fin 39 → ℕ) → ℝ),
       S C (fun y => G₁ y - G₂ y) = S C G₁ - S C G₂ := by
     intro C G₁ G₂
@@ -552,16 +631,16 @@ theorem trialJLambdaH_eq_seven_caps :
     have hpt : (fun y : Fin 39 → ℕ =>
         jCombinedMask ℓ (∑ k : Fin 39, y k) * trialMarginalOnLayer ℓ y ^ 2) =
         fun y =>
-          (1 * (trialBaseMaskOnLayer ℓ (∑ k : Fin 39, y k) * trialMarginalOnLayer ℓ y ^ 2) +
-           jAlphaPlus * (trialEnlargedMaskOnLayer ℓ (∑ k : Fin 39, y k) *
-             (1 - trialBaseMaskOnLayer ℓ (∑ k : Fin 39, y k)) * trialMarginalOnLayer ℓ y ^ 2)) +
+          trialBaseMaskOnLayer ℓ (∑ k : Fin 39, y k) * trialMarginalOnLayer ℓ y ^ 2 +
+          jAlphaPlus * (trialEnlargedMaskOnLayer ℓ (∑ k : Fin 39, y k) *
+            (1 - trialBaseMaskOnLayer ℓ (∑ k : Fin 39, y k)) * trialMarginalOnLayer ℓ y ^ 2) +
           jAlphaTail * (trialFullMaskOnLayer ℓ (∑ k : Fin 39, y k) *
             (1 - trialEnlargedMaskOnLayer ℓ (∑ k : Fin 39, y k)) * trialMarginalOnLayer ℓ y ^ 2) := by
       ext y; unfold jCombinedMask; ring
     rw [hpt, hlayer_S, hlayer_S, hlayer_S, hlayer_S]
     split_ifs
-    · rw [hS_lin, hS_lin, hS_lin, hS_lin]; ring
-    · rw [hS_lin, hS_lin]; ring
+    · rw [hS_lin3, hS_lin3]; ring
+    · rw [hS_lin3]
   have hcomb :
       (40 * ∑ ℓ : Fin 7, layerDiscreteSum ℓ 98264 (fun y =>
         trialBaseMaskOnLayer ℓ (∑ k : Fin 39, y k) * trialMarginalOnLayer ℓ y ^ 2)) /
@@ -617,17 +696,25 @@ theorem trialJLambdaH_eq_seven_caps :
       S 35265 (fun y => (if 87195 ≤ (∑ k : Fin 39, y k) ∧ (∑ k : Fin 39, y k) < 89525 then jC0 else 0) *
         trialMarginalOnLayer 4 y ^ 2) := by
     rw [Fin.sum_univ_seven]
-    simp only [hlayer_S, capLayerIdx, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
-      Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two,
-      show (3 : Fin 7).val = 3 from rfl, show (4 : Fin 7).val = 4 from rfl,
-      show (5 : Fin 7).val = 5 from rfl, show (6 : Fin 7).val = 6 from rfl,
-      Nat.lt_irrefl, Nat.zero_lt_one, Nat.zero_lt_succ, ↓reduceIte,
-      show (⟨1 - 1, _⟩ : Fin 7) = 0 from rfl,
-      show (⟨2 - 1, _⟩ : Fin 7) = 1 from rfl,
-      show (⟨3 - 1, _⟩ : Fin 7) = 2 from rfl,
-      show (⟨4 - 1, _⟩ : Fin 7) = 3 from rfl,
-      show (⟨5 - 1, _⟩ : Fin 7) = 4 from rfl,
-      show (⟨6 - 1, _⟩ : Fin 7) = 5 from rfl]
+    simp only [hlayer_S,
+      show (0 : Fin 7).val = 0 from rfl, show (1 : Fin 7).val = 1 from rfl,
+      show (2 : Fin 7).val = 2 from rfl, show (3 : Fin 7).val = 3 from rfl,
+      show (4 : Fin 7).val = 4 from rfl, show (5 : Fin 7).val = 5 from rfl,
+      show (6 : Fin 7).val = 6 from rfl,
+      Nat.lt_irrefl, Nat.zero_lt_succ, ↓reduceDIte,
+      show (⟨1 - 1, by omega⟩ : Fin 7) = 0 from rfl,
+      show (⟨2 - 1, by omega⟩ : Fin 7) = 1 from rfl,
+      show (⟨3 - 1, by omega⟩ : Fin 7) = 2 from rfl,
+      show (⟨4 - 1, by omega⟩ : Fin 7) = 3 from rfl,
+      show (⟨5 - 1, by omega⟩ : Fin 7) = 4 from rfl,
+      show (⟨6 - 1, by omega⟩ : Fin 7) = 5 from rfl,
+      show capLayerIdx 0 = 35265 from rfl,
+      show capLayerIdx 1 = 35419 from rfl,
+      show capLayerIdx 2 = 44781 from rfl,
+      show capLayerIdx 3 = 44976 from rfl,
+      show capLayerIdx 4 = 46580 from rfl,
+      show capLayerIdx 5 = 49152 from rfl,
+      show capLayerIdx 6 = 68225 from rfl]
     simp_rw [hM0, hM1, hM2, hM3]
     have h4 : (fun y : Fin 39 → ℕ => jCombinedMask 4 (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2) =
         fun y => jMainMask (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2 := by
@@ -642,24 +729,27 @@ theorem trialJLambdaH_eq_seven_caps :
     have hd01 : S 35265 (fun y => jCombinedMask 0 (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2) -
         S 35265 (fun y => jCombinedMask 1 (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2) =
         S 35265 (fun y => (if 87195 ≤ (∑ k : Fin 39, y k) ∧ (∑ k : Fin 39, y k) < 89525 then jC0 else 0) *
-          trialMarginalOnLayer 4 y ^ 2) := by
-      rw [← hS_sub]; congr 1; ext y; rw [← sub_mul, (jCombinedMask_values _).1]
+          trialMarginalOnLayer 4 y ^ 2) :=
+      (hS_sub 35265 _ _).symm.trans (congrArg (S 35265) (funext fun y => by
+        rw [← sub_mul, (jCombinedMask_values _).1]))
     have hd12 : S 35419 (fun y => jCombinedMask 1 (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2) -
         S 35419 (fun y => jCombinedMask 2 (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2) =
         S 35419 (fun y => (if 87250 ≤ (∑ k : Fin 39, y k) ∧ (∑ k : Fin 39, y k) < 89915 then jC1 else 0) *
-          trialMarginalOnLayer 4 y ^ 2) := by
-      rw [← hS_sub]; congr 1; ext y; rw [← sub_mul, (jCombinedMask_values _).2.1]
+          trialMarginalOnLayer 4 y ^ 2) :=
+      (hS_sub 35419 _ _).symm.trans (congrArg (S 35419) (funext fun y => by
+        rw [← sub_mul, (jCombinedMask_values _).2.1]))
     have hd23 : S 44781 (fun y => jCombinedMask 2 (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2) -
         S 44781 (fun y => jCombinedMask 3 (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2) =
         S 44781 (fun y => (if 84931 ≤ (∑ k : Fin 39, y k) ∧ (∑ k : Fin 39, y k) < 87195 then jC0 else 0) *
-          trialMarginalOnLayer 4 y ^ 2) := by
-      rw [← hS_sub]; congr 1; ext y; rw [← sub_mul, (jCombinedMask_values _).2.2.1]
+          trialMarginalOnLayer 4 y ^ 2) :=
+      (hS_sub 44781 _ _).symm.trans (congrArg (S 44781) (funext fun y => by
+        rw [← sub_mul, (jCombinedMask_values _).2.2.1]))
     have hd34 : S 44976 (fun y => jCombinedMask 3 (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2) -
         S 44976 (fun y => jMainMask (∑ k : Fin 39, y k) * trialMarginalOnLayer 4 y ^ 2) =
         S 44976 (fun y => (if 85162 ≤ (∑ k : Fin 39, y k) ∧ (∑ k : Fin 39, y k) < 87250 then jC1 else 0) *
-          trialMarginalOnLayer 4 y ^ 2) := by
-      rw [← hS_sub]; congr 1; ext y
-      rw [← sub_mul, ← (jCombinedMask_values _).2.2.2.2.1, (jCombinedMask_values _).2.2.2.1]
+          trialMarginalOnLayer 4 y ^ 2) :=
+      (hS_sub 44976 _ _).symm.trans (congrArg (S 44976) (funext fun y => by
+        rw [← sub_mul, ← (jCombinedMask_values _).2.2.2.2.1, (jCombinedMask_values _).2.2.2.1]))
     linarith only [hd01, hd12, hd23, hd34]
   rw [htelescope]
   -- Convert each of the 7 S-terms to jCapSum using capDiscreteSum_eq_jCapSum
@@ -673,20 +763,20 @@ theorem trialJLambdaH_eq_seven_caps :
     simp_rw [trialMarginalOnLayer_eq_kernel ℓ]
     exact capDiscreteSum_eq_jCapSum hN w hw (trialLayerKernel ℓ)
   have hmain_supp : ∀ r, 98264 ≤ r → jMainMask r = 0 := by
-    intro r hr; unfold jMainMask; split_ifs <;> omega
+    intro r hr; unfold jMainMask; split_ifs <;> first | omega | rfl
   have h1 := hS_to_jCap 68225 98264 le_rfl jMainMask hmain_supp 6
   have h2a := hS_to_jCap 49152 98264 le_rfl jMainMask hmain_supp 5
   have h2b := hS_to_jCap 49152 98264 le_rfl jMainMask hmain_supp 6
   have h3a := hS_to_jCap 46580 98264 le_rfl jMainMask hmain_supp 4
   have h3b := hS_to_jCap 46580 98264 le_rfl jMainMask hmain_supp 5
   have h4 := hS_to_jCap 44976 87250 (by omega)
-    (fun r => if 85162 ≤ r ∧ r < 87250 then jC1 else 0) (fun r hr => by split_ifs <;> omega) 4
+    (fun r => if 85162 ≤ r ∧ r < 87250 then jC1 else 0) (fun r hr => by split_ifs <;> first | omega | rfl) 4
   have h5 := hS_to_jCap 35419 89915 (by omega)
-    (fun r => if 87250 ≤ r ∧ r < 89915 then jC1 else 0) (fun r hr => by split_ifs <;> omega) 4
+    (fun r => if 87250 ≤ r ∧ r < 89915 then jC1 else 0) (fun r hr => by split_ifs <;> first | omega | rfl) 4
   have h6 := hS_to_jCap 44781 87195 (by omega)
-    (fun r => if 84931 ≤ r ∧ r < 87195 then jC0 else 0) (fun r hr => by split_ifs <;> omega) 4
+    (fun r => if 84931 ≤ r ∧ r < 87195 then jC0 else 0) (fun r hr => by split_ifs <;> first | omega | rfl) 4
   have h7 := hS_to_jCap 35265 89525 (by omega)
-    (fun r => if 87195 ≤ r ∧ r < 89525 then jC0 else 0) (fun r hr => by split_ifs <;> omega) 4
+    (fun r => if 87195 ≤ r ∧ r < 89525 then jC0 else 0) (fun r hr => by split_ifs <;> first | omega | rfl) 4
   have hjCap_sub : ∀ (N_tr : ℕ) (f : ℕ → ℝ) (W₁ W₂ : Fin 11 → Fin 11 → ℕ → ℝ),
       jCapSum N_tr f W₁ - jCapSum N_tr f W₂ =
       jCapSum N_tr f (fun s₁ s₂ r => W₁ s₁ s₂ r - W₂ s₁ s₂ r) := by
@@ -733,7 +823,6 @@ theorem trialJLambdaH_eq_seven_caps :
   have hcne : (cNorm : ℝ) ≠ 0 := cNorm_pos.ne'
   rw [div_pow]
   field_simp [hcne]
-  ring
 
 /-- Monotonicity of `jCapSum` for nonnegative radial masks `w` and squared kernels `K s₁ r * K s₂ r`:
 replacing `f` by any `0 ≤ g ≤ f` lowers `jCapSum`. -/
@@ -774,6 +863,7 @@ lemma jCapSum_mono_weight {N_tr : ℕ} {f g : ℕ → ℝ}
         refine Finset.sum_congr rfl (fun s₂ _ => ?_)
         rw [← trialAngularCell_mul]; ring
       · simp only [hsum, ↓reduceIte, mul_zero, Finset.sum_const_zero]
+    symm
     simp_rw [hinner]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
@@ -785,11 +875,20 @@ lemma jCapSum_mono_weight {N_tr : ℕ} {f g : ℕ → ℝ}
   refine Finset.sum_le_sum (fun y _ => ?_)
   split_ifs
   · refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg (hw_nn r) (sq_nonneg _))
-    refine Finset.prod_le_prod (fun k _ => truncSeq_nonneg hg_nn _) (fun k _ => ?_)
-    unfold truncSeq
-    split_ifs
-    · exact hg_le _
-    · exact le_rfl
+    have hprod_le : ∀ (s : Finset (Fin 39)),
+        (∏ k ∈ s, truncSeq N_tr g (y k).val) ≤ ∏ k ∈ s, truncSeq N_tr f (y k).val := by
+      intro s
+      induction s using Finset.induction_on with
+      | empty => simp
+      | insert a s ha ih =>
+          rw [Finset.prod_insert ha, Finset.prod_insert ha]
+          refine mul_le_mul ?_ ih (Finset.prod_nonneg (fun k _ => truncSeq_nonneg hg_nn _))
+            (truncSeq_nonneg (fun j => (hg_nn j).trans (hg_le j)) _)
+          unfold truncSeq
+          split_ifs
+          · exact hg_le _
+          · exact le_rfl
+    exact hprod_le Finset.univ
   · exact le_rfl
 
 /-- Analytic lower-bound Dickman weight on `[2*C, ∞)`: replaces `rhoBar C j` by
@@ -874,7 +973,9 @@ lemma normWeightLo_antitone {C : ℕ} (hC : 0 < C) {j₁ j₂ : ℕ} (hj : j₁ 
   refine div_le_div_of_nonneg_right ?_ cNorm_pos.le
   have hrho : rhoBarLo C j₂ ≤ rhoBarLo C j₁ := rhoBarLo_antitone hC hj
   have hprof : (trialProfileValue j₂ : ℝ) ^ 2 ≤ (trialProfileValue j₁ : ℝ) ^ 2 := by
-    have ht1 : 0 ≤ (trialCellMidpoint j₁ : ℝ) := by unfold trialCellMidpoint; push_cast; positivity
+    have ht1 : 0 ≤ (trialCellMidpoint j₁ : ℝ) := by
+      have hh := trialMesh_pos.le
+      unfold trialCellMidpoint; push_cast; positivity
     have hle : (trialCellMidpoint j₁ : ℝ) ≤ (trialCellMidpoint j₂ : ℝ) := by
       unfold trialCellMidpoint
       have hcast : ((j₁ : ℝ) + 1 / 2) ≤ ((j₂ : ℝ) + 1 / 2) := by
@@ -918,12 +1019,12 @@ theorem trialJLambdaH_ge_seven_caps_lo :
       jCapSum 89915 (normWeight 35419) jWeight35419 :=
     jCapSum_mono_weight (normWeightLo_nonneg 35419) (normWeightLo_le (by omega))
       (fun r => if 87250 ≤ r ∧ r < 89915 then jC1 else 0)
-      (fun r => by split_ifs <;> (unfold jC1; norm_num)) trialKernel012
+      (fun r => by split_ifs <;> first | (unfold jC1; norm_num) | norm_num) trialKernel012
   have h7 : jCapSum 89525 (normWeightLo 35265) jWeight35265 ≤
       jCapSum 89525 (normWeight 35265) jWeight35265 :=
     jCapSum_mono_weight (normWeightLo_nonneg 35265) (normWeightLo_le (by omega))
       (fun r => if 87195 ≤ r ∧ r < 89525 then jC0 else 0)
-      (fun r => by split_ifs <;> (unfold jC0; norm_num)) trialKernel012
+      (fun r => by split_ifs <;> first | (unfold jC0; norm_num) | norm_num) trialKernel012
   linarith only [h5, h7]
 
 end TrialJReduction

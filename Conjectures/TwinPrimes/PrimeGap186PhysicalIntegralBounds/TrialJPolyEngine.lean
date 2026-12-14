@@ -79,7 +79,7 @@ lemma CBox.norm_le_of_sq {b : CBox} {z : ℂ} (hb : b.mem z) {rNum : ℤ} (hr : 
   nlinarith only [hle_sq, norm_nonneg z, hr_nn]
 
 /-- Evaluate a real polynomial given by its coefficient list `[c_0, c_1, ...]` via Horner's rule. -/
-def evalPoly : List ℝ → ℝ → ℝ
+noncomputable def evalPoly : List ℝ → ℝ → ℝ
   | [], _ => 0
   | c :: cs, x => c + x * evalPoly cs x
 
@@ -313,7 +313,6 @@ lemma inv_linear_taylor_bound {a tc t r : ℝ} (ha : 0 ≤ a) (htc : 0 ≤ tc)
       field_simp [hden_pos.ne']; ring
     rw [hden_t]
     field_simp [hden_pos.ne', h1x_ne]
-  have hgeom := inv_one_add_eq_geom_sum h1x_ne D
   have hsum_eq : ∑ k ∈ Finset.range D, (1 / (1 + a * tc)) * (-a / (1 + a * tc)) ^ k * (t - tc) ^ k =
       (1 / (1 + a * tc)) * ∑ k ∈ Finset.range D, (-x) ^ k := by
     rw [Finset.mul_sum]
@@ -324,7 +323,13 @@ lemma inv_linear_taylor_bound {a tc t r : ℝ} (ha : 0 ≤ a) (htc : 0 ≤ tc)
     ring
   rw [hident, hsum_eq, ← mul_sub, abs_mul, abs_of_pos (div_pos one_pos hden_pos)]
   have hsub : 1 / (1 + x) - ∑ k ∈ Finset.range D, (-x) ^ k = (-x) ^ D / (1 + x) := by
-    linarith only [hgeom]
+    have hmul : (∑ k ∈ Finset.range D, (-x) ^ k) * (1 + x) = 1 - (-x) ^ D := by
+      have h := geom_sum_mul_neg (-x) D
+      have h1 : 1 - (-x) = 1 + x := by ring
+      rw [h1] at h
+      exact h
+    rw [eq_div_iff h1x_ne, sub_mul, one_div_mul_cancel h1x_ne, hmul]
+    ring
   rw [hsub, abs_div, abs_pow, abs_neg, abs_of_pos h1x_pos]
   refine mul_le_mul_of_nonneg_left ?_ (div_pos one_pos hden_pos).le
   have hnum : |x| ^ D ≤ r ^ D := pow_le_pow_left₀ (abs_nonneg _) hx_abs D
@@ -362,7 +367,52 @@ lemma inv_linear_sq_taylor_bound {a tc t r : ℝ} (ha : 0 ≤ a) (htc : 0 ≤ tc
     rw [mul_assoc, mul_assoc, hmul]
   rw [hident, hsum_eq, ← mul_sub, abs_mul, abs_of_pos (div_pos one_pos (pow_pos hden_pos 2))]
   refine mul_le_mul_of_nonneg_left ?_ (div_pos one_pos (pow_pos hden_pos 2)).le
-  exact inv_one_add_sq_sub_taylor_abs_le hr0 hr1 hx_abs D
+  have hmul_sq : ∀ n : ℕ,
+      (1 + x) ^ 2 * (∑ k ∈ Finset.range n, ((k + 1 : ℕ) : ℝ) * (-x) ^ k) =
+        1 - (-x) ^ n * (((n + 1 : ℕ) : ℝ) + (n : ℝ) * x) := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ihn =>
+        rw [Finset.sum_range_succ, mul_add, ihn]
+        push_cast
+        rw [pow_succ]
+        ring
+  have h1x2_pos : 0 < (1 + x) ^ 2 := sq_pos_of_pos h1x_pos
+  have hrem : 1 / (1 + x) ^ 2 - ∑ k ∈ Finset.range D, ((k + 1 : ℕ) : ℝ) * (-x) ^ k =
+      (-x) ^ D * (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2 := by
+    rw [eq_div_iff h1x2_pos.ne', sub_mul, one_div_mul_cancel h1x2_pos.ne', mul_comm _ ((1 + x) ^ 2), hmul_sq D]
+    ring
+  rw [hrem, abs_div, abs_mul, abs_pow, abs_neg, abs_of_pos h1x2_pos]
+  have hD_nn : (0 : ℝ) ≤ (D : ℝ) := Nat.cast_nonneg D
+  have hD1_nn : (0 : ℝ) ≤ ((D + 1 : ℕ) : ℝ) := Nat.cast_nonneg (D + 1)
+  have hlin_nn : 0 ≤ ((D + 1 : ℕ) : ℝ) + (D : ℝ) * x := by
+    have hx_gt : -1 < x := by linarith only [(abs_le.mp hx_abs).1, hr1]
+    have hD1 : ((D + 1 : ℕ) : ℝ) = (D : ℝ) + 1 := by push_cast; ring
+    rw [hD1]; nlinarith only [hD_nn, hx_gt]
+  rw [abs_of_nonneg hlin_nn]
+  have h1r_pos : 0 < 1 - r := by linarith only [hr1]
+  have h1r2_pos : 0 < (1 - r) ^ 2 := sq_pos_of_pos h1r_pos
+  have hpow : |x| ^ D ≤ r ^ D := pow_le_pow_left₀ (abs_nonneg _) hx_abs D
+  have hfrac : (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2 ≤ ((D + 1 : ℕ) : ℝ) / (1 - r) ^ 2 := by
+    rw [div_le_div_iff₀ h1x2_pos h1r2_pos]
+    by_cases hx0 : x ≤ 0
+    · have hnum : ((D + 1 : ℕ) : ℝ) + (D : ℝ) * x ≤ ((D + 1 : ℕ) : ℝ) := by nlinarith only [hD_nn, hx0]
+      have hden : (1 - r) ^ 2 ≤ (1 + x) ^ 2 := by
+        have h1 : 1 - r ≤ 1 + x := by linarith only [(abs_le.mp hx_abs).1]
+        nlinarith only [h1r_pos, h1]
+      exact mul_le_mul hnum hden h1r2_pos.le hD1_nn
+    · push Not at hx0
+      have h1r_le1 : (1 - r) ^ 2 ≤ 1 := by nlinarith only [hr0, hr1]
+      have hnum : ((D + 1 : ℕ) : ℝ) + (D : ℝ) * x ≤ ((D + 1 : ℕ) : ℝ) * (1 + x) ^ 2 := by
+        have hD1 : ((D + 1 : ℕ) : ℝ) = (D : ℝ) + 1 := by push_cast; ring
+        rw [hD1]; nlinarith only [hD_nn, hx0]
+      nlinarith only [hlin_nn, h1r_le1, hnum]
+  calc |x| ^ D * (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2
+      = |x| ^ D * ((((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2) := by ring
+    _ ≤ r ^ D * (((D + 1 : ℕ) : ℝ) / (1 - r) ^ 2) :=
+        mul_le_mul hpow hfrac (div_nonneg hlin_nn h1x2_pos.le) (pow_nonneg hr0 D)
+    _ = ((D + 1 : ℕ) : ℝ) * r ^ D / (1 - r) ^ 2 := by ring
 
 /-- Analytic Taylor bound for `1 - log (u / C)` around `u_c` of degree `D`. -/
 lemma one_sub_log_taylor_bound {C uc u r : ℝ} (hC : 0 < C) (huc : 0 < uc)
@@ -390,11 +440,43 @@ lemma one_sub_log_taylor_bound {C uc u r : ℝ} (hC : 0 < C) (huc : 0 < uc)
       refine Finset.sum_congr rfl (fun k _ => by ring)
     rw [hs]; ring
   rw [hsub, abs_neg]
-  have hbd := log_one_add_sub_taylor_abs_le hx_lt1 D
-  refine hbd.trans ?_
-  have hnum : |x| ^ (D + 1) ≤ r ^ (D + 1) := pow_le_pow_left₀ (abs_nonneg _) hx_abs (D + 1)
-  have hden : 1 - r ≤ 1 - |x| := by linarith only [hx_abs]
-  exact div_le_div₀ (pow_nonneg hr0 (D + 1)) hnum (by linarith only [hr1]) hden
+  cases D with
+  | zero =>
+      simp only [Finset.range_zero, Finset.sum_empty, sub_zero, zero_add, pow_one]
+      have h1r_pos : 0 < 1 - r := by linarith only [hr1]
+      rw [abs_le]
+      constructor
+      · have hlog_neg : -Real.log (1 + x) ≤ -x / (1 + x) := by
+          have h := Real.log_le_sub_one_of_pos (div_pos one_pos h1x_pos)
+          rw [Real.log_div one_ne_zero h1x_pos.ne', Real.log_one, zero_sub] at h
+          have heq : 1 / (1 + x) - 1 = -x / (1 + x) := by field_simp [h1x_pos.ne']; ring
+          linarith only [h, heq]
+        have hbd2 : -x / (1 + x) ≤ r / (1 - r) := by
+          rw [div_le_div_iff₀ h1x_pos h1r_pos]
+          have h1 : -x ≤ r := by linarith only [(abs_le.mp hx_abs).1]
+          have h2 : 1 - r ≤ 1 + x := by linarith only [(abs_le.mp hx_abs).1]
+          nlinarith only [h1, h2, hr0, h1r_pos]
+        linarith only [hlog_neg, hbd2]
+      · have hlog_pos : Real.log (1 + x) ≤ x := by
+          have h := Real.log_le_sub_one_of_pos h1x_pos
+          linarith only [h]
+        have hxr : x ≤ r := (abs_le.mp hx_abs).2
+        have hrr : r ≤ r / (1 - r) := by
+          rw [le_div_iff₀ h1r_pos]
+          nlinarith only [hr0, hr1]
+        linarith only [hlog_pos, hxr, hrr]
+  | succ P =>
+      have hbd := log_one_add_sub_taylor_abs_le hx_lt1 P
+      refine hbd.trans ?_
+      have hnum : |x| ^ (P + 2) ≤ r ^ (P + 2) := pow_le_pow_left₀ (abs_nonneg _) hx_abs (P + 2)
+      have h1r_pos : 0 < 1 - r := by linarith only [hr1]
+      have hP2_ge1 : (1 : ℝ) ≤ ((P + 2 : ℕ) : ℝ) := by
+        have : 1 ≤ P + 2 := by omega
+        exact_mod_cast this
+      have hden : 1 - r ≤ ((P + 2 : ℕ) : ℝ) * (1 - |x|) := by
+        have h1 : 1 - r ≤ 1 - |x| := by linarith only [hx_abs]
+        nlinarith only [h1, h1r_pos, hP2_ge1]
+      exact div_le_div₀ (pow_nonneg hr0 (P + 2)) hnum h1r_pos hden
 
 end TrialJPolyEngine
 

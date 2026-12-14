@@ -35,7 +35,7 @@ lemma shellGenPolyN_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f : ℕ
     rw [Complex.star_def, ← Complex.exp_conj, map_neg, Complex.conj_ofReal]
   have hrot : rootOfUnity M ^ (M - m) = star (rootOfUnity M ^ m) := by
     have h := rootOfUnity_zpow_conj hM 1 hm
-    simp only [zpow_one, one_mul, zpow_natCast] at h
+    simp only [zpow_one] at h
     exact h
   rw [Complex.star_def] at hexp hrot
   rw [hexp, hrot]
@@ -57,7 +57,7 @@ lemma blockGenPoly39_eq_genPoly_blockConv (N_tr : ℕ) (f : ℕ → ℝ) (B : Li
     (z : ℂ) :
     blockGenPoly39 N_tr f B z =
       genPoly (39 * N_tr + 1) (blockConv 39 (truncSeq N_tr f) B) z := by
-  have haux := genPoly_blockConv N_tr f B 39 hB z
+  have haux := genPoly_blockConv (N := N_tr) f z 39 B hB
   rw [← haux]
   unfold blockGenPoly39 shellGenPolyN
   have h0 : genPoly N_tr (fun j => f j * (trialCellMidpoint j : ℝ) ^ 0) z = genPoly N_tr f z := by
@@ -105,10 +105,8 @@ lemma jRadialDFT_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (W : Fin 11
   rw [map_mul, map_mul, Complex.star_def, Complex.conj_ofReal]
   have hexp : star (Complex.exp ((σ : ℂ) * (r : ℂ))) = Complex.exp ((σ : ℂ) * (r : ℂ)) := by
     rw [Complex.star_def, ← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_natCast]
-  have hrot : (rootOfUnity M ^ (-(r : ℤ))) ^ (M - m) = star ((rootOfUnity M ^ (-(r : ℤ))) ^ m) := by
-    have h := rootOfUnity_zpow_conj hM (-(r : ℤ)) hm
-    rw [zpow_mul, zpow_mul, zpow_natCast, zpow_natCast] at h
-    exact h
+  have hrot : (rootOfUnity M ^ (-(r : ℤ))) ^ (M - m) = star ((rootOfUnity M ^ (-(r : ℤ))) ^ m) :=
+    rootOfUnity_zpow_conj hM (-(r : ℤ)) hm
   rw [Complex.star_def] at hexp hrot
   rw [hexp, hrot]
 
@@ -169,7 +167,7 @@ private lemma jFreqTerm_eq_genPoly (M : ℕ) (σ : ℝ) (N_tr D : ℕ) (hN : 0 <
   refine congrArg (_ * ·) ?_
   unfold genPoly
   refine Finset.sum_congr rfl (fun n _ => ?_)
-  rw [mul_pow, ← Complex.exp_nat_mul, rootOfUnity_pos_comm]
+  rw [mul_pow, ← Complex.exp_nat_mul, ← rootOfUnity_pos_comm]
   have hexp : (n : ℂ) * -(σ : ℂ) = (-(σ : ℂ)) * (n : ℂ) := by ring
   rw [hexp]
   ring
@@ -375,7 +373,7 @@ theorem jCapSum_sub_dft_abs_le {M : ℕ} (hMpos : 0 < M) {σ σ' : ℝ} (hσ' : 
 lemma expandSignature39_trial_length_le_6 (s₁ s₂ : Fin 11) :
     ∀ p ∈ expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂), p.2.length ≤ 6 := by
   have haux : ∀ (d : ℕ) (L acc : List ℕ) (p : ℝ × List ℕ),
-      p ∈ expandFrom d L acc → p.2.length ≤ L.length + acc.length := by
+      p ∈ expandFrom d acc L → p.2.length ≤ L.length + acc.length := by
     intro d L
     induction L with
     | nil =>
@@ -384,11 +382,15 @@ lemma expandSignature39_trial_length_le_6 (s₁ s₂ : Fin 11) :
         subst hp; simp
     | cons e rest ih =>
         intro acc p hp
-        simp only [expandFrom, List.mem_append, List.mem_map, List.mem_flatMap] at hp
-        rcases hp with ⟨q, hq, rfl⟩ | ⟨k, _, q, hq, rfl⟩
-        · have h := ih (e :: acc) q hq
-          simp only [List.length_cons] at h ⊢; omega
-        · have h := ih (acc.set k (acc.getD k 0 + e)) q hq
+        simp only [expandFrom, List.mem_append, List.mem_flatMap] at hp
+        rcases hp with hp1 | ⟨idx, _, hq⟩
+        · split_ifs at hp1
+          · rw [List.mem_map] at hp1
+            rcases hp1 with ⟨q, hq, rfl⟩
+            have h := ih (e :: acc) q hq
+            simp only [List.length_cons] at h ⊢; omega
+          · simp at hp1
+        · have h := ih (acc.set idx.val (acc.get idx + e)) p hq
           simp only [List.length_set, List.length_cons] at h ⊢; omega
   intro p hp
   have h1 := haux 39 (trialAngularList s₁ ++ trialAngularList s₂) [] p hp
@@ -437,7 +439,9 @@ theorem norm_jFreqTerm_le_of_P0_33 {M N_tr m : ℕ} {σ : ℝ}
       rw [harg, Complex.norm_exp_ofReal]
     rw [hz_norm, ← Real.exp_nat_mul]
     have hnn : 0 ≤ f j * (trialCellMidpoint j : ℝ) ^ e := by
-      have hm : 0 ≤ (trialCellMidpoint j : ℝ) := by unfold trialCellMidpoint; push_cast; positivity
+      have hm : 0 ≤ (trialCellMidpoint j : ℝ) := by
+        have hh := trialMesh_pos.le
+        unfold trialCellMidpoint; push_cast; positivity
       exact mul_nonneg (hf_nn j) (pow_nonneg hm e)
     rw [abs_of_nonneg hnn]
     have hmul : (j : ℝ) * -σ = -σ * (j : ℝ) := by ring
