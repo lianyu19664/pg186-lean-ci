@@ -797,7 +797,7 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
             simp only [List.map_cons, List.sum_cons, Nat.cast_add, ih (fun x hx => hL x (by simp [hx]))]
             dsimp only [Q_hi]; simp only [hk, ↓reduceIte]
             have habs : |(entry.2.getD k 0 : ℝ)| = ((entry.2.getD k 0).natAbs : ℝ) := by
-              exact_mod_cast Int.cast_abs (entry.2.getD k 0) |>.symm ▸ by simp [Int.abs_eq_natAbs]
+              rw [← Int.cast_abs, Int.abs_eq_natAbs]; norm_cast
             rw [habs]; push_cast; ring
       exact hmap (List.range 13) (fun k hk => List.mem_range.mp hk)
     have hp : (entry.1.map Pe_hi).prod =
@@ -865,14 +865,12 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
             | nil => simp
             | cons d rest ihr =>
                 simp only [List.map_cons, List.sum_cons, List.filter_cons]
-                split_ifs with h1
-                · simp only [decide_eq_true_eq] at h1
-                  have h1' : decide (x.1.length = d) = true := decide_eq_true h1
-                  simp only [h1', ↓reduceIte, List.map_cons, List.sum_cons, Nat.cast_add]
-                  linarith
-                · have h1' : decide (x.1.length = d) = false := decide_eq_false h1
-                  simp only [h1', Bool.false_eq_true, ↓reduceIte]
-                  linarith
+                by_cases h1 : x.1.length = d
+                · simp only [h1, decide_true, ↓reduceIte, List.map_cons, List.sum_cons,
+                    Nat.cast_add, add_div, add_mul]
+                  linarith only [ihr]
+                · simp only [h1, decide_false, Bool.false_eq_true, ↓reduceIte]
+                  linarith only [ihr]
           have hr7 := hstep (List.range 7)
           have hind : ((List.range 7).map (fun d => if x.1.length = d then
               ((entryCollapsedNum s x : ℝ) / (10 : ℝ) ^ (15 * d)) * S_inv ^ (d + 1) * P0_hi ^ (40 - d)
@@ -929,7 +927,11 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
           have hpow : (10 : ℝ) ^ (10 + 15 * d) * (10 : ℝ) ^ 10 =
               (10 : ℝ) ^ 20 * (10 : ℝ) ^ (15 * d) := by
             rw [pow_add]; ring
-          nlinarith [show (0 : ℝ) < (10 : ℝ) ^ 10 by positivity]
+          calc (collapsedNumForLen d : ℝ) * (10 : ℝ) ^ 10
+              ≤ ((cCollapsedHi.getD d 0 : ℝ) * (10 : ℝ) ^ (10 + 15 * d)) * (10 : ℝ) ^ 10 :=
+                mul_le_mul_of_nonneg_right hchk_r (by positivity)
+            _ = (cCollapsedHi.getD d 0 : ℝ) * ((10 : ℝ) ^ 20 * (10 : ℝ) ^ (15 * d)) := by
+                rw [mul_assoc, hpow]
         exact mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right hcoef (pow_nonneg hS_nn _)) (pow_nonneg hP0_nn _)
   exact hle_list (List.range 7) (fun d hd => List.mem_range.mp hd)
