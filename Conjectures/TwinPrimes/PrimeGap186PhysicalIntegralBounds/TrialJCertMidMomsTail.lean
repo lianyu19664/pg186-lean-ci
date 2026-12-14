@@ -116,8 +116,6 @@ theorem commonTail20444_le {C N_tr : ℕ} (hN1 : 20444 ≤ N_tr) (hN2 : N_tr ≤
   unfold trialProfileValue trialProfile trialCellMidpoint trialMesh cNorm iScale
   norm_num
 
-/-- Soundness of `commonBlockMomsCompute idx Nt` for any `f` matching `(trialMesh / cNorm) * prof^2` on `[0, 35265)`. -/
-
 end TrialJCertMidMomsTail
 
 end PrimeGap186
