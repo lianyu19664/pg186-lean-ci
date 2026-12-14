@@ -807,8 +807,8 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
               cases h : entry.2.getD k 0 with
               | ofNat n => simp
               | negSucc n =>
-                  rw [Int.cast_negSucc, abs_of_neg (by positivity)]
-                  simp; ring
+                  rw [Int.cast_negSucc, abs_of_neg (by linarith [Nat.cast_nonneg (α := ℝ) n])]
+                  simp
             rw [habs]; push_cast; ring
       exact hmap (List.range 13) (fun k hk => List.mem_range.mp hk)
     have hp : (entry.1.map Pe_hi).prod =

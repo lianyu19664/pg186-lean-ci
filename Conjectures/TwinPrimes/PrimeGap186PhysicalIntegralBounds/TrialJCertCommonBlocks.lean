@@ -30,7 +30,7 @@ lemma PolyMem_invLinCoeffsBox {A B : ℝ} {AB BB : IBox}
     simpa only [one_div] using IBox.mem_invPos hA hApos
   have hrat : (BB.neg.mulFast AB.invPos).mem (-B / A) := by
     have h := IBox.mem_mulFast (IBox.mem_neg hB) hinv
-    simpa only [div_eq_mul_inv, one_div] using h
+    simpa only [div_eq_mul_inv, one_div, one_mul] using h
   have haux : ∀ L : List ℕ, PolyMem
       (L.map (fun k => ((BB.neg.mulFast AB.invPos).pow k).mulFast AB.invPos))
       (L.map (fun k => ((-B / A) ^ k) / A)) := by
@@ -40,7 +40,7 @@ lemma PolyMem_invLinCoeffsBox {A B : ℝ} {AB BB : IBox}
     | cons k ks ih =>
         refine ⟨?_, ih⟩
         have h := IBox.mem_mulFast (IBox.mem_pow hrat k) hinv
-        simpa only [div_eq_mul_inv, one_div] using h
+        simpa only [div_eq_mul_inv, one_div, one_mul] using h
   exact haux (List.range D)
 
 lemma PolyMem_invLinSqCoeffsBox {A B : ℝ} {AB BB : IBox}
@@ -54,7 +54,7 @@ lemma PolyMem_invLinSqCoeffsBox {A B : ℝ} {AB BB : IBox}
     rwa [heq] at h
   have hrat : (BB.neg.mulFast AB.invPos).mem (-B / A) := by
     have h := IBox.mem_mulFast (IBox.mem_neg hB) hinv
-    simpa only [div_eq_mul_inv, one_div] using h
+    simpa only [div_eq_mul_inv, one_div, one_mul] using h
   have haux : ∀ L : List ℕ, PolyMem
       (L.map (fun k => ((IBox.ofInt ((k + 1 : ℕ) : ℤ)).mulFast ((BB.neg.mulFast AB.invPos).pow k)).mulFast (AB.invPos.mulFast AB.invPos)))
       (L.map (fun k => ((k + 1 : ℕ) : ℝ) * ((-B / A) ^ k) / A ^ 2)) := by
@@ -160,7 +160,7 @@ lemma mem_normWeightLtCPolyBox (jc W D : ℕ)
   refine PolyMem.scale hsc (PolyMem.add (PolyMem.add ?_ ?_) (PolyMem.add ?_ ?_))
   · exact PolyMem.scale (by simpa using IBox.mem_ofRat 441 (by decide +kernel : (0 : ℤ) < 40000)) (PolyMem_invLinSqCoeffsBox hA1m hB1m hA1 D)
   · exact PolyMem.scale (by simpa using IBox.mem_ofRat 32041 (by decide +kernel : (0 : ℤ) < 40000)) (PolyMem_invLinSqCoeffsBox hA2m hB2m hA2 D)
-  · exact PolyMem.scale (by simpa using IBox.mem_ofRat (-3759) (by decide +kernel : (0 : ℤ) < 362780000)) (PolyMem_invLinCoeffsBox hA1m hB1m hA1 D)
+  · exact PolyMem.scale (by simpa only [Int.cast_neg, Int.cast_ofNat, neg_div] using IBox.mem_ofRat (-3759) (by decide +kernel : (0 : ℤ) < 362780000)) (PolyMem_invLinCoeffsBox hA1m hB1m hA1 D)
   · exact PolyMem.scale (by simpa using IBox.mem_ofRat 3409413 (by decide +kernel : (0 : ℤ) < 18139000)) (PolyMem_invLinCoeffsBox hA2m hB2m hA2 D)
 
 /-- The 56 adaptive blocks `(a, b, jc, W)` partitioning `[0, 35265)`. -/
@@ -260,8 +260,8 @@ lemma normWeight_eq_of_lt {C j : ℕ} (hC : 0 < C) (hj : j < C) :
 lemma normWeightLo_eq_of_lt {C j : ℕ} (hC : 0 < C) (hj : j < C) :
     normWeightLo C j = ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2 := by
   unfold normWeightLo rhoBarLo
-  have hlt : ¬ 2 * C ≤ j := by omega
-  rw [if_neg hlt, rhoBar_eq_one_of_lt hC hj]
+  have hlt : j < 2 * C := by omega
+  rw [if_pos hlt, rhoBar_eq_one_of_lt hC hj]
   ring
 
 /-- Soundness of `normWeightLtCErrBox`: encloses `(trialMesh / cNorm) * profSqPolyErr jc W D`. -/
