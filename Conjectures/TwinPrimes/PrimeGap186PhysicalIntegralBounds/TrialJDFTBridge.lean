@@ -45,14 +45,14 @@ lemma blockGenPoly39_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f : �
     blockGenPoly39 N_tr f B (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ (M - m)) =
       star (blockGenPoly39 N_tr f B (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m)) := by
   unfold blockGenPoly39
-  rw [Complex.star_def, map_mul, map_pow, ← Complex.star_def, ← Complex.star_def,
+  rw [Complex.star_def, map_mul, map_pow, ← Complex.star_def,
     shellGenPolyN_conj hM σ N_tr f 0 hm]
   congr 1
   induction B with
   | nil => simp
   | cons e rest ih =>
       rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons,
-        Complex.star_def, map_mul, ← Complex.star_def, ← Complex.star_def,
+        Complex.star_def, map_mul, ← Complex.star_def,
         shellGenPolyN_conj hM σ N_tr f e hm, ih]
 
 lemma blockGenPoly39_eq_genPoly_blockConv (N_tr : ℕ) (f : ℕ → ℝ) (B : List ℕ) (hB : B.length ≤ 39)
@@ -67,12 +67,6 @@ lemma blockGenPoly39_eq_genPoly_blockConv (N_tr : ℕ) (f : ℕ → ℝ) (B : Li
     refine Finset.sum_congr rfl (fun j _ => ?_)
     simp only [pow_zero, mul_one]
   rw [h0]
-  congr 1
-  induction B with
-  | nil => simp
-  | cons e rest ih =>
-      simp only [List.map_cons, List.prod_cons]
-      rw [ih]
 
 /-- Positive-real evaluation identity: `∑ n < 39*N_tr+1, blockConv 39 (truncSeq N_tr f) B n * exp(-σ'*n)`
 equals `(blockGenPoly39 N_tr f B (exp(-σ'))).re`. -/
@@ -128,7 +122,7 @@ lemma jFreqTerm_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f : ℕ →
   refine Finset.sum_congr rfl (fun s₁ _ => ?_)
   rw [map_sum]
   refine Finset.sum_congr rfl (fun s₂ _ => ?_)
-  rw [map_mul, ← Complex.star_def, ← Complex.star_def, jRadialDFT_conj hM σ N_tr W s₁ s₂ hm]
+  rw [map_mul, ← Complex.star_def, jRadialDFT_conj hM σ N_tr W s₁ s₂ hm]
   congr 1
   have hlist : ∀ (L : List (ℝ × List ℕ)),
       (L.map (fun p => (p.1 : ℂ) * blockGenPoly39 N_tr f p.2
@@ -141,7 +135,7 @@ lemma jFreqTerm_conj {M : ℕ} (hM : 0 < M) (σ : ℝ) (N_tr : ℕ) (f : ℕ →
     | cons p ps ih =>
         rw [List.map_cons, List.sum_cons, List.map_cons, List.sum_cons,
           Complex.star_def, map_add, map_mul, Complex.conj_ofReal,
-          ← Complex.star_def, ← Complex.star_def,
+          ← Complex.star_def,
           blockGenPoly39_conj hM σ N_tr f p.2 hm, ih]
   exact hlist _
 
@@ -359,7 +353,6 @@ theorem jCapSum_sub_dft_abs_le {M : ℕ} (hMpos : 0 < M) {σ σ' : ℝ} (hσ' : 
           (r1 := 0) (r2 := N_tr - 1) (by omega) (by omega)
           R_fn (blockConv 39 (truncSeq N_tr f) p.2)
           (fun n => blockConv_nonneg (truncSeq_nonneg hf_nn) 39 p.2 n)
-        rw [← hrange] at hal
         have hbg : ∑ n ∈ Finset.range D, blockConv 39 (truncSeq N_tr f) p.2 n * Real.exp (-σ' * (n : ℝ)) =
             (blockGenPoly39 N_tr f p.2 (Complex.exp (-(σ' : ℂ)))).re := by
           rw [← hD_eq]
@@ -367,6 +360,7 @@ theorem jCapSum_sub_dft_abs_le {M : ℕ} (hMpos : 0 < M) {σ σ' : ℝ} (hσ' : 
         rw [hbg] at hal
         refine (mul_le_mul_of_nonneg_left hal (abs_nonneg p.1)).trans_eq ?_
         dsimp only [E_M, R_sum]
+        rw [hrange]
         ring
   exact hlist_abs _ (expandSignature_length_le 39 _)
 
