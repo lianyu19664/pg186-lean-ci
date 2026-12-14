@@ -128,26 +128,30 @@ def evalPBlocksFold (basis : List CBox2) (remBox : IBox2) (m : ℕ)
     let cBox := IBox2.ofRat (10 * (2 * (jc : ℤ) + 1) * hNum) (2 * hDen)
     addCBoxLists acc (evalPBlockDegsAux basis z_jc remBox expNeg cBox dBox 13 moms)) init
 
-/-- Accumulate `Q`-block contributions over a list of blocks. -/
-def evalQBlocksFold (basis : List CBox2) (remBox : IBox2) (m : ℕ)
-    (blocks : List (ℕ × ℕ × ℕ × List IBox2)) : List CBox2 :=
+/-- Single-block accumulation step for `evalQBlocksFold`. -/
+def qBlockStep (basis : List CBox2) (remBox : IBox2) (m : ℕ)
+    (acc : List CBox2) (blk : ℕ × ℕ × ℕ × List IBox2) : List CBox2 :=
   let hNum : ℤ := 2742997
   let hDen : ℤ := 2624989 * 98304
   let dBox := IBox2.ofRat (10 * 2048 * hNum) hDen
+  let a : ℕ := blk.1
+  let b : ℕ := blk.2.1
+  let jc : ℕ := blk.2.2.1
+  let moms := blk.2.2.2
+  let z_jc := CBox2.expPosConjRoot2 65536 m jc 1 4000
+  let expPos := IBox2.expSplit2 (jc : ℤ) 4000
+  let cBox := (IBox2.ofRat (10 * ((jc : ℤ) + 20) * hNum) hDen).sub (IBox2.ofInt 9)
+  let ua : ℤ := Int.natAbs (10 * ((a : ℤ) + 20) * hNum - 9 * hDen)
+  let ub : ℤ := Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen)
+  let uMaxBox := IBox2.ofRat (intMaxFast ua ub) hDen
+  let uPow0 := IBox2.ofInt ((b - a : ℕ) : ℤ)
+  addCBoxLists acc (evalQBlockDegsAux basis z_jc remBox expPos cBox dBox uMaxBox 13 moms uPow0)
+
+/-- Accumulate `Q`-block contributions over a list of blocks. -/
+def evalQBlocksFold (basis : List CBox2) (remBox : IBox2) (m : ℕ)
+    (blocks : List (ℕ × ℕ × ℕ × List IBox2)) : List CBox2 :=
   let init := List.replicate 13 (CBox2.ofIBox (IBox2.ofInt 0))
-  blocks.foldl (fun acc blk =>
-    let a := blk.1
-    let b := blk.2.1
-    let jc := blk.2.2.1
-    let moms := blk.2.2.2
-    let z_jc := CBox2.expPosConjRoot2 65536 m jc 1 4000
-    let expPos := IBox2.expSplit2 (jc : ℤ) 4000
-    let cBox := (IBox2.ofRat (10 * ((jc : ℤ) + 20) * hNum) hDen).sub (IBox2.ofInt 9)
-    let ua : ℤ := Int.natAbs (10 * ((a : ℤ) + 20) * hNum - 9 * hDen)
-    let ub : ℤ := Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen)
-    let uMaxBox := IBox2.ofRat (intMaxFast ua ub) hDen
-    let uPow0 := IBox2.ofInt (Int.ofNat (Nat.sub b a))
-    addCBoxLists acc (evalQBlockDegsAux basis z_jc remBox expPos cBox dBox uMaxBox 13 moms uPow0)) init
+  blocks.foldl (qBlockStep basis remBox m) init
 
 /-- Evaluate `(if m = 0 then 1 else 2) * (∑_{s < 3} shellFreqTerm 524288 (1/4000) A_s B_s C_s m).re`
 as an `IBox2`. -/
@@ -566,14 +570,16 @@ lemma mem_evalQBlockDegsAux {a b jc m : ℕ} (hab : a < b)
         have hDen_pos : (0 : ℝ) < (hDen : ℝ) := by positivity
         have hnatAbs_cast : ∀ z : ℤ, ((z.natAbs : ℕ) : ℝ) = |(z : ℝ)| := by
           intro z; cases z <;> simp [Int.negSucc_eq]
+        have habs_div : ∀ x : ℝ, |x| / (hDen : ℝ) = |x / (hDen : ℝ)| := fun x => by
+          rw [abs_div, abs_of_pos hDen_pos]
         have hua : (((Int.natAbs (10 * ((a : ℤ) + 20) * hNum - 9 * hDen) : ℕ) : ℤ) : ℝ) / (hDen : ℝ) =
             |10 * radialU a| := by
-          unfold radialU; rw [hMesh, Int.cast_natCast, hnatAbs_cast]
-          rw [← abs_of_pos hDen_pos, ← abs_div]; congr 1; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
+          unfold radialU; rw [hMesh, Int.cast_natCast, hnatAbs_cast, habs_div]
+          congr 1; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
         have hub : (((Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen) : ℕ) : ℤ) : ℝ) / (hDen : ℝ) =
             |10 * radialU (b - 1)| := by
-          unfold radialU; rw [hMesh, Int.cast_natCast, hnatAbs_cast]
-          rw [← abs_of_pos hDen_pos, ← abs_div]; congr 1; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
+          unfold radialU; rw [hMesh, Int.cast_natCast, hnatAbs_cast, habs_div]
+          congr 1; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
         have hmax_div : ∀ x y : ℝ, max x y / (hDen : ℝ) = max (x / (hDen : ℝ)) (y / (hDen : ℝ)) := by
           intro x y
           rcases le_total x y with hxy | hyx
@@ -724,19 +730,7 @@ lemma mem_evalQBlocksFoldAux {m : ℕ} {basis : List CBox2} (hblen : basis.lengt
           (∑ r ∈ Finset.Ico blk.1 blk.2.1,
             (((r : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p)) →
       (a0 ≤ a1 ∧ (blocks.foldl (fun cur blk => if cur = blk.1 ∧ blk.1 < blk.2.1 then blk.2.1 else 9999999) a1 = aEnd ∧ aEnd ≤ 98264)) →
-      let hNum : ℤ := 2742997
-      let hDen : ℤ := 2624989 * 98304
-      let dBox := IBox2.ofRat (10 * 2048 * hNum) hDen
-      let res := blocks.foldl (fun acc blk =>
-        let a := blk.1; let b := blk.2.1; let jc := blk.2.2.1; let moms := blk.2.2.2
-        let z_jc := CBox2.expPosConjRoot2 65536 m jc 1 4000
-        let expPos := IBox2.expSplit2 (jc : ℤ) 4000
-        let cBox := (IBox2.ofRat (10 * ((jc : ℤ) + 20) * hNum) hDen).sub (IBox2.ofInt 9)
-        let ua : ℤ := Int.natAbs (10 * ((a : ℤ) + 20) * hNum - 9 * hDen)
-        let ub : ℤ := Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen)
-        let uMaxBox := IBox2.ofRat (intMaxFast ua ub) hDen
-        let uPow0 := IBox2.ofInt (Int.ofNat (Nat.sub b a))
-        addCBoxLists acc (evalQBlockDegsAux basis z_jc (remBoxForM m) expPos cBox dBox uMaxBox 13 moms uPow0)) init
+      let res := blocks.foldl (qBlockStep basis (remBoxForM m) m) init
       res.length = 13 ∧
       ∀ k < 13, (res.getD k (CBox2.ofIBox (IBox2.ofInt 0))).mem
         (∑ r ∈ Finset.Ico a0 aEnd,
@@ -766,31 +760,28 @@ lemma mem_evalQBlocksFoldAux {m : ℕ} {basis : List CBox2} (hblen : basis.lengt
       simp only [hab, and_self, ↓reduceIte] at hchain
       have hhd := hblks (a, b, jc, moms) (by simp)
       dsimp only at hhd
-      have huPow0 : (IBox2.ofInt (Int.ofNat (Nat.sub b a))).mem
+      have huPow0 : (IBox2.ofInt ((b - a : ℕ) : ℤ)).mem
           (((b - a : ℕ) : ℝ) * (max |10 * radialU a| |10 * radialU (b - 1)|) ^ 0) := by
-        simpa only [pow_zero, mul_one, Int.ofNat_eq_natCast, Int.cast_natCast] using IBox2.mem_ofInt (Int.ofNat (Nat.sub b a))
+        simpa only [pow_zero, mul_one, Int.cast_natCast] using IBox2.mem_ofInt ((b - a : ℕ) : ℤ)
       have hmlen : moms.length = 38 := hhd.2.2.2.1
       have hblk := mem_evalQBlockDegsAux (a := a) (b := b) (jc := jc) (m := m)
-        hab hhd.2.1 hhd.2.2.1 hblen hbasis 13 0 moms (IBox2.ofInt (Int.ofNat (Nat.sub b a))) (by omega)
+        hab hhd.2.1 hhd.2.2.1 hblen hbasis 13 0 moms (IBox2.ofInt ((b - a : ℕ) : ℤ)) (by omega)
         (fun p hp => by simpa only [pow_zero, one_mul] using hhd.2.2.2.2 p (by omega)) huPow0
       have hadd := addCBoxLists_getD hilen hblk.1 hinit
         (fun k hk => by simpa only [zero_add] using hblk.2 k hk)
       have hmerge : ∀ k < 13,
-          ((addCBoxLists init (evalQBlockDegsAux basis (CBox2.expPosConjRoot2 65536 m jc 1 4000)
-            (remBoxForM m) (IBox2.expSplit2 (jc : ℤ) 4000)
-            ((IBox2.ofRat (10 * ((jc : ℤ) + 20) * 2742997) (2624989 * 98304)).sub (IBox2.ofInt 9))
-            (IBox2.ofRat (10 * 2048 * 2742997) (2624989 * 98304))
-            (IBox2.ofRat (intMaxFast (Int.natAbs (10 * ((a : ℤ) + 20) * 2742997 - 9 * (2624989 * 98304)))
-              (Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * 2742997 - 9 * (2624989 * 98304)))) (2624989 * 98304))
-            13 moms (IBox2.ofInt (Int.ofNat (Nat.sub b a))))).getD k
+          ((qBlockStep basis (remBoxForM m) m init (a, b, jc, moms)).getD k
             (CBox2.ofIBox (IBox2.ofInt 0))).mem
           (∑ r ∈ Finset.Ico a0 b,
             (((10 * radialU r) ^ k : ℝ) : ℂ) * Complex.exp (wPos m * (r : ℂ))) := by
         intro k hk
         have h := hadd.2 k hk
-        rwa [Finset.sum_Ico_consecutive _ ha01 hab.le] at h
+        rw [Finset.sum_Ico_consecutive _ ha01 hab.le] at h
+        exact h
+      have hlen_step : (qBlockStep basis (remBoxForM m) m init (a, b, jc, moms)).length = 13 := hadd.1
       dsimp only [List.foldl_cons]
-      exact mem_evalQBlocksFoldAux hblen hbasis rest a0 b _ hadd.1 hmerge aEnd
+      exact mem_evalQBlocksFoldAux hblen hbasis rest a0 b
+        (qBlockStep basis (remBoxForM m) m init (a, b, jc, moms)) hlen_step hmerge aEnd
         (fun blk hmem => hblks blk (List.mem_cons_of_mem _ hmem))
         ⟨le_trans ha01 hab.le, hchain, haEnd⟩
 
@@ -822,9 +813,7 @@ lemma sum_Q_eq_scaled_radialDFTWeight (A B k m : ℕ) :
   have hM : 8 * 65536 = 524288 := by norm_num
   rw [hM, mul_pow, mul_pow, ← Complex.exp_nat_mul]
   push_cast
-  have hexp : Complex.exp (((r : ℂ) * (1 / 4000 : ℂ))) = ((Real.exp ((r : ℝ) * (1 / 4000 : ℝ)) : ℝ) : ℂ) := by
-    rw [Complex.ofReal_exp]; congr 1; push_cast; ring
-  simp only [hexp]; ring
+  rw [← Complex.ofReal_exp]; push_cast; ring
 
 lemma mem_uNegBox (m : ℕ) :
     (⟨IBox2.ofRat (-2048) 4000, IBox2.pi.mulFast (IBox2.ofRat (2 * (m : ℤ)) 256)⟩ : CBox2).mem
