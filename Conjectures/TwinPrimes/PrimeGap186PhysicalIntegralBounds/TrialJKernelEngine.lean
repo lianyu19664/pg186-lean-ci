@@ -150,7 +150,7 @@ noncomputable def invLinSqCoeffs (A B : ℝ) (D : ℕ) : List ℝ :=
 
 /-- Taylor coefficients for `1 - log(A + B * u)` up to degree `D - 1`. -/
 noncomputable def oneSubLogCoeffs (A B : ℝ) (D : ℕ) : List ℝ :=
-  (List.range D).map (fun k =>
+  (List.range D).map (fun (k : ℕ) =>
     if k = 0 then 1 - Real.log A
     else (-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ))
 
@@ -548,7 +548,6 @@ theorem trialProfileValue_sq_poly_approx {jc W D : ℕ} (hW : 0 < W)
     have h2 : A2 + B2 * u = 1 + (907 / 5) * (tc + wh * u) := by dsimp [A2, B2]; ring
     rw [h1, h2, ← trialProfile_midpoint j, trialProfile_sq_eq _ htj_nn,
       trialCellMidpoint_affine (jc := jc) hW j]
-    ring
   have hpoly : evalPoly (profSqPoly jc W D) u =
       (441 / 40000) * evalPoly (invLinSqCoeffs A1 B1 D) u +
       (32041 / 40000) * evalPoly (invLinSqCoeffs A2 B2 D) u +

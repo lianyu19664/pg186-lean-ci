@@ -223,36 +223,29 @@ private lemma list_sum_mem_bounds (f : ℕ → ℝ) :
       simp only [List.map_cons, List.sum_cons, Int.cast_add, add_div, sumReal]
       exact ⟨add_le_add hp.1 hrest.1, add_le_add hp.2 hrest.2⟩
 
-/-- Master batch soundness theorem for `∑ m ∈ Finset.Ico start (start + len), threeShellFreqRe m`. -/
-theorem sum_Ico_bounds_of_checkFreqBatch {start len : ℕ} {entries : List (ℕ × IBox2)}
+private lemma sumReal_map_Ico (f : ℕ → ℝ) (start len : ℕ) :
+    sumReal (((List.range len).map (fun i => start + i)).map f) =
+      ∑ m ∈ Finset.Ico start (start + len), f m := by
+  induction len with
+  | zero => simp [sumReal]
+  | succ n ih =>
+      rw [List.range_succ, List.map_append, List.map_singleton, List.map_append,
+        List.map_singleton, sumReal_append, ih, ← Nat.add_assoc,
+        Finset.sum_Ico_succ_top (Nat.le_add_right start n)]
+      simp [sumReal]
+
+private lemma sum_Ico_bounds_of_mem (f : ℕ → ℝ) {start len : ℕ} {entries : List (ℕ × IBox2)}
     {loSum hiSum : ℤ}
-    (hchk : checkFreqBatch entries = true)
+    (hmem : ∀ p ∈ entries, p.2.mem (f p.1))
     (hidx : entries.map Prod.fst = (List.range len).map (fun i => start + i))
     (hlo : loSum ≤ (entries.map (fun p => p.2.lo)).sum)
     (hhi : (entries.map (fun p => p.2.hi)).sum ≤ hiSum) :
-    (loSum : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico start (start + len), threeShellFreqRe m ∧
-    ∑ m ∈ Finset.Ico start (start + len), threeShellFreqRe m ≤ (hiSum : ℝ) / (iScale2 : ℝ) := by
-  have hmem : ∀ p ∈ entries, p.2.mem (threeShellFreqRe p.1) := by
-    intro p hp
-    unfold checkFreqBatch at hchk
-    have h1 := List.all_eq_true.mp hchk p hp
-    rw [evalAllShellsPrecomp_eq] at h1
-    exact certify_freq_box h1
-  have hbounds := list_sum_mem_bounds threeShellFreqRe entries hmem
-  have hsum_eq : sumReal (entries.map (fun p => threeShellFreqRe p.1)) =
-      ∑ m ∈ Finset.Ico start (start + len), threeShellFreqRe m := by
-    have h1 : entries.map (fun p => threeShellFreqRe p.1) =
-        (entries.map Prod.fst).map threeShellFreqRe := by
-      rw [List.map_map]; rfl
-    rw [h1, hidx, List.map_map]
-    clear h1 hidx hchk hlo hhi hmem hbounds entries
-    induction len with
-    | zero => simp [sumReal]
-    | succ n ih =>
-        rw [List.range_succ, List.map_append, List.map_singleton, sumReal_append,
-          ih, ← Nat.add_assoc, Finset.sum_Ico_succ_top (Nat.le_add_right start n)]
-        simp [sumReal]
-  rw [hsum_eq] at hbounds
+    (loSum : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico start (start + len), f m ∧
+    ∑ m ∈ Finset.Ico start (start + len), f m ≤ (hiSum : ℝ) / (iScale2 : ℝ) := by
+  have hbounds := list_sum_mem_bounds f entries hmem
+  have h1 : entries.map (fun p => f p.1) = (entries.map Prod.fst).map f := by
+    rw [List.map_map]; rfl
+  rw [h1, hidx, sumReal_map_Ico] at hbounds
   have hsc : (0 : ℝ) < (iScale2 : ℝ) := iScale2_pos
   have hlo_r : (loSum : ℝ) / (iScale2 : ℝ) ≤
       (((entries.map (fun p => p.2.lo)).sum : ℤ) : ℝ) / (iScale2 : ℝ) :=
@@ -261,6 +254,21 @@ theorem sum_Ico_bounds_of_checkFreqBatch {start len : ℕ} {entries : List (ℕ 
       (hiSum : ℝ) / (iScale2 : ℝ) :=
     div_le_div_of_nonneg_right (Int.cast_le.mpr hhi) hsc.le
   exact ⟨hlo_r.trans hbounds.1, hbounds.2.trans hhi_r⟩
+
+/-- Master batch soundness theorem for `∑ m ∈ Finset.Ico start (start + len), threeShellFreqRe m`. -/
+theorem sum_Ico_bounds_of_checkFreqBatch {start len : ℕ} {entries : List (ℕ × IBox2)}
+    {loSum hiSum : ℤ}
+    (hchk : checkFreqBatch entries = true)
+    (hidx : entries.map Prod.fst = (List.range len).map (fun i => start + i))
+    (hlo : loSum ≤ (entries.map (fun p => p.2.lo)).sum)
+    (hhi : (entries.map (fun p => p.2.hi)).sum ≤ hiSum) :
+    (loSum : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico start (start + len), threeShellFreqRe m ∧
+    ∑ m ∈ Finset.Ico start (start + len), threeShellFreqRe m ≤ (hiSum : ℝ) / (iScale2 : ℝ) :=
+  sum_Ico_bounds_of_mem threeShellFreqRe (fun p hp => by
+    unfold checkFreqBatch at hchk
+    have h1 := List.all_eq_true.mp hchk p hp
+    rw [evalAllShellsPrecomp_eq] at h1
+    exact certify_freq_box h1) hidx hlo hhi
 
 end TrialIHCertLoFast
 
