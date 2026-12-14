@@ -94,31 +94,32 @@ jobs:
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
 
-      - name: Build TrialIH targets sequentially (single-core to prevent OOM)
+      - name: Build TrialIHCertAlias + Track 2 (TrialJ) engine stack sequentially
         run: |
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
           for mod in \
-            TrialIHCore \
-            TrialIHAnalytic \
-            TrialIHMomentsEngine \
-            TrialIHMomentsA \
-            TrialIHMomentsA2 \
-            TrialIHCertTightEngine \
-            TrialIHCertTightB1 \
-            TrialIHCertTightB2 \
-            TrialIHCertMidP0 \
-            TrialIHMomentsB1 \
-            TrialIHMomentsB2 \
-            TrialIHCertLoEngine \
-            TrialIHCertMid \
             TrialIHCertAlias \
-            TrialIHCertLo1 \
-            TrialIHCertLo2 \
-            TrialIHCertLo3 \
-            TrialIHCertLo4 \
-            TrialIHCertLo5 \
-            TrialIHCertLo6 \
-            TrialIHCert; do
+            TrialJReduction \
+            TrialJPolyEngine \
+            TrialJKernelEngine \
+            TrialJDFTBridge \
+            TrialJCertEngine \
+            TrialJCertCommon \
+            TrialJCertCommonBlocks \
+            TrialJCertMid \
+            TrialJCertShells \
+            TrialJCertMainP \
+            TrialJCertMargPref \
+            TrialJCertPEngine \
+            TrialJCertCapEngine \
+            TrialJCertHankel \
+            TrialJCertCapRunner \
+            TrialJCertMargPref30 \
+            TrialJCertMargPref30Tail \
+            TrialJCertMargPref30Sound \
+            TrialJCertRadialPoly \
+            TrialJCertCapScale \
+            TrialJCertCapScale2; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 480 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
