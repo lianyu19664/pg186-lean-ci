@@ -1,4 +1,3 @@
-import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertAliasConv
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertAliasExp
 
 open scoped BigOperators
@@ -64,7 +63,7 @@ lemma piece_sum_eq_aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) :
   simp only [hterm, ← Finset.mul_sum, Finset.sum_add_distrib]
   rw [← Finset.sum_mul, hdiag, ← mul_assoc,
     fin11_sum_eq_list (fun s => radUbNat s um * 40 ^ angLen s)]
-  rfl
+  unfold aliasPieceTot; dsimp only; ring
 
 
 private lemma abs_trialRadialVal_le_of_u {s : Fin 11} {r um : ℕ}

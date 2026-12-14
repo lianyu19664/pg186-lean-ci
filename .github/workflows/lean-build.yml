@@ -139,7 +139,7 @@ jobs:
           trap "kill $WD_PID 2>/dev/null || true" EXIT
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          for mod in TrialIHCertAliasData TrialIHCertAliasConv1 TrialIHCertAliasConv2 TrialIHCertAliasConv TrialIHCertAliasExp TrialIHCertAlias; do
+          for mod in TrialIHCertAliasData TrialIHCertAliasConv1 TrialIHCertAliasConv2 TrialIHCertAliasConv TrialIHCertAliasExp TrialIHCertAliasHelper TrialIHCertAlias; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.${mod}"
           done

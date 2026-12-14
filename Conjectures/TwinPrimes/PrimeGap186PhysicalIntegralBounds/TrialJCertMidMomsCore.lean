@@ -1,5 +1,4 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertMidMomsHelper
-import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertMidMomsData
 
 open scoped BigOperators
 open Real Complex
@@ -13,7 +12,7 @@ theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
     let blk := commonJBlocks.getD idx (0, 0, 0, 1)
     (commonBlockMomsCompute idx Nt).length = Nt ∧
     ∀ n (hn : n < Nt),
-      ((commonBlockMomsCompute idx Nt)[n]'(by simp [commonBlockMomsCompute, hn])).mem
+      ((commonBlockMomsCompute idx Nt)[n]'(by unfold commonBlockMomsCompute; dsimp only; rw [List.length_map, List.length_range]; exact hn)).mem
         (∑ j ∈ Finset.Ico blk.1 blk.2.1, f j * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (blk.2.2.2 : ℝ)) ^ n) := by
   have hlen := commonJBlocks_len_eq
   have hidx1 : idx < commonJBlocks.length := by omega
@@ -31,11 +30,11 @@ theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
   have hchk : checkCommonJBlock (commonJBlocks[idx]'hidx1) (commonJBlockErrs[idx]'hidx2) = true :=
     herr_all _ hmem_zip
   have hget_blk : commonJBlocks.getD idx (0, 0, 0, 1) = commonJBlocks[idx]'hidx1 := by
-    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx1]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx1, Option.getD_some]
   have hget_err : commonJBlockErrs.getD idx 0 = commonJBlockErrs[idx]'hidx2 := by
-    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx2]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx2, Option.getD_some]
   dsimp only
-  refine ⟨by simp [commonBlockMomsCompute], fun n hn => ?_⟩
+  refine ⟨by unfold commonBlockMomsCompute; dsimp only; rw [List.length_map, List.length_range], fun n hn => ?_⟩
   rw [commonBlockMomsCompute_getElem idx Nt n hn]
   dsimp only
   rw [hget_blk, hget_err]
