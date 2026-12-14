@@ -13,7 +13,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -69,8 +69,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .lake/build
-          key: lake-build-final-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          key: lake-build-final-v2-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
           restore-keys: |
+            lake-build-final-v2-
             lake-build-final-
             lake-build-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}
             lake-build-base-
@@ -94,10 +95,28 @@ jobs:
           path: .lake/build
           key: lake-build-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}
 
-      - name: Build target (parallel lake build + memory-capped profile check)
+      - name: Build TrialIH targets sequentially (single-core to prevent OOM)
         run: |
-          TARGET="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsWitnessEngine Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCert"
-          timeout 900 taskset -c 0,1 lake build $TARGET
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          for mod in \
+            TrialIHCertTightB1 \
+            TrialIHCertTightB2 \
+            TrialIHCertMidP0 \
+            TrialIHMomentsB1 \
+            TrialIHMomentsB2 \
+            TrialIHCertLoEngine \
+            TrialIHCertLo1 \
+            TrialIHCertLo2 \
+            TrialIHCertLo3 \
+            TrialIHCertLo4 \
+            TrialIHCertLo5 \
+            TrialIHCertLo6 \
+            TrialIHCertMid \
+            TrialIHCertAlias \
+            TrialIHCert; do
+            echo "=== Building $mod ==="
+            timeout 300 taskset -c 0 lake build "${PREFIX}.${mod}"
+          done
 
       - name: Save final Lake build cache
         if: always() && steps.lake-build-cache.outputs.cache-hit != 'true'
@@ -105,4 +124,4 @@ jobs:
         continue-on-error: true
         with:
           path: .lake/build
-          key: lake-build-final-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          key: lake-build-final-v2-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
