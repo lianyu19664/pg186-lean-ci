@@ -117,6 +117,17 @@ theorem commonTail20444_le {C N_tr : ℕ} (hN1 : 20444 ≤ N_tr) (hN2 : N_tr ≤
   norm_num
 
 /-- Soundness of `commonBlockMomsCompute idx Nt` for any `f` matching `(trialMesh / cNorm) * prof^2` on `[0, 35265)`. -/
+private lemma commonBlockMomsCompute_getElem (idx Nt n : ℕ) (hn : n < Nt) :
+    (commonBlockMomsCompute idx Nt)[n]'(by simp [commonBlockMomsCompute, hn]) =
+      let blk := commonJBlocks.getD idx (0, 0, 0, 1)
+      polyMomentBox blk.1 blk.2.1 blk.2.2.1 blk.2.2.2 n
+        (normWeightLtCPolyBox blk.2.2.1 blk.2.2.2 10)
+        (shiftedPowSums blk.1 blk.2.1 blk.2.2.1 (10 + Nt))
+        (commonJBlockErrs.getD idx 0) := by
+  unfold commonBlockMomsCompute
+  dsimp only
+  rw [List.getElem_map, List.getElem_range]
+
 theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
     {f : ℕ → ℝ} (hf : ∀ j < 35265, f j = ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) :
     let blk := commonJBlocks.getD idx (0, 0, 0, 1)
@@ -227,13 +238,9 @@ theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
   have hm := mem_polyMomentBox hbd.1 hbd.2.2.1 hdist f
     (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly blk.2.2.1 blk.2.2.2 10))
     (normWeightLtCPolyBox blk.2.2.1 blk.2.2.2 10) hlen_cs hP hcs_mem herr_nn happrox
-  have heq : (commonBlockMomsCompute idx Nt)[n]'(by simp [commonBlockMomsCompute, hn]) =
-      polyMomentBox blk.1 blk.2.1 blk.2.2.1 blk.2.2.2 n
-        (normWeightLtCPolyBox blk.2.2.1 blk.2.2.2 10)
-        (shiftedPowSums blk.1 blk.2.1 blk.2.2.1 (10 + Nt)) errInt := by
-    unfold commonBlockMomsCompute
-    simp only [hget_blk, hget_err, List.getElem_map, List.getElem_range]
-  rw [heq]
+  rw [commonBlockMomsCompute_getElem idx Nt n hn]
+  dsimp only
+  rw [hget_blk, hget_err]
   exact hm
 
 /-- Precomputed `P_0` moment table for the first 35 common blocks covering `[0, 20444)` (`Nt = 18`). -/
