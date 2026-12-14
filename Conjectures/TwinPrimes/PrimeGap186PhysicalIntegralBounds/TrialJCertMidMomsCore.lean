@@ -7,6 +7,7 @@ namespace PrimeGap186
 
 section TrialJCertMidMomsCore
 
+set_option maxHeartbeats 15000 in
 theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
     {f : ℕ → ℝ} (hf : ∀ j < 35265, f j = ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) :
     let blk := commonJBlocks.getD idx (0, 0, 0, 1)

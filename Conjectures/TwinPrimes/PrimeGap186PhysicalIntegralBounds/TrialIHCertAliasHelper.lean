@@ -16,6 +16,7 @@ private lemma fin11_sum_eq_list {α : Type*} [AddCommMonoid α] (f : ℕ → α)
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ, Nat.reduceAdd,
     List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
 
+set_option maxHeartbeats 15000 in
 lemma piece_sum_eq_aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) :
     ∑ s1 : Fin 11, ∑ s2 : Fin 11,
       4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1 *
@@ -66,6 +67,7 @@ lemma piece_sum_eq_aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) :
   unfold aliasPieceTot; dsimp only; ring
 
 
+set_option maxHeartbeats 15000 in
 private lemma abs_trialRadialVal_le_of_u {s : Fin 11} {r um : ℕ}
     (hu : |radialU r| ≤ (um : ℝ) / 1000) :
     |trialRadialVal s r| ≤ (radUbInt s um : ℝ) / (10 : ℝ) ^ 28 := by
@@ -109,6 +111,7 @@ private lemma abs_trialRadialVal_le_of_u {s : Fin 11} {r um : ℕ}
         rw [h28, ← h1000]; ring
   exact hcast [0, 1, 2, 3, 4, 5, 6] (by decide)
 
+set_option maxHeartbeats 15000 in
 lemma piece_radial_sum_le (s1 s2 : Fin 11) (pc : ℕ × ℕ × ℕ × ℕ) (hpc : pc ∈ aliasAllPieces) :
     ∑ r ∈ Finset.Ico pc.1 pc.2.1, |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ)) ≤
       ((4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1 : ℕ) : ℝ) / (10 : ℝ) ^ 56 := by
