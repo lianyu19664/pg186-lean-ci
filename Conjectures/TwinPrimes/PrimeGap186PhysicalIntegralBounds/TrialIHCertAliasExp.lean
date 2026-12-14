@@ -230,7 +230,7 @@ lemma aliasPieces_u_ok :
   simp only [aliasAllPieces, aliasPieces0, aliasPieces1, aliasPieces2,
     List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hpc
   rcases hpc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    exact ⟨by decide, by unfold radialU trialMesh; norm_num, by unfold radialU trialMesh; norm_num⟩
+    exact ⟨by omega, by unfold radialU trialMesh; norm_num, by unfold radialU trialMesh; norm_num⟩
 
 
 private lemma exp_sub_one_ge_inv_4001 : (1 : ℝ) / 4001 ≤ Real.exp ((1 : ℝ) / 4000) - 1 := by
@@ -271,15 +271,15 @@ lemma exp_neg_524288_le : Real.exp (-(1 / 4000 : ℝ) * (524288 : ℝ)) ≤ 122 
     (pow_le_pow_left₀ (Real.exp_pos _).le exp_neg_16384_le 2).trans (by norm_num)
   have h2 : (Real.exp (-(16384 : ℝ) / 4000)) ^ 4 ≤ 76857 / (10 : ℝ) ^ 12 := by
     rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul]
-    exact (pow_le_pow_left₀ (by positivity) h1 2).trans (by norm_num)
+    exact (pow_le_pow_left₀ (pow_nonneg (Real.exp_pos _).le 2) h1 2).trans (by norm_num)
   have h3 : (Real.exp (-(16384 : ℝ) / 4000)) ^ 8 ≤ 59070 / (10 : ℝ) ^ 19 := by
     rw [show (8 : ℕ) = 4 * 2 by decide, pow_mul]
-    exact (pow_le_pow_left₀ (by positivity) h2 2).trans (by norm_num)
+    exact (pow_le_pow_left₀ (pow_nonneg (Real.exp_pos _).le 4) h2 2).trans (by norm_num)
   have h4 : (Real.exp (-(16384 : ℝ) / 4000)) ^ 16 ≤ 34893 / (10 : ℝ) ^ 33 := by
     rw [show (16 : ℕ) = 8 * 2 by decide, pow_mul]
-    exact (pow_le_pow_left₀ (by positivity) h3 2).trans (by norm_num)
+    exact (pow_le_pow_left₀ (pow_nonneg (Real.exp_pos _).le 8) h3 2).trans (by norm_num)
   rw [show (32 : ℕ) = 16 * 2 by decide, pow_mul]
-  exact (pow_le_pow_left₀ (by positivity) h4 2).trans (by norm_num)
+  exact (pow_le_pow_left₀ (pow_nonneg (Real.exp_pos _).le 16) h4 2).trans (by norm_num)
 
 
 end TrialIHCertAliasExp
