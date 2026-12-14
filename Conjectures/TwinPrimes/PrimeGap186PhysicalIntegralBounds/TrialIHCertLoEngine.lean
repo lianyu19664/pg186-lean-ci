@@ -575,11 +575,11 @@ lemma mem_evalQBlockDegsAux {a b jc m : ℕ} (hab : a < b)
         have hua : (((Int.natAbs (10 * ((a : ℤ) + 20) * hNum - 9 * hDen) : ℕ) : ℤ) : ℝ) / (hDen : ℝ) =
             |10 * radialU a| := by
           unfold radialU; rw [hMesh, Int.cast_natCast, hnatAbs_cast, habs_div]
-          congr 1; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
+          apply congrArg abs; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
         have hub : (((Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen) : ℕ) : ℤ) : ℝ) / (hDen : ℝ) =
             |10 * radialU (b - 1)| := by
           unfold radialU; rw [hMesh, Int.cast_natCast, hnatAbs_cast, habs_div]
-          congr 1; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
+          apply congrArg abs; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
         have hmax_div : ∀ x y : ℝ, max x y / (hDen : ℝ) = max (x / (hDen : ℝ)) (y / (hDen : ℝ)) := by
           intro x y
           rcases le_total x y with hxy | hyx
@@ -813,7 +813,7 @@ lemma sum_Q_eq_scaled_radialDFTWeight (A B k m : ℕ) :
   have hM : 8 * 65536 = 524288 := by norm_num
   rw [hM, mul_pow, mul_pow, ← Complex.exp_nat_mul]
   push_cast
-  rw [← Complex.ofReal_exp]; push_cast; ring
+  rw [mul_comm ((r : ℂ)) (1 / 4000 : ℂ)]; ring
 
 lemma mem_uNegBox (m : ℕ) :
     (⟨IBox2.ofRat (-2048) 4000, IBox2.pi.mulFast (IBox2.ofRat (2 * (m : ℤ)) 256)⟩ : CBox2).mem
