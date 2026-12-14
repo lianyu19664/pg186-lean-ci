@@ -186,7 +186,8 @@ lemma trialShellMarginal_eq_kernel (C_sh A_sh B_sh : ℕ)
       simp_rw [h1]
       rw [Finset.sum_comm, Finset.mul_sum]
       refine Finset.sum_congr rfl (fun s _ => ?_)
-      rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+      rw [Finset.mul_sum]
+      conv_rhs => rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl (fun s' _ => ?_)
       ring
     · have h' : ¬ inShell (rY + jX) := fun hh => h (hcond.mp hh)
