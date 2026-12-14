@@ -52,7 +52,7 @@ lemma jMCut_pi_ge :
 lemma jW0_le {C : ℕ} (hC : 0 < C) : normWeight C 0 ≤ (jW0Hi : ℝ) := by
   unfold normWeight
   rw [rhoBar_eq_one_of_lt hC hC]
-  unfold trialMesh trialProfileValue trialProfile trialCellMidpoint cNorm jW0Hi
+  unfold trialProfileValue trialProfile trialCellMidpoint trialMesh cNorm jW0Hi
   norm_num
 
 lemma jW0Lo_le {C : ℕ} (hC : 0 < C) : normWeightLo C 0 ≤ (jW0Hi : ℝ) := by
@@ -94,7 +94,7 @@ lemma jAliasExp_le :
   have hsmall : |x / ((2 ^ 15 : ℕ) : ℝ)| ≤ 1 / 1000 := by
     dsimp [x]; norm_num
   have hexp := IBox.mem_expHalve 15 hx_mem hsmall
-  have hhi_int : ((IBox.ofRat (-1769472) 100000).expHalve 15).hi ≤ 20667157315 := by decide
+  have hhi_int : ((IBox.ofRat (-1769472) 100000).expHalve 15).hi ≤ 20667157315 := by decide +kernel
   have hhi_r : Real.exp x ≤ (20667157315 : ℝ) / (iScale : ℝ) :=
     hexp.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr hhi_int) iScale_pos.le)
   have hpow : Real.exp x ^ 4 ≤ ((20667157315 : ℝ) / (iScale : ℝ)) ^ 4 :=
@@ -102,15 +102,6 @@ lemma jAliasExp_le :
   refine hpow.trans ?_
   unfold iScale jAliasExpHi
   norm_num
-
-/-- `trialProfile` is antitone on `[0, ∞)`. -/
-lemma trialProfile_antitone {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁) (hle : t₁ ≤ t₂) :
-    trialProfile t₂ ≤ trialProfile t₁ := by
-  unfold trialProfile
-  have ht₂ : 0 ≤ t₂ := ht₁.trans hle
-  refine add_le_add ?_ ?_
-  · exact div_le_div_of_nonneg_left (by norm_num) (by linarith only [ht₁]) (by linarith only [hle])
-  · exact div_le_div_of_nonneg_left (by norm_num) (by linarith only [ht₁]) (by linarith only [hle])
 
 /-- Geometric tail bound for `∑_{j ∈ [N₀, N₁)} normWeight C j * t(j)^e * exp(-σ * j)`
 valid for any `C` and any `N₀ ≤ N₁ ≤ 98264`. -/
@@ -121,9 +112,11 @@ lemma normWeight_geom_tail_le {C N₀ N₁ e : ℕ} (hN : N₀ ≤ N₁) (hN1 : 
       ((trialMesh : ℝ) * (trialProfileValue N₀ : ℝ) ^ 2 / (cNorm : ℝ)) *
         (trialCellMidpoint 98263 : ℝ) ^ e *
         (Real.exp (-σ * (N₀ : ℝ)) / (1 - Real.exp (-σ))) := by
+  have hmid_nn : ∀ j, 0 ≤ (trialCellMidpoint j : ℝ) := fun j => by
+    unfold trialCellMidpoint; have := trialMesh_pos; push_cast; positivity
   have hprof_nn : ∀ j, 0 ≤ (trialProfileValue j : ℝ) := fun j => by
     rw [← trialProfile_midpoint j]
-    exact (trialProfile_pos _ (by unfold trialCellMidpoint; push_cast; positivity)).le
+    exact (trialProfile_pos _ (hmid_nn j)).le
   have hterm : ∀ j ∈ Finset.Ico N₀ N₁,
       normWeight C j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) ≤
       (((trialMesh : ℝ) * (trialProfileValue N₀ : ℝ) ^ 2 / (cNorm : ℝ)) *
@@ -135,10 +128,11 @@ lemma normWeight_geom_tail_le {C N₀ N₁ e : ℕ} (hN : N₀ ≤ N₁) (hN1 : 
       exact mul_le_mul_of_nonneg_right (by linarith [Nat.cast_le (α := ℝ).mpr hj.1]) trialMesh_pos.le
     have hmid_le2 : (trialCellMidpoint j : ℝ) ≤ (trialCellMidpoint 98263 : ℝ) := by
       unfold trialCellMidpoint; push_cast
-      exact mul_le_mul_of_nonneg_right (by linarith [Nat.cast_le (α := ℝ).mpr (show j ≤ 98263 by omega)]) trialMesh_pos.le
+      have hj_le : (j : ℝ) ≤ (98263 : ℝ) := by exact_mod_cast (show j ≤ 98263 by omega)
+      exact mul_le_mul_of_nonneg_right (by linarith only [hj_le]) trialMesh_pos.le
     have hprof_le : (trialProfileValue j : ℝ) ≤ (trialProfileValue N₀ : ℝ) := by
       rw [← trialProfile_midpoint j, ← trialProfile_midpoint N₀]
-      exact trialProfile_antitone (by unfold trialCellMidpoint; push_cast; positivity) hmid_le
+      exact trialProfile_antitone (hmid_nn N₀) hmid_le
     have hw_le : normWeight C j ≤ (trialMesh : ℝ) * (trialProfileValue N₀ : ℝ) ^ 2 / (cNorm : ℝ) := by
       unfold normWeight
       refine div_le_div_of_nonneg_right ?_ cNorm_pos.le
@@ -152,9 +146,9 @@ lemma normWeight_geom_tail_le {C N₀ N₁ e : ℕ} (hN : N₀ ≤ N₁) (hN1 : 
             mul_le_mul h1 h2 (sq_nonneg _) (by linarith only [trialMesh_pos])
         _ = (trialMesh : ℝ) * (trialProfileValue N₀ : ℝ) ^ 2 := by ring
     have ht_pow : (trialCellMidpoint j : ℝ) ^ e ≤ (trialCellMidpoint 98263 : ℝ) ^ e :=
-      pow_le_pow_left₀ (by unfold trialCellMidpoint; push_cast; positivity) hmid_le2 e
+      pow_le_pow_left₀ (hmid_nn j) hmid_le2 e
     refine mul_le_mul_of_nonneg_right ?_ (Real.exp_nonneg _)
-    exact mul_le_mul hw_le ht_pow (pow_nonneg (by unfold trialCellMidpoint; push_cast; positivity) e)
+    exact mul_le_mul hw_le ht_pow (pow_nonneg (hmid_nn j) e)
       (div_nonneg (mul_nonneg trialMesh_pos.le (sq_nonneg _)) cNorm_pos.le)
   have hsum_le : ∑ j ∈ Finset.Ico N₀ N₁,
       normWeight C j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) ≤
@@ -198,7 +192,7 @@ lemma normWeight_geom_tail_le {C N₀ N₁ e : ℕ} (hN : N₀ ≤ N₁) (hN1 : 
       _ = Real.exp (-σ * (N₀ : ℝ)) / (1 - q) := by ring
   exact hsum_le.trans (mul_le_mul_of_nonneg_left hgeom
     (mul_nonneg (div_nonneg (mul_nonneg trialMesh_pos.le (sq_nonneg _)) cNorm_pos.le)
-      (pow_nonneg (by unfold trialCellMidpoint; push_cast; positivity) e)))
+      (pow_nonneg (hmid_nn 98263) e)))
 
 /-- Explicit numerical upper bound `87 / 10^9` on the `[35265, N_tr)` tail for `e = 0` at `σ = 7/20000`. -/
 theorem commonTail0_le {C N_tr : ℕ} (hN1 : 35265 ≤ N_tr) (hN2 : N_tr ≤ 98264) :
@@ -206,12 +200,12 @@ theorem commonTail0_le {C N_tr : ℕ} (hN1 : 35265 ≤ N_tr) (hN2 : N_tr ≤ 982
         normWeight C j * (trialCellMidpoint j : ℝ) ^ 0 * Real.exp (-(7 / 20000 : ℝ) * (j : ℝ)) ≤
       (87 : ℝ) / 1000000000 := by
   have h1 := normWeight_geom_tail_le (C := C) (e := 0) hN1 hN2 (by norm_num : (0 : ℝ) < 7 / 20000)
-  simp only [pow_zero, mul_one] at h1
+  simp only [pow_zero, mul_one] at h1 ⊢
   have htail_mem : (IBox.ofRat (-7 * 35265) 20000).mem (-(7 / 20000 : ℝ) * (35265 : ℝ)) := by
     have h := IBox.mem_ofRat (-7 * 35265) (by decide : (0 : ℤ) < 20000)
     push_cast at h ⊢; convert h using 1; ring
   have htail_exp := IBox.mem_expHalve 14 htail_mem (by norm_num)
-  have htail_hi_int : ((IBox.ofRat (-7 * 35265) 20000).expHalve 14).hi ≤ 4361258045000 := by decide
+  have htail_hi_int : ((IBox.ofRat (-7 * 35265) 20000).expHalve 14).hi ≤ 4361258045000 := by decide +kernel
   have htail_r : Real.exp (-(7 / 20000 : ℝ) * (35265 : ℝ)) ≤ (4361258045000 : ℝ) / (iScale : ℝ) :=
     htail_exp.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr htail_hi_int) iScale_pos.le)
   have hstep_mem : (IBox.ofRat (-7) 20000).mem (-(7 / 20000 : ℝ)) := by
@@ -228,7 +222,7 @@ theorem commonTail0_le {C N_tr : ℕ} (hN1 : 35265 ≤ N_tr) (hN2 : N_tr ≤ 982
     div_le_div₀ (by unfold iScale; norm_num) htail_r hden_pos (by linarith only [hstep_r])
   refine h1.trans ((mul_le_mul_of_nonneg_left hdiv
     (div_nonneg (mul_nonneg trialMesh_pos.le (sq_nonneg _)) cNorm_pos.le)).trans ?_)
-  unfold trialMesh trialProfileValue trialProfile trialCellMidpoint cNorm iScale
+  unfold trialProfileValue trialProfile trialCellMidpoint trialMesh cNorm iScale
   norm_num
 
 end TrialJCertCommon

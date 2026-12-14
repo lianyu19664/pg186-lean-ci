@@ -704,6 +704,13 @@ private lemma inv_two_sin_le {m a : ℕ} (ha0 : 0 < a) (ham : a ≤ m) (hmH : m 
   refine hdiv.trans (le_of_eq ?_)
   field_simp
 
+private lemma list_map_sum_sub (f g h : ℕ → ℝ) (hfg : ∀ d, f d - g d = h d) :
+    ∀ ds : List ℕ, (ds.map f).sum - (ds.map g).sum = (ds.map h).sum
+  | [] => by simp
+  | d :: rest => by
+      simp only [List.map_cons, List.sum_cons]
+      rw [add_sub_add_comm, hfg d, list_map_sum_sub f g h hfg rest]
+
 theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 262144)
     {S_inv P0_hi : ℝ} (hS : 1 / (2 * Real.sin (Real.pi * (m : ℝ) / (524288 : ℝ))) ≤ S_inv)
     (hP0_68 : ‖shellGenPoly 68225 0 (Complex.exp (-((1 / 4000 : ℝ) : ℂ)) * rootOfUnity 524288 ^ m)‖ ≤ P0_hi)
@@ -797,8 +804,11 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
             simp only [List.map_cons, List.sum_cons, Nat.cast_add, ih (fun x hx => hL x (by simp [hx]))]
             dsimp only [Q_hi]; simp only [hk, ↓reduceIte]
             have habs : |(entry.2.getD k 0 : ℝ)| = ((entry.2.getD k 0).natAbs : ℝ) := by
-              rw [← Int.cast_abs]
-              exact_mod_cast Int.abs_eq_natAbs (entry.2.getD k 0)
+              cases h : entry.2.getD k 0 with
+              | ofNat n => simp
+              | negSucc n =>
+                  rw [Int.cast_negSucc, abs_of_neg (by positivity)]
+                  simp; ring
             rw [habs]; push_cast; ring
       exact hmap (List.range 13) (fun k hk => List.mem_range.mp hk)
     have hp : (entry.1.map Pe_hi).prod =
@@ -851,30 +861,22 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
           intro hL
           have hx : x.1.length < 7 := hL x (by simp)
           simp only [List.map_cons, List.sum_cons, ih (fun y hy => hL y (by simp [hy]))]
-          have hstep : ∀ (ds : List ℕ),
-              ((ds.map (fun d =>
-                (((((x :: xs).filter (fun e => decide (e.1.length = d))).map (entryCollapsedNum s)).sum : ℝ) /
-                  (10 : ℝ) ^ (15 * d)) * S_inv ^ (d + 1) * P0_hi ^ (40 - d))).sum) -
-              ((ds.map (fun d =>
-                ((((xs.filter (fun e => decide (e.1.length = d))).map (entryCollapsedNum s)).sum : ℝ) /
-                  (10 : ℝ) ^ (15 * d)) * S_inv ^ (d + 1) * P0_hi ^ (40 - d))).sum) =
-              ((ds.map (fun d => if x.1.length = d then
-                ((entryCollapsedNum s x : ℝ) / (10 : ℝ) ^ (15 * d)) * S_inv ^ (d + 1) * P0_hi ^ (40 - d)
-                else 0)).sum) := by
-            intro ds
-            induction ds with
-            | nil => simp
-            | cons d rest ihr =>
-                simp only [List.map_cons, List.sum_cons]
-                rw [add_sub_add_comm, ihr]
-                congr 1
-                rw [List.filter_cons]
-                by_cases h1 : x.1.length = d
-                · simp only [h1, decide_true, ↓reduceIte, List.map_cons, List.sum_cons,
-                    Nat.cast_add, add_div, add_mul]
-                  ring
-                · simp only [h1, decide_false, Bool.false_eq_true, ↓reduceIte, sub_self]
-          have hr7 := hstep (List.range 7)
+          have hr7 := list_map_sum_sub
+            (fun d => (((((x :: xs).filter (fun e => decide (e.1.length = d))).map (entryCollapsedNum s)).sum : ℝ) /
+              (10 : ℝ) ^ (15 * d)) * S_inv ^ (d + 1) * P0_hi ^ (40 - d))
+            (fun d => ((((xs.filter (fun e => decide (e.1.length = d))).map (entryCollapsedNum s)).sum : ℝ) /
+              (10 : ℝ) ^ (15 * d)) * S_inv ^ (d + 1) * P0_hi ^ (40 - d))
+            (fun d => if x.1.length = d then
+              ((entryCollapsedNum s x : ℝ) / (10 : ℝ) ^ (15 * d)) * S_inv ^ (d + 1) * P0_hi ^ (40 - d)
+              else 0)
+            (fun d => by
+              rw [List.filter_cons]
+              by_cases h1 : x.1.length = d
+              · simp only [h1, decide_true, ↓reduceIte, List.map_cons, List.sum_cons,
+                  Nat.cast_add, add_div, add_mul]
+                ring
+              · simp only [h1, decide_false, Bool.false_eq_true, ↓reduceIte, sub_self])
+            (List.range 7)
           have hind : ((List.range 7).map (fun d => if x.1.length = d then
               ((entryCollapsedNum s x : ℝ) / (10 : ℝ) ^ (15 * d)) * S_inv ^ (d + 1) * P0_hi ^ (40 - d)
               else 0)).sum =
