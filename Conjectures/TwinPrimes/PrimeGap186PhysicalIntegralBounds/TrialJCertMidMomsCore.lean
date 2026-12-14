@@ -19,45 +19,24 @@ private lemma commonBlockMomsCompute_getElem (idx Nt n : ℕ) (hn : n < Nt) :
   dsimp only
   rw [List.getElem_map, List.getElem_range]
 
-theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
+private lemma mem_polyMomentBox_of_checkCommonJBlock
+    (blk : ℕ × ℕ × ℕ × ℕ) (errInt : ℤ) (Nt n : ℕ) (hn : n < Nt)
+    (hbd : blk.1 ≤ blk.2.1 ∧ blk.2.1 ≤ 35265 ∧ 0 < blk.2.2.2 ∧
+      blk.2.2.1 - blk.1 ≤ blk.2.2.2 ∧ blk.2.1 - 1 - blk.2.2.1 ≤ blk.2.2.2)
+    (hchk : checkCommonJBlock blk errInt = true)
     {f : ℕ → ℝ} (hf : ∀ j < 35265, f j = ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) :
-    let blk := commonJBlocks.getD idx (0, 0, 0, 1)
-    (commonBlockMomsCompute idx Nt).length = Nt ∧
-    ∀ n (hn : n < Nt),
-      ((commonBlockMomsCompute idx Nt)[n]'(by simp [commonBlockMomsCompute, hn])).mem
-        (∑ j ∈ Finset.Ico blk.1 blk.2.1, f j * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (blk.2.2.2 : ℝ)) ^ n) := by
-  have hlen := commonJBlocks_len_eq
-  have hidx1 : idx < commonJBlocks.length := by omega
-  have hidx2 : idx < commonJBlockErrs.length := by omega
-  have hbd_all := List.all_eq_true.mp commonJBlocks_bounds
-  have hbd := of_decide_eq_true (hbd_all (commonJBlocks[idx]'hidx1) (List.getElem_mem hidx1))
-  have herr_all := List.all_eq_true.mp commonJBlocks_err_ok
-  have hmem_zip : checkCommonJBlock (commonJBlocks[idx]'hidx1) (commonJBlockErrs[idx]'hidx2) ∈
-      List.zipWith checkCommonJBlock commonJBlocks commonJBlockErrs := by
-    have hlt : idx < (List.zipWith checkCommonJBlock commonJBlocks commonJBlockErrs).length := by
-      rw [List.length_zipWith]; omega
-    have hget := List.getElem_zipWith (f := checkCommonJBlock) (i := idx) (h := hlt)
-    rw [← hget]
-    exact List.getElem_mem hlt
-  have hchk := herr_all _ hmem_zip
-  simp only [id_eq, checkCommonJBlock, Bool.and_eq_true, decide_eq_true_eq] at hchk
+    (polyMomentBox blk.1 blk.2.1 blk.2.2.1 blk.2.2.2 n
+      (normWeightLtCPolyBox blk.2.2.1 blk.2.2.2 10)
+      (shiftedPowSums blk.1 blk.2.1 blk.2.2.1 (10 + Nt))
+      errInt).mem
+      (∑ j ∈ Finset.Ico blk.1 blk.2.1, f j * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (blk.2.2.2 : ℝ)) ^ n) := by
+  simp (config := { zeta := false }) only [checkCommonJBlock, Bool.and_eq_true, decide_eq_true_eq] at hchk
   rcases hchk with ⟨⟨⟨⟨⟨⟨⟨⟨⟨hA1, hA2⟩, homr1⟩, homr2⟩, hD1⟩, hD2⟩, hD3⟩, hD4⟩, herr_nn⟩, herr_le⟩
-  have hget_blk0 : commonJBlocks.getD idx (0, 0, 0, 1) = commonJBlocks[idx]'hidx1 := by
-    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx1]
-  have hget_err0 : commonJBlockErrs.getD idx 0 = commonJBlockErrs[idx]'hidx2 := by
-    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx2]
-  generalize hblk_eq : commonJBlocks[idx]'hidx1 = blk at hbd hA1 hA2 homr1 homr2 hD1 hD2 hD3 hD4 herr_le hget_blk0
-  generalize herr_eq : commonJBlockErrs[idx]'hidx2 = errInt at herr_nn herr_le hget_err0
-  have hget_blk : commonJBlocks.getD idx (0, 0, 0, 1) = blk := hget_blk0
-  have hget_err : commonJBlockErrs.getD idx 0 = errInt := hget_err0
-  dsimp only
-  simp only [hget_blk]
-  refine ⟨by simp [commonBlockMomsCompute], fun n hn => ?_⟩
   have hpoly_mem := mem_normWeightLtCPolyBox blk.2.2.1 blk.2.2.2 10 hA1 hA2
   have herr_mem := mem_normWeightLtCErrBox blk.2.2.1 blk.2.2.2 10 hA1 hA2 hD1 hD2 hD3 hD4
   have hdist : ∀ j ∈ Finset.Ico blk.1 blk.2.1, |(j : ℝ) - (blk.2.2.1 : ℝ)| ≤ (blk.2.2.2 : ℝ) := by
     intro j hj; rw [Finset.mem_Ico] at hj
-    rw [abs_le]; constructor <;> [skip; skip]
+    rw [abs_le]; constructor
     · have : blk.2.2.1 ≤ j + blk.2.2.2 := by omega
       have hr : (blk.2.2.1 : ℝ) ≤ (j : ℝ) + (blk.2.2.2 : ℝ) := by exact_mod_cast this
       linarith only [hr]
@@ -128,13 +107,43 @@ theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
     have : (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly blk.2.2.1 blk.2.2.2 10)).length = 10 := by
       simp only [polyScale, List.length_map, hlen10]
     omega
-  have hm := mem_polyMomentBox hbd.1 hbd.2.2.1 hdist f
+  exact mem_polyMomentBox hbd.1 hbd.2.2.1 hdist f
     (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly blk.2.2.1 blk.2.2.2 10))
     (normWeightLtCPolyBox blk.2.2.1 blk.2.2.2 10) hlen_cs hP hcs_mem herr_nn happrox
+
+theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
+    {f : ℕ → ℝ} (hf : ∀ j < 35265, f j = ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) :
+    let blk := commonJBlocks.getD idx (0, 0, 0, 1)
+    (commonBlockMomsCompute idx Nt).length = Nt ∧
+    ∀ n (hn : n < Nt),
+      ((commonBlockMomsCompute idx Nt)[n]'(by simp [commonBlockMomsCompute, hn])).mem
+        (∑ j ∈ Finset.Ico blk.1 blk.2.1, f j * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (blk.2.2.2 : ℝ)) ^ n) := by
+  have hlen := commonJBlocks_len_eq
+  have hidx1 : idx < commonJBlocks.length := by omega
+  have hidx2 : idx < commonJBlockErrs.length := by omega
+  have hbd_all := List.all_eq_true.mp commonJBlocks_bounds
+  have hbd := of_decide_eq_true (hbd_all (commonJBlocks[idx]'hidx1) (List.getElem_mem hidx1))
+  have herr_all := List.all_eq_true.mp commonJBlocks_err_ok
+  have hmem_zip : checkCommonJBlock (commonJBlocks[idx]'hidx1) (commonJBlockErrs[idx]'hidx2) ∈
+      List.zipWith checkCommonJBlock commonJBlocks commonJBlockErrs := by
+    have hlt : idx < (List.zipWith checkCommonJBlock commonJBlocks commonJBlockErrs).length := by
+      rw [List.length_zipWith]; omega
+    have hget := List.getElem_zipWith (f := checkCommonJBlock) (i := idx) (h := hlt)
+    rw [← hget]
+    exact List.getElem_mem hlt
+  have hchk : checkCommonJBlock (commonJBlocks[idx]'hidx1) (commonJBlockErrs[idx]'hidx2) = true :=
+    herr_all _ hmem_zip
+  have hget_blk : commonJBlocks.getD idx (0, 0, 0, 1) = commonJBlocks[idx]'hidx1 := by
+    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx1]
+  have hget_err : commonJBlockErrs.getD idx 0 = commonJBlockErrs[idx]'hidx2 := by
+    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx2]
+  dsimp only
+  refine ⟨by simp [commonBlockMomsCompute], fun n hn => ?_⟩
   rw [commonBlockMomsCompute_getElem idx Nt n hn]
   dsimp only
   rw [hget_blk, hget_err]
-  exact hm
+  exact mem_polyMomentBox_of_checkCommonJBlock (commonJBlocks[idx]'hidx1) (commonJBlockErrs[idx]'hidx2)
+    Nt n hn hbd hchk hf
 
 end TrialJCertMidMomsCore
 
