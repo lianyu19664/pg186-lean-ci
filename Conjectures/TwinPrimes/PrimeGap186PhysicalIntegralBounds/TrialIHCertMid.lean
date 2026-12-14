@@ -52,7 +52,7 @@ private def tvAbelNumBox (e : ℕ) : IBox2 :=
 private lemma tvAbelNumBox_check :
     ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : List ℕ).all (fun e =>
       decide ((tvAbelNumBox e).hi * 1000000000000000 ≤ (vHiNum e : ℤ) * iScale2)) = true := by
-  decide
+  decide +kernel
 
 private lemma tvCuts_valid :
     ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : List ℕ).all (fun e =>
@@ -85,7 +85,8 @@ private lemma mem_vUbBox (j : ℕ) :
     push_cast; field_simp; ring
   have htp : ((IBox2.ofRat (21 * tDen) (200 * tDen + 2 * tNum)).add
       (IBox2.ofRat (179 * tDen) (200 * tDen + 36280 * tNum))).mem (trialProfileValue j) := by
-    unfold trialProfileValue
+    rw [← trialProfile_midpoint]
+    unfold trialProfile
     exact IBox2.mem_add h1 h2
   have hhc : (IBox2.ofRat (hNum * 10000000000000000) (hDen * 212181325411832)).mem
       ((trialMesh : ℝ) / (cNorm : ℝ)) := by
@@ -125,27 +126,16 @@ private lemma mem_cutSumTVBox (e : ℕ) (L : List ℕ) :
         (IBox2.mem_mulFast (mem_vUbBox a) (IBox2.mem_sub (mem_uBox e b) (mem_uBox e a)))
         (mem_cutSumTVBox e (b :: rest))
 
-private lemma cutSumTV_mono_v (v1 v2 u : ℕ → ℝ) (hv : ∀ j, v1 j ≤ v2 j) :
-    ∀ L : List ℕ, (∀ a b, L.Pairwise (· ≤ ·) → True) →
-      L.Pairwise (· ≤ ·) → (∀ a b, a ≤ b → u a ≤ u b) →
-      cutSumTV v1 u L ≤ cutSumTV v2 u L
-  | [], _, _, _ => le_refl _
-  | [_], _, _, _ => le_refl _
-  | a :: b :: rest, _, hpair, hu => by
-      simp only [cutSumTV]
-      have hab : a ≤ b := (List.pairwise_cons.mp hpair).1 b (by simp)
-      have hrest : (b :: rest).Pairwise (· ≤ ·) := (List.pairwise_cons.mp hpair).2
-      have hdiff : 0 ≤ u b - u a := sub_nonneg.mpr (hu a b hab)
-      exact add_le_add (mul_le_mul_of_nonneg_right (hv a) hdiff)
-        (cutSumTV_mono_v v1 v2 u hv (b :: rest) (fun _ _ _ => trivial) hrest hu)
-
 private lemma normWeight_le_vUb (C j : ℕ) :
     normWeight C j ≤ ((trialMesh : ℝ) / (cNorm : ℝ)) * trialProfileValue j ^ 2 := by
   unfold normWeight
   have hrho : rhoBar C j ≤ 1 := rhoBar_le_one C j
-  have hmesh : 0 ≤ (trialMesh : ℝ) / (cNorm : ℝ) := by unfold trialMesh cNorm; positivity
-  have htp : 0 ≤ trialProfileValue j ^ 2 := sq_nonneg _
-  nlinarith
+  have hmesh : 0 ≤ (trialMesh : ℝ) := trialMesh_pos.le
+  have hc : 0 < (cNorm : ℝ) := cNorm_pos
+  have htp : 0 ≤ (trialProfileValue j : ℝ) ^ 2 := sq_nonneg _
+  rw [div_mul_eq_mul_div]
+  exact div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hmesh hrho) htp) hc.le
 
 theorem norm_shellGenPoly_tv_le {C e m : ℕ} (hC : 0 < C) (he : 1 ≤ e) (he12 : e ≤ 12)
     (hm0 : 0 < m) (hmM : m < 524288) :
@@ -178,7 +168,7 @@ theorem norm_shellGenPoly_tv_le {C e m : ℕ} (hC : 0 < C) (he : 1 ≤ e) (he12 
       intro j hj
       unfold tvCuts at hj
       rw [List.mem_append, List.mem_filter, List.mem_singleton] at hj
-      rcases hj with ⟨⟨_, hlt⟩, _⟩ | rfl
+      rcases hj with ⟨_, hlt⟩ | rfl
       · simp only [decide_eq_true_eq] at hlt; omega
       · omega
     have hstep : ∀ L : List ℕ, L.Pairwise (· ≤ ·) → (∀ j ∈ L, j ≤ 4000 * e - 1) →
@@ -198,11 +188,11 @@ theorem norm_shellGenPoly_tv_le {C e m : ℕ} (hC : 0 < C) (he : 1 ≤ e) (he12 
                 have hmono : ∀ k, a ≤ k → k ≤ b → u a ≤ u k := by
                   intro k hak hkb
                   induction k with
-                  | zero => have : a = 0 := by omega; subst this; exact le_refl _
+                  | zero => have ha0 : a = 0 := by omega; rw [ha0]
                   | succ n ihn =>
                       by_cases h : a ≤ n
                       · exact (ihn h (by omega)).trans (midpoint_pow_exp_monotone_le (e := e) (j := n) (by omega))
-                      · have : a = n + 1 := by omega; subst this; exact le_refl _
+                      · have han : a = n + 1 := by omega; rw [han]
                 exact hmono b hab (le_refl b)
               have hdiff : 0 ≤ u b - u a := sub_nonneg.mpr hu_ab
               exact add_le_add (mul_le_mul_of_nonneg_right (normWeight_le_vUb C a) hdiff)
@@ -244,7 +234,7 @@ private lemma exp_pos_le_of_decide {b : ℕ} {ub : ℤ}
   have h := IBox2.mem_expSplit2 (b : ℤ) (den := 4000) (by norm_num)
   have hsc : (0 : ℝ) < (iScale2 : ℝ) := by unfold iScale2; positivity
   have h1 : Real.exp ((b : ℝ) / 4000) ≤ ((IBox2.expSplit2 (b : ℤ) 4000).hi : ℝ) / (iScale2 : ℝ) := by
-    convert h.2 using 1; push_cast; rfl
+    convert h.2 using 1; push_cast
   have h2 : ((IBox2.expSplit2 (b : ℤ) 4000).hi : ℝ) / (iScale2 : ℝ) ≤ (ub : ℝ) := by
     rw [div_le_iff₀ hsc]; exact_mod_cast hchk
   exact h1.trans h2
@@ -290,7 +280,8 @@ private lemma norm_radial_piece_nonneg {a b k m : ℕ} (hab : a < b) (hm0 : 0 < 
       change ((radialU (a + j) ^ k * Real.exp (((a + j : ℕ) : ℝ) / 4000) : ℝ) : ℂ) *
           (star (star w)) ^ (a + j) = _
       rw [star_star, pow_add]; dsimp only [g]; ring
-    rw [hstar, norm_mul, norm_pow, rootOfUnity_norm, one_pow, one_mul]
+    have hw : ‖w‖ = 1 := by dsimp only [w]; rw [norm_pow, rootOfUnity_norm, one_pow]
+    rw [hstar, norm_mul, norm_pow, hw, one_pow, one_mul]
   rw [hconj]
   have hg_nn : ∀ j, 0 ≤ g j := fun j => by
     dsimp only [g]
@@ -364,8 +355,9 @@ private lemma norm_radial_piece_nonpos {a b k m : ℕ} (hab : a < b) (hm0 : 0 < 
               ((Real.exp (((a + j : ℕ) : ℝ) / 4000) : ℝ) : ℂ) * (w ^ a * w ^ j) := by rw [hneg]
         _ = (-1 : ℂ) ^ k * w ^ a * ((((-radialU (a + j)) ^ k * Real.exp (((a + j : ℕ) : ℝ) / 4000) : ℝ) : ℂ) * w ^ j) := by
               push_cast; ring
+    have hw : ‖w‖ = 1 := by dsimp only [w]; rw [norm_pow, rootOfUnity_norm, one_pow]
     rw [hstar, norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
-      norm_pow, rootOfUnity_norm, one_pow, one_mul]
+      norm_pow, hw, one_pow, one_mul]
   rw [hconj]
   -- Bound g j on range (b - a) by defining g' = if j < b - a then g j else 0
   set g' : ℕ → ℝ := fun j => if j < b - a then g j else 0
@@ -510,12 +502,18 @@ private lemma radialDFTWeight_eq_sum_star (A B_end k m : ℕ) :
       ∑ r ∈ Finset.Ico A B_end,
         ((radialU r ^ k * Real.exp ((r : ℝ) / 4000) : ℝ) : ℂ) *
           (star (rootOfUnity 524288 ^ m)) ^ r := by
+  have hrot : rootOfUnity 524288 ^ (-(m : ℤ)) = star (rootOfUnity 524288 ^ m) := by
+    unfold rootOfUnity
+    rw [← Complex.exp_int_mul, ← Complex.exp_nat_mul, Complex.star_def, ← Complex.exp_conj]
+    congr 1
+    simp only [map_mul, map_div₀, map_ofNat, Complex.conj_I, Complex.conj_ofReal,
+      Complex.conj_natCast, Int.cast_neg, Int.cast_natCast]
+    ring
   unfold radialDFTWeight
   refine Finset.sum_congr rfl (fun r _ => ?_)
-  rw [mul_pow, ← Complex.exp_nat_mul]
-  have h1 : Complex.exp ((r : ℂ) * ((1 / 4000 : ℝ) : ℂ)) = ((Real.exp ((r : ℝ) / 4000) : ℝ) : ℂ) := by
-    rw [Complex.ofReal_exp]; congr 1; push_cast; ring
-  rw [h1]; push_cast; ring
+  rw [hrot]
+  have harg : (1 / 4000 : ℝ) * (r : ℝ) = (r : ℝ) / 4000 := by ring
+  rw [harg]
 
 theorem norm_radialDFTWeight_abel_shell0 {k m : ℕ} (hk : k < 13) (hm0 : 0 < m) (hmM : m < 524288) :
     ‖radialDFTWeight 524288 (1 / 4000) 0 89197 k m‖ ≤
@@ -526,9 +524,9 @@ theorem norm_radialDFTWeight_abel_shell0 {k m : ℕ} (hk : k < 13) (hm0 : 0 < m)
   have hsp : ∑ r ∈ Finset.Ico 0 89197, f r =
       (∑ r ∈ Finset.Ico 0 60000, f r) + (∑ r ∈ Finset.Ico 60000 80000, f r) +
       (∑ r ∈ Finset.Ico 80000 84648, f r) + (∑ r ∈ Finset.Ico 84648 89197, f r) := by
-    rw [← Finset.sum_Ico_consecutive f (by omega : 0 ≤ 60000) (by omega : 60000 ≤ 80000),
-      ← Finset.sum_Ico_consecutive f (by omega : 0 ≤ 80000) (by omega : 80000 ≤ 84648),
-      ← Finset.sum_Ico_consecutive f (by omega : 0 ≤ 84648) (by omega : 84648 ≤ 89197)]
+    rw [← Finset.sum_Ico_consecutive f (by decide : 0 ≤ 84648) (by decide : 84648 ≤ 89197),
+      ← Finset.sum_Ico_consecutive f (by decide : 0 ≤ 80000) (by decide : 80000 ≤ 84648),
+      ← Finset.sum_Ico_consecutive f (by decide : 0 ≤ 60000) (by decide : 60000 ≤ 80000)]
   rw [hsp]
   have hc := radialU_cut_bounds
   have hp1 := norm_radial_piece_nonpos (a := 0) (b := 60000) (k := k) (m := m) (by omega) hm0 hmM (by norm_num) hc.1 hc.2.1
@@ -542,8 +540,9 @@ theorem norm_radialDFTWeight_abel_shell0 {k m : ℕ} (hk : k < 13) (hm0 : 0 < m)
     calc _ ≤ ‖(∑ r ∈ Finset.Ico 0 60000, f r) + (∑ r ∈ Finset.Ico 60000 80000, f r) +
             (∑ r ∈ Finset.Ico 80000 84648, f r)‖ + ‖∑ r ∈ Finset.Ico 84648 89197, f r‖ := norm_add_le _ _
       _ ≤ ‖(∑ r ∈ Finset.Ico 0 60000, f r) + (∑ r ∈ Finset.Ico 60000 80000, f r)‖ +
-            ‖∑ r ∈ Finset.Ico 80000 84648, f r‖ + ‖∑ r ∈ Finset.Ico 84648 89197, f r‖ := add_le_add_right (norm_add_le _ _) _
-      _ ≤ _ := add_le_add_right (add_le_add_right (norm_add_le _ _) _) _
+            ‖∑ r ∈ Finset.Ico 80000 84648, f r‖ + ‖∑ r ∈ Finset.Ico 84648 89197, f r‖ :=
+          add_le_add (norm_add_le _ _) le_rfl
+      _ ≤ _ := add_le_add (add_le_add (norm_add_le _ _) le_rfl) le_rfl
   have hsin_pos : 0 < 2 * Real.sin (Real.pi * (m : ℝ) / (524288 : ℝ)) := by
     have h1 : 0 < Real.pi * (m : ℝ) / (524288 : ℝ) := by
       have : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm0; positivity
@@ -682,7 +681,7 @@ private lemma inv_two_sin_le {m a : ℕ} (ha0 : 0 < a) (ham : a ≤ m) (hmH : m 
     · have : (0 : ℝ) ≤ Real.pi * (a : ℝ) / 524288 := by positivity
       linarith [Real.pi_pos]
     · have : (m : ℝ) ≤ 262144 := by exact_mod_cast hmH
-      linarith [Real.pi_pos]
+      nlinarith [Real.pi_pos]
     · have : (a : ℝ) ≤ (m : ℝ) := by exact_mod_cast ham
       gcongr
   have hsin_a : (95 / 96 : ℝ) * (Real.pi * (a : ℝ) / 524288) ≤ Real.sin (Real.pi * (a : ℝ) / 524288) :=
@@ -734,13 +733,12 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
     intro C hC hCs e
     dsimp only [Pe_hi]; split_ifs with he
     · have h1 := norm_shellGenPoly_tv_le hC he.1 he.2 hm0 hmM
-      have h2 : ((vHiNum e : ℝ) / (10 : ℝ) ^ 15) / (2 * Real.sin (Real.pi * (m : ℝ) / 524288)) =
-          ((vHiNum e : ℝ) / (10 : ℝ) ^ 15) * (1 / (2 * Real.sin (Real.pi * (m : ℝ) / 524288))) := by ring
-      rw [h2] at h1
+      rw [div_eq_mul_one_div] at h1
       exact h1.trans (mul_le_mul_of_nonneg_left hS (by positivity))
-    · rcases hCs with rfl | rfl | rfl <;> linarith [norm_nonneg (shellGenPoly 68225 e (Complex.exp (-((1 / 4000 : ℝ) : ℂ)) * rootOfUnity 524288 ^ m)),
-        norm_nonneg (shellGenPoly 49152 e (Complex.exp (-((1 / 4000 : ℝ) : ℂ)) * rootOfUnity 524288 ^ m)),
-        norm_nonneg (shellGenPoly 46580 e (Complex.exp (-((1 / 4000 : ℝ) : ℂ)) * rootOfUnity 524288 ^ m))]
+    · rcases hCs with rfl | rfl | rfl
+      · exact le_add_of_le_of_nonneg (le_add_of_nonneg_right (norm_nonneg _)) (norm_nonneg _)
+      · exact le_add_of_le_of_nonneg (le_add_of_nonneg_left (norm_nonneg _)) (norm_nonneg _)
+      · exact le_add_of_nonneg_left (add_nonneg (norm_nonneg _) (norm_nonneg _))
   set Q_hi : ℕ → ℕ → ℝ := fun s k =>
     if k < 13 then (qNumHi s k : ℝ) * S_inv
     else ‖radialDFTWeight 524288 (1 / 4000) 0 89197 k m‖ +
@@ -754,23 +752,20 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
     dsimp only [Q_hi]; split_ifs with hk
     · have h := norm_radialDFTWeight_abel_shell0 hk hm0 hmM
       rw [div_eq_mul_one_div] at h
-      exact h.trans (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg _))
-    · linarith [norm_nonneg (radialDFTWeight 524288 (1 / 4000) 89197 95599 k m),
-        norm_nonneg (radialDFTWeight 524288 (1 / 4000) 95599 98264 k m)]
+      exact h.trans (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (qNumHi 0 k)))
+    · exact le_add_of_le_of_nonneg (le_add_of_nonneg_right (norm_nonneg _)) (norm_nonneg _)
   have hQ1 : ∀ k, ‖radialDFTWeight 524288 (1 / 4000) 89197 95599 k m‖ ≤ Q_hi 1 k := fun k => by
     dsimp only [Q_hi]; split_ifs with hk
     · have h := norm_radialDFTWeight_abel_shell1 hk hm0 hmM
       rw [div_eq_mul_one_div] at h
-      exact h.trans (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg _))
-    · linarith [norm_nonneg (radialDFTWeight 524288 (1 / 4000) 0 89197 k m),
-        norm_nonneg (radialDFTWeight 524288 (1 / 4000) 95599 98264 k m)]
+      exact h.trans (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (qNumHi 1 k)))
+    · exact le_add_of_le_of_nonneg (le_add_of_nonneg_left (norm_nonneg _)) (norm_nonneg _)
   have hQ2 : ∀ k, ‖radialDFTWeight 524288 (1 / 4000) 95599 98264 k m‖ ≤ Q_hi 2 k := fun k => by
     dsimp only [Q_hi]; split_ifs with hk
     · have h := norm_radialDFTWeight_abel_shell2 hk hm0 hmM
       rw [div_eq_mul_one_div] at h
-      exact h.trans (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg _))
-    · linarith [norm_nonneg (radialDFTWeight 524288 (1 / 4000) 0 89197 k m),
-        norm_nonneg (radialDFTWeight 524288 (1 / 4000) 89197 95599 k m)]
+      exact h.trans (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (qNumHi 2 k)))
+    · exact le_add_of_nonneg_left (add_nonneg (norm_nonneg _) (norm_nonneg _))
   have hs0 := norm_shellFreqTerm_le_of_P0_tight hP0_68 hPe_nn (hPe_bd 68225 (by omega) (Or.inl rfl)) (hQ_nn 0) hQ0
   have hs1 := norm_shellFreqTerm_le_of_P0_tight hP0_49 hPe_nn (hPe_bd 49152 (by omega) (Or.inr (Or.inl rfl))) (hQ_nn 1) hQ1
   have hs2 := norm_shellFreqTerm_le_of_P0_tight hP0_46 hPe_nn (hPe_bd 46580 (by omega) (Or.inr (Or.inr rfl))) (hQ_nn 2) hQ2
@@ -1111,13 +1106,33 @@ def reg2EntryBoundNat (e : ℕ × ℕ × ℕ × ℕ × ℤ × ℕ × ℕ) : ℕ 
 
 private lemma reg2_sum_ok :
     (reg2Intervals.map reg2EntryBoundNat).sum ≤ 22 * 10 ^ 193 := by
-  decide
+  decide +kernel
 
 private lemma reg2_chain_ok :
     (reg2Intervals.head?.map Prod.fst = some 240) ∧
     (reg2Intervals.getLast?.map (fun e => e.2.1) = some 900) ∧
     (reg2Intervals.zip reg2Intervals.tail).all (fun p => decide (p.1.2.1 = p.2.1)) = true := by
   decide
+
+private lemma abs_re_add3_le_norm (x y z : ℂ) :
+    |(x + y + z).re| ≤ ‖x‖ + ‖y‖ + ‖z‖ :=
+  (Complex.abs_re_le_norm _).trans ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl))
+
+private lemma abs_sub_le_of_ico {a b m0 R : ℕ}
+    (hR1 : m0 - a ≤ R) (hR2 : b - 1 - m0 ≤ R) :
+    ∀ k, a ≤ k → k < b → |(k : ℝ) - (m0 : ℝ)| ≤ (R : ℝ) := by
+  intro k hk1 hk2
+  rw [abs_le]; constructor
+  · have : (m0 : ℝ) - (k : ℝ) ≤ (R : ℝ) := by
+      have : m0 ≤ k + R := by omega
+      have h1 : (m0 : ℝ) ≤ (k : ℝ) + (R : ℝ) := by exact_mod_cast this
+      linarith
+    linarith
+  · have : (k : ℝ) - (m0 : ℝ) ≤ (R : ℝ) := by
+      have : k ≤ m0 + R := by omega
+      have h1 : (k : ℝ) ≤ (m0 : ℝ) + (R : ℝ) := by exact_mod_cast this
+      linarith
+    linarith
 
 private lemma reg2_entry_bound (e : ℕ × ℕ × ℕ × ℕ × ℤ × ℕ × ℕ)
     (hok : checkReg2Entry e = true) :
@@ -1130,6 +1145,18 @@ private lemma reg2_entry_bound (e : ℕ × ℕ × ℕ × ℕ × ℤ × ℕ × �
   have htri : |∑ m ∈ Finset.Ico a b, threeShellFreqRe m| ≤
       ∑ m ∈ Finset.Ico a b, |threeShellFreqRe m| := Finset.abs_sum_le_sum_abs _ _
   refine htri.trans ?_
+  have hR_abs := abs_sub_le_of_ico hR1 hR2
+  have ha_small : Real.pi * (a : ℝ) / (524288 : ℝ) ≤ 1 / 4 := by
+    have hpi : Real.pi ≤ 4 := Real.pi_lt_four.le
+    have ha900 : (a : ℝ) ≤ 900 := by exact_mod_cast (hab.le.trans hb900)
+    nlinarith
+  have hp0_le_rat : (B : ℝ) / (4 * (iScale2 : ℝ)) + 59 / 100000 + (54 / 10000 : ℝ) * (R : ℝ) ≤
+      (p0_n : ℝ) / 100000 := by
+    have h_r : ((B : ℝ) + 236000000000000000 + 2160000000000000000 * (R : ℝ)) * 100000 ≤
+        (p0_n : ℝ) * 4 * (iScale2 : ℝ) := by exact_mod_cast hp0_ineq
+    have hsc_val : (iScale2 : ℝ) = 100000000000000000000 := by unfold iScale2; norm_num
+    rw [hsc_val] at h_r ⊢
+    linarith
   have hterm : ∀ m ∈ Finset.Ico a b,
       |threeShellFreqRe m| ≤
         2 * ((List.range 7).map (fun d =>
@@ -1137,54 +1164,22 @@ private lemma reg2_entry_bound (e : ℕ × ℕ × ℕ × ℕ × ℤ × ℕ × �
             ((inv_s_n : ℝ) / 100) ^ (d + 1) * ((p0_n : ℝ) / 100000) ^ (40 - d))).sum := by
     intro m hm
     rw [Finset.mem_Ico] at hm
-    have hm0 : 0 < m := by omega
-    have hmH : m ≤ 262144 := by omega
+    have hm0 : 0 < m := lt_of_lt_of_le ha0 hm.1
+    have hmH : m ≤ 262144 := le_trans hm.2.le (le_trans hb900 (by decide))
     unfold threeShellFreqRe
-    simp only [show m ≠ 0 by omega, ↓reduceIte]
+    simp only [hm0.ne', ↓reduceIte]
     rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
     refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-    have hre : |(shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m +
-        shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m +
-        shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m).re| ≤
-        ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m‖ +
-        ‖shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m‖ +
-        ‖shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m‖ := by
-      calc _ ≤ ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m +
-            shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m +
-            shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m‖ := Complex.abs_re_le_norm _
-        _ ≤ ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m +
-            shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m‖ +
-            ‖shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m‖ := norm_add_le _ _
-        _ ≤ _ := add_le_add_right (norm_add_le _ _) _
-    refine hre.trans ?_
-    have ha_small : Real.pi * (a : ℝ) / (524288 : ℝ) ≤ 1 / 4 := by
-      have hpi : Real.pi ≤ 4 := by have := Real.pi_lt_four; linarith
-      have ha900 : (a : ℝ) ≤ 900 := by exact_mod_cast (by omega : a ≤ 900)
-      nlinarith
+    refine (abs_re_add3_le_norm _ _ _).trans ?_
     have hS : 1 / (2 * Real.sin (Real.pi * (m : ℝ) / (524288 : ℝ))) ≤ (inv_s_n : ℝ) / 100 := by
       refine (inv_two_sin_le ha0 hm.1 hmH ha_small).trans ?_
       have ha_pos : (0 : ℝ) < (a : ℝ) := Nat.cast_pos.mpr ha0
       rw [div_le_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 100)]
       have hinv_r : (251658240000000 : ℝ) ≤ (inv_s_n : ℝ) * 29845105 * (a : ℝ) := by exact_mod_cast hinv_ineq
       linarith
-    have hR_abs : ∀ k, a ≤ k → k < b → |(k : ℝ) - (m0 : ℝ)| ≤ (R : ℝ) := by
-      intro k hk1 hk2
-      rw [abs_le]; constructor
-      · have : (m0 : ℝ) - (k : ℝ) ≤ (R : ℝ) := by exact_mod_cast (by omega : m0 - k ≤ R)
-        linarith
-      · have : (k : ℝ) - (m0 : ℝ) ≤ (R : ℝ) := by exact_mod_cast (by omega : k - m0 ≤ R)
-        linarith
-    have hp0_le_rat : (B : ℝ) / (4 * (iScale2 : ℝ)) + 59 / 100000 + (54 / 10000 : ℝ) * (R : ℝ) ≤
-        (p0_n : ℝ) / 100000 := by
-      have hsc : (0 : ℝ) < (iScale2 : ℝ) := by unfold iScale2; positivity
-      have h_r : ((B : ℝ) + 236000000000000000 + 2160000000000000000 * (R : ℝ)) * 100000 ≤
-          (p0_n : ℝ) * 4 * (iScale2 : ℝ) := by exact_mod_cast hp0_ineq
-      have hsc_val : (iScale2 : ℝ) = 100000000000000000000 := by unfold iScale2; norm_num
-      rw [hsc_val] at h_r ⊢
-      linarith
-    have hP0_68 := (norm_P0_le_on_Ico (C := 68225) (by omega) hR_abs hp0chk (Finset.mem_Ico.mpr hm)).trans hp0_le_rat
-    have hP0_49 := (norm_P0_le_on_Ico (C := 49152) (by omega) hR_abs hp0chk (Finset.mem_Ico.mpr hm)).trans hp0_le_rat
-    have hP0_46 := (norm_P0_le_on_Ico (C := 46580) (by omega) hR_abs hp0chk (Finset.mem_Ico.mpr hm)).trans hp0_le_rat
+    have hP0_68 := (norm_P0_le_on_Ico (C := 68225) (by decide) hR_abs hp0chk (Finset.mem_Ico.mpr hm)).trans hp0_le_rat
+    have hP0_49 := (norm_P0_le_on_Ico (C := 49152) (by decide) hR_abs hp0chk (Finset.mem_Ico.mpr hm)).trans hp0_le_rat
+    have hP0_46 := (norm_P0_le_on_Ico (C := 46580) (by decide) hR_abs hp0chk (Finset.mem_Ico.mpr hm)).trans hp0_le_rat
     exact norm_threeShell_le_seven_term hm0 hmH hS hP0_68 hP0_49 hP0_46
   have hsum_le : ∑ m ∈ Finset.Ico a b, |threeShellFreqRe m| ≤
       ((b - a : ℕ) : ℝ) * (2 * ((List.range 7).map (fun d =>
@@ -1195,7 +1190,7 @@ private lemma reg2_entry_bound (e : ℕ × ℕ × ℕ × ℕ × ℤ × ℕ × �
   refine hsum_le.trans (le_of_eq ?_)
   unfold reg2EntryBoundNat
   dsimp only
-  simp only [List.range_succ, List.range_zero, List.append_nil, List.map_append,
+  simp only [List.range_succ, List.range_zero, List.map_append,
     List.map_cons, List.map_nil, List.sum_append, List.sum_cons, List.sum_nil, add_zero]
   push_cast
   ring
@@ -1253,8 +1248,10 @@ private lemma sum_Ico_chain (f : ℕ → ℝ) :
       have he2stop : e2.1 ≤ stop := hle_chain (e2 :: rest) e2.1 stop rfl hlast_tail hchain_tail
         (fun e he => hord e (by simp [he]))
       have he1le : e1.1 ≤ e1.2.1 := hord e1 (by simp)
-      rw [← Finset.sum_Ico_consecutive f he1le (by omega : e1.2.1 ≤ stop), he12, hih]
-      simp [List.map_cons, List.sum_cons]
+      rw [← Finset.sum_Ico_consecutive f he1le (by omega : e1.2.1 ≤ stop)]
+      simp only [List.map_cons, List.sum_cons]
+      congr 1
+      rw [he12, hih]
 
 theorem region2_abs_le :
     |∑ m ∈ Finset.Ico 240 900, threeShellFreqRe m| ≤ (22 : ℝ) / (10 : ℝ) ^ 19 := by
@@ -1265,9 +1262,10 @@ theorem region2_abs_le :
   have hord : ∀ e ∈ reg2Intervals, e.1 ≤ e.2.1 := by
     intro e he
     have h := List.all_eq_true.mp hall e he
+    rcases e with ⟨a, b, m0, R, B, p0_n, inv_s_n⟩
     unfold checkReg2Entry at h
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-    omega
+    exact h.2.2.1.le
   have hchain := reg2_chain_ok
   rw [sum_Ico_chain threeShellFreqRe reg2Intervals 240 900 hchain.1 hchain.2.1 hchain.2.2 hord]
   have htri : ∀ (L : List (ℕ × ℕ × ℕ × ℕ × ℤ × ℕ × ℕ)),
@@ -1298,7 +1296,8 @@ theorem region2_abs_le :
 private lemma w0_le_501 : ∀ C, normWeight C 0 ≤ 501 / 1000000 := by
   intro C
   refine (normWeight_le_vUb C 0).trans ?_
-  unfold trialProfileValue trialCellMidpoint trialMesh cNorm
+  rw [← trialProfile_midpoint]
+  unfold trialProfile trialCellMidpoint trialMesh cNorm
   norm_num
 
 private lemma A_const_85_ok :
@@ -1321,7 +1320,7 @@ private lemma reg3_Ctail_le :
       ((cCollapsedHi.getD d 0 : ℝ) / (10 : ℝ) ^ 10) *
         (9370 / 100 : ℝ) ^ (d + 1) * (85 / 900 : ℝ) ^ (6 - d))).sum ≤
       5 * (10 : ℝ) ^ 11 := by
-  simp only [cCollapsedHi, List.range_succ, List.range_zero, List.append_nil, List.map_append,
+  simp only [cCollapsedHi, List.range_succ, List.range_zero, List.map_append,
     List.map_cons, List.map_nil, List.sum_append, List.sum_cons, List.sum_nil, add_zero,
     List.getD_eq_getElem?_getD]
   norm_num
@@ -1343,7 +1342,7 @@ private lemma norm_P0_le_cap_of_ge_900 {C m : ℕ} (hC : 0 < C) (hm1 : 900 ≤ m
       apply Real.sin_le_sin_of_le_of_le_pi_div_two
       · linarith [Real.pi_pos]
       · have : (m : ℝ) ≤ 262144 := by exact_mod_cast hmH
-        linarith [Real.pi_pos]
+        nlinarith [Real.pi_pos]
       · have : (900 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm1
         gcongr
     have hsmall : Real.pi * (900 : ℝ) / 524288 ≤ 1 / 4 := by
@@ -1357,9 +1356,21 @@ private lemma norm_P0_le_cap_of_ge_900 {C m : ℕ} (hC : 0 < C) (hm1 : 900 ≤ m
   refine h1.trans (hle2.trans ?_)
   have hrew : (501 / 1000000 : ℝ) / ((95 / 96 : ℝ) * (Real.pi * (900 : ℝ) / 524288)) =
       ((501 / 1000000 : ℝ) * ((2 * 262144 : ℕ) : ℝ) / ((95 / 96 : ℝ) * Real.pi)) / 900 := by
-    push_cast; field_simp; ring
+    push_cast; field_simp
   rw [hrew]
   exact div_le_div_of_nonneg_right A_const_85_ok (by norm_num)
+
+private lemma max3_pow_le_sum (a b c : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (n : ℕ) :
+    (max a (max b c)) ^ n ≤ a ^ n + b ^ n + c ^ n := by
+  rcases le_total b c with h1 | h1
+  · rw [max_eq_right h1]
+    rcases le_total a c with h2 | h2
+    · rw [max_eq_right h2]; linarith [pow_nonneg ha n, pow_nonneg hb n]
+    · rw [max_eq_left h2]; linarith [pow_nonneg hb n, pow_nonneg hc n]
+  · rw [max_eq_left h1]
+    rcases le_total a b with h2 | h2
+    · rw [max_eq_right h2]; linarith [pow_nonneg ha n, pow_nonneg hc n]
+    · rw [max_eq_left h2]; linarith [pow_nonneg hb n, pow_nonneg hc n]
 
 theorem region3_abs_le :
     |∑ m ∈ Finset.Ico 900 262144, threeShellFreqRe m +
@@ -1373,8 +1384,11 @@ theorem region3_abs_le :
   have hS900 : ∀ m, 900 ≤ m → m ≤ 262144 →
       1 / (2 * Real.sin (Real.pi * (m : ℝ) / (524288 : ℝ))) ≤ 9370 / 100 := by
     intro m hm1 hmH
-    have hsmall : Real.pi * (900 : ℝ) / (524288 : ℝ) ≤ 1 / 4 := by have := Real.pi_lt_four; linarith
-    refine (inv_two_sin_le (a := 900) (by norm_num) hm1 hmH hsmall).trans (by norm_num)
+    have hsmall : Real.pi * ((900 : ℕ) : ℝ) / (524288 : ℝ) ≤ 1 / 4 := by
+      have := Real.pi_lt_four; push_cast; linarith
+    have hle := inv_two_sin_le (a := 900) (by decide) hm1 hmH hsmall
+    refine hle.trans ?_
+    push_cast; norm_num
   have hterm_m : ∀ m, 900 ≤ m → m ≤ 262144 →
       ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m‖ +
       ‖shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m‖ +
@@ -1416,18 +1430,8 @@ theorem region3_abs_le :
       exact hmul_sum (List.range 7) (fun d hd => by have := List.mem_range.mp hd; omega)
     exact hsplit.trans (mul_le_mul_of_nonneg_right reg3_Ctail_le (pow_nonneg hP0_nn 34))
   have hP0max_le : ∀ m, (P0max m) ^ 34 ≤
-      ‖shellGenPoly 68225 0 (z m)‖ ^ 34 + ‖shellGenPoly 49152 0 (z m)‖ ^ 34 + ‖shellGenPoly 46580 0 (z m)‖ ^ 34 := by
-    intro m
-    dsimp only [P0max]
-    rcases le_total ‖shellGenPoly 49152 0 (z m)‖ ‖shellGenPoly 46580 0 (z m)‖ with h1 | h1
-    · rw [max_eq_right h1]
-      rcases le_total ‖shellGenPoly 68225 0 (z m)‖ ‖shellGenPoly 46580 0 (z m)‖ with h2 | h2
-      · rw [max_eq_right h2]; linarith [pow_nonneg (norm_nonneg (shellGenPoly 68225 0 (z m))) 34, pow_nonneg (norm_nonneg (shellGenPoly 49152 0 (z m))) 34]
-      · rw [max_eq_left h2]; linarith [pow_nonneg (norm_nonneg (shellGenPoly 49152 0 (z m))) 34, pow_nonneg (norm_nonneg (shellGenPoly 46580 0 (z m))) 34]
-    · rw [max_eq_left h1]
-      rcases le_total ‖shellGenPoly 68225 0 (z m)‖ ‖shellGenPoly 49152 0 (z m)‖ with h2 | h2
-      · rw [max_eq_right h2]; linarith [pow_nonneg (norm_nonneg (shellGenPoly 68225 0 (z m))) 34, pow_nonneg (norm_nonneg (shellGenPoly 46580 0 (z m))) 34]
-      · rw [max_eq_left h2]; linarith [pow_nonneg (norm_nonneg (shellGenPoly 49152 0 (z m))) 34, pow_nonneg (norm_nonneg (shellGenPoly 46580 0 (z m))) 34]
+      ‖shellGenPoly 68225 0 (z m)‖ ^ 34 + ‖shellGenPoly 49152 0 (z m)‖ ^ 34 + ‖shellGenPoly 46580 0 (z m)‖ ^ 34 :=
+    fun m => max3_pow_le_sum _ _ _ (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) 34
   have habel_cap : ∀ C, 0 < C →
       2 * (∑ m ∈ Finset.Ico 900 262144, ‖shellGenPoly C 0 (z m)‖ ^ 34) +
         ‖shellGenPoly C 0 (z 262144)‖ ^ 34 ≤ 1 / (10 : ℝ) ^ 33 := by
@@ -1453,38 +1457,12 @@ theorem region3_abs_le :
       simp only [show m ≠ 0 by omega, ↓reduceIte]
       rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
       refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-      have hre : |(shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m +
-          shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m +
-          shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m).re| ≤
-          ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m‖ +
-          ‖shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m‖ +
-          ‖shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m‖ := by
-        calc _ ≤ ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m +
-              shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m +
-              shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m‖ := Complex.abs_re_le_norm _
-          _ ≤ ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m +
-              shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m‖ +
-              ‖shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m‖ := norm_add_le _ _
-          _ ≤ _ := add_le_add_right (norm_add_le _ _) _
-      exact hre.trans (hterm_m m hm.1 hm.2.le)
+      exact (abs_re_add3_le_norm _ _ _).trans (hterm_m m hm.1 hm.2.le)
     have h2 : |(shellFreqTerm 524288 (1 / 4000) 0 89197 68225 262144 +
         shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 262144 +
         shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 262144).re| ≤
-        (5 * (10 : ℝ) ^ 11) * (P0max 262144) ^ 34 := by
-      have hre : |(shellFreqTerm 524288 (1 / 4000) 0 89197 68225 262144 +
-          shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 262144 +
-          shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 262144).re| ≤
-          ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 262144‖ +
-          ‖shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 262144‖ +
-          ‖shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 262144‖ := by
-        calc _ ≤ ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 262144 +
-              shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 262144 +
-              shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 262144‖ := Complex.abs_re_le_norm _
-          _ ≤ ‖shellFreqTerm 524288 (1 / 4000) 0 89197 68225 262144 +
-              shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 262144‖ +
-              ‖shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 262144‖ := norm_add_le _ _
-          _ ≤ _ := add_le_add_right (norm_add_le _ _) _
-      exact hre.trans (hterm_m 262144 (by omega) (le_refl _))
+        (5 * (10 : ℝ) ^ 11) * (P0max 262144) ^ 34 :=
+      (abs_re_add3_le_norm _ _ _).trans (hterm_m 262144 (by decide) (le_refl _))
     rw [← Finset.mul_sum] at h1
     have hmul : ∑ m ∈ Finset.Ico 900 262144, (5 * (10 : ℝ) ^ 11) * (P0max m) ^ 34 =
         (5 * (10 : ℝ) ^ 11) * ∑ m ∈ Finset.Ico 900 262144, (P0max m) ^ 34 :=

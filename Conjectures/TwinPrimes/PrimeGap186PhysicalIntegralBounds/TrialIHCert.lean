@@ -4,6 +4,12 @@ import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo3
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo4
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo5
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo6
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo7
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo8
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo9
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo10
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo11
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLo12
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertMid
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertAlias
 
@@ -42,7 +48,7 @@ private lemma sum_threeShellFreqRe_Ico_eq (a b : ℕ) (ha : 1 ≤ a) :
 private lemma sum_threeShellFreqRe_Ico_zero_240 :
     ∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m =
       (threeShellTerm 0).re + 2 * (∑ m ∈ Finset.Ico 1 240, (threeShellTerm m).re) := by
-  rw [← Finset.sum_Ico_consecutive threeShellFreqRe (by decide +kernel : 0 ≤ 1) (by decide +kernel : 1 ≤ 240)]
+  rw [← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 1) (by decide : 1 ≤ 240)]
   have h01 : Finset.Ico 0 1 = {0} := by
     ext x
     simp only [Finset.mem_Ico, Finset.mem_singleton]
@@ -55,25 +61,43 @@ private lemma loSum_all_bounds :
     (1241792791287 : ℝ) / (10 : ℝ) ^ 20 ≤ ∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m ∧
     ∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m ≤ (1241792794030 : ℝ) / (10 : ℝ) ^ 20 := by
   have hsplit : ∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m =
-      (∑ m ∈ Finset.Ico 0 40, threeShellFreqRe m) +
-      (∑ m ∈ Finset.Ico 40 80, threeShellFreqRe m) +
-      (∑ m ∈ Finset.Ico 80 120, threeShellFreqRe m) +
-      (∑ m ∈ Finset.Ico 120 160, threeShellFreqRe m) +
-      (∑ m ∈ Finset.Ico 160 200, threeShellFreqRe m) +
-      (∑ m ∈ Finset.Ico 200 240, threeShellFreqRe m) := by
-    rw [← Finset.sum_Ico_consecutive threeShellFreqRe (by decide +kernel : 0 ≤ 200) (by decide +kernel : 200 ≤ 240),
-        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide +kernel : 0 ≤ 160) (by decide +kernel : 160 ≤ 200),
-        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide +kernel : 0 ≤ 120) (by decide +kernel : 120 ≤ 160),
-        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide +kernel : 0 ≤ 80) (by decide +kernel : 80 ≤ 120),
-        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide +kernel : 0 ≤ 40) (by decide +kernel : 40 ≤ 80)]
+      (∑ m ∈ Finset.Ico 0 20, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 20 40, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 40 60, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 60 80, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 80 100, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 100 120, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 120 140, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 140 160, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 160 180, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 180 200, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 200 220, threeShellFreqRe m) +
+      (∑ m ∈ Finset.Ico 220 240, threeShellFreqRe m) := by
+    rw [← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 220) (by decide : 220 ≤ 240),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 200) (by decide : 200 ≤ 220),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 180) (by decide : 180 ≤ 200),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 160) (by decide : 160 ≤ 180),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 140) (by decide : 140 ≤ 160),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 120) (by decide : 120 ≤ 140),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 100) (by decide : 100 ≤ 120),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 80) (by decide : 80 ≤ 100),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 60) (by decide : 60 ≤ 80),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 40) (by decide : 40 ≤ 60),
+        ← Finset.sum_Ico_consecutive threeShellFreqRe (by decide : 0 ≤ 20) (by decide : 20 ≤ 40)]
   have h1 := loSum_1_bounds
   have h2 := loSum_2_bounds
   have h3 := loSum_3_bounds
   have h4 := loSum_4_bounds
   have h5 := loSum_5_bounds
   have h6 := loSum_6_bounds
+  have h7 := loSum_7_bounds
+  have h8 := loSum_8_bounds
+  have h9 := loSum_9_bounds
+  have h10 := loSum_10_bounds
+  have h11 := loSum_11_bounds
+  have h12 := loSum_12_bounds
   have hsc : (iScale2 : ℝ) = (10 : ℝ) ^ 20 := by unfold iScale2; norm_num
-  rw [hsc] at h1 h2 h3 h4 h5 h6
+  rw [hsc] at h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12
   rw [hsplit]
   constructor <;> linarith
 
@@ -82,17 +106,17 @@ private lemma dft_sum_eq_three_regions :
       (∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m) +
       (∑ m ∈ Finset.Ico 240 900, threeShellFreqRe m) +
       ((∑ m ∈ Finset.Ico 900 262144, threeShellFreqRe m) + (threeShellTerm 262144).re) := by
-  have h2H : (524288 : ℕ) = 2 * 262144 := by decide +kernel
+  have h2H : (524288 : ℕ) = 2 * 262144 := by decide
   have hconj : ∀ m, 1 ≤ m → m < 262144 → threeShellTerm (2 * 262144 - m) = star (threeShellTerm m) := by
     intro m _ hm
     rw [← h2H]
     exact threeShellTerm_conj (by omega)
   have hreg := dft_sum_re_three_region (H := 262144) (K := 240) (m_hi := 900)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) threeShellTerm hconj
+    (by decide) (by decide) (by decide) threeShellTerm hconj
   rw [Complex.re_sum, ← h2H] at hreg
   rw [hreg, sum_threeShellFreqRe_Ico_zero_240,
-    sum_threeShellFreqRe_Ico_eq 240 900 (by decide +kernel),
-    sum_threeShellFreqRe_Ico_eq 900 262144 (by decide +kernel)]
+    sum_threeShellFreqRe_Ico_eq 240 900 (by decide),
+    sum_threeShellFreqRe_Ico_eq 900 262144 (by decide)]
   ring
 
 private lemma dft_sum_bounds :

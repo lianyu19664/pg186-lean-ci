@@ -354,7 +354,7 @@ private def aliasTotInt : ℕ :=
   ((List.finRange 11).map (fun s1 =>
     ((List.finRange 11).map (fun s2 => aliasPairBoundInt s1 s2)).sum)).sum
 
-private lemma aliasTotInt_ok : aliasTotInt * 122 ≤ 15 * 10 ^ 92 := by decide
+private lemma aliasTotInt_ok : aliasTotInt * 122 ≤ 15 * 10 ^ 92 := by decide +kernel
 
 private lemma aliasPieces_exp_ok :
     aliasAllPieces.all (fun pc =>
@@ -618,7 +618,7 @@ theorem aliasing_abs_le :
           shellRaw 89197 95599 49152| +
         |(1 / (524288 : ℝ)) * (∑ m ∈ Finset.range 524288, shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 m).re -
           shellRaw 95599 98264 46580| :=
-      (abs_add_le _ _).trans (add_le_add_right (abs_add_le _ _) _)
+      (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
     refine h1.trans ?_
     have hsum3 := add_le_add (add_le_add ha0 ha1) ha2
     refine hsum3.trans ?_
