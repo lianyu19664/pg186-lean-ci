@@ -78,7 +78,7 @@ private lemma abs_trialRadialVal_le_of_u {s : Fin 11} {r um : ℕ}
     have habs : |(trialCoefficientInteger s d : ℝ)| = ((trialCoefficientInteger s d).natAbs : ℝ) := by
       rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
     rw [habs]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hu d.val) (by positivity)
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hu d.val) (div_nonneg (Nat.cast_nonneg _) (by norm_num))
   refine htri.trans (le_of_eq ?_)
   unfold radUbInt radUbNat
   have hcoeff : ∑ d : Fin 7, ((trialCoefficientInteger s d).natAbs : ℝ) / 10000000000 * ((um : ℝ) / 1000) ^ d.val =
@@ -101,10 +101,12 @@ private lemma abs_trialRadialVal_le_of_u {s : Fin 11} {r um : ℕ}
           ih (fun x hx => hL x (by simp [hx]))]
         congr 1
         have h1000 : (1000 : ℝ) ^ d * (1000 : ℝ) ^ (6 - d) = (10 : ℝ) ^ 18 := by
-          rw [← pow_add, Nat.add_sub_of_le hd]; norm_num
+          rw [← pow_add, Nat.add_sub_of_le hd, show (1000 : ℝ) = (10 : ℝ) ^ 3 by norm_num, ← pow_mul]
         push_cast
-        rw [div_pow, div_mul_div_comm, div_eq_div_iff (by positivity) (by positivity)]
-        have h28 : (10 : ℝ) ^ 28 = 10000000000 * (10 : ℝ) ^ 18 := by norm_num
+        rw [div_pow, div_mul_div_comm, div_eq_div_iff
+          (mul_pos (by norm_num) (pow_pos (by norm_num) d)).ne' (pow_pos (by norm_num) 28).ne']
+        have h28 : (10 : ℝ) ^ 28 = 10000000000 * (10 : ℝ) ^ 18 := by
+          rw [show (10000000000 : ℝ) = (10 : ℝ) ^ 10 by norm_num, ← pow_add]
         rw [h28, ← h1000]; ring
   exact hcast [0, 1, 2, 3, 4, 5, 6] (by decide)
 
@@ -140,7 +142,7 @@ private lemma piece_radial_sum_le (s1 s2 : Fin 11) (pc : ℕ × ℕ × ℕ × �
     have hr1 := abs_trialRadialVal_le_of_u (s := s1) hr_u
     have hr2 := abs_trialRadialVal_le_of_u (s := s2) hr_u
     rw [abs_mul, show (1 / 4000 : ℝ) * (r : ℝ) = (r : ℝ) / 4000 by ring]
-    exact mul_le_mul_of_nonneg_right (mul_le_mul hr1 hr2 (abs_nonneg _) (by positivity)) (Real.exp_pos _).le
+    exact mul_le_mul_of_nonneg_right (mul_le_mul hr1 hr2 (abs_nonneg _) (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) 28))) (Real.exp_pos _).le
   have h1 := Finset.sum_le_sum hterm
   rw [← Finset.mul_sum] at h1
   have hgeom := geom_sum_exp_pos_le hu.1.le
@@ -148,7 +150,7 @@ private lemma piece_radial_sum_le (s1 s2 : Fin 11) (pc : ℕ × ℕ × ℕ × �
     aliasPiece_exp_diff_le (a, b, um, ed) hpc
   have h2 : ∑ r ∈ Finset.Ico a b, Real.exp ((r : ℝ) / 4000) ≤ 4001 * (ed : ℝ) :=
     hgeom.trans (mul_le_mul_of_nonneg_left hexp_diff (by norm_num))
-  refine h1.trans ((mul_le_mul_of_nonneg_left h2 (by positivity)).trans (le_of_eq ?_))
+  refine h1.trans ((mul_le_mul_of_nonneg_left h2 (mul_nonneg (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) 28)) (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) 28)))).trans (le_of_eq ?_))
   push_cast; ring
 
 
@@ -277,7 +279,7 @@ theorem aliasing_abs_le :
             exact add_le_add (piece_radial_sum_le s1 s2 pc (hL pc (by simp)))
               (ih (fun x hx => hL x (by simp [hx])))
       exact hgen aliasAllPieces (fun pc hpc => hpc)
-    refine (mul_le_mul_of_nonneg_right hps_le (by positivity)).trans (le_of_eq ?_)
+    refine (mul_le_mul_of_nonneg_right hps_le (div_nonneg (Nat.cast_nonneg _) (by norm_num))).trans (le_of_eq ?_)
     have hmul_list : ∀ (L : List (ℕ × ℕ × ℕ × ℕ)) (c : ℕ),
         (L.map (fun pc => 4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1 * c)).sum =
         (L.map (fun pc => 4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1)).sum * c := by
@@ -287,7 +289,7 @@ theorem aliasing_abs_le :
       | cons pc rest ih => simp [ih, add_mul]
     rw [hmul_list]
     push_cast
-    have h58 : (10 : ℝ) ^ 58 = (10 : ℝ) ^ 56 * 100 := by norm_num
+    have h58 : (10 : ℝ) ^ 58 = (10 : ℝ) ^ 56 * 100 := by rw [show (100 : ℝ) = (10 : ℝ) ^ 2 by norm_num, ← pow_add]
     rw [h58]; ring
   have hsum_all : ∑ s1 : Fin 11, ∑ s2 : Fin 11,
       ((∑ r ∈ Finset.Ico 0 98264, |trialRadialVal s1 r * trialRadialVal s2 r| *
@@ -326,7 +328,7 @@ theorem aliasing_abs_le :
       (122 / (10 : ℝ) ^ 59) * ((aliasTotInt : ℝ) / (10 : ℝ) ^ 58) :=
     mul_le_mul exp_neg_524288_le hsum_all
       (Finset.sum_nonneg (fun s1 _ => Finset.sum_nonneg (fun s2 _ =>
-        mul_nonneg (Finset.sum_nonneg (fun r _ => mul_nonneg (abs_nonneg _) (Real.exp_pos _).le)) (by positivity))))
+        mul_nonneg (Finset.sum_nonneg (fun r _ => mul_nonneg (abs_nonneg _) (Real.exp_pos _).le)) (div_nonneg (Nat.cast_nonneg _) (by norm_num)))))
       (div_nonneg (by norm_num) (pow_nonneg (by norm_num) 59))
   refine hprod.trans ?_
   have hok_r : (aliasTotInt : ℝ) * 122 ≤ 15 * (10 : ℝ) ^ 92 := by exact_mod_cast aliasTotInt_ok
