@@ -64,7 +64,7 @@ jobs:
           path: /tmp/mathlib-sqsh
           key: mathlib-sqsh-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
 
-      - name: Restore Lake build cache
+      - name: Restore Lake build cache (latest final)
         id: lake-build-cache
         uses: actions/cache/restore@v4
         with:
@@ -74,7 +74,15 @@ jobs:
             lake-build-final-v3-
             lake-build-final-v2-
             lake-build-final-
-            lake-build-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}
+
+      - name: Restore base Lake build cache (fallback)
+        if: steps.lake-build-cache.outputs.cache-matched-key == ''
+        id: lake-base-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}
+          restore-keys: |
             lake-build-base-
 
       - name: Build base modules (through TrialIHEngine)
@@ -85,16 +93,6 @@ jobs:
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.NormalizerBounds \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
-
-      - name: Save base Lake build cache
-        if: >-
-          steps.lake-build-cache.outputs.cache-hit != 'true' &&
-          steps.lake-build-cache.outputs.cache-matched-key != format('lake-build-base-{0}', hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean'))
-        uses: actions/cache/save@v4
-        continue-on-error: true
-        with:
-          path: .lake/build
-          key: lake-build-base-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/ConvolutionCert.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/CellReduction.lean', 'Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHEngine.lean') }}
 
       - name: Build TrialIH targets sequentially (single-core to prevent OOM)
         run: |
@@ -112,17 +110,17 @@ jobs:
             TrialIHMomentsB1 \
             TrialIHMomentsB2 \
             TrialIHCertLoEngine \
+            TrialIHCertMid \
+            TrialIHCertAlias \
             TrialIHCertLo1 \
             TrialIHCertLo2 \
             TrialIHCertLo3 \
             TrialIHCertLo4 \
             TrialIHCertLo5 \
             TrialIHCertLo6 \
-            TrialIHCertMid \
-            TrialIHCertAlias \
             TrialIHCert; do
             echo "=== Building $mod ==="
-            timeout 480 taskset -c 0 lake build "${PREFIX}.${mod}"
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 480 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
 
       - name: Save final Lake build cache
