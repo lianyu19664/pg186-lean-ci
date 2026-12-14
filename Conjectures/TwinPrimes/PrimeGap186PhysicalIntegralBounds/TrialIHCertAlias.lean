@@ -153,7 +153,18 @@ private lemma pe_at_one_le (C e : ℕ) (hC : 46580 ≤ C) (he2 : 2 ≤ e) (he12 
     have h4 := hpiece 60000 98264 _ _ (by decide) hc.2.2.2 hmc.2.2.2.2
     norm_num at h0 h1 h2 h3 h4
     linarith
-  have h10 : (105 / 100 : ℝ) ^ 10 * (365 / 1000 : ℝ) ≤ 6 / 10 := by norm_num
+  have h10 : (105 / 100 : ℝ) ^ 10 * (365 / 1000 : ℝ) ≤ 6 / 10 := by
+    have p2 : (105 / 100 : ℝ) ^ 2 ≤ 11025 / 10000 := by norm_num
+    have p4 : (105 / 100 : ℝ) ^ 4 ≤ 12156 / 10000 := by
+      rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul]
+      exact (pow_le_pow_left₀ (by positivity) p2 2).trans (by norm_num)
+    have p8 : (105 / 100 : ℝ) ^ 8 ≤ 14777 / 10000 := by
+      rw [show (8 : ℕ) = 4 * 2 by decide, pow_mul]
+      exact (pow_le_pow_left₀ (by positivity) p4 2).trans (by norm_num)
+    have p10 : (105 / 100 : ℝ) ^ 10 ≤ 1630 / 1000 := by
+      rw [show (10 : ℕ) = 8 + 2 by decide, pow_add]
+      exact (mul_le_mul p8 p2 (by positivity) (by positivity)).trans (by norm_num)
+    exact (mul_le_mul_of_nonneg_right p10 (by norm_num)).trans (by norm_num)
   exact hred.trans ((mul_le_mul_of_nonneg_left h2_le (by positivity)).trans h10)
 
 private lemma blockConv_sum_le (C : ℕ) (hC : 46580 ≤ C) (B : List ℕ)
@@ -205,10 +216,35 @@ private lemma blockConv_sum_le (C : ℕ) (hC : 46580 ≤ C) (B : List ℕ)
       (6 / 10 : ℝ) ^ B.length * (103 / 100 : ℝ) ^ (40 - B.length) :=
     mul_le_mul (hprod_le B hBe) (pow_le_pow_left₀ (norm_nonneg _) hP0_1 _) (pow_nonneg (norm_nonneg _) _) (by positivity)
   refine hmain.trans ?_
+  have hp2 : (103 / 100 : ℝ) ^ 2 ≤ 10609 / 10000 := by norm_num
+  have hp4 : (103 / 100 : ℝ) ^ 4 ≤ 11256 / 10000 := by
+    rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul]
+    exact (pow_le_pow_left₀ (by positivity) hp2 2).trans (by norm_num)
+  have hp8 : (103 / 100 : ℝ) ^ 8 ≤ 12670 / 10000 := by
+    rw [show (8 : ℕ) = 4 * 2 by decide, pow_mul]
+    exact (pow_le_pow_left₀ (by positivity) hp4 2).trans (by norm_num)
+  have hp16 : (103 / 100 : ℝ) ^ 16 ≤ 16053 / 10000 := by
+    rw [show (16 : ℕ) = 8 * 2 by decide, pow_mul]
+    exact (pow_le_pow_left₀ (by positivity) hp8 2).trans (by norm_num)
+  have hp32 : (103 / 100 : ℝ) ^ 32 ≤ 25770 / 10000 := by
+    rw [show (32 : ℕ) = 16 * 2 by decide, pow_mul]
+    exact (pow_le_pow_left₀ (by positivity) hp16 2).trans (by norm_num)
+  have hp40 : (103 / 100 : ℝ) ^ 40 ≤ 327 / 100 := by
+    rw [show (40 : ℕ) = 32 + 8 by decide, pow_add]
+    exact (mul_le_mul hp32 hp8 (by positivity) (by positivity)).trans (by norm_num)
+  have hp39 : (103 / 100 : ℝ) ^ 39 ≤ 317 / 100 := by
+    have h6 : (103 / 100 : ℝ) ^ 6 ≤ 11942 / 10000 := by
+      rw [show (6 : ℕ) = 4 + 2 by decide, pow_add]
+      exact (mul_le_mul hp4 hp2 (by positivity) (by positivity)).trans (by norm_num)
+    have h7 : (103 / 100 : ℝ) ^ 7 ≤ 12301 / 10000 := by
+      rw [show (7 : ℕ) = 6 + 1 by decide, pow_add, pow_one]
+      exact (mul_le_mul_of_nonneg_right h6 (by norm_num)).trans (by norm_num)
+    rw [show (39 : ℕ) = 32 + 7 by decide, pow_add]
+    exact (mul_le_mul hp32 h7 (by positivity) (by positivity)).trans (by norm_num)
   cases B with
   | nil =>
       simp only [List.length_nil, pow_zero, one_mul, Nat.sub_zero, ↓reduceIte]
-      norm_num
+      exact hp40
   | cons e es =>
       simp only [List.cons_ne_nil, ↓reduceIte, List.length_cons]
       have h1 : (6 / 10 : ℝ) ^ (es.length + 1) ≤ (6 / 10 : ℝ) := by
@@ -220,7 +256,7 @@ private lemma blockConv_sum_le (C : ℕ) (hC : 46580 ≤ C) (B : List ℕ)
       have h3 : (6 / 10 : ℝ) ^ (es.length + 1) * (103 / 100 : ℝ) ^ (40 - (es.length + 1)) ≤
           (6 / 10 : ℝ) * (103 / 100 : ℝ) ^ 39 :=
         mul_le_mul h1 h2 (by positivity) (by norm_num)
-      exact h3.trans (by norm_num)
+      exact h3.trans ((mul_le_mul_of_nonneg_left hp39 (by norm_num)).trans (by norm_num))
 
 /-!
 ### Section 2: `expandFromNat` Weight Sum and Support Properties
@@ -438,7 +474,7 @@ private def trialCoeffAbs : ℕ → ℕ → ℕ
 
 private lemma trialCoeffAbs_eq (s : Fin 11) (d : Fin 7) :
     (trialCoefficientInteger s d).natAbs = trialCoeffAbs s.val d.val := by
-  fin_cases s <;> fin_cases d <;> decide
+  revert s d; decide +kernel
 
 private def angLen : ℕ → ℕ
   | 0 => 0

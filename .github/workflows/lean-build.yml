@@ -95,7 +95,7 @@ jobs:
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
 
-      - name: Build TrialIHCert Core (Alias, Mid, LoFast)
+      - name: Build TrialIHCert LoFast and Mid
         run: |
           (
             while true; do
@@ -111,10 +111,36 @@ jobs:
           trap "kill $WD_PID 2>/dev/null || true" EXIT
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          for mod in TrialIHCertAlias TrialIHCertLoFast TrialIHCertMid; do
+          for mod in TrialIHCertLoFast TrialIHCertMid; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
+
+      - name: Save checkpoint Lake build cache (after LoFast + Mid)
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .lake/build
+          key: lake-build-final-v4-mid-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+
+      - name: Build TrialIHCert Alias
+        run: |
+          (
+            while true; do
+              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+              if [ "$avail" -lt 1500000 ]; then
+                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
+                pkill -9 lean || true
+              fi
+              sleep 2
+            done
+          ) &
+          WD_PID=$!
+          trap "kill $WD_PID 2>/dev/null || true" EXIT
+
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          echo "=== Building TrialIHCertAlias ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.TrialIHCertAlias"
 
       - name: Save checkpoint Lake build cache (after Core)
         uses: actions/cache/save@v4

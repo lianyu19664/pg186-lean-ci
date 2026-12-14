@@ -167,7 +167,8 @@ lemma evalPoly_invLinCoeffs (A B u : ℝ) (D : ℕ) :
     · intro i₁ _ i₂ _ h; ext; simpa using congrArg Fin.val h
     · intro j _; exact ⟨⟨j.val, by omega⟩, Finset.mem_univ _, by ext; rfl⟩
     · intro i _; simp [invLinCoeffs]
-  rw [h1, Fin.sum_univ_eq_sum_range]
+  rw [h1]
+  exact Fin.sum_univ_eq_sum_range (fun k => ((-B / A) ^ k / A) * u ^ k) D
 
 lemma evalPoly_invLinSqCoeffs (A B u : ℝ) (D : ℕ) :
     evalPoly (invLinSqCoeffs A B D) u =
@@ -182,7 +183,8 @@ lemma evalPoly_invLinSqCoeffs (A B u : ℝ) (D : ℕ) :
     · intro i₁ _ i₂ _ h; ext; simpa using congrArg Fin.val h
     · intro j _; exact ⟨⟨j.val, by omega⟩, Finset.mem_univ _, by ext; rfl⟩
     · intro i _; simp [invLinSqCoeffs]
-  rw [h1, Fin.sum_univ_eq_sum_range]
+  rw [h1]
+  exact Fin.sum_univ_eq_sum_range (fun k => (((k + 1 : ℕ) : ℝ) * (-B / A) ^ k / A ^ 2) * u ^ k) D
 
 lemma evalPoly_oneSubLogCoeffs (A B u : ℝ) {D : ℕ} (hD : 1 ≤ D) :
     evalPoly (oneSubLogCoeffs A B D) u =
@@ -203,13 +205,15 @@ lemma evalPoly_oneSubLogCoeffs (A B u : ℝ) {D : ℕ} (hD : 1 ≤ D) :
       · intro _ _; exact Finset.mem_univ _
       · intro i₁ _ i₂ _ h; ext; simpa using congrArg Fin.val h
       · intro j _; exact ⟨⟨j.val, by omega⟩, Finset.mem_univ _, by ext; rfl⟩
-      · intro i _; simp [oneSubLogCoeffs]
-    rw [hfin, Fin.sum_univ_eq_sum_range]
+      · intro i _; simp only [oneSubLogCoeffs, List.getElem_map, List.getElem_range]
+    rw [hfin]
+    exact Fin.sum_univ_eq_sum_range (fun k =>
+      (if k = 0 then 1 - Real.log A else (-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k) D
   rw [h1, Finset.range_eq_Ico, ← Finset.sum_Ico_consecutive _ (Nat.zero_le 1) hD]
-  have h0 : ∑ k ∈ Finset.Ico 0 1,
+  have h0 : ∑ k ∈ Finset.Ico (0 : ℕ) 1,
       (if k = 0 then 1 - Real.log A else (-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k =
       1 - Real.log A := by
-    have hsing : Finset.Ico 0 1 = {0} := by decide
+    have hsing : Finset.Ico (0 : ℕ) 1 = {0} := by decide
     rw [hsing, Finset.sum_singleton]; simp
   rw [h0]
   congr 1
@@ -248,6 +252,171 @@ noncomputable def profPolyErr (jc W D : ℕ) : ℝ :=
   (21 / 200) * ((B1 / A1) ^ D / (A1 * (1 - B1 / A1))) +
   (179 / 200) * ((B2 / A2) ^ D / (A2 * (1 - B2 / A2)))
 
+private lemma inv_lin_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu : |u| ≤ 1) (D : ℕ) :
+    |1 / (A + B * u) - ∑ k ∈ Finset.range D, ((-B / A) ^ k / A) * u ^ k| ≤
+      (|B| / A) ^ D / (A * (1 - |B| / A)) := by
+  set x : ℝ := (B / A) * u
+  have hr0 : 0 ≤ |B| / A := div_nonneg (abs_nonneg B) hA.le
+  have hr1 : |B| / A < 1 := (div_lt_one hA).mpr hB
+  have hx : |x| ≤ |B| / A := by
+    dsimp [x]; rw [abs_mul, abs_div, abs_of_pos hA]
+    exact (mul_le_mul_of_nonneg_left hu hr0).trans_eq (mul_one _)
+  have h1x : 0 < 1 + x := by linarith only [(abs_le.mp hx).1, hr1]
+  have hident : 1 / (A + B * u) = (1 / A) * (1 / (1 + x)) := by
+    dsimp [x]; field_simp [hA.ne', h1x.ne']; ring
+  have hsum : ∑ k ∈ Finset.range D, ((-B / A) ^ k / A) * u ^ k =
+      (1 / A) * ∑ k ∈ Finset.range D, (-x) ^ k := by
+    rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun k _ => ?_)
+    dsimp [x]; have : (-B / A) ^ k * u ^ k = (-x) ^ k := by rw [← mul_pow]; congr 1; ring
+    rw [show ((-B / A) ^ k / A) * u ^ k = (1 / A) * ((-B / A) ^ k * u ^ k) by ring, this]
+  rw [hident, hsum, ← mul_sub, abs_mul, abs_of_pos (div_pos one_pos hA)]
+  have hsub : 1 / (1 + x) - ∑ k ∈ Finset.range D, (-x) ^ k = (-x) ^ D / (1 + x) := by
+    have hmul := geom_sum_mul_neg (-x) D
+    rw [show 1 - (-x) = 1 + x by ring] at hmul
+    rw [eq_div_iff h1x.ne', sub_mul, one_div_mul_cancel h1x.ne', hmul]; ring
+  rw [hsub, abs_div, abs_pow, abs_neg, abs_of_pos h1x]
+  have hle : |x| ^ D / (1 + x) ≤ (|B| / A) ^ D / (1 - |B| / A) :=
+    div_le_div₀ (pow_nonneg hr0 D) (pow_le_pow_left₀ (abs_nonneg _) hx D)
+      (by linarith only [hr1]) (by linarith only [(abs_le.mp hx).1])
+  calc (1 / A) * (|x| ^ D / (1 + x))
+      ≤ (1 / A) * ((|B| / A) ^ D / (1 - |B| / A)) := mul_le_mul_of_nonneg_left hle (div_pos one_pos hA).le
+    _ = (|B| / A) ^ D / (A * (1 - |B| / A)) := by ring
+
+private lemma inv_lin_sq_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu : |u| ≤ 1) (D : ℕ) :
+    |1 / (A + B * u) ^ 2 - ∑ k ∈ Finset.range D, (((k + 1 : ℕ) : ℝ) * (-B / A) ^ k / A ^ 2) * u ^ k| ≤
+      ((((D + 1 : ℕ) : ℝ) - (D : ℝ) * (|B| / A)) * (|B| / A) ^ D) / (A ^ 2 * (1 - |B| / A) ^ 2) := by
+  set x : ℝ := (B / A) * u
+  set r : ℝ := |B| / A
+  have hr0 : 0 ≤ r := div_nonneg (abs_nonneg B) hA.le
+  have hr1 : r < 1 := (div_lt_one hA).mpr hB
+  have hx : |x| ≤ r := by
+    dsimp [x, r]; rw [abs_mul, abs_div, abs_of_pos hA]
+    exact (mul_le_mul_of_nonneg_left hu hr0).trans_eq (mul_one _)
+  have h1x : 0 < 1 + x := by linarith only [(abs_le.mp hx).1, hr1]
+  have hident : 1 / (A + B * u) ^ 2 = (1 / A ^ 2) * (1 / (1 + x) ^ 2) := by
+    dsimp [x]; field_simp [hA.ne', h1x.ne']; ring
+  have hsum : ∑ k ∈ Finset.range D, (((k + 1 : ℕ) : ℝ) * (-B / A) ^ k / A ^ 2) * u ^ k =
+      (1 / A ^ 2) * ∑ k ∈ Finset.range D, ((k + 1 : ℕ) : ℝ) * (-x) ^ k := by
+    rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun k _ => ?_)
+    dsimp [x]; have : (-B / A) ^ k * u ^ k = (-x) ^ k := by rw [← mul_pow]; congr 1; ring
+    rw [show (((k + 1 : ℕ) : ℝ) * (-B / A) ^ k / A ^ 2) * u ^ k =
+        (1 / A ^ 2) * (((k + 1 : ℕ) : ℝ) * ((-B / A) ^ k * u ^ k)) by ring, this]
+  rw [hident, hsum, ← mul_sub, abs_mul, abs_of_pos (div_pos one_pos (sq_pos_of_pos hA))]
+  have hmul_sq : ∀ n : ℕ, (1 + x) ^ 2 * (∑ k ∈ Finset.range n, ((k + 1 : ℕ) : ℝ) * (-x) ^ k) =
+      1 - (-x) ^ n * (((n + 1 : ℕ) : ℝ) + (n : ℝ) * x) := by
+    intro n; induction n with
+    | zero => simp
+    | succ n ihn => rw [Finset.sum_range_succ, mul_add, ihn]; push_cast; rw [pow_succ]; ring
+  have hrem : 1 / (1 + x) ^ 2 - ∑ k ∈ Finset.range D, ((k + 1 : ℕ) : ℝ) * (-x) ^ k =
+      (-x) ^ D * (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2 := by
+    have h2 := (sq_pos_of_pos h1x).ne'
+    rw [eq_div_iff h2, sub_mul, one_div_mul_cancel h2, mul_comm _ ((1 + x) ^ 2), hmul_sq D]; ring
+  rw [hrem, abs_div, abs_mul, abs_pow, abs_neg, abs_of_pos (sq_pos_of_pos h1x)]
+  have hD_nn : (0 : ℝ) ≤ (D : ℝ) := Nat.cast_nonneg D
+  have hlin_nn : 0 ≤ ((D + 1 : ℕ) : ℝ) + (D : ℝ) * x := by
+    have : ((D + 1 : ℕ) : ℝ) = (D : ℝ) + 1 := by push_cast; ring
+    rw [this]; nlinarith only [hD_nn, (abs_le.mp hx).1, hr1]
+  rw [abs_of_nonneg hlin_nn]
+  have h1r_pos : 0 < 1 - r := by linarith only [hr1]
+  have hfrac : (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2 ≤
+      (((D + 1 : ℕ) : ℝ) - (D : ℝ) * r) / (1 - r) ^ 2 := by
+    rw [div_le_div_iff₀ (sq_pos_of_pos h1x) (sq_pos_of_pos h1r_pos)]
+    have hD1 : ((D + 1 : ℕ) : ℝ) = (D : ℝ) + 1 := by push_cast; ring
+    rw [hD1]
+    have h1 : 0 ≤ x + r := by linarith only [(abs_le.mp hx).1]
+    have hclean : (((D : ℝ) + 1) - (D : ℝ) * r) * (1 + x) ^ 2 -
+        (((D : ℝ) + 1) + (D : ℝ) * x) * (1 - r) ^ 2 =
+        (x + r) * ((2 + x - r) + (D : ℝ) * (1 + x) * (1 - r)) := by ring
+    have hpos2 : 0 ≤ (2 + x - r) + (D : ℝ) * (1 + x) * (1 - r) := by
+      have ha : 0 ≤ 2 + x - r := by linarith only [h1x, h1r_pos]
+      have hb : 0 ≤ (D : ℝ) * (1 + x) * (1 - r) := mul_nonneg (mul_nonneg hD_nn h1x.le) h1r_pos.le
+      linarith only [ha, hb]
+    have := mul_nonneg h1 hpos2
+    linarith only [hclean, this]
+  have hpow : |x| ^ D ≤ r ^ D := pow_le_pow_left₀ (abs_nonneg _) hx D
+  have h1 : |x| ^ D * (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2 ≤
+      (((D + 1 : ℕ) : ℝ) - (D : ℝ) * r) * r ^ D / (1 - r) ^ 2 := by
+    calc |x| ^ D * (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2
+        = |x| ^ D * ((((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2) := by ring
+      _ ≤ r ^ D * ((((D + 1 : ℕ) : ℝ) - (D : ℝ) * r) / (1 - r) ^ 2) :=
+          mul_le_mul hpow hfrac (div_nonneg hlin_nn (sq_pos_of_pos h1x).le) (pow_nonneg hr0 D)
+      _ = (((D + 1 : ℕ) : ℝ) - (D : ℝ) * r) * r ^ D / (1 - r) ^ 2 := by ring
+  calc (1 / A ^ 2) * (|x| ^ D * (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2)
+      ≤ (1 / A ^ 2) * ((((D + 1 : ℕ) : ℝ) - (D : ℝ) * r) * r ^ D / (1 - r) ^ 2) :=
+        mul_le_mul_of_nonneg_left h1 (div_pos one_pos (sq_pos_of_pos hA)).le
+    _ = (((D + 1 : ℕ) : ℝ) - (D : ℝ) * r) * r ^ D / (A ^ 2 * (1 - r) ^ 2) := by ring
+
+private lemma one_sub_log_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu : |u| ≤ 1)
+    {D : ℕ} (hD : 1 ≤ D) :
+    |(1 - Real.log (A + B * u)) -
+      ((1 - Real.log A) + ∑ k ∈ Finset.Ico 1 D, ((-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k)| ≤
+      (|B| / A) ^ D / ((D : ℝ) * (1 - |B| / A)) := by
+  set x : ℝ := (B / A) * u
+  set r : ℝ := |B| / A
+  have hr0 : 0 ≤ r := div_nonneg (abs_nonneg B) hA.le
+  have hr1 : r < 1 := (div_lt_one hA).mpr hB
+  have hx : |x| ≤ r := by
+    dsimp [x, r]; rw [abs_mul, abs_div, abs_of_pos hA]
+    exact (mul_le_mul_of_nonneg_left hu hr0).trans_eq (mul_one _)
+  have hx1 : |x| < 1 := lt_of_le_of_lt hx hr1
+  have h1x : 0 < 1 + x := by linarith only [(abs_le.mp hx).1, hr1]
+  have harg : A + B * u = A * (1 + x) := by dsimp [x]; field_simp [hA.ne']; ring
+  have hlog : Real.log (A + B * u) = Real.log A + Real.log (1 + x) := by
+    rw [harg, Real.log_mul hA.ne' h1x.ne']
+  have hsum : ∑ k ∈ Finset.Ico 1 D, ((-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k =
+      -∑ j ∈ Finset.range (D - 1), (-1 : ℝ) ^ j * x ^ (j + 1) / ((j + 1 : ℕ) : ℝ) := by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_bij (fun k _ => k - 1) ?_ ?_ ?_ ?_
+    · intro k hk; rw [Finset.mem_Ico] at hk; rw [Finset.mem_range]; omega
+    · intro k₁ hk₁ k₂ hk₂ h; rw [Finset.mem_Ico] at hk₁ hk₂; omega
+    · intro j hj; rw [Finset.mem_range] at hj
+      exact ⟨j + 1, Finset.mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
+    · intro k hk; rw [Finset.mem_Ico] at hk
+      have hk1 : k - 1 + 1 = k := by omega
+      rw [hk1]; dsimp [x]
+      have hpow : (-1 : ℝ) ^ k = -((-1 : ℝ) ^ (k - 1)) := by
+        conv_lhs => rw [← hk1, pow_succ]
+        ring
+      rw [hpow, mul_pow]; ring
+  have hdiff : (1 - Real.log (A + B * u)) -
+      ((1 - Real.log A) + ∑ k ∈ Finset.Ico 1 D, ((-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k) =
+      -(Real.log (1 + x) - ∑ j ∈ Finset.range (D - 1), (-1 : ℝ) ^ j * x ^ (j + 1) / ((j + 1 : ℕ) : ℝ)) := by
+    rw [hlog, hsum]; ring
+  rw [hdiff, abs_neg]
+  have h1r : 0 < 1 - r := by linarith only [hr1]
+  cases hD_eq : D - 1 with
+  | zero =>
+      have hD1 : D = 1 := by omega
+      subst hD1
+      simp only [Finset.range_zero, Finset.sum_empty, sub_zero, pow_one, Nat.cast_one, one_mul]
+      rw [abs_le]
+      constructor
+      · have hlog_neg : -Real.log (1 + x) ≤ -x / (1 + x) := by
+          have h := Real.log_le_sub_one_of_pos (div_pos one_pos h1x)
+          rw [Real.log_div one_ne_zero h1x.ne', Real.log_one, zero_sub] at h
+          have heq : 1 / (1 + x) - 1 = -x / (1 + x) := by field_simp [h1x.ne']; ring
+          linarith only [h, heq]
+        have hbd2 : -x / (1 + x) ≤ r / (1 - r) := by
+          rw [div_le_div_iff₀ h1x h1r]
+          have h1 : -x ≤ r := by linarith only [(abs_le.mp hx).1]
+          have h2 : 1 - r ≤ 1 + x := by linarith only [(abs_le.mp hx).1]
+          nlinarith only [h1, h2, hr0, h1r]
+        linarith only [hlog_neg, hbd2]
+      · have hlog_pos : Real.log (1 + x) ≤ x := by linarith only [Real.log_le_sub_one_of_pos h1x]
+        have hxr : x ≤ r := (abs_le.mp hx).2
+        have hrr : r ≤ r / (1 - r) := by rw [le_div_iff₀ h1r]; nlinarith only [hr0, hr1]
+        linarith only [hlog_pos, hxr, hrr]
+  | succ P =>
+      have hD_P : D = P + 2 := by omega
+      have hbd := log_one_add_sub_taylor_abs_le hx1 P
+      rw [hD_P]
+      refine hbd.trans ?_
+      have hnum : |x| ^ (P + 2) ≤ r ^ (P + 2) := pow_le_pow_left₀ (abs_nonneg _) hx (P + 2)
+      have hP2_pos : (0 : ℝ) < ((P + 2 : ℕ) : ℝ) := by positivity
+      have hden : ((P + 2 : ℕ) : ℝ) * (1 - r) ≤ ((P + 2 : ℕ) : ℝ) * (1 - |x|) :=
+        mul_le_mul_of_nonneg_left (by linarith only [hx]) hP2_pos.le
+      exact div_le_div₀ (pow_nonneg hr0 (P + 2)) hnum (mul_pos hP2_pos h1r) hden
+
 theorem trialProfileValue_poly_approx {jc W D : ℕ} (hW : 0 < W)
     (hB2 : ((907 / 5 : ℝ) * ((W : ℝ) * (trialMesh : ℝ))) < 1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ))
     {j : ℕ} (hdist : |(j : ℝ) - (jc : ℝ)| ≤ (W : ℝ)) :
@@ -261,7 +430,7 @@ theorem trialProfileValue_poly_approx {jc W D : ℕ} (hW : 0 < W)
   set A2 : ℝ := 1 + (907 / 5) * tc
   set B2 : ℝ := (907 / 5) * wh
   have hWr : (0 : ℝ) < (W : ℝ) := Nat.cast_pos.mpr hW
-  have htc_nn : 0 ≤ tc := by dsimp [tc, trialCellMidpoint]; push_cast; positivity
+  have htc_nn : 0 ≤ tc := by dsimp [tc, trialCellMidpoint]; have := trialMesh_pos; push_cast; positivity
   have hwh_pos : 0 < wh := mul_pos hWr trialMesh_pos
   have hu : |u| ≤ 1 := by
     dsimp [u]; rw [abs_div, abs_of_pos hWr, div_le_one hWr]; exact hdist
@@ -274,8 +443,8 @@ theorem trialProfileValue_poly_approx {jc W D : ℕ} (hW : 0 < W)
   have hA2 : 0 < A2 := by dsimp [A2]; linarith only [htc_nn]
   have hB2_nn : 0 ≤ B2 := by dsimp [B2]; positivity
   have hB2_lt : |B2| < A2 := by rw [abs_of_nonneg hB2_nn]; exact hB2
-  have he1 := inv_linear_taylor_bound hA1 hB1_lt hu D
-  have he2 := inv_linear_taylor_bound hA2 hB2_lt hu D
+  have he1 := inv_lin_AB_bound hA1 hB1_lt hu D
+  have he2 := inv_lin_AB_bound hA2 hB2_lt hu D
   rw [abs_of_nonneg hB1_nn, ← evalPoly_invLinCoeffs] at he1
   rw [abs_of_nonneg hB2_nn, ← evalPoly_invLinCoeffs] at he2
   have hprof : (trialProfileValue j : ℝ) = (21 / 200) / (A1 + B1 * u) + (179 / 200) / (A2 + B2 * u) := by
@@ -348,8 +517,8 @@ theorem trialProfileValue_sq_poly_approx {jc W D : ℕ} (hW : 0 < W)
   set A2 : ℝ := 1 + (907 / 5) * tc
   set B2 : ℝ := (907 / 5) * wh
   have hWr : (0 : ℝ) < (W : ℝ) := Nat.cast_pos.mpr hW
-  have htc_nn : 0 ≤ tc := by dsimp [tc, trialCellMidpoint]; push_cast; positivity
-  have htj_nn : 0 ≤ (trialCellMidpoint j : ℝ) := by unfold trialCellMidpoint; push_cast; positivity
+  have htc_nn : 0 ≤ tc := by dsimp [tc, trialCellMidpoint]; have := trialMesh_pos; push_cast; positivity
+  have htj_nn : 0 ≤ (trialCellMidpoint j : ℝ) := by unfold trialCellMidpoint; have := trialMesh_pos; push_cast; positivity
   have hwh_pos : 0 < wh := mul_pos hWr trialMesh_pos
   have hu : |u| ≤ 1 := by
     dsimp [u]; rw [abs_div, abs_of_pos hWr, div_le_one hWr]; exact hdist
@@ -362,10 +531,10 @@ theorem trialProfileValue_sq_poly_approx {jc W D : ℕ} (hW : 0 < W)
   have hA2 : 0 < A2 := by dsimp [A2]; linarith only [htc_nn]
   have hB2_nn : 0 ≤ B2 := by dsimp [B2]; positivity
   have hB2_lt : |B2| < A2 := by rw [abs_of_nonneg hB2_nn]; exact hB2
-  have hs1 := inv_linear_sq_taylor_bound hA1 hB1_lt hu D
-  have hs2 := inv_linear_sq_taylor_bound hA2 hB2_lt hu D
-  have hl1 := inv_linear_taylor_bound hA1 hB1_lt hu D
-  have hl2 := inv_linear_taylor_bound hA2 hB2_lt hu D
+  have hs1 := inv_lin_sq_AB_bound hA1 hB1_lt hu D
+  have hs2 := inv_lin_sq_AB_bound hA2 hB2_lt hu D
+  have hl1 := inv_lin_AB_bound hA1 hB1_lt hu D
+  have hl2 := inv_lin_AB_bound hA2 hB2_lt hu D
   rw [abs_of_nonneg hB1_nn, ← evalPoly_invLinSqCoeffs] at hs1
   rw [abs_of_nonneg hB2_nn, ← evalPoly_invLinSqCoeffs] at hs2
   rw [abs_of_nonneg hB1_nn, ← evalPoly_invLinCoeffs] at hl1
@@ -437,7 +606,7 @@ theorem rhoBar_one_two_poly_approx {C a b jc W D : ℕ} (hC : 0 < C) (hW : 0 < W
   have hmid_a : 1 / (4 * (j : ℝ) ^ 2) ≤ 1 / (4 * (a : ℝ) ^ 2) := by
     refine div_le_div_of_nonneg_left (by norm_num) (by positivity) ?_
     nlinarith only [ha_pos, hj_ge_a]
-  have hlog := one_sub_log_taylor_bound hA hB_lt hu hD
+  have hlog := one_sub_log_AB_bound hA hB_lt hu hD
   rw [abs_of_nonneg hB_nn, ← evalPoly_oneSubLogCoeffs A B u hD] at hlog
   have harg : A + B * u = ((j : ℝ) + 1 / 2) / (C : ℝ) := by
     dsimp [A, B, u]; field_simp [hCr.ne', hWr.ne']; ring
@@ -484,7 +653,7 @@ theorem rhoBarLo_ge_2C_poly_approx {C a b jc W D : ℕ} (hC : 0 < C) (hW : 0 < W
     exact div_lt_div_of_pos_right hWjc hCr
   have hu : |u| ≤ 1 := by
     dsimp [u]; rw [abs_div, abs_of_pos hWr, div_le_one hWr]; exact hdist
-  have hlog := one_sub_log_taylor_bound hA hB_lt hu hD
+  have hlog := one_sub_log_AB_bound hA hB_lt hu hD
   rw [abs_of_nonneg hB_nn, ← evalPoly_oneSubLogCoeffs A B u hD] at hlog
   have harg : A + B * u = ((j + 1 : ℕ) : ℝ) / (C : ℝ) := by
     dsimp [A, B, u]; push_cast; field_simp [hCr.ne', hWr.ne']; ring
@@ -523,12 +692,12 @@ theorem mem_liftMidpointMomentBox {a b jc W e n : ℕ} (hW : 0 < W)
   set tc : ℝ := (trialCellMidpoint jc : ℝ)
   set wh : ℝ := (W : ℝ) * (trialMesh : ℝ)
   have htc_mem : (IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mem tc := by
-    have h1 := IBox.mem_ofRat (2 * (jc : ℤ) + 1) (by decide : (0 : ℤ) < 2 * 258046918656)
+    have h1 := IBox.mem_ofRat ((2 * (jc : ℤ) + 1) * 2742997) (by decide : (0 : ℤ) < 2 * 258046918656)
     have heq : (((2 * (jc : ℤ) + 1) * 2742997 : ℤ) : ℝ) / ((2 * 258046918656 : ℤ) : ℝ) = tc := by
       dsimp [tc, trialCellMidpoint, trialMesh]; push_cast; ring
     rwa [heq] at h1
   have hwh_mem : (IBox.ofRat ((W : ℤ) * 2742997) 258046918656).mem wh := by
-    have h1 := IBox.mem_ofRat (W : ℤ) (by decide : (0 : ℤ) < 258046918656)
+    have h1 := IBox.mem_ofRat ((W : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
     have heq : (((W : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = wh := by
       dsimp [wh, trialMesh]; push_cast; ring
     rwa [heq] at h1
@@ -548,7 +717,8 @@ theorem mem_liftMidpointMomentBox {a b jc W e n : ℕ} (hW : 0 < W)
       rw [add_comm, add_pow]
       rw [Finset.mul_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [mul_pow, pow_add]
+      rw [mul_pow]
+      conv_rhs => rw [pow_add]
       ring
     rw [Finset.sum_congr rfl hterm, Finset.sum_comm]
     refine Finset.sum_congr rfl (fun k _ => ?_)
@@ -717,6 +887,7 @@ theorem trialShellKernel_eq_prefix {C_sh A_sh B_sh : ℕ} (hAB : A_sh ≤ B_sh) 
               · simp [hs]
         exact hlist_q _ (fiberSplit_trial_fst_le_6 s')
       · simp
+    symm
     rw [Finset.sum_congr rfl (fun a ha => by rw [hcoeff_expand a ha])]
     have hmul_in : ∀ a ∈ Finset.range 7,
         x ^ a * (∑ s' : Fin 11, ∑ d : Fin 7,
@@ -837,7 +1008,7 @@ theorem sum_range_pow_eq_faulhaber {k : ℕ} (hk : k ≤ 10) (m : ℕ) :
         rw [Finset.sum_range_succ, ih]
         push_cast
         simp [evalPoly, faulhaberPoly]
-        ring
+        try ring
 
 /-- Prefix-sum polynomial approximation from a degree-`≤ 10` summand approximation on `[N₀, N₁)`. -/
 theorem prefix_sum_poly_approx {N₀ N₁ W : ℕ} (hW : 0 < W)
@@ -908,7 +1079,7 @@ lemma norm_shellGenPolyN_tail_le {N₀ N_tr : ℕ} (hle : N₀ ≤ N_tr)
   rw [shellGenPolyN_split hle, add_sub_cancel_left]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun j _ => ?_))
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_pow, hz, ← Real.exp_nat_mul]
-  have hmid : 0 ≤ (trialCellMidpoint j : ℝ) := by unfold trialCellMidpoint; push_cast; positivity
+  have hmid : 0 ≤ (trialCellMidpoint j : ℝ) := by unfold trialCellMidpoint; have := trialMesh_pos; push_cast; positivity
   rw [abs_of_nonneg (mul_nonneg (hf_nn j) (pow_nonneg hmid e))]
   have hmul : (j : ℝ) * -σ = -σ * (j : ℝ) := by ring
   rw [hmul]
@@ -956,11 +1127,6 @@ lemma sum_mergeNatTuples (Bval : List ℕ → ℂ)
         hperm _ _ (sortNatList_perm B)]
       ring
 
-lemma blockGenPoly39_perm (N_tr : ℕ) (f : ℕ → ℝ) {A B : List ℕ} (h : A.Perm B) (z : ℂ) :
-    blockGenPoly39 N_tr f A z = blockGenPoly39 N_tr f B z := by
-  unfold blockGenPoly39
-  rw [h.length_eq, (h.map (fun e => shellGenPolyN N_tr f e z)).prod_eq]
-
 /-- Exact rewrite of the inner angular block sum for `(s₁, s₂)` using `pairTuples39 s₁ s₂`. -/
 theorem expandSignature39_eq_pairTuples39 (N_tr : ℕ) (f : ℕ → ℝ) (s₁ s₂ : Fin 11) (z : ℂ) :
     ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
@@ -1005,8 +1171,8 @@ theorem jFreqTerm_eq_sym_sum (M : ℕ) (σ : ℝ) (N_tr : ℕ) (f : ℕ → ℝ)
         ((expandSignature 39 (trialAngularList s₂ ++ trialAngularList s₁)).map (fun p =>
           p.1 * blockConv 39 (truncSeq N_tr f) p.2 r)).sum := by
       intro r
-      have h1 := cellMoment_eq_expandSignature (truncSeq N_tr f) 39 (trialAngularList s₁ ++ trialAngularList s₂) r
-      have h2 := cellMoment_eq_expandSignature (truncSeq N_tr f) 39 (trialAngularList s₂ ++ trialAngularList s₁) r
+      have h1 := cellMoment_eq_sum_blockConv 39 (truncSeq N_tr f) (trialAngularList s₁ ++ trialAngularList s₂) r
+      have h2 := cellMoment_eq_sum_blockConv 39 (truncSeq N_tr f) (trialAngularList s₂ ++ trialAngularList s₁) r
       have hms : ((trialAngularList s₁ ++ trialAngularList s₂ : List ℕ) : Multiset ℕ) =
           ((trialAngularList s₂ ++ trialAngularList s₁ : List ℕ) : Multiset ℕ) :=
         Multiset.coe_eq_coe.mpr hperm
@@ -1062,7 +1228,8 @@ theorem jFreqTerm_eq_sym_sum (M : ℕ) (σ : ℝ) (N_tr : ℕ) (f : ℕ → ℝ)
         = (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, if s₁.val < s₂.val then F s₁ s₂ else 0) +
           (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, if s₁ = s₂ then F s₁ s₂ else 0) +
           (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, if s₂.val < s₁.val then F s₁ s₂ else 0) := by
-            simp_rw [hpart, Finset.sum_add_distrib]
+            conv_lhs => arg 2; ext s₁; arg 2; ext s₂; rw [hpart s₁ s₂]
+            simp only [Finset.sum_add_distrib]
       _ = ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
             ((if s₁.val < s₂.val then (2 : ℂ) * F s₁ s₂ else 0) +
              (if s₁ = s₂ then F s₁ s₂ else 0)) := by
