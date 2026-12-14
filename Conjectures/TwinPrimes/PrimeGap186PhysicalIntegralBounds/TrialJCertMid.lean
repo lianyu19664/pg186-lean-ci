@@ -15,9 +15,11 @@ lemma normWeight_finite_geom_le {C N₀ N₁ e : ℕ} (hN : N₀ < N₁)
       ((trialMesh : ℝ) * (trialProfileValue N₀ : ℝ) ^ 2 / (cNorm : ℝ)) *
         (trialCellMidpoint (N₁ - 1) : ℝ) ^ e *
         (Real.exp (-σ * (N₀ : ℝ)) * (1 - Real.exp (-σ * ((N₁ - N₀ : ℕ) : ℝ))) / (1 - Real.exp (-σ))) := by
+  have hmid_nn : ∀ j, 0 ≤ (trialCellMidpoint j : ℝ) := fun j => by
+    unfold trialCellMidpoint; have := trialMesh_pos; push_cast; positivity
   have hprof_nn : ∀ j, 0 ≤ (trialProfileValue j : ℝ) := fun j => by
     rw [← trialProfile_midpoint j]
-    exact (trialProfile_pos _ (by unfold trialCellMidpoint; push_cast; positivity)).le
+    exact (trialProfile_pos _ (hmid_nn j)).le
   have hterm : ∀ j ∈ Finset.Ico N₀ N₁,
       normWeight C j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) ≤
       (((trialMesh : ℝ) * (trialProfileValue N₀ : ℝ) ^ 2 / (cNorm : ℝ)) *
@@ -32,7 +34,7 @@ lemma normWeight_finite_geom_le {C N₀ N₁ e : ℕ} (hN : N₀ < N₁)
       exact mul_le_mul_of_nonneg_right (by linarith [Nat.cast_le (α := ℝ).mpr (show j ≤ N₁ - 1 by omega)]) trialMesh_pos.le
     have hprof_le : (trialProfileValue j : ℝ) ≤ (trialProfileValue N₀ : ℝ) := by
       rw [← trialProfile_midpoint j, ← trialProfile_midpoint N₀]
-      exact trialProfile_antitone (by unfold trialCellMidpoint; push_cast; positivity) hmid_le
+      exact trialProfile_antitone (hmid_nn N₀) hmid_le
     have hw_le : normWeight C j ≤ (trialMesh : ℝ) * (trialProfileValue N₀ : ℝ) ^ 2 / (cNorm : ℝ) := by
       unfold normWeight
       refine div_le_div_of_nonneg_right ?_ cNorm_pos.le
@@ -45,9 +47,9 @@ lemma normWeight_finite_geom_le {C N₀ N₁ e : ℕ} (hN : N₀ < N₁)
             mul_le_mul h1 h2 (sq_nonneg _) (by linarith only [trialMesh_pos])
         _ = (trialMesh : ℝ) * (trialProfileValue N₀ : ℝ) ^ 2 := by ring
     have ht_pow : (trialCellMidpoint j : ℝ) ^ e ≤ (trialCellMidpoint (N₁ - 1) : ℝ) ^ e :=
-      pow_le_pow_left₀ (by unfold trialCellMidpoint; push_cast; positivity) hmid_le2 e
+      pow_le_pow_left₀ (hmid_nn j) hmid_le2 e
     refine mul_le_mul_of_nonneg_right ?_ (Real.exp_nonneg _)
-    exact mul_le_mul hw_le ht_pow (pow_nonneg (by unfold trialCellMidpoint; push_cast; positivity) e)
+    exact mul_le_mul hw_le ht_pow (pow_nonneg (hmid_nn j) e)
       (div_nonneg (mul_nonneg trialMesh_pos.le (sq_nonneg _)) cNorm_pos.le)
   have hsum_le : ∑ j ∈ Finset.Ico N₀ N₁,
       normWeight C j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) ≤
@@ -91,12 +93,12 @@ theorem commonTail20444_le {C N_tr : ℕ} (hN1 : 20444 ≤ N_tr) (hN2 : N_tr ≤
         normWeight C j * (trialCellMidpoint j : ℝ) ^ 0 * Real.exp (-(7 / 20000 : ℝ) * (j : ℝ)) ≤
       (19 : ℝ) / 1000000 := by
   have h1 := normWeight_geom_tail_le (C := C) (e := 0) hN1 hN2 (by norm_num : (0 : ℝ) < 7 / 20000)
-  simp only [pow_zero, mul_one] at h1
+  simp only [pow_zero, mul_one] at h1 ⊢
   have htail_mem : (IBox.ofRat (-7 * 20444) 20000).mem (-(7 / 20000 : ℝ) * (20444 : ℝ)) := by
     have h := IBox.mem_ofRat (-7 * 20444) (by decide : (0 : ℤ) < 20000)
     push_cast at h ⊢; convert h using 1; ring
   have htail_exp := IBox.mem_expHalve 14 htail_mem (by norm_num)
-  have htail_hi_int : ((IBox.ofRat (-7 * 20444) 20000).expHalve 14).hi ≤ 780637238020158 := by decide
+  have htail_hi_int : ((IBox.ofRat (-7 * 20444) 20000).expHalve 14).hi ≤ 780637238020158 := by decide +kernel
   have htail_r : Real.exp (-(7 / 20000 : ℝ) * (20444 : ℝ)) ≤ (780637238020158 : ℝ) / (iScale : ℝ) :=
     htail_exp.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr htail_hi_int) iScale_pos.le)
   have hstep_mem : (IBox.ofRat (-7) 20000).mem (-(7 / 20000 : ℝ)) := by
@@ -112,7 +114,7 @@ theorem commonTail20444_le {C N_tr : ℕ} (hN1 : 20444 ≤ N_tr) (hN2 : N_tr ≤
     div_le_div₀ (by unfold iScale; norm_num) htail_r hden_pos (by linarith only [hstep_r])
   refine h1.trans ((mul_le_mul_of_nonneg_left hdiv
     (div_nonneg (mul_nonneg trialMesh_pos.le (sq_nonneg _)) cNorm_pos.le)).trans ?_)
-  unfold trialMesh trialProfileValue trialProfile trialCellMidpoint cNorm iScale
+  unfold trialProfileValue trialProfile trialCellMidpoint trialMesh cNorm iScale
   norm_num
 
 /-- Soundness of `commonBlockMomsCompute idx Nt` for any `f` matching `(trialMesh / cNorm) * prof^2` on `[0, 35265)`. -/
@@ -133,7 +135,7 @@ theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
       List.zipWith checkCommonJBlock commonJBlocks commonJBlockErrs := by
     have hlt : idx < (List.zipWith checkCommonJBlock commonJBlocks commonJBlockErrs).length := by
       rw [List.length_zipWith]; omega
-    have hget := List.getElem_zipWith (f := checkCommonJBlock) (i := idx) (hi := hlt)
+    have hget := List.getElem_zipWith (f := checkCommonJBlock) (i := idx) (h := hlt)
     rw [← hget]
     exact List.getElem_mem hlt
   have hchk := herr_all _ hmem_zip
@@ -141,10 +143,12 @@ theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
   rcases hchk with ⟨⟨⟨⟨⟨⟨⟨⟨⟨hA1, hA2⟩, homr1⟩, homr2⟩, hD1⟩, hD2⟩, hD3⟩, hD4⟩, herr_nn⟩, herr_le⟩
   set blk := commonJBlocks[idx]'hidx1
   set errInt := commonJBlockErrs[idx]'hidx2
-  have hget_blk : commonJBlocks.getD idx (0, 0, 0, 1) = blk := List.getD_eq_getElem _ _ hidx1
-  have hget_err : commonJBlockErrs.getD idx 0 = errInt := List.getD_eq_getElem _ _ hidx2
+  have hget_blk : commonJBlocks.getD idx (0, 0, 0, 1) = blk := by
+    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx1, blk]
+  have hget_err : commonJBlockErrs.getD idx 0 = errInt := by
+    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx2, errInt]
   dsimp only
-  rw [hget_blk]
+  simp only [hget_blk]
   refine ⟨by simp [commonBlockMomsCompute], fun n hn => ?_⟩
   have hpoly_mem := mem_normWeightLtCPolyBox blk.2.2.1 blk.2.2.2 10 hA1 hA2
   have herr_mem := mem_normWeightLtCErrBox blk.2.2.1 blk.2.2.2 10 hA1 hA2 hD1 hD2 hD3 hD4
@@ -160,7 +164,7 @@ theorem mem_commonBlockMoms {idx Nt : ℕ} (hidx : idx < 57)
   have hB2_lt : ((907 / 5 : ℝ) * ((blk.2.2.2 : ℝ) * (trialMesh : ℝ))) <
       1 + (907 / 5 : ℝ) * (trialCellMidpoint blk.2.2.1 : ℝ) := by
     have hA2_r : (0 : ℝ) < (1 + (907 / 5 : ℝ) * (trialCellMidpoint blk.2.2.1 : ℝ)) := by
-      unfold trialCellMidpoint; push_cast; positivity
+      unfold trialCellMidpoint; have := trialMesh_pos; push_cast; positivity
     have homr2_pos : (0 : ℝ) < 1 - ((907 / 5 : ℝ) * ((blk.2.2.2 : ℝ) * (trialMesh : ℝ))) /
         (1 + (907 / 5 : ℝ) * (trialCellMidpoint blk.2.2.1 : ℝ)) := by
       have htc : (IBox.ofRat ((2 * (blk.2.2.1 : ℤ) + 1) * 2742997) (2 * 258046918656)).mem (trialCellMidpoint blk.2.2.1 : ℝ) := by
@@ -255,41 +259,41 @@ def common35P0Moms : List (List IBox) := [
   [⟨5682633142386967, 5682633142389627⟩, ⟨-19614885778460, -19614885776371⟩, ⟨1894307816859617, 1894307816861642⟩, ⟨-15016694012939, -15016694011041⟩, ⟨1136629674795230, 1136629674797076⟩, ⟨-13045983020670, -13045983018872⟩, ⟨811910302593214, 811910302594967⟩, ⟨-11951134670051, -11951134668316⟩, ⟨631512466071828, 631512466073523⟩, ⟨-11254416942030, -11254416940342⟩, ⟨516715939868535, 516715939870187⟩, ⟨-10772081679864, -10772081678208⟩, ⟨437243437884594, 437243437886216⟩, ⟨-10418377933427, -10418377931799⟩, ⟨378965461311726, 378965461313326⟩, ⟨-10147907384199, -10147907382591⟩, ⟨334401646021211, 334401646022793⟩, ⟨-9934386440455, -9934386438865⟩]
 ]
 
-private lemma common35P0Moms_ok_0 : common35P0Moms.getD 0 [] = commonBlockMomsCompute 0 18 := by decide
-private lemma common35P0Moms_ok_1 : common35P0Moms.getD 1 [] = commonBlockMomsCompute 1 18 := by decide
-private lemma common35P0Moms_ok_2 : common35P0Moms.getD 2 [] = commonBlockMomsCompute 2 18 := by decide
-private lemma common35P0Moms_ok_3 : common35P0Moms.getD 3 [] = commonBlockMomsCompute 3 18 := by decide
-private lemma common35P0Moms_ok_4 : common35P0Moms.getD 4 [] = commonBlockMomsCompute 4 18 := by decide
-private lemma common35P0Moms_ok_5 : common35P0Moms.getD 5 [] = commonBlockMomsCompute 5 18 := by decide
-private lemma common35P0Moms_ok_6 : common35P0Moms.getD 6 [] = commonBlockMomsCompute 6 18 := by decide
-private lemma common35P0Moms_ok_7 : common35P0Moms.getD 7 [] = commonBlockMomsCompute 7 18 := by decide
-private lemma common35P0Moms_ok_8 : common35P0Moms.getD 8 [] = commonBlockMomsCompute 8 18 := by decide
-private lemma common35P0Moms_ok_9 : common35P0Moms.getD 9 [] = commonBlockMomsCompute 9 18 := by decide
-private lemma common35P0Moms_ok_10 : common35P0Moms.getD 10 [] = commonBlockMomsCompute 10 18 := by decide
-private lemma common35P0Moms_ok_11 : common35P0Moms.getD 11 [] = commonBlockMomsCompute 11 18 := by decide
-private lemma common35P0Moms_ok_12 : common35P0Moms.getD 12 [] = commonBlockMomsCompute 12 18 := by decide
-private lemma common35P0Moms_ok_13 : common35P0Moms.getD 13 [] = commonBlockMomsCompute 13 18 := by decide
-private lemma common35P0Moms_ok_14 : common35P0Moms.getD 14 [] = commonBlockMomsCompute 14 18 := by decide
-private lemma common35P0Moms_ok_15 : common35P0Moms.getD 15 [] = commonBlockMomsCompute 15 18 := by decide
-private lemma common35P0Moms_ok_16 : common35P0Moms.getD 16 [] = commonBlockMomsCompute 16 18 := by decide
-private lemma common35P0Moms_ok_17 : common35P0Moms.getD 17 [] = commonBlockMomsCompute 17 18 := by decide
-private lemma common35P0Moms_ok_18 : common35P0Moms.getD 18 [] = commonBlockMomsCompute 18 18 := by decide
-private lemma common35P0Moms_ok_19 : common35P0Moms.getD 19 [] = commonBlockMomsCompute 19 18 := by decide
-private lemma common35P0Moms_ok_20 : common35P0Moms.getD 20 [] = commonBlockMomsCompute 20 18 := by decide
-private lemma common35P0Moms_ok_21 : common35P0Moms.getD 21 [] = commonBlockMomsCompute 21 18 := by decide
-private lemma common35P0Moms_ok_22 : common35P0Moms.getD 22 [] = commonBlockMomsCompute 22 18 := by decide
-private lemma common35P0Moms_ok_23 : common35P0Moms.getD 23 [] = commonBlockMomsCompute 23 18 := by decide
-private lemma common35P0Moms_ok_24 : common35P0Moms.getD 24 [] = commonBlockMomsCompute 24 18 := by decide
-private lemma common35P0Moms_ok_25 : common35P0Moms.getD 25 [] = commonBlockMomsCompute 25 18 := by decide
-private lemma common35P0Moms_ok_26 : common35P0Moms.getD 26 [] = commonBlockMomsCompute 26 18 := by decide
-private lemma common35P0Moms_ok_27 : common35P0Moms.getD 27 [] = commonBlockMomsCompute 27 18 := by decide
-private lemma common35P0Moms_ok_28 : common35P0Moms.getD 28 [] = commonBlockMomsCompute 28 18 := by decide
-private lemma common35P0Moms_ok_29 : common35P0Moms.getD 29 [] = commonBlockMomsCompute 29 18 := by decide
-private lemma common35P0Moms_ok_30 : common35P0Moms.getD 30 [] = commonBlockMomsCompute 30 18 := by decide
-private lemma common35P0Moms_ok_31 : common35P0Moms.getD 31 [] = commonBlockMomsCompute 31 18 := by decide
-private lemma common35P0Moms_ok_32 : common35P0Moms.getD 32 [] = commonBlockMomsCompute 32 18 := by decide
-private lemma common35P0Moms_ok_33 : common35P0Moms.getD 33 [] = commonBlockMomsCompute 33 18 := by decide
-private lemma common35P0Moms_ok_34 : common35P0Moms.getD 34 [] = commonBlockMomsCompute 34 18 := by decide
+private lemma common35P0Moms_ok_0 : common35P0Moms.getD 0 [] = commonBlockMomsCompute 0 18 := by decide +kernel
+private lemma common35P0Moms_ok_1 : common35P0Moms.getD 1 [] = commonBlockMomsCompute 1 18 := by decide +kernel
+private lemma common35P0Moms_ok_2 : common35P0Moms.getD 2 [] = commonBlockMomsCompute 2 18 := by decide +kernel
+private lemma common35P0Moms_ok_3 : common35P0Moms.getD 3 [] = commonBlockMomsCompute 3 18 := by decide +kernel
+private lemma common35P0Moms_ok_4 : common35P0Moms.getD 4 [] = commonBlockMomsCompute 4 18 := by decide +kernel
+private lemma common35P0Moms_ok_5 : common35P0Moms.getD 5 [] = commonBlockMomsCompute 5 18 := by decide +kernel
+private lemma common35P0Moms_ok_6 : common35P0Moms.getD 6 [] = commonBlockMomsCompute 6 18 := by decide +kernel
+private lemma common35P0Moms_ok_7 : common35P0Moms.getD 7 [] = commonBlockMomsCompute 7 18 := by decide +kernel
+private lemma common35P0Moms_ok_8 : common35P0Moms.getD 8 [] = commonBlockMomsCompute 8 18 := by decide +kernel
+private lemma common35P0Moms_ok_9 : common35P0Moms.getD 9 [] = commonBlockMomsCompute 9 18 := by decide +kernel
+private lemma common35P0Moms_ok_10 : common35P0Moms.getD 10 [] = commonBlockMomsCompute 10 18 := by decide +kernel
+private lemma common35P0Moms_ok_11 : common35P0Moms.getD 11 [] = commonBlockMomsCompute 11 18 := by decide +kernel
+private lemma common35P0Moms_ok_12 : common35P0Moms.getD 12 [] = commonBlockMomsCompute 12 18 := by decide +kernel
+private lemma common35P0Moms_ok_13 : common35P0Moms.getD 13 [] = commonBlockMomsCompute 13 18 := by decide +kernel
+private lemma common35P0Moms_ok_14 : common35P0Moms.getD 14 [] = commonBlockMomsCompute 14 18 := by decide +kernel
+private lemma common35P0Moms_ok_15 : common35P0Moms.getD 15 [] = commonBlockMomsCompute 15 18 := by decide +kernel
+private lemma common35P0Moms_ok_16 : common35P0Moms.getD 16 [] = commonBlockMomsCompute 16 18 := by decide +kernel
+private lemma common35P0Moms_ok_17 : common35P0Moms.getD 17 [] = commonBlockMomsCompute 17 18 := by decide +kernel
+private lemma common35P0Moms_ok_18 : common35P0Moms.getD 18 [] = commonBlockMomsCompute 18 18 := by decide +kernel
+private lemma common35P0Moms_ok_19 : common35P0Moms.getD 19 [] = commonBlockMomsCompute 19 18 := by decide +kernel
+private lemma common35P0Moms_ok_20 : common35P0Moms.getD 20 [] = commonBlockMomsCompute 20 18 := by decide +kernel
+private lemma common35P0Moms_ok_21 : common35P0Moms.getD 21 [] = commonBlockMomsCompute 21 18 := by decide +kernel
+private lemma common35P0Moms_ok_22 : common35P0Moms.getD 22 [] = commonBlockMomsCompute 22 18 := by decide +kernel
+private lemma common35P0Moms_ok_23 : common35P0Moms.getD 23 [] = commonBlockMomsCompute 23 18 := by decide +kernel
+private lemma common35P0Moms_ok_24 : common35P0Moms.getD 24 [] = commonBlockMomsCompute 24 18 := by decide +kernel
+private lemma common35P0Moms_ok_25 : common35P0Moms.getD 25 [] = commonBlockMomsCompute 25 18 := by decide +kernel
+private lemma common35P0Moms_ok_26 : common35P0Moms.getD 26 [] = commonBlockMomsCompute 26 18 := by decide +kernel
+private lemma common35P0Moms_ok_27 : common35P0Moms.getD 27 [] = commonBlockMomsCompute 27 18 := by decide +kernel
+private lemma common35P0Moms_ok_28 : common35P0Moms.getD 28 [] = commonBlockMomsCompute 28 18 := by decide +kernel
+private lemma common35P0Moms_ok_29 : common35P0Moms.getD 29 [] = commonBlockMomsCompute 29 18 := by decide +kernel
+private lemma common35P0Moms_ok_30 : common35P0Moms.getD 30 [] = commonBlockMomsCompute 30 18 := by decide +kernel
+private lemma common35P0Moms_ok_31 : common35P0Moms.getD 31 [] = commonBlockMomsCompute 31 18 := by decide +kernel
+private lemma common35P0Moms_ok_32 : common35P0Moms.getD 32 [] = commonBlockMomsCompute 32 18 := by decide +kernel
+private lemma common35P0Moms_ok_33 : common35P0Moms.getD 33 [] = commonBlockMomsCompute 33 18 := by decide +kernel
+private lemma common35P0Moms_ok_34 : common35P0Moms.getD 34 [] = commonBlockMomsCompute 34 18 := by decide +kernel
 
 lemma common35P0Moms_eq (idx : ℕ) (hidx : idx < 35) :
     common35P0Moms.getD idx [] = commonBlockMomsCompute idx 18 := by
@@ -425,88 +429,88 @@ def checkP0MidAt (m : ℕ) : Bool :=
 def checkP0MidRange (m0 len : ℕ) : Bool :=
   (List.range len).all (fun k => checkP0MidAt (m0 + k))
 
-private lemma p0Mid_chunk_0 : checkP0MidRange 112 4 = true := by decide
-private lemma p0Mid_chunk_1 : checkP0MidRange 116 4 = true := by decide
-private lemma p0Mid_chunk_2 : checkP0MidRange 120 4 = true := by decide
-private lemma p0Mid_chunk_3 : checkP0MidRange 124 4 = true := by decide
-private lemma p0Mid_chunk_4 : checkP0MidRange 128 4 = true := by decide
-private lemma p0Mid_chunk_5 : checkP0MidRange 132 4 = true := by decide
-private lemma p0Mid_chunk_6 : checkP0MidRange 136 4 = true := by decide
-private lemma p0Mid_chunk_7 : checkP0MidRange 140 4 = true := by decide
-private lemma p0Mid_chunk_8 : checkP0MidRange 144 4 = true := by decide
-private lemma p0Mid_chunk_9 : checkP0MidRange 148 4 = true := by decide
-private lemma p0Mid_chunk_10 : checkP0MidRange 152 4 = true := by decide
-private lemma p0Mid_chunk_11 : checkP0MidRange 156 4 = true := by decide
-private lemma p0Mid_chunk_12 : checkP0MidRange 160 4 = true := by decide
-private lemma p0Mid_chunk_13 : checkP0MidRange 164 4 = true := by decide
-private lemma p0Mid_chunk_14 : checkP0MidRange 168 4 = true := by decide
-private lemma p0Mid_chunk_15 : checkP0MidRange 172 4 = true := by decide
-private lemma p0Mid_chunk_16 : checkP0MidRange 176 4 = true := by decide
-private lemma p0Mid_chunk_17 : checkP0MidRange 180 4 = true := by decide
-private lemma p0Mid_chunk_18 : checkP0MidRange 184 4 = true := by decide
-private lemma p0Mid_chunk_19 : checkP0MidRange 188 4 = true := by decide
-private lemma p0Mid_chunk_20 : checkP0MidRange 192 4 = true := by decide
-private lemma p0Mid_chunk_21 : checkP0MidRange 196 4 = true := by decide
-private lemma p0Mid_chunk_22 : checkP0MidRange 200 4 = true := by decide
-private lemma p0Mid_chunk_23 : checkP0MidRange 204 4 = true := by decide
-private lemma p0Mid_chunk_24 : checkP0MidRange 208 4 = true := by decide
-private lemma p0Mid_chunk_25 : checkP0MidRange 212 4 = true := by decide
-private lemma p0Mid_chunk_26 : checkP0MidRange 216 4 = true := by decide
-private lemma p0Mid_chunk_27 : checkP0MidRange 220 4 = true := by decide
-private lemma p0Mid_chunk_28 : checkP0MidRange 224 4 = true := by decide
-private lemma p0Mid_chunk_29 : checkP0MidRange 228 4 = true := by decide
-private lemma p0Mid_chunk_30 : checkP0MidRange 232 4 = true := by decide
-private lemma p0Mid_chunk_31 : checkP0MidRange 236 4 = true := by decide
-private lemma p0Mid_chunk_32 : checkP0MidRange 240 4 = true := by decide
-private lemma p0Mid_chunk_33 : checkP0MidRange 244 4 = true := by decide
-private lemma p0Mid_chunk_34 : checkP0MidRange 248 4 = true := by decide
-private lemma p0Mid_chunk_35 : checkP0MidRange 252 4 = true := by decide
-private lemma p0Mid_chunk_36 : checkP0MidRange 256 4 = true := by decide
-private lemma p0Mid_chunk_37 : checkP0MidRange 260 4 = true := by decide
-private lemma p0Mid_chunk_38 : checkP0MidRange 264 4 = true := by decide
-private lemma p0Mid_chunk_39 : checkP0MidRange 268 4 = true := by decide
-private lemma p0Mid_chunk_40 : checkP0MidRange 272 4 = true := by decide
-private lemma p0Mid_chunk_41 : checkP0MidRange 276 4 = true := by decide
-private lemma p0Mid_chunk_42 : checkP0MidRange 280 4 = true := by decide
-private lemma p0Mid_chunk_43 : checkP0MidRange 284 4 = true := by decide
-private lemma p0Mid_chunk_44 : checkP0MidRange 288 4 = true := by decide
-private lemma p0Mid_chunk_45 : checkP0MidRange 292 4 = true := by decide
-private lemma p0Mid_chunk_46 : checkP0MidRange 296 4 = true := by decide
-private lemma p0Mid_chunk_47 : checkP0MidRange 300 4 = true := by decide
-private lemma p0Mid_chunk_48 : checkP0MidRange 304 4 = true := by decide
-private lemma p0Mid_chunk_49 : checkP0MidRange 308 4 = true := by decide
-private lemma p0Mid_chunk_50 : checkP0MidRange 312 4 = true := by decide
-private lemma p0Mid_chunk_51 : checkP0MidRange 316 4 = true := by decide
-private lemma p0Mid_chunk_52 : checkP0MidRange 320 4 = true := by decide
-private lemma p0Mid_chunk_53 : checkP0MidRange 324 4 = true := by decide
-private lemma p0Mid_chunk_54 : checkP0MidRange 328 4 = true := by decide
-private lemma p0Mid_chunk_55 : checkP0MidRange 332 4 = true := by decide
-private lemma p0Mid_chunk_56 : checkP0MidRange 336 4 = true := by decide
-private lemma p0Mid_chunk_57 : checkP0MidRange 340 4 = true := by decide
-private lemma p0Mid_chunk_58 : checkP0MidRange 344 4 = true := by decide
-private lemma p0Mid_chunk_59 : checkP0MidRange 348 4 = true := by decide
-private lemma p0Mid_chunk_60 : checkP0MidRange 352 4 = true := by decide
-private lemma p0Mid_chunk_61 : checkP0MidRange 356 4 = true := by decide
-private lemma p0Mid_chunk_62 : checkP0MidRange 360 4 = true := by decide
-private lemma p0Mid_chunk_63 : checkP0MidRange 364 4 = true := by decide
-private lemma p0Mid_chunk_64 : checkP0MidRange 368 4 = true := by decide
-private lemma p0Mid_chunk_65 : checkP0MidRange 372 4 = true := by decide
-private lemma p0Mid_chunk_66 : checkP0MidRange 376 4 = true := by decide
-private lemma p0Mid_chunk_67 : checkP0MidRange 380 4 = true := by decide
-private lemma p0Mid_chunk_68 : checkP0MidRange 384 4 = true := by decide
-private lemma p0Mid_chunk_69 : checkP0MidRange 388 4 = true := by decide
-private lemma p0Mid_chunk_70 : checkP0MidRange 392 4 = true := by decide
-private lemma p0Mid_chunk_71 : checkP0MidRange 396 4 = true := by decide
-private lemma p0Mid_chunk_72 : checkP0MidRange 400 4 = true := by decide
-private lemma p0Mid_chunk_73 : checkP0MidRange 404 4 = true := by decide
-private lemma p0Mid_chunk_74 : checkP0MidRange 408 4 = true := by decide
-private lemma p0Mid_chunk_75 : checkP0MidRange 412 4 = true := by decide
-private lemma p0Mid_chunk_76 : checkP0MidRange 416 4 = true := by decide
-private lemma p0Mid_chunk_77 : checkP0MidRange 420 4 = true := by decide
-private lemma p0Mid_chunk_78 : checkP0MidRange 424 4 = true := by decide
-private lemma p0Mid_chunk_79 : checkP0MidRange 428 4 = true := by decide
-private lemma p0Mid_chunk_80 : checkP0MidRange 432 4 = true := by decide
-private lemma p0Mid_chunk_81 : checkP0MidRange 436 4 = true := by decide
+private lemma p0Mid_chunk_0 : checkP0MidRange 112 4 = true := by decide +kernel
+private lemma p0Mid_chunk_1 : checkP0MidRange 116 4 = true := by decide +kernel
+private lemma p0Mid_chunk_2 : checkP0MidRange 120 4 = true := by decide +kernel
+private lemma p0Mid_chunk_3 : checkP0MidRange 124 4 = true := by decide +kernel
+private lemma p0Mid_chunk_4 : checkP0MidRange 128 4 = true := by decide +kernel
+private lemma p0Mid_chunk_5 : checkP0MidRange 132 4 = true := by decide +kernel
+private lemma p0Mid_chunk_6 : checkP0MidRange 136 4 = true := by decide +kernel
+private lemma p0Mid_chunk_7 : checkP0MidRange 140 4 = true := by decide +kernel
+private lemma p0Mid_chunk_8 : checkP0MidRange 144 4 = true := by decide +kernel
+private lemma p0Mid_chunk_9 : checkP0MidRange 148 4 = true := by decide +kernel
+private lemma p0Mid_chunk_10 : checkP0MidRange 152 4 = true := by decide +kernel
+private lemma p0Mid_chunk_11 : checkP0MidRange 156 4 = true := by decide +kernel
+private lemma p0Mid_chunk_12 : checkP0MidRange 160 4 = true := by decide +kernel
+private lemma p0Mid_chunk_13 : checkP0MidRange 164 4 = true := by decide +kernel
+private lemma p0Mid_chunk_14 : checkP0MidRange 168 4 = true := by decide +kernel
+private lemma p0Mid_chunk_15 : checkP0MidRange 172 4 = true := by decide +kernel
+private lemma p0Mid_chunk_16 : checkP0MidRange 176 4 = true := by decide +kernel
+private lemma p0Mid_chunk_17 : checkP0MidRange 180 4 = true := by decide +kernel
+private lemma p0Mid_chunk_18 : checkP0MidRange 184 4 = true := by decide +kernel
+private lemma p0Mid_chunk_19 : checkP0MidRange 188 4 = true := by decide +kernel
+private lemma p0Mid_chunk_20 : checkP0MidRange 192 4 = true := by decide +kernel
+private lemma p0Mid_chunk_21 : checkP0MidRange 196 4 = true := by decide +kernel
+private lemma p0Mid_chunk_22 : checkP0MidRange 200 4 = true := by decide +kernel
+private lemma p0Mid_chunk_23 : checkP0MidRange 204 4 = true := by decide +kernel
+private lemma p0Mid_chunk_24 : checkP0MidRange 208 4 = true := by decide +kernel
+private lemma p0Mid_chunk_25 : checkP0MidRange 212 4 = true := by decide +kernel
+private lemma p0Mid_chunk_26 : checkP0MidRange 216 4 = true := by decide +kernel
+private lemma p0Mid_chunk_27 : checkP0MidRange 220 4 = true := by decide +kernel
+private lemma p0Mid_chunk_28 : checkP0MidRange 224 4 = true := by decide +kernel
+private lemma p0Mid_chunk_29 : checkP0MidRange 228 4 = true := by decide +kernel
+private lemma p0Mid_chunk_30 : checkP0MidRange 232 4 = true := by decide +kernel
+private lemma p0Mid_chunk_31 : checkP0MidRange 236 4 = true := by decide +kernel
+private lemma p0Mid_chunk_32 : checkP0MidRange 240 4 = true := by decide +kernel
+private lemma p0Mid_chunk_33 : checkP0MidRange 244 4 = true := by decide +kernel
+private lemma p0Mid_chunk_34 : checkP0MidRange 248 4 = true := by decide +kernel
+private lemma p0Mid_chunk_35 : checkP0MidRange 252 4 = true := by decide +kernel
+private lemma p0Mid_chunk_36 : checkP0MidRange 256 4 = true := by decide +kernel
+private lemma p0Mid_chunk_37 : checkP0MidRange 260 4 = true := by decide +kernel
+private lemma p0Mid_chunk_38 : checkP0MidRange 264 4 = true := by decide +kernel
+private lemma p0Mid_chunk_39 : checkP0MidRange 268 4 = true := by decide +kernel
+private lemma p0Mid_chunk_40 : checkP0MidRange 272 4 = true := by decide +kernel
+private lemma p0Mid_chunk_41 : checkP0MidRange 276 4 = true := by decide +kernel
+private lemma p0Mid_chunk_42 : checkP0MidRange 280 4 = true := by decide +kernel
+private lemma p0Mid_chunk_43 : checkP0MidRange 284 4 = true := by decide +kernel
+private lemma p0Mid_chunk_44 : checkP0MidRange 288 4 = true := by decide +kernel
+private lemma p0Mid_chunk_45 : checkP0MidRange 292 4 = true := by decide +kernel
+private lemma p0Mid_chunk_46 : checkP0MidRange 296 4 = true := by decide +kernel
+private lemma p0Mid_chunk_47 : checkP0MidRange 300 4 = true := by decide +kernel
+private lemma p0Mid_chunk_48 : checkP0MidRange 304 4 = true := by decide +kernel
+private lemma p0Mid_chunk_49 : checkP0MidRange 308 4 = true := by decide +kernel
+private lemma p0Mid_chunk_50 : checkP0MidRange 312 4 = true := by decide +kernel
+private lemma p0Mid_chunk_51 : checkP0MidRange 316 4 = true := by decide +kernel
+private lemma p0Mid_chunk_52 : checkP0MidRange 320 4 = true := by decide +kernel
+private lemma p0Mid_chunk_53 : checkP0MidRange 324 4 = true := by decide +kernel
+private lemma p0Mid_chunk_54 : checkP0MidRange 328 4 = true := by decide +kernel
+private lemma p0Mid_chunk_55 : checkP0MidRange 332 4 = true := by decide +kernel
+private lemma p0Mid_chunk_56 : checkP0MidRange 336 4 = true := by decide +kernel
+private lemma p0Mid_chunk_57 : checkP0MidRange 340 4 = true := by decide +kernel
+private lemma p0Mid_chunk_58 : checkP0MidRange 344 4 = true := by decide +kernel
+private lemma p0Mid_chunk_59 : checkP0MidRange 348 4 = true := by decide +kernel
+private lemma p0Mid_chunk_60 : checkP0MidRange 352 4 = true := by decide +kernel
+private lemma p0Mid_chunk_61 : checkP0MidRange 356 4 = true := by decide +kernel
+private lemma p0Mid_chunk_62 : checkP0MidRange 360 4 = true := by decide +kernel
+private lemma p0Mid_chunk_63 : checkP0MidRange 364 4 = true := by decide +kernel
+private lemma p0Mid_chunk_64 : checkP0MidRange 368 4 = true := by decide +kernel
+private lemma p0Mid_chunk_65 : checkP0MidRange 372 4 = true := by decide +kernel
+private lemma p0Mid_chunk_66 : checkP0MidRange 376 4 = true := by decide +kernel
+private lemma p0Mid_chunk_67 : checkP0MidRange 380 4 = true := by decide +kernel
+private lemma p0Mid_chunk_68 : checkP0MidRange 384 4 = true := by decide +kernel
+private lemma p0Mid_chunk_69 : checkP0MidRange 388 4 = true := by decide +kernel
+private lemma p0Mid_chunk_70 : checkP0MidRange 392 4 = true := by decide +kernel
+private lemma p0Mid_chunk_71 : checkP0MidRange 396 4 = true := by decide +kernel
+private lemma p0Mid_chunk_72 : checkP0MidRange 400 4 = true := by decide +kernel
+private lemma p0Mid_chunk_73 : checkP0MidRange 404 4 = true := by decide +kernel
+private lemma p0Mid_chunk_74 : checkP0MidRange 408 4 = true := by decide +kernel
+private lemma p0Mid_chunk_75 : checkP0MidRange 412 4 = true := by decide +kernel
+private lemma p0Mid_chunk_76 : checkP0MidRange 416 4 = true := by decide +kernel
+private lemma p0Mid_chunk_77 : checkP0MidRange 420 4 = true := by decide +kernel
+private lemma p0Mid_chunk_78 : checkP0MidRange 424 4 = true := by decide +kernel
+private lemma p0Mid_chunk_79 : checkP0MidRange 428 4 = true := by decide +kernel
+private lemma p0Mid_chunk_80 : checkP0MidRange 432 4 = true := by decide +kernel
+private lemma p0Mid_chunk_81 : checkP0MidRange 436 4 = true := by decide +kernel
 
 lemma checkP0MidAt_all {m : ℕ} (hm1 : 112 ≤ m) (hm2 : m < 440) : checkP0MidAt m = true := by
   have h : ∀ c < 82, ∀ k < 4, checkP0MidAt (112 + 4 * c + k) = true := by
@@ -619,13 +623,13 @@ def computeMidPowSumBox (d : ℕ) : IBox :=
     let b : IBox := ⟨16 * rt, 16 * rt⟩
     acc.add (b.pow d)) (IBox.ofInt 0)
 
-lemma jMidPowSum_ok_33 : (computeMidPowSumBox 33).hi ≤ jMidPowSumInts.getD 0 0 := by decide
-lemma jMidPowSum_ok_34 : (computeMidPowSumBox 34).hi ≤ jMidPowSumInts.getD 1 0 := by decide
-lemma jMidPowSum_ok_35 : (computeMidPowSumBox 35).hi ≤ jMidPowSumInts.getD 2 0 := by decide
-lemma jMidPowSum_ok_36 : (computeMidPowSumBox 36).hi ≤ jMidPowSumInts.getD 3 0 := by decide
-lemma jMidPowSum_ok_37 : (computeMidPowSumBox 37).hi ≤ jMidPowSumInts.getD 4 0 := by decide
-lemma jMidPowSum_ok_38 : (computeMidPowSumBox 38).hi ≤ jMidPowSumInts.getD 5 0 := by decide
-lemma jMidPowSum_ok_39 : (computeMidPowSumBox 39).hi ≤ jMidPowSumInts.getD 6 0 := by decide
+lemma jMidPowSum_ok_33 : (computeMidPowSumBox 33).hi ≤ jMidPowSumInts.getD 0 0 := by decide +kernel
+lemma jMidPowSum_ok_34 : (computeMidPowSumBox 34).hi ≤ jMidPowSumInts.getD 1 0 := by decide +kernel
+lemma jMidPowSum_ok_35 : (computeMidPowSumBox 35).hi ≤ jMidPowSumInts.getD 2 0 := by decide +kernel
+lemma jMidPowSum_ok_36 : (computeMidPowSumBox 36).hi ≤ jMidPowSumInts.getD 3 0 := by decide +kernel
+lemma jMidPowSum_ok_37 : (computeMidPowSumBox 37).hi ≤ jMidPowSumInts.getD 4 0 := by decide +kernel
+lemma jMidPowSum_ok_38 : (computeMidPowSumBox 38).hi ≤ jMidPowSumInts.getD 5 0 := by decide +kernel
+lemma jMidPowSum_ok_39 : (computeMidPowSumBox 39).hi ≤ jMidPowSumInts.getD 6 0 := by decide +kernel
 
 /-- Certified cap-independent upper bounds on `P_e(exp(-σ))` (`e = 0..12`, scale `iScale`). -/
 def jPeM0HiInts : List ℤ := [
@@ -1026,8 +1030,8 @@ def computePeUpperInt (sNum sDen : ℤ) (tails : List (ℕ × ℕ)) (e : ℕ) : 
     acc.add ((tv.pow e).mulFast ⟨0, vh⟩)) acc1
   acc2.hi
 
-private lemma checkPeSig_ok : (List.range 13).all (fun e => decide (computePeUpperInt 7 20000 tailIntervalsSig e ≤ jPeM0HiInts.getD e 0)) = true := by decide
-private lemma checkPeSigp_ok : (List.range 13).all (fun e => decide (computePeUpperInt 1 12500 tailIntervalsSigp e ≤ jPeSigpHiInts.getD e 0)) = true := by decide
+private lemma checkPeSig_ok : (List.range 13).all (fun e => decide (computePeUpperInt 7 20000 tailIntervalsSig e ≤ jPeM0HiInts.getD e 0)) = true := by decide +kernel
+private lemma checkPeSigp_ok : (List.range 13).all (fun e => decide (computePeUpperInt 1 12500 tailIntervalsSigp e ≤ jPeSigpHiInts.getD e 0)) = true := by decide +kernel
 private lemma jPeM0Hi_nonneg : jPeM0HiInts.all (fun x => decide (0 ≤ x)) = true := by decide
 private lemma jPeSigpHi_nonneg : jPeSigpHiInts.all (fun x => decide (0 ≤ x)) = true := by decide
 
@@ -1185,7 +1189,7 @@ theorem jMidSum_le_of_R_bd {C N_tr : ℕ} (hC : 35265 ≤ C) (hN1 : 20444 ≤ N_
     congr 2
     refine List.map_congr_left (fun e he => ?_)
     have hne : e ≠ 0 := by
-      have hge2 : ∀ s₁ s₂ : Fin 11, ∀ p ∈ pairTuples39 s₁ s₂, ∀ e ∈ p.2, 2 ≤ e := by decide
+      have hge2 : ∀ s₁ s₂ : Fin 11, ∀ p ∈ pairTuples39 s₁ s₂, ∀ e ∈ p.2, 2 ≤ e := by decide +kernel
       have := hge2 s₁ s₂ p hp e he; omega
     simp [hne]
   rw [h2H_eq, hMHi_eq]

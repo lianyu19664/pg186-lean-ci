@@ -807,7 +807,7 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
               cases h : entry.2.getD k 0 with
               | ofNat n => simp
               | negSucc n =>
-                  rw [Int.cast_negSucc, abs_of_neg (by linarith [Nat.cast_nonneg (α := ℝ) n])]
+                  rw [Int.cast_negSucc, abs_of_neg (neg_lt_zero.mpr (Nat.cast_pos.mpr (Nat.succ_pos n)))]
                   simp
             rw [habs]; push_cast; ring
       exact hmap (List.range 13) (fun k hk => List.mem_range.mp hk)
