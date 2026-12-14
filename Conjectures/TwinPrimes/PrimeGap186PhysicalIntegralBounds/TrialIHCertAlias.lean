@@ -62,9 +62,7 @@ theorem aliasing_abs_le :
     refine h1.trans ?_
     have hsum3 := add_le_add (add_le_add ha0 ha1) ha2
     refine hsum3.trans ?_
-    have hfac : ∀ (x y z : ℝ), Real.exp (-(1 / 4000 : ℝ) * 524288) * x +
-        Real.exp (-(1 / 4000 : ℝ) * 524288) * y + Real.exp (-(1 / 4000 : ℝ) * 524288) * z =
-        Real.exp (-(1 / 4000 : ℝ) * 524288) * (x + y + z) := fun _ _ _ => by ring
+    have hfac : ∀ (c x y z : ℝ), c * x + c * y + c * z = c * (x + y + z) := fun _ _ _ _ => by ring
     rw [hfac]
     refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
@@ -166,11 +164,14 @@ theorem aliasing_abs_le :
       | nil => simp
       | cons pc rest ih =>
           simp only [List.map_cons, List.sum_cons, Nat.cast_add, add_div, Finset.sum_add_distrib, ih]
-          congr 1
-          simp_rw [← Finset.sum_div]
-          congr 1
-          norm_cast
-          exact piece_sum_eq_aliasPieceTot pc
+          have hhead : ∑ s1 : Fin 11, ∑ s2 : Fin 11,
+              ((4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1 *
+                (40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
+                  (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191)) : ℕ) : ℝ) /
+                (10 : ℝ) ^ 58 = (aliasPieceTot pc : ℝ) / (10 : ℝ) ^ 58 := by
+            simp only [← Finset.sum_div]
+            rw [← Nat.cast_sum, ← Nat.cast_sum, piece_sum_eq_aliasPieceTot pc]
+          rw [hhead]
     exact hswap aliasAllPieces
   have hprod : Real.exp (-(1 / 4000 : ℝ) * (524288 : ℝ)) *
       (∑ s1 : Fin 11, ∑ s2 : Fin 11,
