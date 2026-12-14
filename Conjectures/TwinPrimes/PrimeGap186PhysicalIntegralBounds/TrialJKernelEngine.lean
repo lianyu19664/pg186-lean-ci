@@ -205,7 +205,7 @@ lemma evalPoly_oneSubLogCoeffs (A B u : ℝ) {D : ℕ} (hD : 1 ≤ D) :
       · intro _ _; exact Finset.mem_univ _
       · intro i₁ _ i₂ _ h; ext; simpa using congrArg Fin.val h
       · intro j _; exact ⟨⟨j.val, by omega⟩, Finset.mem_univ _, by ext; rfl⟩
-      · intro i _; simp only [oneSubLogCoeffs, List.getElem_map, List.getElem_range]
+      · intro i _; simp [oneSubLogCoeffs]
     rw [hfin]
     exact Fin.sum_univ_eq_sum_range (fun k =>
       (if k = 0 then 1 - Real.log A else (-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k) D
@@ -263,7 +263,7 @@ private lemma inv_lin_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu : |
     exact (mul_le_mul_of_nonneg_left hu hr0).trans_eq (mul_one _)
   have h1x : 0 < 1 + x := by linarith only [(abs_le.mp hx).1, hr1]
   have hident : 1 / (A + B * u) = (1 / A) * (1 / (1 + x)) := by
-    dsimp [x]; field_simp [hA.ne', h1x.ne']; ring
+    dsimp [x]; field_simp [hA.ne', h1x.ne']
   have hsum : ∑ k ∈ Finset.range D, ((-B / A) ^ k / A) * u ^ k =
       (1 / A) * ∑ k ∈ Finset.range D, (-x) ^ k := by
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun k _ => ?_)
@@ -280,7 +280,7 @@ private lemma inv_lin_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu : |
       (by linarith only [hr1]) (by linarith only [(abs_le.mp hx).1])
   calc (1 / A) * (|x| ^ D / (1 + x))
       ≤ (1 / A) * ((|B| / A) ^ D / (1 - |B| / A)) := mul_le_mul_of_nonneg_left hle (div_pos one_pos hA).le
-    _ = (|B| / A) ^ D / (A * (1 - |B| / A)) := by ring
+    _ = (|B| / A) ^ D / (A * (1 - |B| / A)) := by rw [div_mul_div_comm, one_mul]
 
 private lemma inv_lin_sq_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu : |u| ≤ 1) (D : ℕ) :
     |1 / (A + B * u) ^ 2 - ∑ k ∈ Finset.range D, (((k + 1 : ℕ) : ℝ) * (-B / A) ^ k / A ^ 2) * u ^ k| ≤
@@ -294,7 +294,7 @@ private lemma inv_lin_sq_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu 
     exact (mul_le_mul_of_nonneg_left hu hr0).trans_eq (mul_one _)
   have h1x : 0 < 1 + x := by linarith only [(abs_le.mp hx).1, hr1]
   have hident : 1 / (A + B * u) ^ 2 = (1 / A ^ 2) * (1 / (1 + x) ^ 2) := by
-    dsimp [x]; field_simp [hA.ne', h1x.ne']; ring
+    dsimp [x]; field_simp [hA.ne', h1x.ne']
   have hsum : ∑ k ∈ Finset.range D, (((k + 1 : ℕ) : ℝ) * (-B / A) ^ k / A ^ 2) * u ^ k =
       (1 / A ^ 2) * ∑ k ∈ Finset.range D, ((k + 1 : ℕ) : ℝ) * (-x) ^ k := by
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun k _ => ?_)
@@ -344,7 +344,7 @@ private lemma inv_lin_sq_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu 
   calc (1 / A ^ 2) * (|x| ^ D * (((D + 1 : ℕ) : ℝ) + (D : ℝ) * x) / (1 + x) ^ 2)
       ≤ (1 / A ^ 2) * ((((D + 1 : ℕ) : ℝ) - (D : ℝ) * r) * r ^ D / (1 - r) ^ 2) :=
         mul_le_mul_of_nonneg_left h1 (div_pos one_pos (sq_pos_of_pos hA)).le
-    _ = (((D + 1 : ℕ) : ℝ) - (D : ℝ) * r) * r ^ D / (A ^ 2 * (1 - r) ^ 2) := by ring
+    _ = (((D + 1 : ℕ) : ℝ) - (D : ℝ) * r) * r ^ D / (A ^ 2 * (1 - r) ^ 2) := by rw [div_mul_div_comm, one_mul]
 
 private lemma one_sub_log_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu : |u| ≤ 1)
     {D : ℕ} (hD : 1 ≤ D) :
@@ -360,7 +360,7 @@ private lemma one_sub_log_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu
     exact (mul_le_mul_of_nonneg_left hu hr0).trans_eq (mul_one _)
   have hx1 : |x| < 1 := lt_of_le_of_lt hx hr1
   have h1x : 0 < 1 + x := by linarith only [(abs_le.mp hx).1, hr1]
-  have harg : A + B * u = A * (1 + x) := by dsimp [x]; field_simp [hA.ne']; ring
+  have harg : A + B * u = A * (1 + x) := by dsimp [x]; field_simp [hA.ne']
   have hlog : Real.log (A + B * u) = Real.log A + Real.log (1 + x) := by
     rw [harg, Real.log_mul hA.ne' h1x.ne']
   have hsum : ∑ k ∈ Finset.Ico 1 D, ((-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k =
@@ -448,11 +448,11 @@ theorem trialProfileValue_poly_approx {jc W D : ℕ} (hW : 0 < W)
   rw [abs_of_nonneg hB1_nn, ← evalPoly_invLinCoeffs] at he1
   rw [abs_of_nonneg hB2_nn, ← evalPoly_invLinCoeffs] at he2
   have hprof : (trialProfileValue j : ℝ) = (21 / 200) / (A1 + B1 * u) + (179 / 200) / (A2 + B2 * u) := by
-    rw [← trialProfile_midpoint j]
+    have h1 : A1 + B1 * u = 1 + (tc + wh * u) / 100 := by dsimp [A1, B1]; ring
+    have h2 : A2 + B2 * u = 1 + (907 / 5) * (tc + wh * u) := by dsimp [A2, B2]; ring
+    rw [h1, h2, ← trialProfile_midpoint j]
     unfold trialProfile
-    rw [trialCellMidpoint_affine hW j]
-    dsimp [tc, wh, u, A1, B1, A2, B2]
-    ring
+    rw [trialCellMidpoint_affine (jc := jc) hW j]
   have hpoly : evalPoly (profPoly jc W D) u =
       (21 / 200) * evalPoly (invLinCoeffs A1 B1 D) u +
       (179 / 200) * evalPoly (invLinCoeffs A2 B2 D) u := by
@@ -544,8 +544,10 @@ theorem trialProfileValue_sq_poly_approx {jc W D : ℕ} (hW : 0 < W)
       (32041 / 40000) / (A2 + B2 * u) ^ 2 +
       (-(3759 / 362780000)) / (A1 + B1 * u) +
       (3409413 / 18139000) / (A2 + B2 * u) := by
-    rw [← trialProfile_midpoint j, trialProfile_sq_eq _ htj_nn, trialCellMidpoint_affine hW j]
-    dsimp [tc, wh, u, A1, B1, A2, B2]
+    have h1 : A1 + B1 * u = 1 + (tc + wh * u) / 100 := by dsimp [A1, B1]; ring
+    have h2 : A2 + B2 * u = 1 + (907 / 5) * (tc + wh * u) := by dsimp [A2, B2]; ring
+    rw [h1, h2, ← trialProfile_midpoint j, trialProfile_sq_eq _ htj_nn,
+      trialCellMidpoint_affine (jc := jc) hW j]
     ring
   have hpoly : evalPoly (profSqPoly jc W D) u =
       (441 / 40000) * evalPoly (invLinSqCoeffs A1 B1 D) u +
@@ -568,15 +570,45 @@ theorem trialProfileValue_sq_poly_approx {jc W D : ℕ} (hW : 0 < W)
       ((-(3759 / 362780000)) * (1 / (A1 + B1 * u) - evalPoly (invLinCoeffs A1 B1 D) u) +
        (3409413 / 18139000) * (1 / (A2 + B2 * u) - evalPoly (invLinCoeffs A2 B2 D) u)) := by ring
   rw [hdiff]
-  refine (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans ?_) ((abs_add_le _ _).trans ?_))
-  · rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 441 / 40000),
-      abs_of_pos (by norm_num : (0 : ℝ) < 32041 / 40000)]
-    exact add_le_add (mul_le_mul_of_nonneg_left hs1 (by norm_num))
-      (mul_le_mul_of_nonneg_left hs2 (by norm_num))
-  · rw [abs_mul, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 3759 / 362780000),
-      abs_of_pos (by norm_num : (0 : ℝ) < 3409413 / 18139000)]
-    exact add_le_add (mul_le_mul_of_nonneg_left hl1 (by norm_num))
-      (mul_le_mul_of_nonneg_left hl2 (by norm_num))
+  have ht1 : |(441 / 40000) * (1 / (A1 + B1 * u) ^ 2 - evalPoly (invLinSqCoeffs A1 B1 D) u)| ≤
+      (441 / 40000) * ((((D + 1 : ℕ) : ℝ) - (D : ℝ) * (B1 / A1)) * (B1 / A1) ^ D / (A1 ^ 2 * (1 - B1 / A1) ^ 2)) := by
+    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 441 / 40000)]
+    exact mul_le_mul_of_nonneg_left hs1 (by norm_num)
+  have ht2 : |(32041 / 40000) * (1 / (A2 + B2 * u) ^ 2 - evalPoly (invLinSqCoeffs A2 B2 D) u)| ≤
+      (32041 / 40000) * ((((D + 1 : ℕ) : ℝ) - (D : ℝ) * (B2 / A2)) * (B2 / A2) ^ D / (A2 ^ 2 * (1 - B2 / A2) ^ 2)) := by
+    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 32041 / 40000)]
+    exact mul_le_mul_of_nonneg_left hs2 (by norm_num)
+  have ht3 : |(-(3759 / 362780000)) * (1 / (A1 + B1 * u) - evalPoly (invLinCoeffs A1 B1 D) u)| ≤
+      (3759 / 362780000) * ((B1 / A1) ^ D / (A1 * (1 - B1 / A1))) := by
+    rw [abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 3759 / 362780000)]
+    exact mul_le_mul_of_nonneg_left hl1 (by norm_num)
+  have ht4 : |(3409413 / 18139000) * (1 / (A2 + B2 * u) - evalPoly (invLinCoeffs A2 B2 D) u)| ≤
+      (3409413 / 18139000) * ((B2 / A2) ^ D / (A2 * (1 - B2 / A2))) := by
+    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3409413 / 18139000)]
+    exact mul_le_mul_of_nonneg_left hl2 (by norm_num)
+  have htri : |((441 / 40000) * (1 / (A1 + B1 * u) ^ 2 - evalPoly (invLinSqCoeffs A1 B1 D) u) +
+      (32041 / 40000) * (1 / (A2 + B2 * u) ^ 2 - evalPoly (invLinSqCoeffs A2 B2 D) u)) +
+      ((-(3759 / 362780000)) * (1 / (A1 + B1 * u) - evalPoly (invLinCoeffs A1 B1 D) u) +
+       (3409413 / 18139000) * (1 / (A2 + B2 * u) - evalPoly (invLinCoeffs A2 B2 D) u))| ≤
+      |(441 / 40000) * (1 / (A1 + B1 * u) ^ 2 - evalPoly (invLinSqCoeffs A1 B1 D) u)| +
+      |(32041 / 40000) * (1 / (A2 + B2 * u) ^ 2 - evalPoly (invLinSqCoeffs A2 B2 D) u)| +
+      |(-(3759 / 362780000)) * (1 / (A1 + B1 * u) - evalPoly (invLinCoeffs A1 B1 D) u)| +
+      |(3409413 / 18139000) * (1 / (A2 + B2 * u) - evalPoly (invLinCoeffs A2 B2 D) u)| := by
+    have hA := abs_add_le
+      ((441 / 40000) * (1 / (A1 + B1 * u) ^ 2 - evalPoly (invLinSqCoeffs A1 B1 D) u) +
+       (32041 / 40000) * (1 / (A2 + B2 * u) ^ 2 - evalPoly (invLinSqCoeffs A2 B2 D) u))
+      ((-(3759 / 362780000)) * (1 / (A1 + B1 * u) - evalPoly (invLinCoeffs A1 B1 D) u) +
+       (3409413 / 18139000) * (1 / (A2 + B2 * u) - evalPoly (invLinCoeffs A2 B2 D) u))
+    have hB := abs_add_le
+      ((441 / 40000) * (1 / (A1 + B1 * u) ^ 2 - evalPoly (invLinSqCoeffs A1 B1 D) u))
+      ((32041 / 40000) * (1 / (A2 + B2 * u) ^ 2 - evalPoly (invLinSqCoeffs A2 B2 D) u))
+    have hC := abs_add_le
+      ((-(3759 / 362780000)) * (1 / (A1 + B1 * u) - evalPoly (invLinCoeffs A1 B1 D) u))
+      ((3409413 / 18139000) * (1 / (A2 + B2 * u) - evalPoly (invLinCoeffs A2 B2 D) u))
+    linarith only [hA, hB, hC]
+  unfold profSqPolyErr
+  dsimp only
+  linarith only [htri, ht1, ht2, ht3, ht4]
 
 /-- Polynomial approximation of `rhoBar C j` on `[C, 2*C)` via `rhoBar_one_two_midpoint_bound` +
 `one_sub_log_taylor_bound`. -/
@@ -712,7 +744,7 @@ theorem mem_liftMidpointMomentBox {a b jc W e n : ℕ} (hW : 0 < W)
           (Nat.choose e k : ℝ) * tc ^ (e - k) * wh ^ k *
             (f j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ (n + k)) := by
       intro j _
-      rw [trialCellMidpoint_affine hW j]
+      rw [trialCellMidpoint_affine (jc := jc) hW j]
       dsimp [tc, wh]
       rw [add_comm, add_pow]
       rw [Finset.mul_sum, Finset.sum_mul]

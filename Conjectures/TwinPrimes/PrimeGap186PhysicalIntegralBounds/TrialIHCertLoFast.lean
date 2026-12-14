@@ -71,7 +71,7 @@ def precompPBlocks (blocks : List (ℕ × ℕ × ℕ × List IBox2)) :
   let hDen : ℤ := 2624989 * 98304
   let dBox := IBox2.ofRat (10 * 2048 * hNum) hDen
   blocks.map (fun blk =>
-    let jc := blk.2.2.1
+    let jc : ℕ := blk.2.2.1
     let moms := blk.2.2.2
     let expNeg := IBox2.expSplit2 (-(jc : ℤ)) 4000
     let cBox := IBox2.ofRat (10 * (2 * (jc : ℤ) + 1) * hNum) (2 * hDen)
@@ -196,19 +196,31 @@ theorem evalAllShellsPrecomp_eq (m : ℕ) :
 def checkFreqBatch (entries : List (ℕ × IBox2)) : Bool :=
   entries.all (fun p => checkBoxSub (evalAllShellsPrecomp p.1) p.2)
 
-private lemma list_sum_mem_bounds :
+private def sumReal : List ℝ → ℝ
+  | [] => 0
+  | x :: xs => x + sumReal xs
+
+private lemma sumReal_append (xs ys : List ℝ) :
+    sumReal (xs ++ ys) = sumReal xs + sumReal ys := by
+  induction xs with
+  | nil => simp [sumReal]
+  | cons x xs ih => simp [sumReal, ih, add_assoc]
+
+private lemma list_sum_mem_bounds (f : ℕ → ℝ) :
     ∀ (L : List (ℕ × IBox2)),
-      (∀ p ∈ L, p.2.mem (threeShellFreqRe p.1)) →
-      ((L.map (fun p => p.2.lo)).sum : ℝ) / (iScale2 : ℝ) ≤
-        (L.map (fun p => threeShellFreqRe p.1)).sum ∧
-      (L.map (fun p => threeShellFreqRe p.1)).sum ≤
-        ((L.map (fun p => p.2.hi)).sum : ℝ) / (iScale2 : ℝ)
-  | [], _ => by simp
+      (∀ p ∈ L, p.2.mem (f p.1)) →
+      (((L.map (fun p => p.2.lo)).sum : ℤ) : ℝ) / (iScale2 : ℝ) ≤
+        sumReal (L.map (fun p => f p.1)) ∧
+      sumReal (L.map (fun p => f p.1)) ≤
+        (((L.map (fun p => p.2.hi)).sum : ℤ) : ℝ) / (iScale2 : ℝ)
+  | [], _ => by
+      simp only [List.map_nil, List.sum_nil, Int.cast_zero, zero_div, sumReal]
+      exact ⟨le_rfl, le_rfl⟩
   | p :: rest, hmem => by
-      have hp := hmem p (by simp)
-      have hrest := list_sum_mem_bounds rest (fun q hq => hmem q (by simp [hq]))
+      have hp := hmem p (List.mem_cons_self ..)
+      have hrest := list_sum_mem_bounds f rest (fun q hq => hmem q (List.mem_cons_of_mem p hq))
       unfold IBox2.mem at hp
-      simp only [List.map_cons, List.sum_cons, Int.cast_add, add_div]
+      simp only [List.map_cons, List.sum_cons, Int.cast_add, add_div, sumReal]
       exact ⟨add_le_add hp.1 hrest.1, add_le_add hp.2 hrest.2⟩
 
 /-- Master batch soundness theorem for `∑ m ∈ Finset.Ico start (start + len), threeShellFreqRe m`. -/
@@ -224,29 +236,30 @@ theorem sum_Ico_bounds_of_checkFreqBatch {start len : ℕ} {entries : List (ℕ 
     intro p hp
     unfold checkFreqBatch at hchk
     have h1 := List.all_eq_true.mp hchk p hp
-    dsimp only at h1
     rw [evalAllShellsPrecomp_eq] at h1
     exact certify_freq_box h1
-  have hbounds := list_sum_mem_bounds entries hmem
-  have hsum_eq : (entries.map (fun p => threeShellFreqRe p.1)).sum =
+  have hbounds := list_sum_mem_bounds threeShellFreqRe entries hmem
+  have hsum_eq : sumReal (entries.map (fun p => threeShellFreqRe p.1)) =
       ∑ m ∈ Finset.Ico start (start + len), threeShellFreqRe m := by
-    have h1 : (entries.map (fun p => threeShellFreqRe p.1)).sum =
-        ((entries.map Prod.fst).map threeShellFreqRe).sum := by
+    have h1 : entries.map (fun p => threeShellFreqRe p.1) =
+        (entries.map Prod.fst).map threeShellFreqRe := by
       rw [List.map_map]; rfl
     rw [h1, hidx, List.map_map]
     clear h1 hidx hchk hlo hhi hmem hbounds entries
     induction len with
-    | zero => simp
+    | zero => simp [sumReal]
     | succ n ih =>
-        rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append,
-          List.sum_singleton, ih, ← Nat.add_assoc, Finset.sum_Ico_succ_top (Nat.le_add_right start n)]
-        rfl
+        rw [List.range_succ, List.map_append, List.map_singleton, sumReal_append,
+          ih, ← Nat.add_assoc, Finset.sum_Ico_succ_top (Nat.le_add_right start n)]
+        simp [sumReal]
   rw [hsum_eq] at hbounds
-  have hsc : (0 : ℝ) < (iScale2 : ℝ) := by unfold iScale2; positivity
-  have hlo_r : (loSum : ℝ) / (iScale2 : ℝ) ≤ ((entries.map (fun p => p.2.lo)).sum : ℝ) / (iScale2 : ℝ) :=
-    div_le_div_of_nonneg_right (by exact_mod_cast hlo) hsc.le
-  have hhi_r : ((entries.map (fun p => p.2.hi)).sum : ℝ) / (iScale2 : ℝ) ≤ (hiSum : ℝ) / (iScale2 : ℝ) :=
-    div_le_div_of_nonneg_right (by exact_mod_cast hhi) hsc.le
+  have hsc : (0 : ℝ) < (iScale2 : ℝ) := iScale2_pos
+  have hlo_r : (loSum : ℝ) / (iScale2 : ℝ) ≤
+      (((entries.map (fun p => p.2.lo)).sum : ℤ) : ℝ) / (iScale2 : ℝ) :=
+    div_le_div_of_nonneg_right (Int.cast_le.mpr hlo) hsc.le
+  have hhi_r : (((entries.map (fun p => p.2.hi)).sum : ℤ) : ℝ) / (iScale2 : ℝ) ≤
+      (hiSum : ℝ) / (iScale2 : ℝ) :=
+    div_le_div_of_nonneg_right (Int.cast_le.mpr hhi) hsc.le
   exact ⟨hlo_r.trans hbounds.1, hbounds.2.trans hhi_r⟩
 
 end TrialIHCertLoFast
