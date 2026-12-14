@@ -107,7 +107,7 @@ def evalPairAngularBox (P_boxes : List CBox) (p0_33 : CBox) (s₁ s₂ : Fin 11)
 
 private lemma pairTuples39_valid (s₁ s₂ : Fin 11) :
     ∀ p ∈ pairTuples39 s₁ s₂, p.2.length ≤ 6 ∧ ∀ e ∈ p.2, e < 13 := by
-  fin_cases s₁ <;> fin_cases s₂ <;> decide
+  revert s₁ s₂; decide +kernel
 
 theorem mem_evalPairAngularBox {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ}
     {P_boxes : List CBox} {p0_33 : CBox}
@@ -167,7 +167,7 @@ theorem norm_jFreqTerm_le_of_Pe {M N_tr m : ℕ} {σ : ℝ}
     unfold jRadialDFT
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun r _ => ?_))
     rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_pow,
-      rootOfUnity_zpow_norm, one_pow, mul_one]
+      norm_zpow, rootOfUnity_norm, one_zpow, one_pow, mul_one]
     have hexp : ‖Complex.exp ((σ : ℂ) * (r : ℂ))‖ = Real.exp (σ * (r : ℝ)) := by
       have harg : (σ : ℂ) * (r : ℂ) = ((σ * (r : ℝ) : ℝ) : ℂ) := by push_cast; rfl
       rw [harg, Complex.norm_exp_ofReal]
@@ -192,15 +192,17 @@ theorem norm_jFreqTerm_le_of_Pe {M N_tr m : ℕ} {σ : ℝ}
         rw [norm_mul, Complex.norm_natCast]
         unfold blockGenPoly39
         rw [norm_mul, norm_pow]
-        have hprod : ‖(p.2.map (fun e => shellGenPolyN N_tr f e z)).prod‖ ≤ (p.2.map B_e).prod := by
-          have hp_lt := hL p (by simp)
-          clear hL
-          induction p.2 with
-          | nil => simp
+        have hprod_aux : ∀ B : List ℕ, (∀ e ∈ B, e < 13) →
+            ‖(B.map (fun e => shellGenPolyN N_tr f e z)).prod‖ ≤ (B.map B_e).prod := by
+          intro B
+          induction B with
+          | nil => intro _; simp
           | cons e rest ihB =>
+              intro hBlt
               simp only [List.map_cons, List.prod_cons, norm_mul]
-              exact mul_le_mul (hB e (hp_lt e (by simp))) (ihB (fun x hx => hp_lt x (by simp [hx])))
+              exact mul_le_mul (hB e (hBlt e (by simp))) (ihB (fun x hx => hBlt x (by simp [hx])))
                 (norm_nonneg _) (hB_nn e)
+        have hprod := hprod_aux p.2 (hL p (by simp))
         have hpow : ‖shellGenPolyN N_tr f 0 z‖ ^ (39 - p.2.length) ≤ (B_e 0) ^ (39 - p.2.length) :=
           pow_le_pow_left₀ (norm_nonneg _) (hB 0 (by decide)) _
         have hmul : ‖(p.2.map (fun e => shellGenPolyN N_tr f e z)).prod‖ *
@@ -341,13 +343,19 @@ lemma exp_pos_conj_root_eq (M m r : ℕ) (σ : ℝ) :
   refine congrArg Complex.exp ?_
   push_cast; ring
 
+/-- Decidable contiguity predicate for a list of half-open index intervals `[p.1, p.2)`. -/
+def blocksChained : List (ℕ × ℕ) → Bool
+  | [] => true
+  | [_] => true
+  | p :: q :: rest => decide (p.1 ≤ p.2 ∧ p.2 = q.1) && blocksChained (q :: rest)
+
 /-- Chain-splitting identity: sum over `Finset.Ico a b` across a contiguous list of blocks. -/
 lemma sum_Ico_blocks {α : Type*} [AddCommMonoid α] (g : ℕ → α) :
     ∀ (blocks : List (ℕ × ℕ)) (a b : ℕ),
       (match blocks with
         | [] => a = b
         | (a0, _) :: _ => a = a0) →
-      (List.Chain' (fun p q => p.1 ≤ p.2 ∧ p.2 = q.1) blocks) →
+      (blocksChained blocks = true) →
       (match blocks.getLast? with
         | none => True
         | some (al, bl) => al ≤ bl ∧ bl = b) →
@@ -363,7 +371,7 @@ lemma sum_Ico_blocks {α : Type*} [AddCommMonoid α] (g : ℕ → α) :
   | (a0, b0) :: (a1, b1) :: rest, a, b, hstart, hchain, hlast => by
       dsimp only at hstart
       subst hstart
-      rw [List.chain'_cons] at hchain
+      simp only [blocksChained, Bool.and_eq_true, decide_eq_true_eq] at hchain
       rcases hchain with ⟨⟨hle0, heq01⟩, hchain_rest⟩
       subst heq01
       have hlast_rest : match ((b0, b1) :: rest).getLast? with
@@ -378,7 +386,7 @@ lemma sum_Ico_blocks {α : Type*} [AddCommMonoid α] (g : ℕ → α) :
             simp only [List.getLast?_singleton] at hlast_rest
             exact hlast_rest.2 ▸ hlast_rest.1
         | cons p ps ihp =>
-            rw [List.chain'_cons] at hchain_rest
+            simp only [blocksChained, Bool.and_eq_true, decide_eq_true_eq] at hchain_rest
             have hlast_p : match (p :: ps).getLast? with
                 | none => True
                 | some (al, bl) => al ≤ bl ∧ bl = b := by

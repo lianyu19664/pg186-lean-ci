@@ -243,8 +243,7 @@ def commonBlockMomsCompute (idx Nt : ℕ) : List IBox :=
   (List.range Nt).map (fun n => polyMomentBox a b jc W n csB sps errInt)
 
 lemma commonJBlocks_chain :
-    List.Chain' (fun p q : ℕ × ℕ => p.1 ≤ p.2 ∧ p.2 = q.1)
-      (commonJBlocks.map (fun t => (t.1, t.2.1))) := by decide +kernel
+    blocksChained (commonJBlocks.map (fun t => (t.1, t.2.1))) = true := by decide +kernel
 
 lemma commonJBlocks_bounds :
     commonJBlocks.all (fun t => decide (t.1 ≤ t.2.1 ∧ t.2.1 ≤ 35265 ∧ 0 < t.2.2.2 ∧

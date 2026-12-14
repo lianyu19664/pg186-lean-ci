@@ -737,9 +737,9 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
       ‖shellGenPoly C e (Complex.exp (-((1 / 4000 : ℝ) : ℂ)) * rootOfUnity 524288 ^ m)‖ ≤ Pe_hi e := by
     intro C hC hCs e
     dsimp only [Pe_hi]; split_ifs with he
-    · have h1 := norm_shellGenPoly_tv_le hC he.1 he.2 hm0 hmM
-      rw [div_eq_mul_one_div] at h1
-      exact h1.trans (mul_le_mul_of_nonneg_left hS (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) 15)))
+    · refine (norm_shellGenPoly_tv_le hC he.1 he.2 hm0 hmM).trans ?_
+      rw [div_eq_mul_one_div ((vHiNum e : ℝ) / (10 : ℝ) ^ 15)]
+      exact mul_le_mul_of_nonneg_left hS (div_nonneg (Nat.cast_nonneg (vHiNum e)) (pow_nonneg (by norm_num : (0 : ℝ) ≤ 10) 15))
     · rcases hCs with rfl | rfl | rfl
       · exact le_add_of_le_of_nonneg (le_add_of_nonneg_right (norm_nonneg _)) (norm_nonneg _)
       · exact le_add_of_le_of_nonneg (le_add_of_nonneg_left (norm_nonneg _)) (norm_nonneg _)
@@ -755,21 +755,21 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
     · exact add_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) (norm_nonneg _)
   have hQ0 : ∀ k, ‖radialDFTWeight 524288 (1 / 4000) 0 89197 k m‖ ≤ Q_hi 0 k := fun k => by
     dsimp only [Q_hi]; split_ifs with hk
-    · have h := norm_radialDFTWeight_abel_shell0 hk hm0 hmM
-      rw [div_eq_mul_one_div] at h
-      exact h.trans (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (qNumHi 0 k)))
+    · refine (norm_radialDFTWeight_abel_shell0 hk hm0 hmM).trans ?_
+      rw [div_eq_mul_one_div (qNumHi 0 k : ℝ)]
+      exact mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (qNumHi 0 k))
     · exact le_add_of_le_of_nonneg (le_add_of_nonneg_right (norm_nonneg _)) (norm_nonneg _)
   have hQ1 : ∀ k, ‖radialDFTWeight 524288 (1 / 4000) 89197 95599 k m‖ ≤ Q_hi 1 k := fun k => by
     dsimp only [Q_hi]; split_ifs with hk
-    · have h := norm_radialDFTWeight_abel_shell1 hk hm0 hmM
-      rw [div_eq_mul_one_div] at h
-      exact h.trans (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (qNumHi 1 k)))
+    · refine (norm_radialDFTWeight_abel_shell1 hk hm0 hmM).trans ?_
+      rw [div_eq_mul_one_div (qNumHi 1 k : ℝ)]
+      exact mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (qNumHi 1 k))
     · exact le_add_of_le_of_nonneg (le_add_of_nonneg_left (norm_nonneg _)) (norm_nonneg _)
   have hQ2 : ∀ k, ‖radialDFTWeight 524288 (1 / 4000) 95599 98264 k m‖ ≤ Q_hi 2 k := fun k => by
     dsimp only [Q_hi]; split_ifs with hk
-    · have h := norm_radialDFTWeight_abel_shell2 hk hm0 hmM
-      rw [div_eq_mul_one_div] at h
-      exact h.trans (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (qNumHi 2 k)))
+    · refine (norm_radialDFTWeight_abel_shell2 hk hm0 hmM).trans ?_
+      rw [div_eq_mul_one_div (qNumHi 2 k : ℝ)]
+      exact mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg (qNumHi 2 k))
     · exact le_add_of_nonneg_left (add_nonneg (norm_nonneg _) (norm_nonneg _))
   have hs0 := norm_shellFreqTerm_le_of_P0_tight hP0_68 hPe_nn (hPe_bd 68225 (by omega) (Or.inl rfl)) (hQ_nn 0) hQ0
   have hs1 := norm_shellFreqTerm_le_of_P0_tight hP0_49 hPe_nn (hPe_bd 49152 (by omega) (Or.inr (Or.inl rfl))) (hQ_nn 1) hQ1

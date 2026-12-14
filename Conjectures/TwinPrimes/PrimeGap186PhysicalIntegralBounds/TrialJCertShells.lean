@@ -110,7 +110,7 @@ lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
     (hstep_pos : 0 < ((IBox.ofInt 1).sub ((IBox.ofRat (-sNum) sDen).expHalve 0)).lo)
     {tails : List (ℕ × ℕ)}
     (htails_start : match tails with | [] => False | (u0, _) :: _ => u0 = 20444)
-    (htails_chain : List.Chain' (fun p q : ℕ × ℕ => p.1 ≤ p.2 ∧ p.2 = q.1) tails)
+    (htails_chain : blocksChained tails = true)
     (htails_last : match tails.getLast? with | none => False | some (ul, vl) => ul ≤ vl ∧ vl = 98264)
     (htails_lt : tails.all (fun p => decide (p.1 < p.2 ∧ p.2 ≤ 98264)) = true)
     {f : ℕ → ℝ} (hf_nn : ∀ j, 0 ≤ f j) (hf_le : ∀ j, f j ≤ normWeight C j)
@@ -130,8 +130,7 @@ lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
     rw [Finset.range_eq_Ico]
     exact (Finset.sum_Ico_consecutive _ (Nat.zero_le 20444) (by decide : 20444 ≤ 98264)).symm
   rw [hsplit]
-  have h35_chain : List.Chain' (fun p q : ℕ × ℕ => p.1 ≤ p.2 ∧ p.2 = q.1)
-      ((commonJBlocks.take 35).map (fun t => (t.1, t.2.1))) := by decide
+  have h35_chain : blocksChained ((commonJBlocks.take 35).map (fun t => (t.1, t.2.1))) = true := by decide
   have h35_end : ((commonJBlocks.take 35).map (fun t => (t.1, t.2.1))).head? = some (0, 108) ∧
       ((commonJBlocks.take 35).map (fun t => (t.1, t.2.1))).getLast? = some (19744, 20444) := by decide
   have hhead_split : ∑ j ∈ Finset.Ico 0 20444, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) =

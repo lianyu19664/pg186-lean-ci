@@ -644,8 +644,7 @@ def jPeSigpHiInts : List ℤ := [
 ]
 
 private lemma common35_chain :
-    List.Chain' (fun p q : ℕ × ℕ => p.1 ≤ p.2 ∧ p.2 = q.1)
-      ((commonJBlocks.take 35).map (fun t => (t.1, t.2.1))) := by decide
+    blocksChained ((commonJBlocks.take 35).map (fun t => (t.1, t.2.1))) = true := by decide
 
 private lemma common35_endpoints :
     ((commonJBlocks.take 35).map (fun t => (t.1, t.2.1))).head? = some (0, 108) ∧
