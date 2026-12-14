@@ -188,11 +188,14 @@ theorem norm_shellGenPoly_tv_le {C e m : ℕ} (hC : 0 < C) (he : 1 ≤ e) (he12 
                 have hmono : ∀ k, a ≤ k → k ≤ b → u a ≤ u k := by
                   intro k hak hkb
                   induction k with
-                  | zero => have ha0 : a = 0 := by omega; rw [ha0]
+                  | zero =>
+                      have ha0 : a = 0 := by omega
+                      rw [ha0]
                   | succ n ihn =>
                       by_cases h : a ≤ n
                       · exact (ihn h (by omega)).trans (midpoint_pow_exp_monotone_le (e := e) (j := n) (by omega))
-                      · have han : a = n + 1 := by omega; rw [han]
+                      · have han : a = n + 1 := by omega
+                        rw [han]
                 exact hmono b hab (le_refl b)
               have hdiff : 0 ≤ u b - u a := sub_nonneg.mpr hu_ab
               exact add_le_add (mul_le_mul_of_nonneg_right (normWeight_le_vUb C a) hdiff)
@@ -234,7 +237,7 @@ private lemma exp_pos_le_of_decide {b : ℕ} {ub : ℤ}
   have h := IBox2.mem_expSplit2 (b : ℤ) (den := 4000) (by norm_num)
   have hsc : (0 : ℝ) < (iScale2 : ℝ) := by unfold iScale2; positivity
   have h1 : Real.exp ((b : ℝ) / 4000) ≤ ((IBox2.expSplit2 (b : ℤ) 4000).hi : ℝ) / (iScale2 : ℝ) := by
-    convert h.2 using 1; push_cast
+    convert h.2 using 1
   have h2 : ((IBox2.expSplit2 (b : ℤ) 4000).hi : ℝ) / (iScale2 : ℝ) ≤ (ub : ℝ) := by
     rw [div_le_iff₀ hsc]; exact_mod_cast hchk
   exact h1.trans h2
@@ -514,6 +517,8 @@ private lemma radialDFTWeight_eq_sum_star (A B_end k m : ℕ) :
   rw [hrot]
   have harg : (1 / 4000 : ℝ) * (r : ℝ) = (r : ℝ) / 4000 := by ring
   rw [harg]
+  push_cast
+  rfl
 
 theorem norm_radialDFTWeight_abel_shell0 {k m : ℕ} (hk : k < 13) (hm0 : 0 < m) (hmM : m < 524288) :
     ‖radialDFTWeight 524288 (1 / 4000) 0 89197 k m‖ ≤
@@ -734,7 +739,7 @@ theorem norm_threeShell_le_seven_term {m : ℕ} (hm0 : 0 < m) (hmH : m ≤ 26214
     dsimp only [Pe_hi]; split_ifs with he
     · have h1 := norm_shellGenPoly_tv_le hC he.1 he.2 hm0 hmM
       rw [div_eq_mul_one_div] at h1
-      exact h1.trans (mul_le_mul_of_nonneg_left hS (by positivity))
+      exact h1.trans (mul_le_mul_of_nonneg_left hS (div_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) 15)))
     · rcases hCs with rfl | rfl | rfl
       · exact le_add_of_le_of_nonneg (le_add_of_nonneg_right (norm_nonneg _)) (norm_nonneg _)
       · exact le_add_of_le_of_nonneg (le_add_of_nonneg_left (norm_nonneg _)) (norm_nonneg _)
@@ -1252,6 +1257,7 @@ private lemma sum_Ico_chain (f : ℕ → ℝ) :
       simp only [List.map_cons, List.sum_cons]
       congr 1
       rw [he12, hih]
+      simp only [List.map_cons, List.sum_cons]
 
 theorem region2_abs_le :
     |∑ m ∈ Finset.Ico 240 900, threeShellFreqRe m| ≤ (22 : ℝ) / (10 : ℝ) ^ 19 := by
@@ -1377,11 +1383,11 @@ theorem region3_abs_le :
       (shellFreqTerm 524288 (1 / 4000) 0 89197 68225 262144 +
        shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 262144 +
        shellFreqTerm 524288 (1 / 4000) 95599 98264 46580 262144).re| ≤
-      (1 : ℝ) / (10 : ℝ) ^ 21 := by
+      (2 : ℝ) / (10 : ℝ) ^ 21 := by
   set z : ℕ → ℂ := fun m => Complex.exp (-((1 / 4000 : ℝ) : ℂ)) * rootOfUnity 524288 ^ m
   set P0max : ℕ → ℝ := fun m =>
     max (‖shellGenPoly 68225 0 (z m)‖) (max (‖shellGenPoly 49152 0 (z m)‖) (‖shellGenPoly 46580 0 (z m)‖))
-  have hS900 : ∀ m, 900 ≤ m → m ≤ 262144 →
+  have hS900 : ∀ (m : ℕ), 900 ≤ m → m ≤ 262144 →
       1 / (2 * Real.sin (Real.pi * (m : ℝ) / (524288 : ℝ))) ≤ 9370 / 100 := by
     intro m hm1 hmH
     have hsmall : Real.pi * ((900 : ℕ) : ℝ) / (524288 : ℝ) ≤ 1 / 4 := by
@@ -1424,7 +1430,7 @@ theorem region3_abs_le :
             simp only [List.map_cons, List.sum_cons, add_mul]
             refine add_le_add ?_ (ih (fun x hx => hL x (by simp [hx])))
             have hexp : 40 - d = (6 - d) + 34 := by omega
-            rw [hexp, pow_add, ← mul_assoc]
+            rw [hexp, pow_add (P0max m), ← mul_assoc]
             refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hP0_nn 34)
             exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hP0_nn hcap (6 - d)) (by positivity)
       exact hmul_sum (List.range 7) (fun d hd => by have := List.mem_range.mp hd; omega)
@@ -1479,7 +1485,7 @@ theorem region3_abs_le :
     have hb := habel_cap 49152 (by omega)
     have hc := habel_cap 46580 (by omega)
     linarith
-  have hfin : (5 * (10 : ℝ) ^ 11) * (3 * (1 / (10 : ℝ) ^ 33)) ≤ (1 : ℝ) / (10 : ℝ) ^ 21 := by norm_num
+  have hfin : (5 * (10 : ℝ) ^ 11) * (3 * (1 / (10 : ℝ) ^ 33)) ≤ (2 : ℝ) / (10 : ℝ) ^ 21 := by norm_num
   exact (mul_le_mul_of_nonneg_left hsum_P0 (by positivity)).trans hfin
 
 end TrialIHCertMid

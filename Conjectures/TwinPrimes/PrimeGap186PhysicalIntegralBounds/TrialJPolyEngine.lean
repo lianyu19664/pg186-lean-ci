@@ -75,7 +75,7 @@ lemma CBox.norm_le_of_sq {b : CBox} {z : ℂ} (hb : b.mem z) {rNum : ℤ} (hr : 
   have hnorm_sq : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
     rw [Complex.sq_norm, Complex.normSq_apply]; ring
   have hle_sq : ‖z‖ ^ 2 ≤ ((rNum : ℝ) / (iScale : ℝ)) ^ 2 := by linarith only [hnorm_sq, hre2, him2, hsq_r]
-  have hr_nn : (0 : ℝ) ≤ (rNum : ℝ) / (iScale : ℝ) := div_nonneg (Int.cast_nonneg.2 hr) hs.le
+  have hr_nn : (0 : ℝ) ≤ (rNum : ℝ) / (iScale : ℝ) := div_nonneg (Int.cast_nonneg hr) hs.le
   nlinarith only [hle_sq, norm_nonneg z, hr_nn]
 
 /-- Evaluate a real polynomial given by its coefficient list `[c_0, c_1, ...]` via Horner's rule. -/
@@ -88,7 +88,9 @@ lemma evalPoly_eq_sum : ∀ (cs : List ℝ) (x : ℝ),
   | [], _ => by simp [evalPoly]
   | c :: cs, x => by
       simp only [evalPoly, evalPoly_eq_sum cs x]
-      conv_rhs => rw [Fin.sum_univ_succ]
+      change c + x * ∑ i : Fin cs.length, (cs[i.val]'i.isLt) * x ^ i.val =
+        ∑ i : Fin (cs.length + 1), ((c :: cs)[i.val]'i.isLt) * x ^ i.val
+      rw [Fin.sum_univ_succ]
       simp only [Fin.val_zero, pow_zero, mul_one, List.getElem_cons_zero, Fin.val_succ,
         List.getElem_cons_succ, Finset.mul_sum]
       congr 1
