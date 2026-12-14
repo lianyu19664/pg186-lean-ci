@@ -95,41 +95,79 @@ jobs:
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHBounds \
             Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHEngine
 
-      - name: Build TrialIHCert Part 1 (Alias, Mid, LoFast, Lo1..6)
+      - name: Build TrialIHCert Core (Alias, Mid, LoFast)
         run: |
+          (
+            while true; do
+              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+              if [ "$avail" -lt 1500000 ]; then
+                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
+                pkill -9 lean || true
+              fi
+              sleep 2
+            done
+          ) &
+          WD_PID=$!
+          trap "kill $WD_PID 2>/dev/null || true" EXIT
+
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          for mod in \
-            TrialIHCertAlias \
-            TrialIHCertMid \
-            TrialIHCertLoFast \
-            TrialIHCertLo1 \
-            TrialIHCertLo2 \
-            TrialIHCertLo3 \
-            TrialIHCertLo4 \
-            TrialIHCertLo5 \
-            TrialIHCertLo6; do
+          for mod in TrialIHCertAlias TrialIHCertMid TrialIHCertLoFast; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
 
-      - name: Save checkpoint Lake build cache (after Part 1)
+      - name: Save checkpoint Lake build cache (after Core)
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
           path: .lake/build
-          key: lake-build-final-v4-p1-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          key: lake-build-final-v4-core-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
 
-      - name: Build TrialIHCert Part 2 (Lo7..12, TrialIHCert)
+      - name: Build TrialIHCert Lo1..6
         run: |
+          (
+            while true; do
+              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+              if [ "$avail" -lt 1500000 ]; then
+                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
+                pkill -9 lean || true
+              fi
+              sleep 2
+            done
+          ) &
+          WD_PID=$!
+          trap "kill $WD_PID 2>/dev/null || true" EXIT
+
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          for mod in \
-            TrialIHCertLo7 \
-            TrialIHCertLo8 \
-            TrialIHCertLo9 \
-            TrialIHCertLo10 \
-            TrialIHCertLo11 \
-            TrialIHCertLo12 \
-            TrialIHCert; do
+          for mod in TrialIHCertLo1 TrialIHCertLo2 TrialIHCertLo3 TrialIHCertLo4 TrialIHCertLo5 TrialIHCertLo6; do
+            echo "=== Building $mod ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.${mod}"
+          done
+
+      - name: Save checkpoint Lake build cache (after Lo6)
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .lake/build
+          key: lake-build-final-v4-lo6-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+
+      - name: Build TrialIHCert Lo7..12 + TrialIHCert
+        run: |
+          (
+            while true; do
+              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+              if [ "$avail" -lt 1500000 ]; then
+                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
+                pkill -9 lean || true
+              fi
+              sleep 2
+            done
+          ) &
+          WD_PID=$!
+          trap "kill $WD_PID 2>/dev/null || true" EXIT
+
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          for mod in TrialIHCertLo7 TrialIHCertLo8 TrialIHCertLo9 TrialIHCertLo10 TrialIHCertLo11 TrialIHCertLo12 TrialIHCert; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
