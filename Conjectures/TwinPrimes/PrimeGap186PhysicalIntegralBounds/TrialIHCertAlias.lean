@@ -12,30 +12,39 @@ section TrialIHCertAlias
 -/
 
 private lemma normWeight_le_at_cut (C j : ℕ) (U : ℝ)
-    (h : ((trialMesh : ℝ) / (cNorm : ℝ)) * trialProfileValue j ^ 2 ≤ U) :
+    (h : ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2 ≤ U) :
     normWeight C j ≤ U := by
   unfold normWeight
   have hrho : rhoBar C j ≤ 1 := rhoBar_le_one C j
   have hmesh : 0 ≤ (trialMesh : ℝ) / (cNorm : ℝ) := by unfold trialMesh cNorm; positivity
-  have htp : 0 ≤ trialProfileValue j ^ 2 := sq_nonneg _
-  nlinarith
+  have htp : (0 : ℝ) ≤ (trialProfileValue j : ℝ) ^ 2 := sq_nonneg _
+  have hrew : (trialMesh : ℝ) * rhoBar C j * (trialProfileValue j : ℝ) ^ 2 / (cNorm : ℝ) =
+      rhoBar C j * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) := by ring
+  rw [hrew]
+  have h1 : rhoBar C j * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) ≤
+      1 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) :=
+    mul_le_mul_of_nonneg_right hrho (mul_nonneg hmesh htp)
+  rw [one_mul] at h1
+  exact h1.trans h
 
 private lemma normWeight_cuts_ub (C : ℕ) :
     normWeight C 16384 ≤ 88 / 10000000 ∧
     normWeight C 25000 ≤ 76 / 10000000 ∧
     normWeight C 40000 ≤ 68 / 10000000 ∧
     normWeight C 60000 ≤ 63 / 10000000 := by
-  refine ⟨normWeight_le_at_cut C 16384 _ (by unfold trialProfileValue trialCellMidpoint trialMesh cNorm; norm_num),
-    normWeight_le_at_cut C 25000 _ (by unfold trialProfileValue trialCellMidpoint trialMesh cNorm; norm_num),
-    normWeight_le_at_cut C 40000 _ (by unfold trialProfileValue trialCellMidpoint trialMesh cNorm; norm_num),
-    normWeight_le_at_cut C 60000 _ (by unfold trialProfileValue trialCellMidpoint trialMesh cNorm; norm_num)⟩
+  refine ⟨
+    normWeight_le_at_cut C 16384 _ (by rw [← trialProfile_midpoint]; unfold trialProfile trialCellMidpoint trialMesh cNorm; norm_num),
+    normWeight_le_at_cut C 25000 _ (by rw [← trialProfile_midpoint]; unfold trialProfile trialCellMidpoint trialMesh cNorm; norm_num),
+    normWeight_le_at_cut C 40000 _ (by rw [← trialProfile_midpoint]; unfold trialProfile trialCellMidpoint trialMesh cNorm; norm_num),
+    normWeight_le_at_cut C 60000 _ (by rw [← trialProfile_midpoint]; unfold trialProfile trialCellMidpoint trialMesh cNorm; norm_num)⟩
 
 private lemma midpoint_mono {j1 j2 : ℕ} (h : j1 ≤ j2) :
     (trialCellMidpoint j1 : ℝ) ≤ (trialCellMidpoint j2 : ℝ) := by
   unfold trialCellMidpoint trialMesh
   have hj : (j1 : ℝ) ≤ (j2 : ℝ) := by exact_mod_cast h
   have hm : (0 : ℝ) ≤ (2742997 : ℝ) / ((2624989 : ℝ) * 98304) := by positivity
-  push_cast; nlinarith
+  push_cast
+  exact mul_le_mul_of_nonneg_right (by linarith) hm
 
 private lemma midpoint_cuts_ub :
     (trialCellMidpoint 16383 : ℝ) ≤ 18 / 100 ∧
@@ -54,18 +63,19 @@ private lemma p0_at_one_le (C : ℕ) (hC : 46580 ≤ C) :
       (∑ j ∈ Finset.Ico 25000 40000, normWeight C j) +
       (∑ j ∈ Finset.Ico 40000 60000, normWeight C j) +
       (∑ j ∈ Finset.Ico 60000 98264, normWeight C j) := by
-    rw [← Finset.Ico_zero_eq_range, ← Finset.Ico_zero_eq_range,
-      ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 16384) (by omega : 16384 ≤ 25000),
-      ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 25000) (by omega : 25000 ≤ 40000),
-      ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 40000) (by omega : 40000 ≤ 60000),
-      ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 60000) (by omega : 60000 ≤ 98264)]
+    rw [← Nat.Ico_zero_eq_range, ← Nat.Ico_zero_eq_range,
+      ← Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 60000) (by decide : 60000 ≤ 98264),
+      ← Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 40000) (by decide : 40000 ≤ 60000),
+      ← Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 25000) (by decide : 25000 ≤ 40000),
+      ← Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 16384) (by decide : 16384 ≤ 25000)]
   rw [hsplit]
   have h0 := sum_normWeight_16384_le C hC
   have hc := normWeight_cuts_ub C
   have hpiece : ∀ a b (U : ℝ), normWeight C a ≤ U →
       ∑ j ∈ Finset.Ico a b, normWeight C j ≤ ((b - a : ℕ) : ℝ) * U := by
     intro a b U hU
-    have h := Finset.sum_le_sum (fun j hj => (normWeight_antitone hC0 (Finset.mem_Ico.mp hj).1).trans hU)
+    have h : ∑ j ∈ Finset.Ico a b, normWeight C j ≤ ∑ _j ∈ Finset.Ico a b, U :=
+      Finset.sum_le_sum (fun j hj => (normWeight_antitone hC0 (Finset.mem_Ico.mp hj).1).trans hU)
     simpa only [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul] using h
   have h1 := hpiece 16384 25000 _ hc.1
   have h2 := hpiece 25000 40000 _ hc.2.1
@@ -94,8 +104,9 @@ private lemma pe_at_one_le (C e : ℕ) (hC : 46580 ≤ C) (he2 : 2 ≤ e) (he12 
       (105 / 100 : ℝ) ^ 10 * ∑ j ∈ Finset.range 98264, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2 := by
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum (fun j hj => ?_)
-    have := mul_le_mul_of_nonneg_left (hpow j hj) (normWeight_nonneg C j)
-    linarith
+    have hmul := mul_le_mul_of_nonneg_left (hpow j hj) (normWeight_nonneg C j)
+    refine hmul.trans_eq ?_
+    ring
   have h2_le : ∑ j ∈ Finset.range 98264, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2 ≤ 365 / 1000 := by
     have hsplit : ∑ j ∈ Finset.range 98264, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2 =
         (∑ j ∈ Finset.range 16384, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2) +
@@ -103,11 +114,11 @@ private lemma pe_at_one_le (C e : ℕ) (hC : 46580 ≤ C) (he2 : 2 ≤ e) (he12 
         (∑ j ∈ Finset.Ico 25000 40000, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2) +
         (∑ j ∈ Finset.Ico 40000 60000, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2) +
         (∑ j ∈ Finset.Ico 60000 98264, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2) := by
-      rw [← Finset.Ico_zero_eq_range, ← Finset.Ico_zero_eq_range,
-        ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 16384) (by omega : 16384 ≤ 25000),
-        ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 25000) (by omega : 25000 ≤ 40000),
-        ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 40000) (by omega : 40000 ≤ 60000),
-        ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 60000) (by omega : 60000 ≤ 98264)]
+      rw [← Nat.Ico_zero_eq_range, ← Nat.Ico_zero_eq_range,
+        ← Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 60000) (by decide : 60000 ≤ 98264),
+        ← Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 40000) (by decide : 40000 ≤ 60000),
+        ← Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 25000) (by decide : 25000 ≤ 40000),
+        ← Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 16384) (by decide : 16384 ≤ 25000)]
     rw [hsplit]
     have h0 : ∑ j ∈ Finset.range 16384, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2 ≤
         (4625 / 10000 : ℝ) * (18 / 100 : ℝ) ^ 2 := by
@@ -125,17 +136,19 @@ private lemma pe_at_one_le (C e : ℕ) (hC : 46580 ≤ C) (he2 : 2 ≤ e) (he12 
         ∑ j ∈ Finset.Ico a b, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2 ≤
           ((b - a : ℕ) : ℝ) * (U * T ^ 2) := by
       intro a b U T hab hU hT
-      have h := Finset.sum_le_sum (fun j hj => by
-        rw [Finset.mem_Ico] at hj
-        have ht0 : 0 ≤ (trialCellMidpoint j : ℝ) := by unfold trialCellMidpoint trialMesh; positivity
-        have ht1 : (trialCellMidpoint j : ℝ) ≤ T := (midpoint_mono (by omega : j ≤ b - 1)).trans hT
-        exact mul_le_mul ((normWeight_antitone hC0 hj.1).trans hU) (pow_le_pow_left₀ ht0 ht1 2)
-          (sq_nonneg _) ((normWeight_nonneg C a).trans hU))
+      have h : ∑ j ∈ Finset.Ico a b, normWeight C j * (trialCellMidpoint j : ℝ) ^ 2 ≤
+          ∑ _j ∈ Finset.Ico a b, U * T ^ 2 :=
+        Finset.sum_le_sum (fun j hj => by
+          rw [Finset.mem_Ico] at hj
+          have ht0 : 0 ≤ (trialCellMidpoint j : ℝ) := by unfold trialCellMidpoint trialMesh; positivity
+          have ht1 : (trialCellMidpoint j : ℝ) ≤ T := (midpoint_mono (by omega : j ≤ b - 1)).trans hT
+          exact mul_le_mul ((normWeight_antitone hC0 hj.1).trans hU) (pow_le_pow_left₀ ht0 ht1 2)
+            (sq_nonneg _) ((normWeight_nonneg C a).trans hU))
       simpa only [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul] using h
-    have h1 := hpiece 16384 25000 _ _ (by omega) hc.1 hmc.2.1
-    have h2 := hpiece 25000 40000 _ _ (by omega) hc.2.1 hmc.2.2.1
-    have h3 := hpiece 40000 60000 _ _ (by omega) hc.2.2.1 hmc.2.2.2.1
-    have h4 := hpiece 60000 98264 _ _ (by omega) hc.2.2.2 hmc.2.2.2.2
+    have h1 := hpiece 16384 25000 _ _ (by decide) hc.1 hmc.2.1
+    have h2 := hpiece 25000 40000 _ _ (by decide) hc.2.1 hmc.2.2.1
+    have h3 := hpiece 40000 60000 _ _ (by decide) hc.2.2.1 hmc.2.2.2.1
+    have h4 := hpiece 60000 98264 _ _ (by decide) hc.2.2.2 hmc.2.2.2.2
     norm_num at h0 h1 h2 h3 h4
     linarith
   have h10 : (105 / 100 : ℝ) ^ 10 * (365 / 1000 : ℝ) ≤ 6 / 10 := by norm_num
@@ -198,8 +211,8 @@ private lemma blockConv_sum_le (C : ℕ) (hC : 46580 ≤ C) (B : List ℕ)
       simp only [List.cons_ne_nil, ↓reduceIte, List.length_cons]
       have h1 : (6 / 10 : ℝ) ^ (es.length + 1) ≤ (6 / 10 : ℝ) := by
         rw [pow_succ']
-        have : (6 / 10 : ℝ) ^ es.length ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-        nlinarith
+        have hle1 : (6 / 10 : ℝ) ^ es.length ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+        exact (mul_le_mul_of_nonneg_left hle1 (by norm_num)).trans_eq (mul_one _)
       have h2 : (103 / 100 : ℝ) ^ (40 - (es.length + 1)) ≤ (103 / 100 : ℝ) ^ 39 :=
         pow_le_pow_right₀ (by norm_num) (by omega)
       have h3 : (6 / 10 : ℝ) ^ (es.length + 1) * (103 / 100 : ℝ) ^ (40 - (es.length + 1)) ≤
@@ -301,9 +314,10 @@ private lemma expandFromNat_mem_props (d : ℕ) :
           simpa using hgen blocks idx.val idx.isLt
         have hne_set : blocks.set idx.val (blocks.get idx + e) ≠ [] := by
           intro hnil
-          have := congrArg List.length hnil
-          rw [List.length_set] at this
-          have := idx.isLt; omega
+          have hlen := congrArg List.length hnil
+          simp only [List.length_set, List.length_nil] at hlen
+          have hlt := idx.isLt
+          omega
         have ih := expandFromNat_mem_props d rest _ hb' hrest2 p hq
         refine ⟨ih.1, ?_, fun _ => ih.2.2 (Or.inl hne_set)⟩
         rw [ih.2.1, hsum_set]; simp only [List.sum_cons]; omega
@@ -343,16 +357,16 @@ private def aliasAllPieces : List (ℕ × ℕ × ℕ × ℕ) :=
 private def radUbInt (s : Fin 11) (um : ℕ) : ℕ :=
   ((List.finRange 7).map (fun d => (trialCoefficientInteger s d).natAbs * um ^ d.val * 1000 ^ (6 - d.val))).sum
 
-private def aliasPairBoundInt (s1 s2 : Fin 11) : ℕ :=
-  let ps := (aliasAllPieces.map (fun pc =>
-    4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1)).sum
-  let len := (trialAngularList s1).length + (trialAngularList s2).length
-  let bfac := if len = 0 then 327 else 191
-  ps * 40 ^ len * bfac
+/-- Factored per-piece aliasing total (exact algebraic identity, 22x fewer `radUbInt` calls). -/
+private def aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) : ℕ :=
+  let um := pc.2.2.1
+  let ed := pc.2.2.2
+  let sAll := ((List.finRange 11).map (fun s => radUbInt s um * 40 ^ (trialAngularList s).length)).sum
+  let r0 := radUbInt 0 um
+  4001 * ed * (191 * sAll * sAll + 136 * r0 * r0)
 
 private def aliasTotInt : ℕ :=
-  ((List.finRange 11).map (fun s1 =>
-    ((List.finRange 11).map (fun s2 => aliasPairBoundInt s1 s2)).sum)).sum
+  (aliasAllPieces.map aliasPieceTot).sum
 
 private lemma aliasTotInt_ok : aliasTotInt * 122 ≤ 15 * 10 ^ 92 := by decide +kernel
 
@@ -361,7 +375,7 @@ private lemma aliasPieces_exp_ok :
       let a := pc.1; let b := pc.2.1; let ed := pc.2.2.2
       decide (((IBox2.expSplit2 (b : ℤ) 4000).sub (IBox2.expSplit2 (a : ℤ) 4000)).hi ≤
         (ed : ℤ) * iScale2)) = true := by
-  decide
+  decide +kernel
 
 private lemma aliasPieces_u_ok :
     ∀ pc ∈ aliasAllPieces,
@@ -370,9 +384,70 @@ private lemma aliasPieces_u_ok :
       radialU (pc.2.1 - 1) ≤ (pc.2.2.1 : ℝ) / 1000 := by
   intro pc hpc
   simp only [aliasAllPieces, aliasPieces0, aliasPieces1, aliasPieces2,
-    List.append_assoc, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hpc
+    List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hpc
   rcases hpc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    exact ⟨by omega, by unfold radialU trialMesh; norm_num, by unfold radialU trialMesh; norm_num⟩
+    exact ⟨by decide, by unfold radialU trialMesh; norm_num, by unfold radialU trialMesh; norm_num⟩
+
+private lemma fin11_sum_eq_finRange {α : Type*} [AddCommMonoid α] (f : Fin 11 → α) :
+    ∑ s : Fin 11, f s = ((List.finRange 11).map f).sum := by
+  rw [← Finset.sum_toList]
+  have hp : (Finset.univ : Finset (Fin 11)).toList.Perm (List.finRange 11) := by
+    simpa using (List.perm_ext_iff_of_nodup (Finset.nodup_toList _) (List.nodup_finRange 11)).mpr
+      (fun x => by simp)
+  exact (hp.map f).sum_eq
+
+private lemma piece_sum_eq_aliasPieceTot (pc : ℕ × ℕ × ℕ × ℕ) :
+    ∑ s1 : Fin 11, ∑ s2 : Fin 11,
+      4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1 *
+        (40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
+          (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191)) =
+    aliasPieceTot pc := by
+  rcases pc with ⟨a, b, um, ed⟩
+  have hlen0 : ∀ s : Fin 11, (trialAngularList s).length = 0 ↔ s = 0 := by
+    intro s; fin_cases s <;> decide
+  have hlen_zero : (trialAngularList 0).length = 0 := (hlen0 0).mpr rfl
+  have hterm : ∀ s1 s2 : Fin 11,
+      4001 * ed * radUbInt s1 um * radUbInt s2 um *
+        (40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
+          (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191)) =
+      4001 * ed * (191 * ((radUbInt s1 um * 40 ^ (trialAngularList s1).length) *
+          (radUbInt s2 um * 40 ^ (trialAngularList s2).length)) +
+        if s1 = 0 ∧ s2 = 0 then 136 * radUbInt 0 um * radUbInt 0 um else 0) := by
+    intro s1 s2
+    by_cases h1 : s1 = 0
+    · by_cases h2 : s2 = 0
+      · subst h1; subst h2
+        simp only [hlen_zero, Nat.add_zero, pow_zero, mul_one, ↓reduceIte, and_self]
+        ring
+      · have hne : (trialAngularList s1).length + (trialAngularList s2).length ≠ 0 := by
+          intro h; exact h2 ((hlen0 s2).mp (by omega))
+        simp only [hne, h2, and_false, ↓reduceIte, Nat.add_zero, pow_add]
+        ring
+    · have hne : (trialAngularList s1).length + (trialAngularList s2).length ≠ 0 := by
+        intro h; exact h1 ((hlen0 s1).mp (by omega))
+      simp only [hne, h1, false_and, ↓reduceIte, Nat.add_zero, pow_add]
+      ring
+  simp only [hterm, ← Finset.mul_sum, Finset.sum_add_distrib]
+  have hprod : ∑ s1 : Fin 11, ∑ s2 : Fin 11,
+      191 * ((radUbInt s1 um * 40 ^ (trialAngularList s1).length) *
+        (radUbInt s2 um * 40 ^ (trialAngularList s2).length)) =
+      191 * (∑ s : Fin 11, radUbInt s um * 40 ^ (trialAngularList s).length) *
+        (∑ s : Fin 11, radUbInt s um * 40 ^ (trialAngularList s).length) := by
+    simp only [← Finset.mul_sum, ← Finset.sum_mul]
+    ring
+  have hdiag : ∑ s1 : Fin 11, ∑ s2 : Fin 11,
+      (if s1 = 0 ∧ s2 = 0 then 136 * radUbInt 0 um * radUbInt 0 um else 0) =
+      136 * radUbInt 0 um * radUbInt 0 um := by
+    have hinner : ∀ s1 : Fin 11,
+        ∑ s2 : Fin 11, (if s1 = 0 ∧ s2 = 0 then 136 * radUbInt 0 um * radUbInt 0 um else 0) =
+        if s1 = 0 then 136 * radUbInt 0 um * radUbInt 0 um else 0 := by
+      intro s1
+      by_cases h1 : s1 = 0
+      · subst h1; simp [Finset.sum_ite_eq']
+      · simp only [h1, false_and, ↓reduceIte, Finset.sum_const_zero]
+    simp only [hinner, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  rw [hprod, hdiag, fin11_sum_eq_finRange]
+  rfl
 
 private lemma exp_sub_one_ge_inv_4001 : (1 : ℝ) / 4001 ≤ Real.exp ((1 : ℝ) / 4000) - 1 := by
   have h := Real.add_one_le_exp ((1 : ℝ) / 4000)
@@ -413,7 +488,7 @@ private lemma abs_trialRadialVal_le_of_u {s : Fin 11} {r um : ℕ}
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun d _ => ?_))
     rw [abs_mul, abs_div, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 10000000000), abs_pow]
     have habs : |(trialCoefficientInteger s d : ℝ)| = ((trialCoefficientInteger s d).natAbs : ℝ) := by
-      exact_mod_cast Int.cast_abs (trialCoefficientInteger s d) |>.symm ▸ by simp [Int.abs_eq_natAbs]
+      rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
     rw [habs]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hu d.val) (by positivity)
   refine htri.trans (le_of_eq ?_)
@@ -463,14 +538,16 @@ private lemma piece_radial_sum_le (s1 s2 : Fin 11) (pc : ℕ × ℕ × ℕ × �
       rw [abs_le]
       have h1 : radialU a ≤ radialU r := by
         unfold radialU trialMesh
-        have : (a : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr.1
+        have har : (a : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr.1
         have hm : (0 : ℝ) ≤ (2742997 : ℝ) / ((2624989 : ℝ) * 98304) := by positivity
-        push_cast; nlinarith
+        push_cast
+        exact sub_le_sub_right (mul_le_mul_of_nonneg_right (by linarith) hm) _
       have h2 : radialU r ≤ radialU (b - 1) := by
         unfold radialU trialMesh
-        have : (r : ℝ) ≤ ((b - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : r ≤ b - 1)
+        have hrb : (r : ℝ) ≤ ((b - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : r ≤ b - 1)
         have hm : (0 : ℝ) ≤ (2742997 : ℝ) / ((2624989 : ℝ) * 98304) := by positivity
-        push_cast; nlinarith
+        push_cast
+        exact sub_le_sub_right (mul_le_mul_of_nonneg_right (by linarith) hm) _
       exact ⟨hu.2.1.trans h1, h2.trans hu.2.2⟩
     have hr1 := abs_trialRadialVal_le_of_u (s := s1) hr_u
     have hr2 := abs_trialRadialVal_le_of_u (s := s2) hr_u
@@ -588,12 +665,12 @@ theorem aliasing_abs_le :
     simp only [Complex.add_re, Complex.re_sum, Finset.sum_add_distrib]
     ring
   rw [hsplit]
-  have ha0 := shellRaw_sub_dft_abs_le (M := 524288) (by omega) (σ := 1 / 4000) (by norm_num)
-    (A := 0) (B_end := 89197) (C := 68225) (by omega) (by omega)
-  have ha1 := shellRaw_sub_dft_abs_le (M := 524288) (by omega) (σ := 1 / 4000) (by norm_num)
-    (A := 89197) (B_end := 95599) (C := 49152) (by omega) (by omega)
-  have ha2 := shellRaw_sub_dft_abs_le (M := 524288) (by omega) (σ := 1 / 4000) (by norm_num)
-    (A := 95599) (B_end := 98264) (C := 46580) (by omega) (by omega)
+  have ha0 := shellRaw_sub_dft_abs_le (M := 524288) (by decide) (σ := 1 / 4000) (by norm_num)
+    (A := 0) (B_end := 89197) (C := 68225) (by decide) (by decide)
+  have ha1 := shellRaw_sub_dft_abs_le (M := 524288) (by decide) (σ := 1 / 4000) (by norm_num)
+    (A := 89197) (B_end := 95599) (C := 49152) (by decide) (by decide)
+  have ha2 := shellRaw_sub_dft_abs_le (M := 524288) (by decide) (σ := 1 / 4000) (by norm_num)
+    (A := 95599) (B_end := 98264) (C := 46580) (by decide) (by decide)
   have htri : |((1 / (524288 : ℝ)) * (∑ m ∈ Finset.range 524288, shellFreqTerm 524288 (1 / 4000) 0 89197 68225 m).re -
         shellRaw 0 89197 68225) +
       ((1 / (524288 : ℝ)) * (∑ m ∈ Finset.range 524288, shellFreqTerm 524288 (1 / 4000) 89197 95599 49152 m).re -
@@ -634,40 +711,46 @@ theorem aliasing_abs_le :
     have hrad_nn : ∀ A B, 0 ≤ ∑ r ∈ Finset.Ico A B, |trialRadialVal s1 r * trialRadialVal s2 r| *
         Real.exp ((1 / 4000 : ℝ) * (r : ℝ)) := fun A B =>
       Finset.sum_nonneg (fun r _ => mul_nonneg (abs_nonneg _) (Real.exp_pos _).le)
-    have hc0 := mul_le_mul_of_nonneg_left (expand_conv_sum_le 68225 (by omega) s1 s2) (hrad_nn 0 89197)
-    have hc1 := mul_le_mul_of_nonneg_left (expand_conv_sum_le 49152 (by omega) s1 s2) (hrad_nn 89197 95599)
-    have hc2 := mul_le_mul_of_nonneg_left (expand_conv_sum_le 46580 (by omega) s1 s2) (hrad_nn 95599 98264)
+    have hc0 := mul_le_mul_of_nonneg_left (expand_conv_sum_le 68225 (by decide) s1 s2) (hrad_nn 0 89197)
+    have hc1 := mul_le_mul_of_nonneg_left (expand_conv_sum_le 49152 (by decide) s1 s2) (hrad_nn 89197 95599)
+    have hc2 := mul_le_mul_of_nonneg_left (expand_conv_sum_le 46580 (by decide) s1 s2) (hrad_nn 95599 98264)
     have hcons : (∑ r ∈ Finset.Ico 0 89197, |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ))) +
         (∑ r ∈ Finset.Ico 89197 95599, |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ))) +
         (∑ r ∈ Finset.Ico 95599 98264, |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ))) =
         ∑ r ∈ Finset.Ico 0 98264, |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ)) := by
-      rw [← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 89197) (by omega : 89197 ≤ 95599),
-        ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 95599) (by omega : 95599 ≤ 98264)]
-    linarith
+      rw [Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 89197) (by decide : 89197 ≤ 95599),
+        Finset.sum_Ico_consecutive _ (by decide : 0 ≤ 95599) (by decide : 95599 ≤ 98264)]
+    have hsum_c := add_le_add (add_le_add hc0 hc1) hc2
+    rw [← add_mul, ← add_mul, hcons] at hsum_c
+    exact hsum_c
   refine htri.trans ?_
   have hrad_tot : ∀ s1 s2 : Fin 11,
       (∑ r ∈ Finset.Ico 0 98264, |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ))) *
         (((40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
           (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191) : ℕ) : ℝ) / 100) ≤
-        (aliasPairBoundInt s1 s2 : ℝ) / (10 : ℝ) ^ 58 := by
+        ((aliasAllPieces.map (fun pc =>
+          4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1 *
+            (40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
+              (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191)))).sum : ℝ) /
+          (10 : ℝ) ^ 58 := by
     intro s1 s2
     set g : ℕ → ℝ := fun r => |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ))
     have hsp : ∑ r ∈ Finset.Ico 0 98264, g r = (aliasAllPieces.map (fun pc => ∑ r ∈ Finset.Ico pc.1 pc.2.1, g r)).sum := by
       simp only [aliasAllPieces, aliasPieces0, aliasPieces1, aliasPieces2,
-        List.append_assoc, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
+        List.cons_append, List.nil_append, List.map_cons, List.map_nil,
         List.sum_cons, List.sum_nil, add_zero]
-      rw [← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 8000) (by omega : 8000 ≤ 16000),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 16000) (by omega : 16000 ≤ 24000),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 24000) (by omega : 24000 ≤ 32000),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 32000) (by omega : 32000 ≤ 40000),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 40000) (by omega : 40000 ≤ 48000),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 48000) (by omega : 48000 ≤ 56000),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 56000) (by omega : 56000 ≤ 64000),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 64000) (by omega : 64000 ≤ 72000),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 72000) (by omega : 72000 ≤ 80000),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 80000) (by omega : 80000 ≤ 89197),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 89197) (by omega : 89197 ≤ 95599),
-        ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 95599) (by omega : 95599 ≤ 98264)]
+      rw [← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 95599) (by decide : 95599 ≤ 98264),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 89197) (by decide : 89197 ≤ 95599),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 80000) (by decide : 80000 ≤ 89197),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 72000) (by decide : 72000 ≤ 80000),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 64000) (by decide : 64000 ≤ 72000),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 56000) (by decide : 56000 ≤ 64000),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 48000) (by decide : 48000 ≤ 56000),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 40000) (by decide : 40000 ≤ 48000),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 32000) (by decide : 32000 ≤ 40000),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 24000) (by decide : 24000 ≤ 32000),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 16000) (by decide : 16000 ≤ 24000),
+        ← Finset.sum_Ico_consecutive g (by decide : 0 ≤ 8000) (by decide : 8000 ≤ 16000)]
       ring
     have hps_le : ∑ r ∈ Finset.Ico 0 98264, g r ≤
         ((aliasAllPieces.map (fun pc => 4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1)).sum : ℝ) /
@@ -687,8 +770,14 @@ theorem aliasing_abs_le :
               (ih (fun x hx => hL x (by simp [hx])))
       exact hgen aliasAllPieces (fun pc hpc => hpc)
     refine (mul_le_mul_of_nonneg_right hps_le (by positivity)).trans (le_of_eq ?_)
-    unfold aliasPairBoundInt
-    dsimp only
+    have hmul_list : ∀ (L : List (ℕ × ℕ × ℕ × ℕ)) (c : ℕ),
+        (L.map (fun pc => 4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1 * c)).sum =
+        (L.map (fun pc => 4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1)).sum * c := by
+      intro L c
+      induction L with
+      | nil => simp
+      | cons pc rest ih => simp [ih, add_mul]
+    rw [hmul_list]
     push_cast
     have h58 : (10 : ℝ) ^ 58 = (10 : ℝ) ^ 56 * 100 := by norm_num
     rw [h58]; ring
@@ -698,30 +787,28 @@ theorem aliasing_abs_le :
         (((40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
           (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191) : ℕ) : ℝ) / 100)) ≤
       (aliasTotInt : ℝ) / (10 : ℝ) ^ 58 := by
-    have h1 : ∑ s1 : Fin 11, ∑ s2 : Fin 11,
-        ((∑ r ∈ Finset.Ico 0 98264, |trialRadialVal s1 r * trialRadialVal s2 r| *
-            Real.exp ((1 / 4000 : ℝ) * (r : ℝ))) *
-          (((40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
-            (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191) : ℕ) : ℝ) / 100)) ≤
-        ∑ s1 : Fin 11, ∑ s2 : Fin 11, (aliasPairBoundInt s1 s2 : ℝ) / (10 : ℝ) ^ 58 :=
-      Finset.sum_le_sum (fun s1 _ => Finset.sum_le_sum (fun s2 _ => hrad_tot s1 s2))
+    have h1 := Finset.sum_le_sum (fun s1 (_ : s1 ∈ Finset.univ) =>
+      Finset.sum_le_sum (fun s2 (_ : s2 ∈ Finset.univ) => hrad_tot s1 s2))
     refine h1.trans (le_of_eq ?_)
-    unfold aliasTotInt
-    have hfin : ∀ (f : Fin 11 → ℝ), ∑ s : Fin 11, f s = ((List.finRange 11).map f).sum := by
-      intro f
-      rw [← Finset.sum_toList]
-      have hp : (Finset.univ : Finset (Fin 11)).toList.Perm (List.finRange 11) := by
-        simpa using (List.perm_ext_iff_of_nodup (Finset.nodup_toList _) (List.nodup_finRange 11)).mpr
-          (fun x => by simp)
-      exact (hp.map f).sum_eq
-    have hnat_div : ∀ (L : List ℕ), (L.map (fun n => (n : ℝ) / (10 : ℝ) ^ 58)).sum = (L.sum : ℝ) / (10 : ℝ) ^ 58 := by
-      intro L; induction L with | nil => simp | cons a t ih => simp [ih, add_div]
-    rw [hfin]
-    have hinner : ∀ s1 : Fin 11, ∑ s2 : Fin 11, (aliasPairBoundInt s1 s2 : ℝ) / (10 : ℝ) ^ 58 =
-        (((List.finRange 11).map (fun s2 => aliasPairBoundInt s1 s2)).sum : ℝ) / (10 : ℝ) ^ 58 := by
-      intro s1; rw [hfin]; simpa [List.map_map] using hnat_div ((List.finRange 11).map (fun s2 => aliasPairBoundInt s1 s2))
-    simp only [hinner]
-    simpa [List.map_map] using hnat_div ((List.finRange 11).map (fun s1 => ((List.finRange 11).map (fun s2 => aliasPairBoundInt s1 s2)).sum))
+    have hswap : ∀ (L : List (ℕ × ℕ × ℕ × ℕ)),
+        ∑ s1 : Fin 11, ∑ s2 : Fin 11,
+          ((L.map (fun pc =>
+            4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1 *
+              (40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
+                (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191)))).sum : ℝ) /
+            (10 : ℝ) ^ 58 =
+        ((L.map aliasPieceTot).sum : ℝ) / (10 : ℝ) ^ 58 := by
+      intro L
+      induction L with
+      | nil => simp
+      | cons pc rest ih =>
+          simp only [List.map_cons, List.sum_cons, Nat.cast_add, add_div, Finset.sum_add_distrib, ih]
+          congr 1
+          simp_rw [← Finset.sum_div]
+          congr 1
+          norm_cast
+          exact piece_sum_eq_aliasPieceTot pc
+    exact hswap aliasAllPieces
   have hprod : Real.exp (-(1 / 4000 : ℝ) * (524288 : ℝ)) *
       (∑ s1 : Fin 11, ∑ s2 : Fin 11,
         ((∑ r ∈ Finset.Ico 0 98264, |trialRadialVal s1 r * trialRadialVal s2 r| *
@@ -738,7 +825,11 @@ theorem aliasing_abs_le :
   rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) (by positivity)]
   have hpow : (10 : ℝ) ^ 59 * (10 : ℝ) ^ 58 = (10 : ℝ) ^ 92 * (10 : ℝ) ^ 25 := by
     rw [← pow_add, ← pow_add]
-  nlinarith [show (0 : ℝ) < (10 : ℝ) ^ 25 by positivity]
+  rw [hpow]
+  calc (122 : ℝ) * (aliasTotInt : ℝ) * (10 : ℝ) ^ 25
+      = ((aliasTotInt : ℝ) * 122) * (10 : ℝ) ^ 25 := by ring
+    _ ≤ (15 * (10 : ℝ) ^ 92) * (10 : ℝ) ^ 25 := mul_le_mul_of_nonneg_right hok_r (by positivity)
+    _ = 15 * ((10 : ℝ) ^ 92 * (10 : ℝ) ^ 25) := by ring
 
 end TrialIHCertAlias
 
