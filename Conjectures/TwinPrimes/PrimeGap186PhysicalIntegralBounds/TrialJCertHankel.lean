@@ -412,7 +412,7 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
       intro s u
       rw [evalPoly_eq_sum]
       have hlen : (p s).length = L := by rw [← (hpm s).length_eq, hplen s]
-      rw [← hlen, ← Finset.sum_range (fun k => cVal s k * u ^ k)]
+      rw [← hlen, Finset.sum_range (fun k => cVal s k * u ^ k)]
       refine Finset.sum_congr rfl (fun k _ => ?_)
       dsimp [cVal]; rw [List.getD_eq_getElem _ _ k.isLt]
     simp_rw [hev]
@@ -461,9 +461,9 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
     conv_rhs => rw [Finset.sum_comm]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun k₂ _ => ?_)
-    rw [Finset.mul_sum, Finset.sum_mul]
+    rw [Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
-    rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+    rw [Finset.mul_sum (a := ((cVal s₁ k₁ : ℝ) : ℂ)), Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun s₂ _ => by ring)
   rw [hpoly_eq] at hmain_m
   -- Now bound the approximation difference by `radErr / iScale`
@@ -599,7 +599,7 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
         rw [Finset.mul_sum]
         refine Finset.sum_le_sum (fun r hr => ?_)
         rw [← sub_mul, norm_mul, norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
-          rootOfUnity_zpow_norm, mul_one]
+          norm_zpow, rootOfUnity_norm, one_zpow, mul_one]
         have hexp : ‖Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ))‖ = Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) := by
           have : ((7 / 20000 : ℝ) : ℂ) * (r : ℂ) = (((7 / 20000 : ℝ) * (r : ℝ) : ℝ) : ℂ) := by push_cast; rfl
           rw [this, Complex.norm_exp_ofReal]
