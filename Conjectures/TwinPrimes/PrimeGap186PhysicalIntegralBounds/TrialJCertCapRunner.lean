@@ -148,7 +148,7 @@ theorem mem_evalRBlockPowListBox {a b rc W L Nt P m : ℕ}
         refine div_le_div_of_nonneg_right ?_ (by positivity)
         nlinarith only [hW_r, hm_r]
       have huRe_le : uReR ≤ 7 * 1400 / 20000 := by dsimp [uReR]; linarith only [hW_r]
-      have hjM : (jM : ℝ) = 196528 := by unfold jM jH; norm_num
+      have hjM : (jM : ℝ) = 262144 := by unfold jM; norm_num
       rw [hjM] at huIm_le
       norm_num at huIm_le huRe_le ⊢; linarith only [huIm_le, huRe_le]
     have hexpU_m := IBox.mem_expHalve (k := 13) huHi_m huHi_small
@@ -386,7 +386,9 @@ lemma psiMatLookup_evalPsiMat (pe8 : List CBox) (s₁ s₂ : Fin 11) :
       (List.finRange 11).map (fun s₂ =>
         evalPairAngularBox pe8 ((pe8.getD 0 (CBox.ofIBox (IBox.ofInt 0))).pow 33) s₁ s₂) := by
     rw [List.getD_eq_getElem _ _ (by simp [s₁.2]), List.getElem_map, List.getElem_finRange]
+    simp
   rw [houter, List.getD_eq_getElem _ _ (by simp [s₂.2]), List.getElem_map, List.getElem_finRange]
+  simp
 
 /-! ### Frequency-Chunked Block Evaluators (Sharing `sps` and Memoized `Psi`) -/
 
