@@ -880,7 +880,7 @@ private lemma mem_zipWith_capPe {N_tr m : ℕ} (hN1 : 35265 ≤ N_tr) {f : ℕ �
   rw [List.getD_eq_getElem _ _ (by rw [hlen]; exact he), List.getElem_zipWith, List.getElem_map]
   have h1 := hpc.2 e he; rw [List.getD_eq_getElem _ _ (by rw [hpc.1]; exact he), zero_add] at h1
   simp only [Nat.cast_zero, mul_zero, Real.exp_zero, Complex.ofReal_one, one_mul] at h1
-  have h2 := hpt.2 e he; rw [List.getD_eq_getElem _ _ (by rw [hpt.1]; exact he), zero_add] at h2
+  have h2 := hpt.2 e he; rw [List.getD_eq_getElem _ _ (by rw [hpt.1]; exact he), zero_add, Nat.cast_ofNat] at h2
   have h2_mul : (CBox.mk (pt[e]'(by rw [hpt.1]; exact he) |>.re.mulFast eSh)
       (pt[e]'(by rw [hpt.1]; exact he) |>.im.mulFast eSh)).mem
       (∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
@@ -1698,6 +1698,7 @@ theorem mem_evalMid2BoundBox140 {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀
             (((jMidPowSum140Ints.getD (6 - p.2.length) 0 : ℤ) : ℝ) /
               ((16 : ℝ) ^ (39 - p.2.length) * (iScale : ℝ)))))).sum) := by
     intro s₁ s₂
+    unfold evalMid2AngBox140
     have h0 := foldl_ibox_add_mem (pairTuples39 s₁ s₂)
       (fun p =>
         let prodB := p.2.foldl (fun q e => q.mulFast ⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
@@ -1771,8 +1772,10 @@ theorem mem_evalMid2BoundBox140 {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀
             ((p.1 : ℝ) * (p.2.map (fun e => ((jPeM0HiInts.getD e 0 : ℤ) : ℝ) / (iScale : ℝ))).prod *
               (((jMidPowSum140Ints.getD (6 - p.2.length) 0 : ℤ) : ℝ) /
                 ((16 : ℝ) ^ (39 - p.2.length) * (iScale : ℝ)))))).sum := by
-    have h2H : ((2 * jH : ℕ) : ℝ) = 2 * (jH : ℝ) := by push_cast; rfl
-    rw [h2H, ← mul_assoc, one_div_mul_eq_div, div_mul_eq_mul_div, Finset.mul_sum]
+    have h2H : (1 / ((2 * jH : ℕ) : ℝ)) * 2 = 1 / (jH : ℝ) := by
+      have hj : (jH : ℝ) ≠ 0 := by unfold jH; norm_num
+      push_cast; field_simp [hj]
+    rw [← mul_assoc, h2H, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun s₂ _ => ?_)
@@ -1781,8 +1784,8 @@ theorem mem_evalMid2BoundBox140 {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀
       intro L c g; induction L with
       | nil => simp
       | cons a t ih => simp [ih, mul_add]
-    rw [hmap]; field_simp [show (jH : ℝ) ≠ 0 by unfold jH; norm_num]; ring
-  rw [heq]
+    rw [hmap]; ring
+  rw [heq]; unfold evalMid2BoundBox140
   exact hfull.2
 
 theorem certifyCapLower_scale1 {C N_tr K : ℕ}
