@@ -29,6 +29,24 @@ private lemma expandFrom_coeff_nonneg (d : ℕ) :
         · simp at h1
       · exact expandFrom_coeff_nonneg d rest _ p h2
 
+private lemma PolyMem_of_forall : ∀ {bs : List IBox} {xs : List ℝ},
+    bs.length = xs.length →
+    (∀ i (hi : i < bs.length), (bs[i]'hi).mem (xs[i]'(by omega))) →
+    PolyMem bs xs
+  | [], [], _, _ => trivial
+  | _ :: _, _ :: _, hlen, h =>
+      ⟨h 0 (by simp), PolyMem_of_forall (by simp at hlen; omega) (fun i hi => h (i + 1) (by simp; omega))⟩
+  | _ :: _, [], hlen, _ => by simp at hlen
+  | [], _ :: _, hlen, _ => by simp at hlen
+
+private lemma PolyMem_getElem : ∀ {bs : List IBox} {xs : List ℝ} (h : PolyMem bs xs),
+    ∀ i (hi : i < bs.length), (bs[i]'hi).mem (xs[i]'(by rw [← h.length_eq]; exact hi))
+  | [], [], _, i, hi => by simp at hi
+  | _ :: _, _ :: _, h, 0, _ => h.1
+  | _ :: _, _ :: _, h, i + 1, hi => PolyMem_getElem h.2 i (by simp at hi; omega)
+  | _ :: _, [], h, _, _ => False.elim h
+  | [], _ :: _, h, _, _ => False.elim h
+
 /-- Soundness of `finiteGeomTailBox u v sNum sDen` for `u < v ≤ 98264` and `0 < σ ≤ 1/2000`. -/
 lemma mem_finiteGeomTailBox {u v : ℕ} (huv : u < v) (hv : v ≤ 98264)
     {sNum sDen : ℤ} (hden : 0 < sDen) (hs_pos : 0 < sNum) (hs_le : (sNum : ℝ) / (sDen : ℝ) ≤ 4 / 10000)
@@ -460,9 +478,10 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
         intro e
         refine ⟨∑ j ∈ Finset.range N_tr, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)),
           Finset.sum_nonneg (fun j _ => mul_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) e)) (Real.exp_nonneg _)), ?_⟩
-        unfold shellGenPolyN genPoly; push_cast
+        unfold shellGenPolyN genPoly
+        rw [Complex.ofReal_sum]
         refine Finset.sum_congr rfl (fun j _ => ?_)
-        have hpow : (Complex.exp (-(1 / 12500 : ℂ))) ^ j = ((Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)) : ℝ) : ℂ) := by
+        have hpow : (Complex.exp (-((1 / 12500 : ℝ) : ℂ))) ^ j = ((Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)) : ℝ) : ℂ) := by
           rw [← Complex.exp_nat_mul, Complex.ofReal_exp]; congr 1; push_cast; ring
         rw [hpow]; push_cast; ring
       have hprod_re : ∀ L : List ℕ, (∀ e ∈ L, e < 13) →
@@ -508,13 +527,13 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
           (L.map (fun p => p.1 * (blockGenPoly39 N_tr f p.2 (Complex.exp (-((1 / 12500 : ℝ) : ℂ)))).re)).sum := by
         intro L; induction L with
         | nil => simp
-        | cons p ps ih => simp [ih]
+        | cons p ps ih => simp only [List.map_cons, List.sum_cons, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, ih]
       have hre_list2 : ∀ L : List (ℕ × List ℕ),
           ((L.map (fun p => (p.1 : ℂ) * blockGenPoly39 N_tr f p.2 (Complex.exp (-((1 / 12500 : ℝ) : ℂ))))).sum).re =
           (L.map (fun p => (p.1 : ℝ) * (blockGenPoly39 N_tr f p.2 (Complex.exp (-((1 / 12500 : ℝ) : ℂ)))).re)).sum := by
         intro L; induction L with
         | nil => simp
-        | cons p ps ih => simp [ih]
+        | cons p ps ih => simp only [List.map_cons, List.sum_cons, Complex.add_re, Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero, ih]
       rw [hre_list, hre_list2] at hc
       rw [← hc]
       congr 1
@@ -634,7 +653,10 @@ lemma mem_evalRBlockPowBox {a b rc W d Nt P m : ℕ} (hab : a ≤ b) (hW : 0 < W
   have hexp := CBox.mem_expPosConjRoot (M := jM) (m := m) (jc := rc) (k_exp := 16) (k_trig := 8) (by decide) (by decide) hrc_small
   have hexp_eq : Complex.exp ((((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) : ℂ) * (rc : ℂ)) * rootOfUnity jM ^ (-((m * rc : ℕ) : ℤ)) =
       Complex.exp (w * (rc : ℂ)) := by
-    simpa only [jSigmaNum, jSigmaDen, w] using exp_pos_conj_root_eq jM m rc (7 / 20000 : ℝ)
+    have h1 := exp_pos_conj_root_eq jM m rc (7 / 20000 : ℝ)
+    have hsig : (((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) : ℂ) = ((7 / 20000 : ℝ) : ℂ) := by
+      dsimp [jSigmaNum, jSigmaDen]; push_cast; ring
+    rw [hsig]; exact h1
   rw [hexp_eq] at hexp
   have hu := mem_expArgPosBox (M := jM) (m := m) (W := W) (by decide) (sigmaNum := jSigmaNum) (sigmaDen := jSigmaDen) (by decide)
   have hu_eq : ((((jSigmaNum : ℝ) / (jSigmaDen : ℝ) : ℝ) : ℂ) +
@@ -683,8 +705,8 @@ lemma IBox.abs_le_absHi {x : ℝ} {a : IBox} (hx : a.mem x) :
   have h2r : (a.hi : ℝ) / (iScale : ℝ) ≤ (a.absHi : ℝ) / (iScale : ℝ) :=
     div_le_div_of_nonneg_right (Int.cast_le.mpr h2) hisc.le
   constructor
-  · have hlo : -(a.absHi : ℝ) / (iScale : ℝ) ≤ (a.lo : ℝ) / (iScale : ℝ) := by
-      push_cast at h1r; linarith only [h1r]
+  · have hlo : -((a.absHi : ℝ) / (iScale : ℝ)) ≤ (a.lo : ℝ) / (iScale : ℝ) := by
+      rw [Int.cast_neg, neg_div] at h1r; linarith only [h1r]
     linarith only [hx.1, hlo]
   · exact hx.2.trans h2r
 
@@ -699,8 +721,7 @@ lemma PolyMem_oneSubLogCoeffsBox {A B : ℝ} {Ab Bb logAb : IBox}
     (hA : Ab.mem A) (hB : Bb.mem B) (hlogA : logAb.mem (Real.log A))
     (hApos : 0 < Ab.lo) (D : ℕ) :
     PolyMem (oneSubLogCoeffsBox Ab Bb logAb D) (oneSubLogCoeffs A B D) := by
-  refine ⟨by simp [oneSubLogCoeffsBox, oneSubLogCoeffs], ?_⟩
-  intro k hk
+  refine PolyMem_of_forall (by simp [oneSubLogCoeffsBox, oneSubLogCoeffs]) (fun k hk => ?_)
   have hkD : k < D := by simpa [oneSubLogCoeffsBox] using hk
   simp only [oneSubLogCoeffsBox, oneSubLogCoeffs, List.getElem_map, List.getElem_range]
   by_cases h0 : k = 0
@@ -734,13 +755,9 @@ lemma evalPoly_take_sub_abs_le {p : List ℝ} {u : ℝ} (hu : |u| ≤ 1) (len : 
           simp only [List.take_zero, List.drop_zero, evalPoly, sub_zero, List.map_cons, List.sum_cons]
           have h1 := ih 0
           simp only [List.take_zero, List.drop_zero, evalPoly, sub_zero] at h1
-          calc |a + u * evalPoly t u|
-              ≤ |a| + |u * evalPoly t u| := abs_add_le _ _
-            _ = |a| + |u| * |evalPoly t u| := by rw [abs_mul]
-            _ ≤ |a| + 1 * |evalPoly t u| :=
-                add_le_add_left (mul_le_mul_of_nonneg_right hu (abs_nonneg _)) _
-            _ = |a| + |evalPoly t u| := by ring
-            _ ≤ |a| + (t.map (fun c => |c|)).sum := add_le_add_left h1 _
+          have hmul : |u| * |evalPoly t u| ≤ |evalPoly t u| := by
+            simpa using mul_le_mul_of_nonneg_right hu (abs_nonneg (evalPoly t u))
+          linarith only [abs_add_le a (u * evalPoly t u), abs_mul u (evalPoly t u), hmul, h1]
       | succ n =>
           simp only [List.take_succ_cons, List.drop_succ_cons, evalPoly]
           have hsub : (a + u * evalPoly t u) - (a + u * evalPoly (t.take n) u) =
@@ -763,41 +780,17 @@ lemma polyTruncErrHi_ge {pBox : List IBox} {p : List ℝ} (hm : PolyMem pBox p) 
     | nil =>
         rcases xs with _ | ⟨x, xs'⟩
         · simp
-        · exact absurd hpm.1 (by simp)
+        · exact False.elim hpm
     | cons b bs' ih =>
         rcases xs with _ | ⟨x, xs'⟩
-        · exact absurd hpm.1 (by simp)
-        · have hx : b.mem x := hpm.2 0 (by simp)
-          have htl : PolyMem bs' xs' :=
-            ⟨by simpa using hpm.1, fun i hi => hpm.2 (i + 1) (by simpa using hi)⟩
-          simp only [List.map_cons, List.sum_cons, Int.cast_add, add_div]
-          exact add_le_add (IBox.abs_le_absHi hx) (ih xs' htl)
+        · exact False.elim hpm
+        · simp only [List.map_cons, List.sum_cons, Int.cast_add, add_div]
+          exact add_le_add (IBox.abs_le_absHi hpm.1) (ih xs' hpm.2)
   have hdrop : PolyMem (pBox.drop len) (p.drop len) := by
-    refine ⟨by simp [hm.1], fun i hi => ?_⟩
+    refine PolyMem_of_forall (by simp [hm.length_eq]) (fun i hi => ?_)
     simp only [List.getElem_drop]
-    exact hm.2 (len + i) (by have hlen := List.length_drop (l := pBox) (i := len); omega)
+    exact PolyMem_getElem hm (len + i) (by have hlen := List.length_drop (l := pBox) (i := len); omega)
   exact haux (pBox.drop len) (p.drop len) hdrop
-
-/-- Horner evaluation of an `IBox` polynomial at an `IBox` point `u`. -/
-def evalPolyBox : List IBox → IBox → IBox
-  | [], _ => IBox.ofInt 0
-  | a :: t, u => a.add (u.mulFast (evalPolyBox t u))
-
-lemma mem_evalPolyBox {pBox : List IBox} {p : List ℝ} (hm : PolyMem pBox p)
-    {uBox : IBox} {u : ℝ} (hu : uBox.mem u) :
-    (evalPolyBox pBox uBox).mem (evalPoly p u) := by
-  induction pBox generalizing p with
-  | nil =>
-      rcases p with _ | ⟨a, t⟩
-      · simpa [evalPolyBox, evalPoly] using IBox.mem_ofInt 0
-      · exact absurd hm.1 (by simp)
-  | cons aBox tBox ih =>
-      rcases p with _ | ⟨a, t⟩
-      · exact absurd hm.1 (by simp)
-      · have ha : aBox.mem a := hm.2 0 (by simp)
-        have htl : PolyMem tBox t :=
-          ⟨by simpa using hm.1, fun i hi => hm.2 (i + 1) (by simpa using hi)⟩
-        simpa [evalPolyBox, evalPoly] using IBox.mem_add ha (IBox.mem_mulFast hu (ih htl))
 
 /-- Exact `IBox` polynomials for `faulhaberPoly k` (`k ≤ 10`). -/
 def faulhaberPolyBox : ℕ → List IBox
@@ -815,13 +808,9 @@ def faulhaberPolyBox : ℕ → List IBox
   | _ => []
 
 private lemma PolyMem_cons {aBox : IBox} {a : ℝ} {tBox : List IBox} {t : List ℝ}
-    (ha : aBox.mem a) (ht : PolyMem tBox t) : PolyMem (aBox :: tBox) (a :: t) := by
-  refine ⟨by simp [ht.1], fun i hi => ?_⟩
-  cases i with
-  | zero => exact ha
-  | succ n => exact ht.2 n (by simpa using hi)
+    (ha : aBox.mem a) (ht : PolyMem tBox t) : PolyMem (aBox :: tBox) (a :: t) := ⟨ha, ht⟩
 
-private lemma PolyMem_nil : PolyMem [] [] := ⟨rfl, fun i hi => absurd hi (by simp)⟩
+private lemma PolyMem_nil : PolyMem [] [] := trivial
 
 lemma PolyMem_faulhaberPolyBox {k : ℕ} (hk : k ≤ 10) :
     PolyMem (faulhaberPolyBox k) (faulhaberPoly k) := by
@@ -908,8 +897,8 @@ lemma PolyMem_faulhaberPolyBox {k : ℕ} (hk : k ≤ 10) :
 
 /-- Certified `IBox` enclosure for `∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000) * r)` for `a ≤ b ≤ 98264`. -/
 def geomSumPosBox (a b : ℕ) : IBox :=
-  let eb := expHalve 16 (IBox.ofRat (7 * (b : ℤ)) 20000)
-  let ea := expHalve 16 (IBox.ofRat (7 * (a : ℤ)) 20000)
+  let eb := IBox.expHalve 16 (IBox.ofRat (7 * (b : ℤ)) 20000)
+  let ea := IBox.expHalve 16 (IBox.ofRat (7 * (a : ℤ)) 20000)
   let e1 := IBox.expTiny (IBox.ofRat 7 20000)
   (eb.sub ea).divPos (e1.sub (IBox.ofInt 1))
 
@@ -944,19 +933,19 @@ lemma mem_geomSumPosBox {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 98264) :
     rw [abs_of_nonneg (by positivity)]
     have hnr : (n : ℝ) ≤ 98264 := by exact_mod_cast hn
     dsimp [σ]; norm_num; linarith only [hnr]
-  have heb : (expHalve 16 (IBox.ofRat (7 * (b : ℤ)) 20000)).mem (Real.exp (σ * (b : ℝ))) := by
+  have heb : (IBox.expHalve 16 (IBox.ofRat (7 * (b : ℤ)) 20000)).mem (Real.exp (σ * (b : ℝ))) := by
     have hrat := IBox.mem_ofRat (7 * (b : ℤ)) (by decide : (0 : ℤ) < 20000)
-    have heq : ((7 * (b : ℤ) : ℤ) : ℝ) / (20000 : ℝ) = σ * (b : ℝ) := by dsimp [σ]; push_cast; ring
+    have heq : ((7 * (b : ℤ) : ℤ) : ℝ) / ((20000 : ℤ) : ℝ) = σ * (b : ℝ) := by dsimp [σ]; push_cast; ring
     rw [heq] at hrat
-    exact mem_expHalve 16 hrat (hsm b hb)
-  have hea : (expHalve 16 (IBox.ofRat (7 * (a : ℤ)) 20000)).mem (Real.exp (σ * (a : ℝ))) := by
+    exact IBox.mem_expHalve 16 hrat (hsm b hb)
+  have hea : (IBox.expHalve 16 (IBox.ofRat (7 * (a : ℤ)) 20000)).mem (Real.exp (σ * (a : ℝ))) := by
     have hrat := IBox.mem_ofRat (7 * (a : ℤ)) (by decide : (0 : ℤ) < 20000)
-    have heq : ((7 * (a : ℤ) : ℤ) : ℝ) / (20000 : ℝ) = σ * (a : ℝ) := by dsimp [σ]; push_cast; ring
+    have heq : ((7 * (a : ℤ) : ℤ) : ℝ) / ((20000 : ℤ) : ℝ) = σ * (a : ℝ) := by dsimp [σ]; push_cast; ring
     rw [heq] at hrat
-    exact mem_expHalve 16 hrat (hsm a (le_trans hab hb))
+    exact IBox.mem_expHalve 16 hrat (hsm a (le_trans hab hb))
   have he1 : (IBox.expTiny (IBox.ofRat 7 20000)).mem (Real.exp σ) := by
     have hrat := IBox.mem_ofRat 7 (by decide : (0 : ℤ) < 20000)
-    have heq : ((7 : ℤ) : ℝ) / (20000 : ℝ) = σ := by dsimp [σ]; norm_num
+    have heq : ((7 : ℤ) : ℝ) / ((20000 : ℤ) : ℝ) = σ := by dsimp [σ]; norm_num
     rw [heq] at hrat
     exact IBox.mem_expTiny hrat (by dsimp [σ]; norm_num)
   have hden : ((IBox.expTiny (IBox.ofRat 7 20000)).sub (IBox.ofInt 1)).mem (Real.exp σ - 1) :=
@@ -1009,7 +998,8 @@ theorem mem_evalRPolyDFTBox {a b rc W Nt P m : ℕ} (hab : a ≤ b) (hW : 0 < W)
       push_cast
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl (fun d _ => by ring)
-    rw [Finset.sum_congr rfl h1, Finset.sum_comm]
+    have h1' := Finset.sum_congr rfl h1
+    rw [h1', Finset.sum_comm]
     refine Finset.sum_congr rfl (fun d _ => ?_)
     rw [← Finset.mul_sum]
   have hbasis_mem : ∀ d (hd : d < cs.length),
@@ -1024,7 +1014,8 @@ theorem mem_evalRPolyDFTBox {a b rc W Nt P m : ℕ} (hab : a ≤ b) (hW : 0 < W)
     intro k
     induction k with
     | zero =>
-        intro _; simpa using CBox.mem_ofIBox (by simpa using IBox.mem_ofInt 0)
+        intro _; simp only [List.take_zero, List.foldl_nil, Finset.range_zero, Finset.sum_empty]
+        simpa using CBox.mem_ofIBox (by simpa using IBox.mem_ofInt 0)
     | succ n ih =>
         intro hn
         set L := cs.zip ((List.range cs.length).map
@@ -1039,9 +1030,9 @@ theorem mem_evalRPolyDFTBox {a b rc W Nt P m : ℕ} (hab : a ≤ b) (hW : 0 < W)
           simp [L]
         rw [hget]
         have hc : (cs[n]'(by omega)).mem (p.getD n 0) := by
-          have hpn : n < p.length := by rw [← hpm.1]; omega
+          have hpn : n < p.length := by rw [← hpm.length_eq]; omega
           rw [List.getD_eq_getElem _ _ hpn]
-          exact hpm.2 n (by omega)
+          exact PolyMem_getElem hpm n (by omega)
         exact CBox.mem_add hprev (CBox.mem_mulIBox hc (hbasis_mem n (by omega)))
   have hmain_mem : (((cs.zip ((List.range cs.length).map
       (fun d => evalRBlockPowBox a b rc W d Nt m (shiftedPowSums a b rc P) errE))).foldl
@@ -1054,7 +1045,7 @@ theorem mem_evalRPolyDFTBox {a b rc W Nt P m : ℕ} (hab : a ≤ b) (hW : 0 < W)
       apply List.take_of_length_le; simp
     rw [htake] at hfull
     have hsum_eq : ∑ d ∈ Finset.range cs.length, ((p.getD d 0 : ℝ) : ℂ) * E d = S_poly := by
-      rw [hS_poly_eq, hpm.1, ← Fin.sum_univ_eq_sum_range]
+      rw [hS_poly_eq, hpm.length_eq, ← Fin.sum_univ_eq_sum_range]
       refine Finset.sum_congr rfl (fun d _ => ?_)
       rw [List.getD_eq_getElem _ _ d.isLt]
     rwa [hsum_eq] at hfull
@@ -1075,7 +1066,7 @@ theorem mem_evalRPolyDFTBox {a b rc W Nt P m : ℕ} (hab : a ≤ b) (hW : 0 < W)
       _ ≤ ∑ r ∈ Finset.Ico a b, ((errG : ℝ) / (iScale : ℝ)) * Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) := by
           refine Finset.sum_le_sum (fun r hr => ?_)
           rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_mul,
-            Complex.norm_exp, norm_zpow, norm_rootOfUnity (by decide : 0 < jM), one_zpow, mul_one]
+            Complex.norm_exp, norm_zpow, rootOfUnity_norm jM, one_zpow, mul_one]
           have hre : (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)).re = (7 / 20000 : ℝ) * (r : ℝ) := by simp
           rw [hre]
           exact mul_le_mul_of_nonneg_right (happrox r hr) (Real.exp_nonneg _)
@@ -1130,7 +1121,7 @@ theorem mem_evalRPolyL1Box {a b rc W : ℕ} (hab : a ≤ b) (hW : 0 < W) (hb : b
       have hnn : 0 ≤ (p.map (fun c => |c|)).sum := List.sum_nonneg (by intro x hx; simp at hx; rcases hx with ⟨c, _, rfl⟩; exact abs_nonneg c)
       exact hnn.trans h2
     have he : 0 ≤ (errG : ℝ) / (iScale : ℝ) := div_nonneg (by exact_mod_cast herrG_nn) hisc.le
-    dsimp [cSum]; push_cast; rw [add_div]; linarith only [h0, he]
+    dsimp [cSum]; rw [Int.cast_add, add_div]; linarith only [h0, he]
   have hsum_le : ∑ r ∈ Finset.Ico a b, |g r| * Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) ≤
       ((cSum : ℝ) / (iScale : ℝ)) * ∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) := by
     rw [Finset.mul_sum]
@@ -1141,7 +1132,7 @@ theorem mem_evalRPolyL1Box {a b rc W : ℕ} (hab : a ≤ b) (hW : 0 < W) (hb : b
   exact hsum_le.trans hprod.2
 
 /-- Affine composition of a real polynomial `p` with `c0 + c1 * u`. -/
-def polyComposeAffine (p : List ℝ) (c0 c1 : ℝ) : List ℝ :=
+noncomputable def polyComposeAffine (p : List ℝ) (c0 c1 : ℝ) : List ℝ :=
   p.foldr (fun a acc => polyAdd [a] (polyMul [c0, c1] acc)) []
 
 lemma evalPoly_polyComposeAffine (p : List ℝ) (c0 c1 u : ℝ) :
@@ -1168,20 +1159,17 @@ lemma PolyMem_polyComposeAffineBox {pBox : List IBox} {p : List ℝ} (hm : PolyM
   | nil =>
       rcases p with _ | ⟨a, t⟩
       · exact PolyMem_nil
-      · exact absurd hm.1 (by simp)
+      · exact False.elim hm
   | cons aBox tBox ih =>
       rcases p with _ | ⟨a, t⟩
-      · exact absurd hm.1 (by simp)
-      · have ha : aBox.mem a := hm.2 0 (by simp)
-        have htl : PolyMem tBox t :=
-          ⟨by simpa using hm.1, fun i hi => hm.2 (i + 1) (by simpa using hi)⟩
-        simp only [polyComposeAffineBox, polyComposeAffine, List.foldr_cons]
-        refine PolyMem.add (PolyMem_cons ha PolyMem_nil) ?_
-        exact PolyMem.mul (PolyMem_cons hc0 (PolyMem_cons hc1 PolyMem_nil)) (ih htl)
+      · exact False.elim hm
+      · simp only [polyComposeAffineBox, polyComposeAffine, List.foldr_cons]
+        refine PolyMem.add (PolyMem_cons hm.1 PolyMem_nil) ?_
+        exact PolyMem.mul (PolyMem_cons hc0 (PolyMem_cons hc1 PolyMem_nil)) (ih hm.2)
 
 /-- Rescale `faulhaberPoly k` for `m = W * v` and divide by `W^k`:
 `(1 / W^k) * faulhaberPoly k (W * v)` as a polynomial in `v`. -/
-def faulhaberScaled (k W : ℕ) : List ℝ :=
+noncomputable def faulhaberScaled (k W : ℕ) : List ℝ :=
   ((faulhaberPoly k).zipIdx).map (fun p => p.1 * ((W : ℝ) ^ p.2 / (W : ℝ) ^ k))
 
 lemma evalPoly_faulhaberScaled {k W : ℕ} (hW : 0 < W) (v : ℝ) :
@@ -1210,10 +1198,10 @@ lemma PolyMem_faulhaberScaledBox {k W : ℕ} (hk : k ≤ 10) (hW : 0 < W) :
     PolyMem (faulhaberScaledBox k W) (faulhaberScaled k W) := by
   have hWr : (0 : ℝ) < (W : ℝ) := Nat.cast_pos.mpr hW
   have hfp := PolyMem_faulhaberPolyBox hk
-  refine ⟨by simp [faulhaberScaledBox, faulhaberScaled, hfp.1], fun i hi => ?_⟩
+  refine PolyMem_of_forall (by simp [faulhaberScaledBox, faulhaberScaled, hfp.length_eq]) (fun i hi => ?_)
   have hi' : i < (faulhaberPolyBox k).length := by simpa [faulhaberScaledBox] using hi
   simp only [faulhaberScaledBox, faulhaberScaled, List.getElem_map, List.getElem_zipIdx, zero_add]
-  have hci := hfp.2 i hi'
+  have hci := PolyMem_getElem hfp i hi'
   by_cases hki : k ≤ i
   · simp only [hki, ↓reduceIte]
     have hpow : (IBox.ofInt ((W : ℤ) ^ (i - k))).mem ((W : ℝ) ^ i / (W : ℝ) ^ k) := by
@@ -1240,7 +1228,7 @@ lemma PolyMem_faulhaberScaledBox {k W : ℕ} (hk : k ≤ 10) (hW : 0 < W) :
 
 /-- Integrate a degree-`≤ 10` polynomial `cs` on `[N₀, N₁)` (`W = N₁ - N₀`) into a degree-`≤ 11`
 prefix-sum polynomial in `v = (N - N₀) / W`, starting from constant `mp0`. -/
-def prefixIntegratePoly (mp0 : ℝ) (W : ℕ) (cs : List ℝ) : List ℝ :=
+noncomputable def prefixIntegratePoly (mp0 : ℝ) (W : ℕ) (cs : List ℝ) : List ℝ :=
   (List.range cs.length).foldl
     (fun acc k => polyAdd acc (polyScale (cs.getD k 0) (faulhaberScaled k W)))
     [mp0]
@@ -1295,11 +1283,11 @@ lemma PolyMem_prefixIntegratePolyBox {mp0Box : IBox} {mp0 : ℝ} (hmp0 : mp0Box.
           List.foldl_append, List.foldl_cons, List.foldl_nil]
         refine PolyMem.add (ih (by omega)) (PolyMem.scale ?_ (PolyMem_faulhaberScaledBox (by omega) hW))
         have hm1 : m < csBox.length := by omega
-        have hm2 : m < cs.length := by rw [← hcs.1]; exact hm1
+        have hm2 : m < cs.length := by rw [← hcs.length_eq]; exact hm1
         rw [List.getD_eq_getElem _ _ hm1, List.getD_eq_getElem _ _ hm2]
-        exact hcs.2 m hm1
+        exact PolyMem_getElem hcs m hm1
   unfold prefixIntegratePolyBox prefixIntegratePoly
-  rw [← hcs.1]
+  rw [← hcs.length_eq]
   exact haux csBox.length le_rfl
 
 /-- Master soundness lemma: if `g(N₀ + t)` is approximated on `t ∈ [0, N₁ - N₀)` by `evalPoly cs (t / W)`
@@ -1341,202 +1329,15 @@ theorem mem_prefixStepEndBox {N₀ N₁ : ℕ} (hN : N₀ < N₁)
     (prefixStepEndBox mp0Box (N₁ - N₀) csBox errHi).mem (∑ j ∈ Finset.range N₁, g j) := by
   have hW : 0 < N₁ - N₀ := by omega
   have hWr : ((N₁ - N₀ : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hcs_len : cs.length ≤ 11 := by rw [← hcs.1]; exact hlen
+  have hcs_len : cs.length ≤ 11 := by rw [← hcs.length_eq]; exact hlen
   have h1 := prefix_sum_poly_mem hN g cs hcs_len herr happrox (le_of_lt hN) le_rfl
   rw [div_self hWr] at h1
   have hpm := PolyMem_prefixIntegratePolyBox hmp0 hW hcs hlen
-  have hev := mem_evalPolyBox hpm (by simpa using IBox.mem_ofInt 1)
+  have hev := mem_evalPolyBox _ _ _ _ hpm.length_eq (by simpa using IBox.mem_ofInt 1) (PolyMem_getElem hpm)
   have hdiff : |(∑ j ∈ Finset.range N₁, g j) -
       evalPoly (prefixIntegratePoly (∑ j ∈ Finset.range N₀, g j) (N₁ - N₀) cs) 1| ≤
       (errHi : ℝ) / (iScale : ℝ) := h1.trans herrHi
   exact IBox.mem_widen hev hdiff
-
-/-- Combine `shellKernelCoeff s a q` with polynomial approximations to `margPref C_sh q (B_sh - r)` and
-`margPref C_sh q (A_sh - r)` on `r ∈ [a, b)` into a polynomial approximation for
-`trialShellKernel C_sh A_sh B_sh s r / 10^10`. -/
-def shellKernelPolyReal (s : Fin 11) (rc W : ℕ)
-    (mpDiffPolys : ℕ → List ℝ) : List ℝ :=
-  (List.range 7).foldl (fun acc a =>
-    let uPoly : List ℝ := [((rc : ℝ) * (trialMesh : ℝ)), ((W : ℝ) * (trialMesh : ℝ))]
-    let uPow : List ℝ := (List.range a).foldl (fun p _ => polyMul p uPoly) [1]
-    let qSum : List ℝ := (List.range 13).foldl (fun qacc q =>
-      polyAdd qacc (polyScale ((shellKernelCoeff s a q : ℝ) / (10000000000 : ℝ)) (mpDiffPolys q))) []
-    polyAdd acc (polyMul uPow qSum)) []
-
-lemma evalPoly_pow_foldl (uPoly : List ℝ) (a : ℕ) (u : ℝ) :
-    evalPoly ((List.range a).foldl (fun p _ => polyMul p uPoly) [1]) u = (evalPoly uPoly u) ^ a := by
-  induction a with
-  | zero => simp [evalPoly]
-  | succ n ih =>
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-        evalPoly_polyMul, ih, pow_succ]
-
-lemma evalPoly_shellKernelPolyReal (s : Fin 11) (rc W : ℕ)
-    (mpDiffPolys : ℕ → List ℝ) (u : ℝ) :
-    evalPoly (shellKernelPolyReal s rc W mpDiffPolys) u =
-      ∑ a ∈ Finset.range 7, (((rc : ℝ) * (trialMesh : ℝ) + (W : ℝ) * (trialMesh : ℝ) * u) ^ a) *
-        ∑ q ∈ Finset.range 13, ((shellKernelCoeff s a q : ℝ) / (10000000000 : ℝ)) *
-          evalPoly (mpDiffPolys q) u := by
-  have hq : ∀ (a : ℕ) (n : ℕ),
-      evalPoly ((List.range n).foldl (fun qacc q =>
-        polyAdd qacc (polyScale ((shellKernelCoeff s a q : ℝ) / (10000000000 : ℝ)) (mpDiffPolys q))) []) u =
-      ∑ q ∈ Finset.range n, ((shellKernelCoeff s a q : ℝ) / (10000000000 : ℝ)) *
-        evalPoly (mpDiffPolys q) u := by
-    intro a n
-    induction n with
-    | zero => simp [evalPoly]
-    | succ k ih =>
-        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-          evalPoly_polyAdd, evalPoly_polyScale, ih, Finset.sum_range_succ]
-  have ha : ∀ n : ℕ,
-      evalPoly ((List.range n).foldl (fun acc a =>
-        let uPoly : List ℝ := [((rc : ℝ) * (trialMesh : ℝ)), ((W : ℝ) * (trialMesh : ℝ))]
-        let uPow : List ℝ := (List.range a).foldl (fun p _ => polyMul p uPoly) [1]
-        let qSum : List ℝ := (List.range 13).foldl (fun qacc q =>
-          polyAdd qacc (polyScale ((shellKernelCoeff s a q : ℝ) / (10000000000 : ℝ)) (mpDiffPolys q))) []
-        polyAdd acc (polyMul uPow qSum)) []) u =
-      ∑ a ∈ Finset.range n, (((rc : ℝ) * (trialMesh : ℝ) + (W : ℝ) * (trialMesh : ℝ) * u) ^ a) *
-        ∑ q ∈ Finset.range 13, ((shellKernelCoeff s a q : ℝ) / (10000000000 : ℝ)) *
-          evalPoly (mpDiffPolys q) u := by
-    intro n
-    induction n with
-    | zero => simp [evalPoly]
-    | succ k ih =>
-        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-        dsimp only
-        rw [evalPoly_polyAdd, evalPoly_polyMul, evalPoly_pow_foldl, hq, ih, Finset.sum_range_succ]
-        have hu : evalPoly [((rc : ℝ) * (trialMesh : ℝ)), ((W : ℝ) * (trialMesh : ℝ))] u =
-            (rc : ℝ) * (trialMesh : ℝ) + (W : ℝ) * (trialMesh : ℝ) * u := by simp [evalPoly]; ring
-        rw [hu]
-  exact ha 7
-
-/-- `IBox` version of `shellKernelPolyReal`. -/
-def shellKernelPolyBox (s : Fin 11) (rc W : ℕ)
-    (mpDiffPolyBoxes : ℕ → List IBox) : List IBox :=
-  let uPoly : List IBox :=
-    [IBox.ofRat ((rc : ℤ) * 2742997) 258046918656,
-     IBox.ofRat ((W : ℤ) * 2742997) 258046918656]
-  (List.range 7).foldl (fun acc a =>
-    let uPow : List IBox := (List.range a).foldl (fun p _ => polyMulBox p uPoly) [IBox.ofInt 1]
-    let qSum : List IBox := (List.range 13).foldl (fun qacc q =>
-      polyAddBox qacc (polyScaleBox (IBox.ofRat (shellKernelCoeff s a q) 10000000000) (mpDiffPolyBoxes q))) []
-    polyAddBox acc (polyMulBox uPow qSum)) []
-
-lemma PolyMem_shellKernelPolyBox (s : Fin 11) (rc W : ℕ)
-    {mpDiffPolyBoxes : ℕ → List IBox} {mpDiffPolys : ℕ → List ℝ}
-    (hmp : ∀ q < 13, PolyMem (mpDiffPolyBoxes q) (mpDiffPolys q)) :
-    PolyMem (shellKernelPolyBox s rc W mpDiffPolyBoxes) (shellKernelPolyReal s rc W mpDiffPolys) := by
-  have hu0 : (IBox.ofRat ((rc : ℤ) * 2742997) 258046918656).mem ((rc : ℝ) * (trialMesh : ℝ)) := by
-    have h1 := IBox.mem_ofRat ((rc : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
-    have heq : (((rc : ℤ) * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = (rc : ℝ) * (trialMesh : ℝ) := by
-      unfold trialMesh; push_cast; ring
-    rwa [heq] at h1
-  have hu1 : (IBox.ofRat ((W : ℤ) * 2742997) 258046918656).mem ((W : ℝ) * (trialMesh : ℝ)) := by
-    have h1 := IBox.mem_ofRat ((W : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
-    have heq : (((W : ℤ) * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = (W : ℝ) * (trialMesh : ℝ) := by
-      unfold trialMesh; push_cast; ring
-    rwa [heq] at h1
-  have huPoly : PolyMem [IBox.ofRat ((rc : ℤ) * 2742997) 258046918656,
-      IBox.ofRat ((W : ℤ) * 2742997) 258046918656]
-      [((rc : ℝ) * (trialMesh : ℝ)), ((W : ℝ) * (trialMesh : ℝ))] :=
-    PolyMem_cons hu0 (PolyMem_cons hu1 PolyMem_nil)
-  have hpow : ∀ a : ℕ, PolyMem
-      ((List.range a).foldl (fun p _ => polyMulBox p [IBox.ofRat ((rc : ℤ) * 2742997) 258046918656,
-        IBox.ofRat ((W : ℤ) * 2742997) 258046918656]) [IBox.ofInt 1])
-      ((List.range a).foldl (fun p _ => polyMul p [((rc : ℝ) * (trialMesh : ℝ)),
-        ((W : ℝ) * (trialMesh : ℝ))]) [1]) := by
-    intro a; induction a with
-    | zero => exact PolyMem_cons (by simpa using IBox.mem_ofInt 1) PolyMem_nil
-    | succ k ih =>
-        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-          List.foldl_append, List.foldl_cons, List.foldl_nil]
-        exact PolyMem.mul ih huPoly
-  have hq : ∀ (a : ℕ) (n : ℕ), n ≤ 13 → PolyMem
-      ((List.range n).foldl (fun qacc q =>
-        polyAddBox qacc (polyScaleBox (IBox.ofRat (shellKernelCoeff s a q) 10000000000) (mpDiffPolyBoxes q))) [])
-      ((List.range n).foldl (fun qacc q =>
-        polyAdd qacc (polyScale ((shellKernelCoeff s a q : ℝ) / (10000000000 : ℝ)) (mpDiffPolys q))) []) := by
-    intro a n
-    induction n with
-    | zero => intro _; exact PolyMem_nil
-    | succ k ih =>
-        intro hk
-        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-          List.foldl_append, List.foldl_cons, List.foldl_nil]
-        refine PolyMem.add (ih (by omega)) (PolyMem.scale ?_ (hmp k (by omega)))
-        simpa using IBox.mem_ofRat (shellKernelCoeff s a k) (by decide : (0 : ℤ) < 10000000000)
-  have ha : ∀ n : ℕ, PolyMem
-      ((List.range n).foldl (fun acc a =>
-        let uPoly : List IBox := [IBox.ofRat ((rc : ℤ) * 2742997) 258046918656,
-          IBox.ofRat ((W : ℤ) * 2742997) 258046918656]
-        let uPow : List IBox := (List.range a).foldl (fun p _ => polyMulBox p uPoly) [IBox.ofInt 1]
-        let qSum : List IBox := (List.range 13).foldl (fun qacc q =>
-          polyAddBox qacc (polyScaleBox (IBox.ofRat (shellKernelCoeff s a q) 10000000000) (mpDiffPolyBoxes q))) []
-        polyAddBox acc (polyMulBox uPow qSum)) [])
-      ((List.range n).foldl (fun acc a =>
-        let uPoly : List ℝ := [((rc : ℝ) * (trialMesh : ℝ)), ((W : ℝ) * (trialMesh : ℝ))]
-        let uPow : List ℝ := (List.range a).foldl (fun p _ => polyMul p uPoly) [1]
-        let qSum : List ℝ := (List.range 13).foldl (fun qacc q =>
-          polyAdd qacc (polyScale ((shellKernelCoeff s a q : ℝ) / (10000000000 : ℝ)) (mpDiffPolys q))) []
-        polyAdd acc (polyMul uPow qSum)) []) := by
-    intro n; induction n with
-    | zero => exact PolyMem_nil
-    | succ k ih =>
-        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-          List.foldl_append, List.foldl_cons, List.foldl_nil]
-        exact PolyMem.add ih (PolyMem.mul (hpow k) (hq k 13 le_rfl))
-  exact ha 7
-
-/-- Approximation bound for `trialShellKernel C_sh A_sh B_sh s r / 10^10` by `shellKernelPolyReal`
-on `r ∈ [a, b)`. -/
-theorem trialShellKernel_poly_approx {C_sh A_sh B_sh a b rc W : ℕ}
-    (hAB : A_sh ≤ B_sh) (hB : B_sh ≤ 98264) (hW : 0 < W)
-    (s : Fin 11) (mpDiffPolys : ℕ → List ℝ) {errQ : ℕ → ℝ}
-    (hmp : ∀ q < 13, ∀ r ∈ Finset.Ico a b,
-      |(margPref C_sh q (B_sh - r) - margPref C_sh q (A_sh - r)) -
-        evalPoly (mpDiffPolys q) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))| ≤ errQ q)
-    {r : ℕ} (hr : r ∈ Finset.Ico a b) :
-    |trialShellKernel C_sh A_sh B_sh s r / (10000000000 : ℝ) -
-      evalPoly (shellKernelPolyReal s rc W mpDiffPolys) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))| ≤
-      ∑ k ∈ Finset.range 7, ((b : ℝ) * (trialMesh : ℝ)) ^ k *
-        ∑ q ∈ Finset.range 13, (|((shellKernelCoeff s k q : ℝ))| / (10000000000 : ℝ)) * errQ q := by
-  have hWr : (W : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hrad : radialU r - (trialMesh : ℝ) / 2 =
-      (rc : ℝ) * (trialMesh : ℝ) + (W : ℝ) * (trialMesh : ℝ) * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) := by
-    unfold radialU; field_simp [hWr]; ring
-  have hrad_nn : 0 ≤ (r : ℝ) * (trialMesh : ℝ) := mul_nonneg (Nat.cast_nonneg r) trialMesh_pos.le
-  have hrad_eq : radialU r - (trialMesh : ℝ) / 2 = (r : ℝ) * (trialMesh : ℝ) := by
-    unfold radialU; ring
-  have hrad_le : (r : ℝ) * (trialMesh : ℝ) ≤ (b : ℝ) * (trialMesh : ℝ) :=
-    mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (le_of_lt (Finset.mem_Ico.mp hr).2)) trialMesh_pos.le
-  rw [trialShellKernel_eq_prefix hAB hB s r, evalPoly_shellKernelPolyReal, ← hrad,
-    Finset.sum_div, ← Finset.sum_sub_distrib]
-  calc |∑ k ∈ Finset.range 7,
-          ((radialU r - (trialMesh : ℝ) / 2) ^ k *
-            (∑ q ∈ Finset.range 13, (shellKernelCoeff s k q : ℝ) *
-              (margPref C_sh q (B_sh - r) - margPref C_sh q (A_sh - r))) / (10000000000 : ℝ) -
-           (radialU r - (trialMesh : ℝ) / 2) ^ k *
-            ∑ q ∈ Finset.range 13, ((shellKernelCoeff s k q : ℝ) / (10000000000 : ℝ)) *
-              evalPoly (mpDiffPolys q) (((r : ℝ) - (rc : ℝ)) / (W : ℝ)))|
-      ≤ ∑ k ∈ Finset.range 7,
-          |(radialU r - (trialMesh : ℝ) / 2) ^ k *
-            ∑ q ∈ Finset.range 13, ((shellKernelCoeff s k q : ℝ) / (10000000000 : ℝ)) *
-              ((margPref C_sh q (B_sh - r) - margPref C_sh q (A_sh - r)) -
-                evalPoly (mpDiffPolys q) (((r : ℝ) - (rc : ℝ)) / (W : ℝ)))| := by
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun k _ => le_of_eq ?_))
-        congr 1
-        rw [mul_div_assoc, Finset.sum_div, ← mul_sub, ← Finset.sum_sub_distrib]
-        congr 1
-        refine Finset.sum_congr rfl (fun q _ => by ring)
-    _ ≤ ∑ k ∈ Finset.range 7, ((b : ℝ) * (trialMesh : ℝ)) ^ k *
-          ∑ q ∈ Finset.range 13, (|((shellKernelCoeff s k q : ℝ))| / (10000000000 : ℝ)) * errQ q := by
-        refine Finset.sum_le_sum (fun k _ => ?_)
-        rw [abs_mul, hrad_eq, abs_of_nonneg (pow_nonneg hrad_nn k)]
-        refine mul_le_mul (pow_le_pow_left₀ hrad_nn hrad_le k) ?_ (abs_nonneg _)
-          (pow_nonneg (mul_nonneg (Nat.cast_nonneg b) trialMesh_pos.le) k)
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun q hq => ?_))
-        rw [abs_mul, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 10000000000)]
-        exact mul_le_mul_of_nonneg_left (hmp q (Finset.mem_range.mp hq) r hr) (by positivity)
 
 end TrialJCertShells
 
