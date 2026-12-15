@@ -349,7 +349,7 @@ theorem mem_margPrefCommonEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh) (k : ℕ) (hk 
         hprev hcs_pm (List.length_take_le 11 _)
         (by
           have hp_nn : 0 ≤ profPolyErr a (b - a) 11 := by
-            have h0 := trialProfileValue_poly_approx hW_pos hB2_lt (j := a) (by simp)
+            have h0 := trialProfileValue_poly_approx (D := 11) hW_pos hB2_lt (j := a) (by simp)
             exact (abs_nonneg _).trans h0
           have hm_nn : 0 ≤ (trialCellMidpoint (a + (b - a)) : ℝ) ^ q :=
             pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) q
@@ -574,7 +574,7 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
           hprev hcs_pm (List.length_take_le 11 _)
           (by
             have hp_nn : 0 ≤ profPolyErr a (b - a) 11 :=
-              (abs_nonneg _).trans (trialProfileValue_poly_approx hW_pos hB2_lt (j := a) (by simp))
+              (abs_nonneg _).trans (trialProfileValue_poly_approx (D := 11) hW_pos hB2_lt (j := a) (by simp))
             have hm_nn : 0 ≤ (trialCellMidpoint (a + (b - a)) : ℝ) ^ q :=
               pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) q
             exact add_nonneg (mul_nonneg (mul_nonneg trialMesh_pos.le hp_nn) hm_nn)
@@ -623,7 +623,7 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
           rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
         have heProf_nn : (0 : ℤ) ≤ ((IBox.ofRat 2742997 258046918656).mulFast (profPolyErrBox a (b - a) 11)).hi := by
           have hnn : (0 : ℝ) ≤ (trialMesh : ℝ) * profPolyErr a (b - a) 11 :=
-            mul_nonneg trialMesh_pos.le ((abs_nonneg _).trans (trialProfileValue_poly_approx hW_pos hB2_lt (j := a) (by simp)))
+            mul_nonneg trialMesh_pos.le ((abs_nonneg _).trans (trialProfileValue_poly_approx (D := 11) hW_pos hB2_lt (j := a) (by simp)))
           have h2 := hnn.trans heProf_mem.2
           rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
         set pRhoB := oneSubLogCoeffsBox (IBox.ofRat (2 * (a : ℤ) + 1) (2 * (C_sh : ℤ)))
@@ -660,7 +660,7 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
             exact h1.trans heRho_mem.2
           have hprof_pt : |(trialMesh : ℝ) * (trialProfileValue (a + t) : ℝ) -
               evalPoly pProfR ((t : ℝ) / ((b - a : ℕ) : ℝ))| ≤ (eProfZ : ℝ) / (iScale : ℝ) := by
-            have h1 := trialProfileValue_poly_approx hW_pos hB2_lt hdist
+            have h1 := trialProfileValue_poly_approx (D := 11) hW_pos hB2_lt hdist
             rw [hueq] at h1
             have h2 : (trialMesh : ℝ) * (trialProfileValue (a + t) : ℝ) - evalPoly pProfR ((t : ℝ) / ((b - a : ℕ) : ℝ)) =
                 (trialMesh : ℝ) * ((trialProfileValue (a + t) : ℝ) - evalPoly (profPoly a (b - a) 11) ((t : ℝ) / ((b - a : ℕ) : ℝ))) := by
@@ -683,12 +683,13 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
         have htot2_nn : (0 : ℤ) ≤ totB.2 := by
           have h1 := (abs_nonneg _).trans (htot_pt 0 hW_pos).2
           rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
+        have htot2_r : (0 : ℝ) ≤ (totB.2 : ℝ) := by exact_mod_cast htot2_nn
         have herr_mul := IBox.mem_mulFast (by simpa using IBox.mem_ofInt ((b - a : ℕ) : ℤ))
-          (⟨by simp [div_nonneg (by exact_mod_cast htot2_nn) iScale_pos.le], le_rfl⟩ :
+          (⟨by simp [div_nonneg htot2_r iScale_pos.le], le_rfl⟩ :
             (IBox.mk 0 totB.2).mem ((totB.2 : ℝ) / (iScale : ℝ)))
         have hsb := mem_prefixStepEndBox hab (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
           hprev htot_pm (List.length_take_le 11 _)
-          (div_nonneg (by exact_mod_cast htot2_nn) iScale_pos.le)
+          (div_nonneg htot2_r iScale_pos.le)
           (fun t ht => (htot_pt t ht).2)
           herr_mul.2
         have hq_ok := of_decide_eq_true (List.all_eq_true.mp hall_q q (List.mem_range.mpr hq))
