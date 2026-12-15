@@ -955,7 +955,7 @@ theorem mem_evalAllShellsFast (m : ℕ) :
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
             sum_Ico_eq_sum_range_shift (W := 2048) (by omega) (by omega) p]
-          convert mem_unitMoms_3181.2 p hp using 2; norm_num)
+          convert mem_unitMoms_3181.2 p hp using 2)
       simpa only [zero_add] using hm s hs)
   have hQ0 := addCBoxLists_getD hQ0Pre.1 hQ0Tail.1 hQ0Pre.2 hQ0Tail.2
   have hQ0' : ∀ k < 13, ((addCBoxLists _ _).getD k (CBox2.ofIBox (IBox2.ofInt 0))).mem
@@ -975,7 +975,7 @@ theorem mem_evalAllShellsFast (m : ℕ) :
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
             sum_Ico_eq_sum_range_shift (W := 2048) (by omega) (by omega) p]
-          convert mem_unitMoms_2306.2 p hp using 2; norm_num)
+          convert mem_unitMoms_2306.2 p hp using 2)
       simpa only [zero_add] using hm s hs)
   have hQ1 := addCBoxLists_getD hQ1Pre.1 hQ1Tail.1 hQ1Pre.2 hQ1Tail.2
   have hQ1' : ∀ k < 13, ((addCBoxLists _ _).getD k (CBox2.ofIBox (IBox2.ofInt 0))).mem
@@ -992,7 +992,7 @@ theorem mem_evalAllShellsFast (m : ℕ) :
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
             sum_Ico_eq_sum_range_shift (W := 2048) (by omega) (by omega) p]
-          convert mem_unitMoms_2665.2 p hp using 2; norm_num)
+          convert mem_unitMoms_2665.2 p hp using 2)
       simpa only [zero_add] using hm s hs)
   have hs0 := mem_evalRescaledTable2 (M := 524288) (σ := 1 / 4000) (A := 0) (B_end := 89197) (C := 68225) (m := m)
     (fun k hk => by rw [← sum_Q_eq_scaled_radialDFTWeight]; exact hQ0' k hk)
