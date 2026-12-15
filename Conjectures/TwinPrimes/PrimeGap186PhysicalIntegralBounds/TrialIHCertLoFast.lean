@@ -108,7 +108,7 @@ private lemma mem_shiftedDots2 {basis : List CBox2} {b : ℕ → ℂ} {Nt : ℕ}
             rwa [hidx] at h
       have hlen_tail : Nt + k - 1 ≤ moms.tail.length := by
         rw [List.length_tail]; omega
-      have ih := mem_shiftedDots2 hblen hbasis k (off + 1) moms.tail f hlen_tail hm_tail s hs
+      have ih := mem_shiftedDots2 hblen hbasis k (off + 1) moms.tail f hlen_tail hm_tail s (Nat.lt_of_succ_lt_succ hs)
       have hidx : (off + 1) + s = off + (s + 1) := by omega
       have heq : ∑ n ∈ Finset.range Nt, ((f ((off + 1) + s + n) : ℝ) : ℂ) * b n =
           ∑ n ∈ Finset.range Nt, ((f (off + (s + 1) + n) : ℝ) : ℂ) * b n := by
@@ -198,7 +198,7 @@ private lemma mem_evalBlockDegsFromDots {a b jc : ℕ}
         exact h1.trans h2
       have hbd := block_exp_taylor_bound hW hdist (fun j => g j * (φ j) ^ e0) w
         (fun z hz => complex_exp_sub_sum_le hz 26)
-      have hwn : ‖w * (2048 : ℂ)‖ = ‖w‖ * (2048 : ℝ) := by rw [norm_mul, Complex.norm_natCast]
+      have hwn : ‖w * (2048 : ℂ)‖ = ‖w‖ * (2048 : ℝ) := by rw [norm_mul]; norm_num
       rw [hwn] at herr_bd
       have hhead : ((z_jc.mulFast (dots.headD (CBox2.ofIBox (IBox2.ofInt 0)))).widen
           (errFromBoxes remBox expBox uPow)).mem
@@ -486,6 +486,10 @@ private lemma mem_evalPBlockWithZ {C a b jc m : ℕ}
     hm0
   exact ⟨hres.1, fun e he => by simpa only [zero_add] using hres.2 e he⟩
 
+private def blocksContig'' : ℕ → ℕ → List (ℕ × ℕ) → Bool
+  | cur, B, [] => decide (cur = B)
+  | cur, B, (a, b) :: rest => decide (a = cur ∧ a ≤ b) && blocksContig'' b B rest
+
 private lemma mem_evalPBlocksFast {C m : ℕ} {basis : List CBox2} (hblen : basis.length = 26)
     (hbasis : ∀ n (hn : n < 26),
       (basis[n]'(by omega)).mem ((wNeg m * (2048 : ℂ)) ^ n / (Nat.factorial n : ℂ))) :
@@ -501,7 +505,7 @@ private lemma mem_evalPBlocksFast {C m : ℕ} {basis : List CBox2} (hblen : basi
         ∀ p (hp : p < blk.2.2.2.length), (blk.2.2.2[p]'hp).mem
           (∑ j ∈ Finset.Ico blk.1 blk.2.1,
             (4 * normWeight C j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p)) →
-      (A ≤ cur ∧ blocksContig cur B (blocks.map (fun b => (b.1, b.2.1)))) →
+      (A ≤ cur ∧ blocksContig' cur B (blocks.map (fun b => (b.1, b.2.1)))) →
       let res := evalPBlocksFast basis (remBoxForM m) m blocks init
       res.length = 13 ∧
       ∀ e < 13, (res.getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
@@ -509,12 +513,12 @@ private lemma mem_evalPBlocksFast {C m : ℕ} {basis : List CBox2} (hblen : basi
           (((4 * normWeight C j * (10 * (trialCellMidpoint j : ℝ)) ^ e) : ℝ) : ℂ) *
             Complex.exp (wNeg m * (j : ℂ)))
   | [], A, cur, init, hilen, hinit, B, _, ⟨_, hcontig⟩ => by
-      simp only [List.map_nil, blocksContig] at hcontig
+      simp only [List.map_nil, blocksContig'] at hcontig
       have hcb : cur = B := of_decide_eq_true hcontig
       subst hcb
       exact ⟨hilen, hinit⟩
   | blk :: rest, A, cur, init, hilen, hinit, B, hvalid, ⟨hAcur, hcontig⟩ => by
-      simp only [List.map_cons, blocksContig, Bool.and_eq_true, decide_eq_true_eq] at hcontig
+      simp only [List.map_cons, blocksContig', Bool.and_eq_true, decide_eq_true_eq] at hcontig
       rcases hcontig with ⟨⟨h1, h2⟩, hrest_c⟩
       have hbv := hvalid blk (List.mem_cons_self ..)
       have hblk := mem_evalPBlockWithZ hbv.1 hbv.2.1 hblen hbasis hbv.2.2.1 hbv.2.2.2
@@ -562,7 +566,7 @@ private lemma mem_evalPTailsTriplesFast {m : ℕ} {basis : List CBox2} (hblen : 
         (∀ p (hp : p < t.2.2.2.2.2.length), (t.2.2.2.2.2[p]'hp).mem
           (∑ j ∈ Finset.Ico t.1 t.2.1,
             (4 * normWeight 46580 j) * (((j : ℝ) - (t.2.2.1 : ℝ)) / (2048 : ℝ)) ^ p))) →
-      (A ≤ cur ∧ blocksContig cur B (triples.map (fun t => (t.1, t.2.1)))) →
+      (A ≤ cur ∧ blocksContig' cur B (triples.map (fun t => (t.1, t.2.1)))) →
       let res := evalPTailsTriplesFast basis (remBoxForM m) m triples init0 init1 init2
       (res.1.length = 13 ∧
         ∀ e < 13, (res.1.getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
@@ -580,12 +584,12 @@ private lemma mem_evalPTailsTriplesFast {m : ℕ} {basis : List CBox2} (hblen : 
             (((4 * normWeight 46580 j * (10 * (trialCellMidpoint j : ℝ)) ^ e) : ℝ) : ℂ) *
               Complex.exp (wNeg m * (j : ℂ))))
   | [], A, cur, init0, init1, init2, h0l, h1l, h2l, h0, h1, h2, B, _, ⟨_, hcontig⟩ => by
-      simp only [List.map_nil, blocksContig] at hcontig
+      simp only [List.map_nil, blocksContig'] at hcontig
       have hcb : cur = B := of_decide_eq_true hcontig
       subst hcb
       exact ⟨⟨h0l, h0⟩, ⟨h1l, h1⟩, ⟨h2l, h2⟩⟩
   | t :: rest, A, cur, init0, init1, init2, h0l, h1l, h2l, h0, h1, h2, B, hvalid, ⟨hAcur, hcontig⟩ => by
-      simp only [List.map_cons, blocksContig, Bool.and_eq_true, decide_eq_true_eq] at hcontig
+      simp only [List.map_cons, blocksContig', Bool.and_eq_true, decide_eq_true_eq] at hcontig
       rcases hcontig with ⟨⟨hc1, hc2⟩, hrest_c⟩
       have htv := hvalid t (List.mem_cons_self ..)
       have hb0 := mem_evalPBlockWithZ htv.1 htv.2.1 hblen hbasis htv.2.2.1 htv.2.2.2.1
@@ -663,26 +667,29 @@ private lemma mem_evalQBlockFromDots {a b jc m : ℕ} (hab : a < b)
   have hMu_box : (IBox2.ofRat
       (intMaxFast (Int.natAbs (10 * ((a : ℤ) + 20) * hNum - 9 * hDen))
                   (Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen))) hDen).mem M_u := by
-    have hden_pos : (0 : ℝ) < (hDen : ℝ) := by positivity
-    have hrad_abs : ∀ r : ℕ, |10 * radialU r| =
-        ((Int.natAbs (10 * ((r : ℤ) + 20) * hNum - 9 * hDen) : ℤ) : ℝ) / (hDen : ℝ) := by
-      intro r
-      have h1 : 10 * radialU r = ((10 * ((r : ℤ) + 20) * hNum - 9 * hDen : ℤ) : ℝ) / (hDen : ℝ) := by
-        unfold radialU; rw [hMesh]; push_cast; field_simp
-      rw [h1, abs_div, abs_of_pos hden_pos]
-      congr 1
-      rw [← Int.cast_abs, Int.abs_eq_natAbs]
-    have hmax_eq : M_u =
+    have hDen_pos : (0 : ℝ) < (hDen : ℝ) := by positivity
+    have hnatAbs_cast : ∀ z : ℤ, ((z.natAbs : ℕ) : ℝ) = |(z : ℝ)| := by
+      intro z; cases z <;> simp [Int.negSucc_eq]
+    have habs_div : ∀ x : ℝ, |x| / (hDen : ℝ) = |x / (hDen : ℝ)| := fun x => by
+      rw [abs_div, abs_of_pos hDen_pos]
+    have hua : (((Int.natAbs (10 * ((a : ℤ) + 20) * hNum - 9 * hDen) : ℕ) : ℤ) : ℝ) / (hDen : ℝ) =
+        |10 * radialU a| := by
+      unfold radialU; rw [hMesh, Int.cast_natCast, hnatAbs_cast, habs_div]
+      apply congrArg abs; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
+    have hub : (((Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen) : ℕ) : ℤ) : ℝ) / (hDen : ℝ) =
+        |10 * radialU (b - 1)| := by
+      unfold radialU; rw [hMesh, Int.cast_natCast, hnatAbs_cast, habs_div]
+      apply congrArg abs; push_cast; rw [sub_div, mul_div_cancel_right₀ _ hDen_pos.ne']; ring
+    have hmax_div : ∀ x y : ℝ, max x y / (hDen : ℝ) = max (x / (hDen : ℝ)) (y / (hDen : ℝ)) := by
+      intro x y
+      rcases le_total x y with hxy | hyx
+      · rw [max_eq_right hxy, max_eq_right (div_le_div_of_nonneg_right hxy hDen_pos.le)]
+      · rw [max_eq_left hyx, max_eq_left (div_le_div_of_nonneg_right hyx hDen_pos.le)]
+    have hmax_eq :
         ((intMaxFast (Int.natAbs (10 * ((a : ℤ) + 20) * hNum - 9 * hDen))
-                     (Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen)) : ℤ) : ℝ) / (hDen : ℝ) := by
-      simp only [M_u, hrad_abs, intMaxFast]
-      split_ifs with hle
-      · rw [max_eq_right]
-        exact div_le_div_of_nonneg_right (by exact_mod_cast hle) hden_pos.le
-      · rw [max_eq_left]
-        exact div_le_div_of_nonneg_right (by exact_mod_cast (Int.le_of_not_le hle)) hden_pos.le
-    rw [hmax_eq]
-    exact IBox2.mem_ofRat _ (by positivity)
+          (Int.natAbs (10 * (((b - 1 : ℕ) : ℤ) + 20) * hNum - 9 * hDen)) : ℤ) : ℝ) / (hDen : ℝ) = M_u := by
+      rw [intMaxFast_eq, Int.cast_max, hmax_div, hua, hub]
+    rw [← hmax_eq]; exact IBox2.mem_ofRat _ (by positivity)
   have hphi_aff : ∀ r ∈ Finset.Ico a b,
       10 * radialU r =
         10 * radialU jc + (10 * (2048 : ℝ) * (trialMesh : ℝ)) * (((r : ℝ) - (jc : ℝ)) / (2048 : ℝ)) := by
@@ -691,9 +698,12 @@ private lemma mem_evalQBlockFromDots {a b jc m : ℕ} (hab : a < b)
     intro r hr
     rw [Finset.mem_Ico] at hr
     have hra : 10 * radialU a ≤ 10 * radialU r := by
-      unfold radialU; have : (a : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr.1; nlinarith [trialMesh_pos]
+      unfold radialU
+      have h1 : (a : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr.1
+      nlinarith [trialMesh_pos]
     have hrb : 10 * radialU r ≤ 10 * radialU (b - 1) := by
-      unfold radialU; have : (r : ℝ) ≤ ((b - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : r ≤ b - 1)
+      unfold radialU
+      have h2 : (r : ℝ) ≤ ((b - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : r ≤ b - 1)
       nlinarith [trialMesh_pos]
     rw [abs_le]
     exact ⟨by linarith [neg_abs_le (10 * radialU a), le_max_left |10 * radialU a| |10 * radialU (b - 1)|],
@@ -787,7 +797,7 @@ private lemma mem_dots4096_for_block {m a b jc : ℕ} {basis : List CBox2}
             ((wPos m * (2048 : ℂ)) ^ n / (Nat.factorial n : ℂ))) := by
   have hm := mem_shiftedDots2 hblen hbasis 13 0 unitMoms_4096
     (fun p => ∑ r ∈ Finset.Ico a b, (((r : ℝ) - (jc : ℝ)) / (2048 : ℝ)) ^ p)
-    (by rw [mem_unitMoms_4096.1]; omega)
+    (by rw [mem_unitMoms_4096.1])
     (fun p hp => by
       simp only [zero_add]
       rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
@@ -839,7 +849,9 @@ private lemma mem_evalQShell0PrefixFast {m : ℕ} {basis : List CBox2}
         have h := hadd.2 k hk
         rw [Finset.sum_Ico_consecutive _ (Nat.zero_le _) (by omega : 4096 * i ≤ 4096 * (i + 1))] at h
         exact h
-  simpa using haux 21
+  have h21 := haux 21
+  rw [show 4096 * 21 = 86016 by norm_num] at h21
+  exact h21
 
 /-- Master soundness theorem for `evalAllShellsFast`: encloses `threeShellFreqRe m` for every `m`. -/
 theorem mem_evalAllShellsFast (m : ℕ) :
@@ -903,8 +915,8 @@ theorem mem_evalAllShellsFast (m : ℕ) :
     (by omega) (by omega) (by omega) (shiftedDots2_length basisQ 13 unitMoms_3181)
     (fun s hs => by
       have hm := mem_shiftedDots2 hbQ_len hbQ 13 0 unitMoms_3181
-        (fun p => ∑ r ∈ Finset.Ico 86016 89197, (((r : ℝ) - (87606 : ℝ)) / (2048 : ℝ)) ^ p)
-        (by rw [mem_unitMoms_3181.1]; omega)
+        (fun p => ∑ r ∈ Finset.Ico (86016 : ℕ) 89197, (((r : ℝ) - (87606 : ℝ)) / (2048 : ℝ)) ^ p)
+        (by rw [mem_unitMoms_3181.1])
         (fun p hp => by
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
@@ -923,8 +935,8 @@ theorem mem_evalAllShellsFast (m : ℕ) :
     (by omega) (by omega) (by omega) (shiftedDots2_length basisQ 13 unitMoms_2306)
     (fun s hs => by
       have hm := mem_shiftedDots2 hbQ_len hbQ 13 0 unitMoms_2306
-        (fun p => ∑ r ∈ Finset.Ico 93293 95599, (((r : ℝ) - (94446 : ℝ)) / (2048 : ℝ)) ^ p)
-        (by rw [mem_unitMoms_2306.1]; omega)
+        (fun p => ∑ r ∈ Finset.Ico (93293 : ℕ) 95599, (((r : ℝ) - (94446 : ℝ)) / (2048 : ℝ)) ^ p)
+        (by rw [mem_unitMoms_2306.1])
         (fun p hp => by
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
@@ -940,8 +952,8 @@ theorem mem_evalAllShellsFast (m : ℕ) :
     (by omega) (by omega) (by omega) (shiftedDots2_length basisQ 13 unitMoms_2665)
     (fun s hs => by
       have hm := mem_shiftedDots2 hbQ_len hbQ 13 0 unitMoms_2665
-        (fun p => ∑ r ∈ Finset.Ico 95599 98264, (((r : ℝ) - (96931 : ℝ)) / (2048 : ℝ)) ^ p)
-        (by rw [mem_unitMoms_2665.1]; omega)
+        (fun p => ∑ r ∈ Finset.Ico (95599 : ℕ) 98264, (((r : ℝ) - (96931 : ℝ)) / (2048 : ℝ)) ^ p)
+        (by rw [mem_unitMoms_2665.1])
         (fun p hp => by
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
