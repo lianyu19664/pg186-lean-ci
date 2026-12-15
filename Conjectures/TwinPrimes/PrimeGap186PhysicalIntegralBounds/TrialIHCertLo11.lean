@@ -6,34 +6,53 @@ namespace PrimeGap186
 
 section TrialIHCertLo11
 
-private def loBatch_11 : List (ℕ × IBox2) := [
-  (200, ⟨-2, 6⟩),
-  (201, ⟨0, 6⟩),
-  (202, ⟨-4, 2⟩),
-  (203, ⟨-6, 2⟩),
-  (204, ⟨-6, 0⟩),
-  (205, ⟨-2, 4⟩),
-  (206, ⟨-2, 6⟩),
-  (207, ⟨0, 6⟩),
-  (208, ⟨-4, 2⟩),
-  (209, ⟨-6, 2⟩),
-  (210, ⟨-4, 4⟩),
-  (211, ⟨-2, 6⟩),
-  (212, ⟨-2, 6⟩),
-  (213, ⟨-4, 4⟩),
-  (214, ⟨-6, 2⟩),
-  (215, ⟨-6, 2⟩),
-  (216, ⟨-4, 4⟩),
-  (217, ⟨-2, 6⟩),
-  (218, ⟨-2, 6⟩),
-  (219, ⟨-4, 4⟩)
-]
+private lemma checkFreqBatch_append {a b : List (ℕ × IBox2)}
+    (ha : checkFreqBatch a = true) (hb : checkFreqBatch b = true) :
+    checkFreqBatch (a ++ b) = true := by
+  unfold checkFreqBatch at ha hb ⊢
+  rw [List.all_append, ha, hb]
+  rfl
+
+private def loBatch_11_c0 : List (ℕ × IBox2) := [(200, ⟨-2, 6⟩), (201, ⟨0, 6⟩)]
+private lemma loBatch_11_chk_0 : checkFreqBatch loBatch_11_c0 = true := by decide +kernel
+
+private def loBatch_11_c1 : List (ℕ × IBox2) := [(202, ⟨-4, 2⟩), (203, ⟨-6, 2⟩)]
+private lemma loBatch_11_chk_1 : checkFreqBatch loBatch_11_c1 = true := by decide +kernel
+
+private def loBatch_11_c2 : List (ℕ × IBox2) := [(204, ⟨-6, 0⟩), (205, ⟨-2, 4⟩)]
+private lemma loBatch_11_chk_2 : checkFreqBatch loBatch_11_c2 = true := by decide +kernel
+
+private def loBatch_11_c3 : List (ℕ × IBox2) := [(206, ⟨-2, 6⟩), (207, ⟨0, 6⟩)]
+private lemma loBatch_11_chk_3 : checkFreqBatch loBatch_11_c3 = true := by decide +kernel
+
+private def loBatch_11_c4 : List (ℕ × IBox2) := [(208, ⟨-4, 2⟩), (209, ⟨-6, 2⟩)]
+private lemma loBatch_11_chk_4 : checkFreqBatch loBatch_11_c4 = true := by decide +kernel
+
+private def loBatch_11_c5 : List (ℕ × IBox2) := [(210, ⟨-4, 4⟩), (211, ⟨-2, 6⟩)]
+private lemma loBatch_11_chk_5 : checkFreqBatch loBatch_11_c5 = true := by decide +kernel
+
+private def loBatch_11_c6 : List (ℕ × IBox2) := [(212, ⟨-2, 6⟩), (213, ⟨-4, 4⟩)]
+private lemma loBatch_11_chk_6 : checkFreqBatch loBatch_11_c6 = true := by decide +kernel
+
+private def loBatch_11_c7 : List (ℕ × IBox2) := [(214, ⟨-6, 2⟩), (215, ⟨-6, 2⟩)]
+private lemma loBatch_11_chk_7 : checkFreqBatch loBatch_11_c7 = true := by decide +kernel
+
+private def loBatch_11_c8 : List (ℕ × IBox2) := [(216, ⟨-4, 4⟩), (217, ⟨-2, 6⟩)]
+private lemma loBatch_11_chk_8 : checkFreqBatch loBatch_11_c8 = true := by decide +kernel
+
+private def loBatch_11_c9 : List (ℕ × IBox2) := [(218, ⟨-2, 6⟩), (219, ⟨-4, 4⟩)]
+private lemma loBatch_11_chk_9 : checkFreqBatch loBatch_11_c9 = true := by decide +kernel
+
+private def loBatch_11 : List (ℕ × IBox2) := loBatch_11_c0 ++ loBatch_11_c1 ++ loBatch_11_c2 ++ loBatch_11_c3 ++ loBatch_11_c4 ++ loBatch_11_c5 ++ loBatch_11_c6 ++ loBatch_11_c7 ++ loBatch_11_c8 ++ loBatch_11_c9
+
+private lemma loBatch_11_chk : checkFreqBatch loBatch_11 = true :=
+  checkFreqBatch_append loBatch_11_chk_0 (checkFreqBatch_append loBatch_11_chk_1 (checkFreqBatch_append loBatch_11_chk_2 (checkFreqBatch_append loBatch_11_chk_3 (checkFreqBatch_append loBatch_11_chk_4 (checkFreqBatch_append loBatch_11_chk_5 (checkFreqBatch_append loBatch_11_chk_6 (checkFreqBatch_append loBatch_11_chk_7 (checkFreqBatch_append loBatch_11_chk_8 (loBatch_11_chk_9)))))))))
 
 theorem loSum_11_bounds :
     (-68 : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico 200 220, threeShellFreqRe m ∧
     ∑ m ∈ Finset.Ico 200 220, threeShellFreqRe m ≤ (80 : ℝ) / (iScale2 : ℝ) :=
   sum_Ico_bounds_of_checkFreqBatch (start := 200) (len := 20) (entries := loBatch_11)
-    (by decide +kernel) (by decide) (by decide) (by decide)
+    loBatch_11_chk (by decide) (by decide) (by decide)
 
 end TrialIHCertLo11
 
