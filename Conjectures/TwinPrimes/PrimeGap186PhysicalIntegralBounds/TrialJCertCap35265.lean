@@ -11,7 +11,11 @@ private def cap35265MaskBox : ℕ → IBox
   | 0 => maskOneBox | 1 => maskAlphaPlusBox | 2 => maskNegC2Box | 3 => maskC1Box | _ => maskC0Box
 
 private structure Cap35265RBlk where
-  a : ℕ; b : ℕ; rc : ℕ; W : ℕ; mid : ℕ
+  a : ℕ
+  b : ℕ
+  rc : ℕ
+  W : ℕ
+  mid : ℕ
   sh0 : ℕ × ℕ × ℕ × ℕ
   sh1 : ℕ × ℕ × ℕ × ℕ
   sh2 : ℕ × ℕ × ℕ × ℕ
