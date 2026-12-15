@@ -6,6 +6,51 @@ namespace PrimeGap186
 
 section TrialJCertHankel
 
+private lemma PolyMem.length_eq {A : List IBox} {a : List ℝ} (h : PolyMem A a) : A.length = a.length := by
+  induction A generalizing a with
+  | nil => cases a with | nil => rfl | cons _ _ => cases h
+  | cons x xs ih => cases a with | nil => cases h | cons y ys => simp [ih h.2]
+
+private lemma PolyMem.getElem_mem {A : List IBox} {a : List ℝ} (h : PolyMem A a) (k : ℕ) (hk : k < A.length) :
+    (A[k]'hk).mem (a[k]'(by rw [← h.length_eq]; exact hk)) := by
+  induction A generalizing a k with
+  | nil => simp at hk
+  | cons x xs ih =>
+    cases a with
+    | nil => cases h
+    | cons y ys =>
+      cases k with
+      | zero => exact h.1
+      | succ j => exact ih h.2 j (by simpa using hk)
+
+private lemma PolyMem.take {A : List IBox} {a : List ℝ} (h : PolyMem A a) (L : ℕ) :
+    PolyMem (A.take L) (a.take L) := by
+  induction L generalizing A a with
+  | zero => simp [PolyMem]
+  | succ n ih =>
+    cases A with
+    | nil => cases a with | nil => simp [PolyMem] | cons _ _ => cases h
+    | cons x xs =>
+      cases a with
+      | nil => cases h
+      | cons y ys => exact ⟨h.1, ih h.2⟩
+
+private lemma PolyMem.replicate_zero (n : ℕ) :
+    PolyMem (List.replicate n (IBox.ofInt 0)) (List.replicate n (0 : ℝ)) := by
+  induction n with
+  | zero => trivial
+  | succ k ih => exact ⟨by simpa using IBox.mem_ofInt 0, ih⟩
+
+private lemma PolyMem.append {A B : List IBox} {a b : List ℝ} (hA : PolyMem A a) (hB : PolyMem B b) :
+    PolyMem (A ++ B) (a ++ b) := by
+  induction A generalizing a with
+  | nil => cases a with | nil => exact hB | cons _ _ => cases hA
+  | cons x xs ih => cases a with | nil => cases hA | cons y ys => exact ⟨hA.1, ih hA.2⟩
+
+private lemma IBox.mem_mk_zero_hi {z : ℤ} (hz : 0 ≤ z) :
+    (IBox.mk 0 z).mem ((z : ℝ) / (iScale : ℝ)) :=
+  ⟨by simp only [Int.cast_zero, zero_div]; exact div_nonneg (by exact_mod_cast hz : (0 : ℝ) ≤ _) iScale_pos.le, le_rfl⟩
+
 /-! ### Radial Polynomial, L1, and Hankel Contraction Engine -/
 
 /-- Build the `IBox` polynomial (in `u = (r - rc) / W_r`) approximating `margPref C_sh q (X - r)`
@@ -47,7 +92,7 @@ lemma mem_margPrefOnRadialBox {C_sh q N₀ N₁ X a b rc W_r : ℕ}
   rw [Finset.mem_Ico] at hr
   have hN0_le : N₀ ≤ X - r := by omega
   have hN1_ge : X - r ≤ N₁ := by omega
-  have hcs_len : cs.length ≤ 11 := by rw [← hcs.1]; exact hlen
+  have hcs_len : cs.length ≤ 11 := by rw [← hcs.length_eq]; exact hlen
   have hpm := prefix_sum_poly_mem hN (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
     cs hcs_len herr happrox hN0_le hN1_ge
   rw [evalPoly_polyComposeAffine]
@@ -72,7 +117,7 @@ def truncPadPolyBox (pBox : List IBox) (errBase : ℤ) (L : ℕ) : List IBox × 
 
 lemma length_truncPadPolyBox (pBox : List IBox) (errBase : ℤ) (L : ℕ) :
     (truncPadPolyBox pBox errBase L).1.length = L := by
-  unfold truncPadPolyBox; simp; omega
+  unfold truncPadPolyBox; simp
 
 lemma mem_truncPadPolyBox {pBox : List IBox} {p : List ℝ} (hm : PolyMem pBox p)
     {errBase : ℤ} {g : ℝ} {u : ℝ} (hu : |u| ≤ 1) (L : ℕ)
@@ -80,34 +125,17 @@ lemma mem_truncPadPolyBox {pBox : List IBox} {p : List ℝ} (hm : PolyMem pBox p
     let pT := p.take L ++ List.replicate (L - (p.take L).length) (0 : ℝ)
     PolyMem (truncPadPolyBox pBox errBase L).1 pT ∧
     |g - evalPoly pT u| ≤ ((truncPadPolyBox pBox errBase L).2 : ℝ) / (iScale : ℝ) := by
-  have htake_pm : PolyMem (pBox.take L) (p.take L) := by
-    refine ⟨by simp [hm.1], fun k hk => ?_⟩
-    simp only [List.getElem_take]
-    exact hm.2 k (by simp at hk; omega)
-  have hrep_pm : ∀ n, PolyMem (List.replicate n (IBox.ofInt 0)) (List.replicate n (0 : ℝ)) := fun n => by
-    refine ⟨by simp, fun k hk => ?_⟩
-    simp only [List.getElem_replicate]
-    simpa using IBox.mem_ofInt 0
-  have hlen_eq : L - (pBox.take L).length = L - (p.take L).length := by simp [hm.1]
-  have happ_pm : ∀ {A B : List IBox} {a b : List ℝ}, PolyMem A a → PolyMem B b → PolyMem (A ++ B) (a ++ b) := by
-    intro A B a b hA hB
-    refine ⟨by simp [hA.1, hB.1], fun k hk => ?_⟩
-    by_cases hlt : k < A.length
-    · rw [List.getElem_append_left hlt, List.getElem_append_left (by omega)]
-      exact hA.2 k hlt
-    · rw [List.getElem_append_right (by omega), List.getElem_append_right (by omega)]
-      have h1 := hB.2 (k - A.length) (by simp at hk; omega)
-      simpa [hA.1] using h1
+  have hlen_eq : L - (pBox.take L).length = L - (p.take L).length := by simp [hm.length_eq]
   have heval_rep0 : ∀ (xs : List ℝ) (n : ℕ), evalPoly (xs ++ List.replicate n 0) u = evalPoly xs u := by
     intro xs n
     have h0 : evalPoly (List.replicate n (0 : ℝ)) u = 0 := by
       induction n with
-      | zero => simp [evalPoly]
-      | succ k ih => simp [evalPoly, ih]
+      | zero => rfl
+      | succ k ih => simp [List.replicate_succ, evalPoly, ih]
     induction xs with
     | nil => simpa using h0
-    | cons a t ih => simp [evalPoly, ih]
-  refine ⟨by unfold truncPadPolyBox; rw [hlen_eq]; exact happ_pm htake_pm (hrep_pm _), ?_⟩
+    | cons a t ih => simp only [List.cons_append, evalPoly, ih]
+  refine ⟨by dsimp only [truncPadPolyBox]; rw [hlen_eq]; exact (hm.take L).append (PolyMem.replicate_zero _), ?_⟩
   rw [heval_rep0]
   have htr := (evalPoly_take_sub_abs_le (p := p) hu L).trans (polyTruncErrHi_ge hm L)
   have htri : |g - evalPoly (p.take L) u| ≤ |g - evalPoly p u| + |evalPoly p u - evalPoly (p.take L) u| := by
@@ -133,11 +161,11 @@ lemma mem_evalKernelL1BlockBox {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 98264)
       ((evalKernelL1BlockBox a b maskAbsHi kMax s₁ s₂).hi : ℝ) / (iScale : ℝ) := by
   have hg := mem_geomSumPosBox hab hb
   have hm_m : (IBox.mk 0 maskAbsHi).mem ((maskAbsHi : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (by exact_mod_cast hm_nn) iScale_pos.le], le_rfl⟩
+    IBox.mem_mk_zero_hi hm_nn
   have hk1_m : (IBox.mk 0 (kMax s₁)).mem ((kMax s₁ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (by exact_mod_cast (hk_nn s₁)) iScale_pos.le], le_rfl⟩
+    IBox.mem_mk_zero_hi (hk_nn s₁)
   have hk2_m : (IBox.mk 0 (kMax s₂)).mem ((kMax s₂ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (by exact_mod_cast (hk_nn s₂)) iScale_pos.le], le_rfl⟩
+    IBox.mem_mk_zero_hi (hk_nn s₂)
   have hprod := IBox.mem_mulFast (IBox.mem_mulFast (IBox.mem_mulFast hm_m hk1_m) hk2_m) hg
   have hterm : ∀ r ∈ Finset.Ico a b, |maskVal * K s₁ r * K s₂ r| * Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) ≤
       ((maskAbsHi : ℝ) / (iScale : ℝ)) * ((kMax s₁ : ℝ) / (iScale : ℝ)) * ((kMax s₂ : ℝ) / (iScale : ℝ)) *
@@ -177,15 +205,15 @@ lemma mem_evalKernelDiffL1BlockBox {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 98264
       ((evalKernelDiffL1BlockBox a b maskAbsHi kAMax kDMax s₁ s₂).hi : ℝ) / (iScale : ℝ) := by
   have hg := mem_geomSumPosBox hab hb
   have hm_m : (IBox.mk 0 maskAbsHi).mem ((maskAbsHi : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (by exact_mod_cast hm_nn) iScale_pos.le], le_rfl⟩
+    IBox.mem_mk_zero_hi hm_nn
   have hA1 : (IBox.mk 0 (kAMax s₁)).mem ((kAMax s₁ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (by exact_mod_cast (hA_nn s₁)) iScale_pos.le], le_rfl⟩
+    IBox.mem_mk_zero_hi (hA_nn s₁)
   have hA2 : (IBox.mk 0 (kAMax s₂)).mem ((kAMax s₂ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (by exact_mod_cast (hA_nn s₂)) iScale_pos.le], le_rfl⟩
+    IBox.mem_mk_zero_hi (hA_nn s₂)
   have hD1 : (IBox.mk 0 (kDMax s₁)).mem ((kDMax s₁ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (by exact_mod_cast (hD_nn s₁)) iScale_pos.le], le_rfl⟩
+    IBox.mem_mk_zero_hi (hD_nn s₁)
   have hD2 : (IBox.mk 0 (kDMax s₂)).mem ((kDMax s₂ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (by exact_mod_cast (hD_nn s₂)) iScale_pos.le], le_rfl⟩
+    IBox.mem_mk_zero_hi (hD_nn s₂)
   have hprod := IBox.mem_mulFast (IBox.mem_mulFast hm_m
     (IBox.mem_add (IBox.mem_add (IBox.mem_mulFast hD1 hA2) (IBox.mem_mulFast hA1 hD2)) (IBox.mem_mulFast hD1 hD2))) hg
   have hterm : ∀ r ∈ Finset.Ico a b,
@@ -278,9 +306,11 @@ private lemma evalPoly_abs_le_absHi_sum {pBox : List IBox} {p : List ℝ} (hm : 
     exact mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ (abs_nonneg _) hu)
   have h2 : ∑ k : Fin p.length, |(p[k.val]'k.isLt)| ≤
       ∑ k : Fin pBox.length, ((pBox[k.val]'k.isLt).absHi : ℝ) / (iScale : ℝ) := by
-    have heq := hm.1
-    subst heq
-    exact Finset.sum_le_sum (fun k _ => IBox.abs_le_absHi (hm.2 k.val k.isLt))
+    have heq := hm.length_eq
+    exact Finset.sum_bij (fun k _ => ⟨k.val, by omega⟩) (fun _ _ => Finset.mem_univ _)
+      (fun a₁ _ a₂ _ h => Fin.ext (by simpa using congrArg Fin.val h))
+      (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+      (fun k _ => by exact IBox.abs_le_absHi (hm.getElem_mem k.val (by omega)))
   have h3 : ∑ k : Fin pBox.length, ((pBox[k.val]'k.isLt).absHi : ℝ) / (iScale : ℝ) =
       (((pBox.map IBox.absHi).sum : ℤ) : ℝ) / (iScale : ℝ) := by
     rw [← Finset.sum_div]
@@ -288,7 +318,7 @@ private lemma evalPoly_abs_le_absHi_sum {pBox : List IBox} {p : List ℝ} (hm : 
     have haux : ∀ L : List IBox, ∑ k : Fin L.length, ((L[k.val]'k.isLt).absHi : ℝ) = ((L.map IBox.absHi).sum : ℤ) := by
       intro L; induction L with
       | nil => simp
-      | cons a t ih => rw [Fin.sum_univ_succ]; simp [ih]
+      | cons a t ih => simp only [List.length_cons, Fin.sum_univ_succ, List.getElem_cons_zero, List.getElem_cons_succ, List.map_cons, List.sum_cons, Int.cast_add]; rw [ih]
     exact haux pBox
   exact (h1.trans h2).trans_eq h3
 
@@ -318,10 +348,10 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
   have hc_mem : ∀ s (k : ℕ), k < L → ((pBox s).getD k (IBox.ofInt 0)).mem (cVal s k) := by
     intro s k hk
     have h1 : k < (pBox s).length := by rw [hplen s]; exact hk
-    have h2 : k < (p s).length := by rw [← (hpm s).1]; exact h1
+    have h2 : k < (p s).length := by rw [← (hpm s).length_eq]; exact h1
     rw [List.getD_eq_getElem _ _ h1]
     dsimp [cVal]; rw [List.getD_eq_getElem _ _ h2]
-    exact (hpm s).2 k h1
+    exact (hpm s).getElem_mem k h1
   have hT_mem : ∀ s₁ (k₂ : ℕ), k₂ < L →
       ((List.finRange 11).foldl (fun acc s₂ =>
         acc.add (CBox.mulIBox ((pBox s₂).getD k₂ (IBox.ofInt 0)) (PsiBox s₁ s₂)))
@@ -347,7 +377,7 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
       (fun s₁ _ => CBox.mem_mulIBox (hc_mem s₁ k₁ hk₁) (hT_mem s₁ k₂ hk₂))
       (CBox.ofIBox (IBox.ofInt 0)) 0 (CBox.mem_ofIBox (by simpa using IBox.mem_ofInt 0))
     rw [zero_add, sum_finRange_11_complex] at h0; exact h0
-  have hmain_inner : ∀ k₁, k₁ < L → ∀ init z0, init.mem z0 →
+  have hmain_inner : ∀ k₁, k₁ < L → ∀ (init : CBox) (z0 : ℂ), init.mem z0 →
       ((List.range L).foldl (fun acc₂ k₂ =>
         acc₂.add (((List.finRange 11).foldl (fun acc s₁ =>
           acc.add (CBox.mulIBox ((pBox s₁).getD k₁ (IBox.ofInt 0))
@@ -394,7 +424,7 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
     have hev : ∀ s (u : ℝ), evalPoly (p s) u = ∑ k ∈ Finset.range L, cVal s k * u ^ k := by
       intro s u
       rw [evalPoly_eq_sum]
-      have hlen : (p s).length = L := by rw [← (hpm s).1, hplen s]
+      have hlen : (p s).length = L := by rw [← (hpm s).length_eq, hplen s]
       rw [← Finset.sum_range (fun k => cVal s k * u ^ k)]
       subst hlen
       refine Finset.sum_congr rfl (fun k _ => ?_)
@@ -521,21 +551,21 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
           simp only [List.foldl_cons, List.map_cons, List.sum_cons]
           have h1 := foldl_ibox_add_mem (List.finRange 11) _ _ (fun s₂ _ =>
             IBox.mem_mulFast
-              (⟨by simp [div_nonneg (by exact_mod_cast (hpsi_nn a s₂)) iScale_pos.le], le_rfl⟩)
+              (IBox.mem_mk_zero_hi (hpsi_nn a s₂))
               (IBox.mem_add
                 (IBox.mem_mulFast
-                  (⟨by simp [div_nonneg (by exact_mod_cast (herr_nn a)) iScale_pos.le], le_rfl⟩)
-                  (⟨by simp [div_nonneg (by exact_mod_cast (hkMax_nn s₂)) iScale_pos.le], le_rfl⟩))
+                  (IBox.mem_mk_zero_hi (herr_nn a))
+                  (IBox.mem_mk_zero_hi (hkMax_nn s₂)))
                 (IBox.mem_mulFast
-                  (⟨by simp [div_nonneg (by exact_mod_cast (hkMax_nn a)) iScale_pos.le], le_rfl⟩)
-                  (⟨by simp [div_nonneg (by exact_mod_cast (herr_nn s₂)) iScale_pos.le], le_rfl⟩)))) init x0 h0
+                  (IBox.mem_mk_zero_hi (hkMax_nn a))
+                  (IBox.mem_mk_zero_hi (herr_nn s₂))))) init x0 h0
           rw [sum_finRange_11_real] at h1
           have h2 := ih _ _ h1
           rwa [add_assoc] at h2
     have h0 := houter (List.finRange 11) (IBox.ofInt 0) 0 (by simpa using IBox.mem_ofInt 0)
     rw [zero_add, sum_finRange_11_real] at h0; exact h0
   have hrad_mem := IBox.mem_mulFast
-    (IBox.mem_mulFast (⟨by simp [div_nonneg (by exact_mod_cast hmask_nn) iScale_pos.le], le_rfl⟩ :
+    (IBox.mem_mulFast (IBox.mem_mk_zero_hi hmask_nn :
       (IBox.mk 0 maskBox.absHi).mem ((maskBox.absHi : ℝ) / (iScale : ℝ))) herr_sum_mem)
     (mem_geomSumPosBox hab hb)
   have hdiff : ‖(∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
