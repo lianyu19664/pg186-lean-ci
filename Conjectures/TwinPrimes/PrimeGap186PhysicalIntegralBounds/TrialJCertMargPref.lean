@@ -6,6 +6,12 @@ namespace PrimeGap186
 
 section TrialJCertMargPref
 
+private lemma PolyMem.take : ∀ {bs : List IBox} {xs : List ℝ},
+    PolyMem bs xs → ∀ n : ℕ, PolyMem (bs.take n) (xs.take n)
+  | _, _, _, 0 => trivial
+  | [], [], _, _ + 1 => trivial
+  | _ :: _, _ :: _, h, n + 1 => ⟨h.1, PolyMem.take h.2 n⟩
+
 /-- Certified `IBox` upper bound on `profPolyErr jc W D`. -/
 def profPolyErrBox (jc W D : ℕ) : IBox :=
   let tc := IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)
@@ -37,7 +43,7 @@ lemma mem_profPolyErrBox (jc W D : ℕ)
     rwa [heq] at h1
   have hwh : (IBox.ofRat ((W : ℤ) * 2742997) 258046918656).mem ((W : ℝ) * (trialMesh : ℝ)) := by
     have h1 := IBox.mem_ofRat ((W : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
-    have heq : (((W : ℤ) * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = (W : ℝ) * (trialMesh : ℝ) := by
+    have heq : (((W : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (W : ℝ) * (trialMesh : ℝ) := by
       unfold trialMesh; push_cast; ring
     rwa [heq] at h1
   have h100 : (IBox.ofRat 1 100).mem (1 / 100 : ℝ) := by simpa using IBox.mem_ofRat 1 (by decide : (0 : ℤ) < 100)
@@ -160,17 +166,17 @@ def checkMargCommonStep (i : ℕ) : Bool :=
 def checkMargCommonRange (lo hi : ℕ) : Bool :=
   (List.range (hi - lo)).all (fun d => checkMargCommonStep (lo + d))
 
-private lemma margPrefCommon_chunk_0 : checkMargCommonRange 0 4 = true := by decide
-private lemma margPrefCommon_chunk_1 : checkMargCommonRange 4 8 = true := by decide
-private lemma margPrefCommon_chunk_2 : checkMargCommonRange 8 12 = true := by decide
-private lemma margPrefCommon_chunk_3 : checkMargCommonRange 12 16 = true := by decide
-private lemma margPrefCommon_chunk_4 : checkMargCommonRange 16 20 = true := by decide
-private lemma margPrefCommon_chunk_5 : checkMargCommonRange 20 24 = true := by decide
-private lemma margPrefCommon_chunk_6 : checkMargCommonRange 24 28 = true := by decide
-private lemma margPrefCommon_chunk_7 : checkMargCommonRange 28 32 = true := by decide
-private lemma margPrefCommon_chunk_8 : checkMargCommonRange 32 36 = true := by decide
-private lemma margPrefCommon_chunk_9 : checkMargCommonRange 36 40 = true := by decide
-private lemma margPrefCommon_chunk_10 : checkMargCommonRange 40 44 = true := by decide
+private lemma margPrefCommon_chunk_0 : checkMargCommonRange 0 4 = true := by decide +kernel
+private lemma margPrefCommon_chunk_1 : checkMargCommonRange 4 8 = true := by decide +kernel
+private lemma margPrefCommon_chunk_2 : checkMargCommonRange 8 12 = true := by decide +kernel
+private lemma margPrefCommon_chunk_3 : checkMargCommonRange 12 16 = true := by decide +kernel
+private lemma margPrefCommon_chunk_4 : checkMargCommonRange 16 20 = true := by decide +kernel
+private lemma margPrefCommon_chunk_5 : checkMargCommonRange 20 24 = true := by decide +kernel
+private lemma margPrefCommon_chunk_6 : checkMargCommonRange 24 28 = true := by decide +kernel
+private lemma margPrefCommon_chunk_7 : checkMargCommonRange 28 32 = true := by decide +kernel
+private lemma margPrefCommon_chunk_8 : checkMargCommonRange 32 36 = true := by decide +kernel
+private lemma margPrefCommon_chunk_9 : checkMargCommonRange 36 40 = true := by decide +kernel
+private lemma margPrefCommon_chunk_10 : checkMargCommonRange 40 44 = true := by decide +kernel
 
 lemma margPrefCommonBlocks_chain :
     (margPrefCommonBlocks.getD 0 (0, 0)).1 = 0 ∧
@@ -211,7 +217,7 @@ theorem mem_margPrefCommonEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh) (k : ℕ) (hk 
   | zero =>
       simp only [↓reduceIte, margPref, Finset.range_zero, Finset.sum_empty]
       have h0 : (margPrefCommonEnds.getD 0 []).getD q (IBox.ofInt 0) = IBox.ofInt 0 := by
-        have hall : (List.range 13).all (fun j => (margPrefCommonEnds.getD 0 []).getD j (IBox.ofInt 0) == IBox.ofInt 0) = true := by decide
+        have hall : (List.range 13).all (fun j => (margPrefCommonEnds.getD 0 []).getD j (IBox.ofInt 0) == IBox.ofInt 0) = true := by decide +kernel
         exact beq_iff_eq.mp (List.all_eq_true.mp hall q (List.mem_range.mpr hq))
       rw [h0]
       simpa using IBox.mem_ofInt 0
@@ -238,7 +244,7 @@ theorem mem_margPrefCommonEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh) (k : ℕ) (hk 
         rwa [ha_eq] at h1
       have hW_pos : 0 < b - a := by omega
       have hb_le_C : b ≤ C_sh := by
-        have hle46 : (List.range 44).all (fun i => decide ((margPrefCommonBlocks.getD i (0, 0)).2 ≤ 46580)) = true := by decide
+        have hle46 : (List.range 44).all (fun i => decide ((margPrefCommonBlocks.getD i (0, 0)).2 ≤ 46580)) = true := by decide +kernel
         exact le_trans (of_decide_eq_true (List.all_eq_true.mp hle46 m (List.mem_range.mpr hm_lt))) hC
       have hB2_lt : ((907 / 5 : ℝ) * (((b - a : ℕ) : ℝ) * (trialMesh : ℝ))) <
           1 + (907 / 5 : ℝ) * (trialCellMidpoint a : ℝ) := by
@@ -251,7 +257,7 @@ theorem mem_margPrefCommonEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh) (k : ℕ) (hk 
           rwa [heq] at h1
         have hwh : (IBox.ofRat (((b - a : ℕ) : ℤ) * 2742997) 258046918656).mem (((b - a : ℕ) : ℝ) * (trialMesh : ℝ)) := by
           have h1 := IBox.mem_ofRat (((b - a : ℕ) : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
-          have heq : ((((b - a : ℕ) : ℤ) * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = ((b - a : ℕ) : ℝ) * (trialMesh : ℝ) := by
+          have heq : ((((b - a : ℕ) : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = ((b - a : ℕ) : ℝ) * (trialMesh : ℝ) := by
             unfold trialMesh; push_cast; ring
           rwa [heq] at h1
         have h907 : (IBox.ofRat 907 5).mem (907 / 5 : ℝ) := by simpa using IBox.mem_ofRat 907 (by decide : (0 : ℤ) < 5)
@@ -274,16 +280,16 @@ theorem mem_margPrefCommonEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh) (k : ℕ) (hk 
           (midPowPolyBox a (b - a) q))
           (polyMul (polyScale (trialMesh : ℝ) (profPoly a (b - a) 11)) (midPowPolyReal a (b - a) q)) := by
         refine PolyMem.mul (PolyMem.scale ?_ (mem_profPolyBox a (b - a) 11 hA1 hA2)) (PolyMem_midPowPolyBox a (b - a) q)
-        simpa [trialMesh] using IBox.mem_ofRat 2742997 (by decide : (0 : ℤ) < 258046918656)
+        have h1 := IBox.mem_ofRat 2742997 (by decide : (0 : ℤ) < 258046918656); have heq : ((2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (trialMesh : ℝ) := by unfold trialMesh; push_cast; norm_num
+        rwa [heq] at h1
       have hcs_pm : PolyMem ((polyMulBox (polyScaleBox (IBox.ofRat 2742997 258046918656) (profPolyBox a (b - a) 11))
           (midPowPolyBox a (b - a) q)).take 11)
-          ((polyMul (polyScale (trialMesh : ℝ) (profPoly a (b - a) 11)) (midPowPolyReal a (b - a) q)).take 11) := by
-        refine ⟨by simp [hfull_pm.1], fun j hj => ?_⟩
-        simp only [List.getElem_take]
-        exact hfull_pm.2 j (lt_of_lt_of_le (by simpa using hj) (List.length_take_le 11 _))
+          ((polyMul (polyScale (trialMesh : ℝ) (profPoly a (b - a) 11)) (midPowPolyReal a (b - a) q)).take 11) :=
+        PolyMem.take hfull_pm 11
       have hperr_mem := mem_profPolyErrBox a (b - a) 11 hA1 hA2 hD1 hD2
       have htm_mem : (IBox.ofRat 2742997 258046918656).mem (trialMesh : ℝ) := by
-        simpa [trialMesh] using IBox.mem_ofRat 2742997 (by decide : (0 : ℤ) < 258046918656)
+        have h1 := IBox.mem_ofRat 2742997 (by decide : (0 : ℤ) < 258046918656); have heq : ((2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (trialMesh : ℝ) := by unfold trialMesh; push_cast; norm_num
+        rwa [heq] at h1
       have hmid_mem : (IBox.ofRat ((2 * ((a + (b - a) : ℕ) : ℤ) + 1) * 2742997) (2 * 258046918656)).mem
           (trialCellMidpoint (a + (b - a)) : ℝ) := by
         have h1 := IBox.mem_ofRat ((2 * ((a + (b - a) : ℕ) : ℤ) + 1) * 2742997) (by decide : (0 : ℤ) < 2 * 258046918656)
@@ -295,13 +301,15 @@ theorem mem_margPrefCommonEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh) (k : ℕ) (hk 
         have h1 := polyTruncErrHi_ge hfull_pm 11
         have hnn : 0 ≤ (((polyMul (polyScale (trialMesh : ℝ) (profPoly a (b - a) 11))
             (midPowPolyReal a (b - a) q)).drop 11).map (fun c => |c|)).sum :=
-          List.sum_nonneg (by intro x hx; simp at hx; rcases hx with ⟨c, _, rfl⟩; exact abs_nonneg c)
+          List.sum_nonneg (fun x hx => by rcases List.mem_map.mp hx with ⟨c, _, rfl⟩; exact abs_nonneg c)
         have h2 := hnn.trans h1
         rw [le_div_iff₀ iScale_pos, zero_mul] at h2
         exact_mod_cast h2
+      have htrunc_r : (0 : ℝ) ≤ ((polyTruncErrHi (polyMulBox (polyScaleBox (IBox.ofRat 2742997 258046918656)
+          (profPolyBox a (b - a) 11)) (midPowPolyBox a (b - a) q)) 11 : ℤ) : ℝ) := by exact_mod_cast htrunc_nn
       have hebox_mem := IBox.mem_add
         (IBox.mem_mulFast (IBox.mem_mulFast htm_mem hperr_mem) (IBox.mem_pow hmid_mem q))
-        (⟨by simp [div_nonneg (by exact_mod_cast htrunc_nn) iScale_pos.le], le_rfl⟩ :
+        (⟨by simp [div_nonneg htrunc_r iScale_pos.le], le_rfl⟩ :
           (IBox.mk 0 (polyTruncErrHi _ 11)).mem ((polyTruncErrHi _ 11 : ℝ) / (iScale : ℝ)))
       have herr_mul := IBox.mem_mulFast (by simpa using IBox.mem_ofInt ((b - a : ℕ) : ℤ)) hebox_mem
       have hsb := mem_prefixStepEndBox hab (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
@@ -345,7 +353,7 @@ lemma mem_rhoMidErrBox {N₀ W D : ℕ} (hN : 0 < N₀) (hD : 0 < D)
     have hm := IBox.mem_ofRat (2 * (W : ℤ)) (by positivity : (0 : ℤ) < 2 * (N₀ : ℤ) + 1)
     convert hm using 1
     have hpos : (0 : ℝ) < (N₀ : ℝ) + 1 / 2 := by positivity
-    push_cast; field_simp [hpos.ne']; ring
+    push_cast; field_simp [hpos.ne']
   have hden_m : ((IBox.ofInt (D : ℤ)).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (2 * (W : ℤ)) (2 * (N₀ : ℤ) + 1)))).mem
       ((D : ℝ) * (1 - (W : ℝ) / ((N₀ : ℝ) + 1 / 2))) :=
     IBox.mem_mulFast (by simpa using IBox.mem_ofInt (D : ℤ))
@@ -455,7 +463,8 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
       have hprev : ((ends.getD m []).getD q (IBox.ofInt 0)).mem (margPref C_sh q a) := by
         have h1 := ih (by omega); rwa [ha_eq] at h1
       have htm_mem : (IBox.ofRat 2742997 258046918656).mem (trialMesh : ℝ) := by
-        simpa [trialMesh] using IBox.mem_ofRat 2742997 (by decide : (0 : ℤ) < 258046918656)
+        have h1 := IBox.mem_ofRat 2742997 (by decide : (0 : ℤ) < 258046918656); have heq : ((2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (trialMesh : ℝ) := by unfold trialMesh; push_cast; norm_num
+        rwa [heq] at h1
       have hB2_of : ∀ (hW_pos : 0 < b - a)
           (hA2 : 0 < ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (a : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).lo)
           (homr2 : 0 < ((IBox.ofInt 1).sub (((IBox.ofRat (((b - a : ℕ) : ℤ) * 2742997) 258046918656).mulFast (IBox.ofRat 907 5)).mulFast
@@ -471,7 +480,7 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
           rwa [heq] at h1
         have hwh : (IBox.ofRat (((b - a : ℕ) : ℤ) * 2742997) 258046918656).mem (((b - a : ℕ) : ℝ) * (trialMesh : ℝ)) := by
           have h1 := IBox.mem_ofRat (((b - a : ℕ) : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
-          have heq : ((((b - a : ℕ) : ℤ) * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = ((b - a : ℕ) : ℝ) * (trialMesh : ℝ) := by
+          have heq : ((((b - a : ℕ) : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = ((b - a : ℕ) : ℝ) * (trialMesh : ℝ) := by
             unfold trialMesh; push_cast; ring
           rwa [heq] at h1
         have h907 : (IBox.ofRat 907 5).mem (907 / 5 : ℝ) := by simpa using IBox.mem_ofRat 907 (by decide : (0 : ℤ) < 5)
@@ -490,7 +499,7 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
         have hsub_pos : 0 < 1 - ((907 / 5 : ℝ) * (((b - a : ℕ) : ℝ) * (trialMesh : ℝ))) / (1 + (907 / 5 : ℝ) * (trialCellMidpoint a : ℝ)) := by
           convert hlt using 1; ring
         exact (div_lt_one hA2_r).mp (sub_pos.mp hsub_pos)
-      by_cases hbC : b ≤ C_sh
+      by_cases hbC : (blks.getD m (0, 0, 0, 0)).2.1 ≤ C_sh
       · simp only [hbC, ↓reduceIte, Bool.and_eq_true] at hstep
         rcases hstep with ⟨hgeom_b, hall_q⟩
         rcases of_decide_eq_true hgeom_b with ⟨hab, hA1, hA2, hD1, hD2, homr2⟩
@@ -502,10 +511,8 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
           PolyMem.mul (PolyMem.scale htm_mem (mem_profPolyBox a (b - a) 11 hA1 hA2)) (PolyMem_midPowPolyBox a (b - a) q)
         have hcs_pm : PolyMem ((polyMulBox (polyScaleBox (IBox.ofRat 2742997 258046918656) (profPolyBox a (b - a) 11))
             (midPowPolyBox a (b - a) q)).take 11)
-            ((polyMul (polyScale (trialMesh : ℝ) (profPoly a (b - a) 11)) (midPowPolyReal a (b - a) q)).take 11) := by
-          refine ⟨by simp [hfull_pm.1], fun j hj => ?_⟩
-          simp only [List.getElem_take]
-          exact hfull_pm.2 j (lt_of_lt_of_le (by simpa using hj) (List.length_take_le 11 _))
+            ((polyMul (polyScale (trialMesh : ℝ) (profPoly a (b - a) 11)) (midPowPolyReal a (b - a) q)).take 11) :=
+          PolyMem.take hfull_pm 11
         have hperr_mem := mem_profPolyErrBox a (b - a) 11 hA1 hA2 hD1 hD2
         have hmid_mem : (IBox.ofRat ((2 * ((a + (b - a) : ℕ) : ℤ) + 1) * 2742997) (2 * 258046918656)).mem
             (trialCellMidpoint (a + (b - a)) : ℝ) := by
@@ -518,13 +525,15 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
           have h1 := polyTruncErrHi_ge hfull_pm 11
           have hnn : 0 ≤ (((polyMul (polyScale (trialMesh : ℝ) (profPoly a (b - a) 11))
               (midPowPolyReal a (b - a) q)).drop 11).map (fun c => |c|)).sum :=
-            List.sum_nonneg (by intro x hx; simp at hx; rcases hx with ⟨c, _, rfl⟩; exact abs_nonneg c)
+            List.sum_nonneg (fun x hx => by rcases List.mem_map.mp hx with ⟨c, _, rfl⟩; exact abs_nonneg c)
           have h2 := hnn.trans h1
           rw [le_div_iff₀ iScale_pos, zero_mul] at h2
           exact_mod_cast h2
+        have htrunc_r : (0 : ℝ) ≤ ((polyTruncErrHi (polyMulBox (polyScaleBox (IBox.ofRat 2742997 258046918656)
+            (profPolyBox a (b - a) 11)) (midPowPolyBox a (b - a) q)) 11 : ℤ) : ℝ) := by exact_mod_cast htrunc_nn
         have hebox_mem := IBox.mem_add
           (IBox.mem_mulFast (IBox.mem_mulFast htm_mem hperr_mem) (IBox.mem_pow hmid_mem q))
-          (⟨by simp [div_nonneg (by exact_mod_cast htrunc_nn) iScale_pos.le], le_rfl⟩ :
+          (⟨by simp [div_nonneg htrunc_r iScale_pos.le], le_rfl⟩ :
             (IBox.mk 0 (polyTruncErrHi _ 11)).mem ((polyTruncErrHi _ 11 : ℝ) / (iScale : ℝ)))
         have herr_mul := IBox.mem_mulFast (by simpa using IBox.mem_ofInt ((b - a : ℕ) : ℤ)) hebox_mem
         have hsb := mem_prefixStepEndBox hab (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
@@ -560,12 +569,12 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
           convert hm using 1
         have hlogA_mem : (⟨logLo, logHi⟩ : IBox).mem (Real.log (((a : ℝ) + 1 / 2) / (C_sh : ℝ))) := by
           refine IBox.mem_log_of_expHalve hAr_pos (k := 12) ?_ ?_ ?_ ?_
-          · rw [abs_of_nonneg (by positivity)]
+          · rw [abs_of_nonneg (div_nonneg (div_nonneg (by exact_mod_cast hllo_nn) iScale_pos.le) (by positivity))]
             have h1 : (logLo : ℝ) * 1000 ≤ (iScale : ℝ) * 4096 := by exact_mod_cast (by nlinarith : logLo * 1000 ≤ iScale * 4096)
             have h2 : ((2 ^ 12 : ℕ) : ℝ) = 4096 := by norm_num
             rw [h2, div_le_iff₀ (by norm_num : (0 : ℝ) < 4096), div_le_iff₀ iScale_pos]
             linarith
-          · rw [abs_of_nonneg (by positivity)]
+          · rw [abs_of_nonneg (div_nonneg (div_nonneg (by exact_mod_cast (hllo_nn.trans hllo_le)) iScale_pos.le) (by positivity))]
             have h1 : (logHi : ℝ) * 1000 ≤ (iScale : ℝ) * 4096 := by exact_mod_cast hlhi_sm
             have h2 : ((2 ^ 12 : ℕ) : ℝ) = 4096 := by norm_num
             rw [h2, div_le_iff₀ (by norm_num : (0 : ℝ) < 4096), div_le_iff₀ iScale_pos]
@@ -711,10 +720,10 @@ def margPref68225Ends : List (List IBox) := [
   [⟨121087319042403008, 121087319048883082⟩, ⟨48452185988623150, 48452185993701855⟩, ⟨29201665402460406, 29201665407061399⟩, ⟨20149218862381736, 20149218866941505⟩, ⟨14931808627355355, 14931808631951311⟩, ⟨11574100490988105, 11574100495866885⟩, ⟨9255186186608741, 9255186191773380⟩, ⟨7572522758843659, 7572522764524298⟩, ⟨6305891715958355, 6305891722163808⟩, ⟨5324976230405766, 5324976237345657⟩, ⟨4547939908669977, 4547939916370045⟩, ⟨3920936118512642, 3920936127151176⟩, ⟨3407172860299363, 3407172869892658⟩]
 ]
 
-private lemma margPref68225_chunk_0 : checkMargTailRange 68225 margPref68225Blocks margPref68225Ends 0 4 = true := by decide
-private lemma margPref68225_chunk_1 : checkMargTailRange 68225 margPref68225Blocks margPref68225Ends 4 8 = true := by decide
-private lemma margPref68225_chunk_2 : checkMargTailRange 68225 margPref68225Blocks margPref68225Ends 8 12 = true := by decide
-private lemma margPref68225_chunk_3 : checkMargTailRange 68225 margPref68225Blocks margPref68225Ends 12 13 = true := by decide
+private lemma margPref68225_chunk_0 : checkMargTailRange 68225 margPref68225Blocks margPref68225Ends 0 4 = true := by decide +kernel
+private lemma margPref68225_chunk_1 : checkMargTailRange 68225 margPref68225Blocks margPref68225Ends 4 8 = true := by decide +kernel
+private lemma margPref68225_chunk_2 : checkMargTailRange 68225 margPref68225Blocks margPref68225Ends 8 12 = true := by decide +kernel
+private lemma margPref68225_chunk_3 : checkMargTailRange 68225 margPref68225Blocks margPref68225Ends 12 13 = true := by decide +kernel
 
 private lemma margPref68225_chain :
     (margPref68225Blocks.getD 0 (0, 0, 0, 0)).1 = 46580 ∧
@@ -783,10 +792,10 @@ def margPref49152Ends : List (List IBox) := [
   [⟨111862346131433636, 111862346145108130⟩, ⟨41841556251959402, 41841556262097155⟩, ⟨24484467460619855, 24484467468949308⟩, ⟨16825993014614806, 16825993022094978⟩, ⟨12651086332450302, 12651086339440511⟩, ⟨10084679612814609, 10084679619758650⟩, ⟨8374753479911298, 8374753486974246⟩, ⟨7166768826987961, 7166768834463842⟩, ⟨6274433806808924, 6274433814762003⟩, ⟨5591747744540886, 5591747753249756⟩, ⟨5054544307091029, 5054544316587863⟩, ⟨4621991266607121, 4621991277081547⟩, ⟨4267007703667877, 4267007715165499⟩]
 ]
 
-private lemma margPref49152_chunk_0 : checkMargTailRange 49152 margPref49152Blocks margPref49152Ends 0 4 = true := by decide
-private lemma margPref49152_chunk_1 : checkMargTailRange 49152 margPref49152Blocks margPref49152Ends 4 8 = true := by decide
-private lemma margPref49152_chunk_2 : checkMargTailRange 49152 margPref49152Blocks margPref49152Ends 8 12 = true := by decide
-private lemma margPref49152_chunk_3 : checkMargTailRange 49152 margPref49152Blocks margPref49152Ends 12 15 = true := by decide
+private lemma margPref49152_chunk_0 : checkMargTailRange 49152 margPref49152Blocks margPref49152Ends 0 4 = true := by decide +kernel
+private lemma margPref49152_chunk_1 : checkMargTailRange 49152 margPref49152Blocks margPref49152Ends 4 8 = true := by decide +kernel
+private lemma margPref49152_chunk_2 : checkMargTailRange 49152 margPref49152Blocks margPref49152Ends 8 12 = true := by decide +kernel
+private lemma margPref49152_chunk_3 : checkMargTailRange 49152 margPref49152Blocks margPref49152Ends 12 15 = true := by decide +kernel
 
 private lemma margPref49152_chain :
     (margPref49152Blocks.getD 0 (0, 0, 0, 0)).1 = 46580 ∧
@@ -853,10 +862,10 @@ def margPref46580Ends : List (List IBox) := [
   [⟨108008473030299060, 108008473044567812⟩, ⟨38709707569694648, 38709707579910372⟩, ⟨21835890798028693, 21835890806157267⟩, ⟨14510195964382159, 14510195971473602⟩, ⟨10571043227463975, 10571043233961735⟩, ⟨8176322419158584, 8176322425543516⟩, ⟨6594715381040933, 6594715387498738⟩, ⟨5484948967053843, 5484948973877980⟩, ⟨4669412960563596, 4669412967852972⟩, ⟨4047912313979978, 4047912321976115⟩, ⟨3560248729504752, 3560248738226293⟩, ⟨3168361363559445, 3168361373264175⟩, ⟨2847146103529087, 2847146114194972⟩]
 ]
 
-private lemma margPref46580_chunk_0 : checkMargTailRange 46580 margPref46580Blocks margPref46580Ends 0 4 = true := by decide
-private lemma margPref46580_chunk_1 : checkMargTailRange 46580 margPref46580Blocks margPref46580Ends 4 8 = true := by decide
-private lemma margPref46580_chunk_2 : checkMargTailRange 46580 margPref46580Blocks margPref46580Ends 8 12 = true := by decide
-private lemma margPref46580_chunk_3 : checkMargTailRange 46580 margPref46580Blocks margPref46580Ends 12 14 = true := by decide
+private lemma margPref46580_chunk_0 : checkMargTailRange 46580 margPref46580Blocks margPref46580Ends 0 4 = true := by decide +kernel
+private lemma margPref46580_chunk_1 : checkMargTailRange 46580 margPref46580Blocks margPref46580Ends 4 8 = true := by decide +kernel
+private lemma margPref46580_chunk_2 : checkMargTailRange 46580 margPref46580Blocks margPref46580Ends 8 12 = true := by decide +kernel
+private lemma margPref46580_chunk_3 : checkMargTailRange 46580 margPref46580Blocks margPref46580Ends 12 14 = true := by decide +kernel
 
 private lemma margPref46580_chain :
     (margPref46580Blocks.getD 0 (0, 0, 0, 0)).1 = 46580 ∧

@@ -423,21 +423,21 @@ def pCommonBlocks15 : List (ℕ × ℕ × ℕ × List IBox) := [
   (33054, 35265, 34159, pCommonMoms_14)
 ]
 
-private lemma pCommonSB_ok_0 : checkPCommonSB 0 2662 1331 pCommonSub_0 pCommonMoms_0 = true := by decide
-private lemma pCommonSB_ok_1 : checkPCommonSB 2662 4830 3746 pCommonSub_1 pCommonMoms_1 = true := by decide
-private lemma pCommonSB_ok_2 : checkPCommonSB 4830 7382 6106 pCommonSub_2 pCommonMoms_2 = true := by decide
-private lemma pCommonSB_ok_3 : checkPCommonSB 7382 9730 8556 pCommonSub_3 pCommonMoms_3 = true := by decide
-private lemma pCommonSB_ok_4 : checkPCommonSB 9730 11154 10442 pCommonSub_4 pCommonMoms_4 = true := by decide
-private lemma pCommonSB_ok_5 : checkPCommonSB 11154 12776 11965 pCommonSub_5 pCommonMoms_5 = true := by decide
-private lemma pCommonSB_ok_6 : checkPCommonSB 12776 14624 13700 pCommonSub_6 pCommonMoms_6 = true := by decide
-private lemma pCommonSB_ok_7 : checkPCommonSB 14624 16728 15676 pCommonSub_7 pCommonMoms_7 = true := by decide
-private lemma pCommonSB_ok_8 : checkPCommonSB 16728 19124 17926 pCommonSub_8 pCommonMoms_8 = true := by decide
-private lemma pCommonSB_ok_9 : checkPCommonSB 19124 21854 20489 pCommonSub_9 pCommonMoms_9 = true := by decide
-private lemma pCommonSB_ok_10 : checkPCommonSB 21854 24654 23254 pCommonSub_10 pCommonMoms_10 = true := by decide
-private lemma pCommonSB_ok_11 : checkPCommonSB 24654 27454 26054 pCommonSub_11 pCommonMoms_11 = true := by decide
-private lemma pCommonSB_ok_12 : checkPCommonSB 27454 30254 28854 pCommonSub_12 pCommonMoms_12 = true := by decide
-private lemma pCommonSB_ok_13 : checkPCommonSB 30254 33054 31654 pCommonSub_13 pCommonMoms_13 = true := by decide
-private lemma pCommonSB_ok_14 : checkPCommonSB 33054 35265 34159 pCommonSub_14 pCommonMoms_14 = true := by decide
+private lemma pCommonSB_ok_0 : checkPCommonSB 0 2662 1331 pCommonSub_0 pCommonMoms_0 = true := by decide +kernel
+private lemma pCommonSB_ok_1 : checkPCommonSB 2662 4830 3746 pCommonSub_1 pCommonMoms_1 = true := by decide +kernel
+private lemma pCommonSB_ok_2 : checkPCommonSB 4830 7382 6106 pCommonSub_2 pCommonMoms_2 = true := by decide +kernel
+private lemma pCommonSB_ok_3 : checkPCommonSB 7382 9730 8556 pCommonSub_3 pCommonMoms_3 = true := by decide +kernel
+private lemma pCommonSB_ok_4 : checkPCommonSB 9730 11154 10442 pCommonSub_4 pCommonMoms_4 = true := by decide +kernel
+private lemma pCommonSB_ok_5 : checkPCommonSB 11154 12776 11965 pCommonSub_5 pCommonMoms_5 = true := by decide +kernel
+private lemma pCommonSB_ok_6 : checkPCommonSB 12776 14624 13700 pCommonSub_6 pCommonMoms_6 = true := by decide +kernel
+private lemma pCommonSB_ok_7 : checkPCommonSB 14624 16728 15676 pCommonSub_7 pCommonMoms_7 = true := by decide +kernel
+private lemma pCommonSB_ok_8 : checkPCommonSB 16728 19124 17926 pCommonSub_8 pCommonMoms_8 = true := by decide +kernel
+private lemma pCommonSB_ok_9 : checkPCommonSB 19124 21854 20489 pCommonSub_9 pCommonMoms_9 = true := by decide +kernel
+private lemma pCommonSB_ok_10 : checkPCommonSB 21854 24654 23254 pCommonSub_10 pCommonMoms_10 = true := by decide +kernel
+private lemma pCommonSB_ok_11 : checkPCommonSB 24654 27454 26054 pCommonSub_11 pCommonMoms_11 = true := by decide +kernel
+private lemma pCommonSB_ok_12 : checkPCommonSB 27454 30254 28854 pCommonSub_12 pCommonMoms_12 = true := by decide +kernel
+private lemma pCommonSB_ok_13 : checkPCommonSB 30254 33054 31654 pCommonSub_13 pCommonMoms_13 = true := by decide +kernel
+private lemma pCommonSB_ok_14 : checkPCommonSB 33054 35265 34159 pCommonSub_14 pCommonMoms_14 = true := by decide +kernel
 
 private lemma mem_pCommonSB_of_check {A B jc_sup : ℕ} {subs : List (ℕ × ℕ × ℕ × ℕ)}
     {target : List IBox} (hok : checkPCommonSB A B jc_sup subs target = true)
