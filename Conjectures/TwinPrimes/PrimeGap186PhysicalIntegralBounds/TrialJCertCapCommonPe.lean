@@ -53,8 +53,6 @@ def evalCapPeMain10Cached (m : ℕ) (tailBlocks : List (ℕ × ℕ × ℕ × Lis
 
 theorem evalCapPeMain10Cached_eq {m : ℕ} (hm : m < 112) (tailBlocks : List (ℕ × ℕ × ℕ × List IBox)) :
     evalCapPeMain10Cached m tailBlocks = evalCapPeMain10Tight m tailBlocks := by
-  unfold evalCapPeMain10Cached evalCapPeMain10Tight evalCapPeMain10TightCore
-  dsimp only
-  rw [← pCommonPeTable_eq hm]
+  simp only [evalCapPeMain10Cached, evalCapPeMain10Tight, evalCapPeMain10TightCore, pCommonPeTable_eq hm]
 
 end PrimeGap186PhysicalIntegralBounds

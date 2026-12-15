@@ -100,19 +100,16 @@ theorem pCommonPePart1_eq : ∀ k < 28,
       by_cases h_0_3 : k < 2
       ·
         have hm := List.all_eq_true.mp pCommonPePart1_chk_0 (k - 0) (List.mem_range.mpr (by omega))
-        dsimp only at hm
         rw [show 0 + (k - 0) = k by omega] at hm
         exact eqCBoxList_eq hm
       ·
         by_cases h_1_3 : k < 4
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_1 (k - 2) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 2 + (k - 2) = k by omega] at hm
           exact eqCBoxList_eq hm
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_2 (k - 4) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 4 + (k - 4) = k by omega] at hm
           exact eqCBoxList_eq hm
     ·
@@ -121,24 +118,20 @@ theorem pCommonPePart1_eq : ∀ k < 28,
         by_cases h_3_5 : k < 8
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_3 (k - 6) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 6 + (k - 6) = k by omega] at hm
           exact eqCBoxList_eq hm
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_4 (k - 8) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 8 + (k - 8) = k by omega] at hm
           exact eqCBoxList_eq hm
       ·
         by_cases h_5_7 : k < 12
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_5 (k - 10) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 10 + (k - 10) = k by omega] at hm
           exact eqCBoxList_eq hm
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_6 (k - 12) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 12 + (k - 12) = k by omega] at hm
           exact eqCBoxList_eq hm
   ·
@@ -147,19 +140,16 @@ theorem pCommonPePart1_eq : ∀ k < 28,
       by_cases h_7_10 : k < 16
       ·
         have hm := List.all_eq_true.mp pCommonPePart1_chk_7 (k - 14) (List.mem_range.mpr (by omega))
-        dsimp only at hm
         rw [show 14 + (k - 14) = k by omega] at hm
         exact eqCBoxList_eq hm
       ·
         by_cases h_8_10 : k < 18
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_8 (k - 16) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 16 + (k - 16) = k by omega] at hm
           exact eqCBoxList_eq hm
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_9 (k - 18) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 18 + (k - 18) = k by omega] at hm
           exact eqCBoxList_eq hm
     ·
@@ -168,24 +158,20 @@ theorem pCommonPePart1_eq : ∀ k < 28,
         by_cases h_10_12 : k < 22
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_10 (k - 20) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 20 + (k - 20) = k by omega] at hm
           exact eqCBoxList_eq hm
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_11 (k - 22) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 22 + (k - 22) = k by omega] at hm
           exact eqCBoxList_eq hm
       ·
         by_cases h_12_14 : k < 26
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_12 (k - 24) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 24 + (k - 24) = k by omega] at hm
           exact eqCBoxList_eq hm
         ·
           have hm := List.all_eq_true.mp pCommonPePart1_chk_13 (k - 26) (List.mem_range.mpr (by omega))
-          dsimp only at hm
           rw [show 26 + (k - 26) = k by omega] at hm
           exact eqCBoxList_eq hm
 
