@@ -76,9 +76,7 @@ theorem inner2_kind0_lintegral_le_blockConv_sum (j : ℕ)
     (inner2_mask_eq_zero_outside j)
     (fun idx => outerShellPrefix 2 idx ^ 2)
     (fun idx => sq_nonneg _) ha hab hbc
-  refine hstep.trans (le_of_eq ?_)
-  congr 1
-  congr 1
+  refine hstep.trans (le_of_eq (congrArg ENNReal.ofReal (congrArg _ ?_)))
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl (fun r _ => ?_)
   exact innerMass_oneMarked_eq_sum
@@ -218,14 +216,14 @@ theorem innerBaseOrderTwoBounds_of_dft_bounds
           ((23685317816 : ℝ) / (10 : ℝ) ^ 24) ≤
         ((PrimeGap186.innerBaseOrderTwoBounds.get j).1 : ℝ) / (10 : ℝ) ^ 18 := by
   refine innerBaseOrderTwoBounds_of_witnesses (fun j => ?_)
-  fin_cases j
-  · exact mkInnerMassWitness_dft 2 (by decide) 0 25777 h0
-  · exact mkInnerMassWitness_dft 2 (by decide) 1 1511410893 h1
-  · exact mkInnerMassWitness_dft 2 (by decide) 2 18120016651 h2
-  · exact mkInnerMassWitness_dft 2 (by decide) 3 903601038105 h3
-  · exact mkInnerMassWitness_dft 2 (by decide) 4 425243194887 h4
-  · exact mkInnerMassWitness_dft 2 (by decide) 5 4871216699917 h5
-  · exact mkInnerMassWitness_dft 2 (by decide) 6 23946432 h6
+  match j with
+  | ⟨0, _⟩ => exact mkInnerMassWitness_dft 2 (by decide) 0 25777 h0
+  | ⟨1, _⟩ => exact mkInnerMassWitness_dft 2 (by decide) 1 1511410893 h1
+  | ⟨2, _⟩ => exact mkInnerMassWitness_dft 2 (by decide) 2 18120016651 h2
+  | ⟨3, _⟩ => exact mkInnerMassWitness_dft 2 (by decide) 3 903601038105 h3
+  | ⟨4, _⟩ => exact mkInnerMassWitness_dft 2 (by decide) 4 425243194887 h4
+  | ⟨5, _⟩ => exact mkInnerMassWitness_dft 2 (by decide) 5 4871216699917 h5
+  | ⟨6, _⟩ => exact mkInnerMassWitness_dft 2 (by decide) 6 23946432 h6
 
 end InnerBase2VerifiedTargets
 
