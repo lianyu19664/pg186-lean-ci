@@ -1364,7 +1364,6 @@ theorem sum_block_re_ge_jFreqTerm {N_tr K A0 B0 : ℕ} (hAB : A0 ≤ B0) (hBN : 
       rw [← zpow_natCast, ← zpow_mul]
       congr 1; push_cast; ring
     rw [Finset.sum_congr rfl (fun r _ => hterm r)]
-    symm
     refine Finset.sum_subset (fun r hr => Finset.mem_range.mpr (lt_of_lt_of_le (Finset.mem_Ico.mp hr).2 hBN))
       (fun r _ hnot => ?_)
     have h0 : W s₁ s₂ r = 0 := hW0 s₁ s₂ r (by
