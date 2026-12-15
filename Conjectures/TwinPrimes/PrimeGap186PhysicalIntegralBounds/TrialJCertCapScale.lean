@@ -278,14 +278,17 @@ lemma mem_evalPBlockDegsAuxTight10 {a b jc m Nt shift : ℕ}
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [add_zero]; congr 1; exact hw_exp j
       rw [hhead_eq] at hhead
+      have hlen_step : (stepLinearMoms cBox dBox ms).length = ms.length - 1 := by
+        cases ms with
+        | nil => rfl
+        | cons _ tl => simp [stepLinearMoms]
       have hstep_m := mem_stepLinearMoms hc_m hd_m (fun k hk => by
         rw [← List.getD_eq_getElem _ (IBox.ofInt 0) hk]; exact hms k hk)
       have hnext_hms : ∀ k < (stepLinearMoms cBox dBox ms).length,
           ((stepLinearMoms cBox dBox ms).getD k (IBox.ofInt 0)).mem
             (∑ j ∈ Finset.Ico a b, ((8 * f j) * (10 * (trialCellMidpoint j : ℝ)) ^ (e0 + 1)) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ k) := by
         intro k hk
-        have hk' : k < ms.length - 1 := by omega
-        have hm_k := hstep_m.2 k hk'
+        have hm_k := hstep_m k hk
         rw [List.getD_eq_getElem _ _ hk]
         convert hm_k using 1
         refine Finset.sum_congr rfl (fun j _ => ?_)
@@ -431,10 +434,8 @@ lemma mem_psiMatLookup_evalPsiMat10 {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ}
   rw [List.getD_eq_getElem _ _ h1, List.getElem_map, List.getElem_finRange]
   rw [List.getD_eq_getElem _ _ (by simp [s₂.2]), List.getElem_map, List.getElem_finRange]
   convert hdiv using 1
-  have hne : ((10 ^ (trialAngularDeg s₁ + trialAngularDeg s₂) : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by positivity)
-  have hcast : (((10 : ℝ) ^ (trialAngularDeg s₁ + trialAngularDeg s₂) : ℝ) : ℂ) =
-      ((10 ^ (trialAngularDeg s₁ + trialAngularDeg s₂) : ℕ) : ℂ) := by push_cast; rfl
-  rw [hcast, mul_div_cancel_left₀ _ hne]
+  push_cast
+  rw [mul_div_cancel_left₀ _ (pow_ne_zero _ (by norm_num : (10 : ℂ) ≠ 0))]
 
 /-- Evaluate `∑_{(m, Q_m)} c_m * Re(evalHankelBlockBox ...)` over a list of `(m, Q_m)` pairs
 using `10^e`-scaled `evalPsiMat10`, sharing `sps` across all frequencies in the chunk. -/
@@ -852,9 +853,17 @@ theorem mem_evalCapPeMain10 {C N_tr m : ℕ} (hm : m < 112) (hN1 : 35265 ≤ N_t
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) +
       (∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) := by
+    have hterm_eq : ∀ j : ℕ, ((10 : ℝ) ^ e : ℂ) *
+        ((((8 * f j : ℝ) * (trialCellMidpoint j : ℝ) ^ e : ℝ) : ℂ) *
+          (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ m) ^ j) =
+        (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
+          (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j)) := by
+      intro j
+      rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]
+      push_cast; rw [mul_pow]; ring
     unfold shellGenPolyN genPoly
     rw [Finset.mul_sum, ← Nat.Ico_zero_eq_range, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1]
-    congr 1 <;> (refine Finset.sum_congr rfl fun j _ => ?_; rw [mul_pow, mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]; push_cast; ring)
+    exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ => hterm_eq j) (Finset.sum_congr rfl fun j _ => hterm_eq j)
   rw [htot]
   exact hsum
 
@@ -904,7 +913,7 @@ theorem mem_evalCapPeMidFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 35265 ≤ N_
   convert h using 1
   unfold shellGenPolyN genPoly
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]; push_cast; ring
+  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]; push_cast
 
 /-! ### Reusable Cap Certificate Bridge Lemmas -/
 
@@ -1318,7 +1327,10 @@ theorem sum_block_re_ge_jFreqTerm {N_tr K A0 B0 : ℕ} (hAB : A0 ≤ B0) (hBN : 
             (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ))))) := by
       simp [pairs]
     rw [hmap]
-    have hico := sum_Ico_of_blocks_complex pairs (by simpa [pairs] using hne)
+    have hico := sum_Ico_of_blocks_complex (g := fun r =>
+        (((W s₁ s₂ r / (10 : ℝ) ^ 32 : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))))
+      pairs (by simpa [pairs] using hne)
       (by
         cases blks with
         | nil => simp at hne

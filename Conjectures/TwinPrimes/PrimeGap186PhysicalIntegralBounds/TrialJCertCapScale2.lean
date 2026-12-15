@@ -708,14 +708,17 @@ lemma mem_evalPBlockDegsAuxTight10_2 {a b jc m Nt shift : ℕ}
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [add_zero]; congr 1; exact hw_exp j
       rw [hhead_eq] at hhead
+      have hlen_step : (stepLinearMoms cBox dBox ms).length = ms.length - 1 := by
+        cases ms with
+        | nil => rfl
+        | cons _ tl => simp [stepLinearMoms]
       have hstep_m := mem_stepLinearMoms hc_m hd_m (fun k hk => by
         rw [← List.getD_eq_getElem _ (IBox.ofInt 0) hk]; exact hms k hk)
       have hnext_hms : ∀ k < (stepLinearMoms cBox dBox ms).length,
           ((stepLinearMoms cBox dBox ms).getD k (IBox.ofInt 0)).mem
             (∑ j ∈ Finset.Ico a b, ((8 * f j) * (10 * (trialCellMidpoint j : ℝ)) ^ (e0 + 1)) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ k) := by
         intro k hk
-        have hk' : k < ms.length - 1 := by omega
-        have hm_k := hstep_m.2 k hk'
+        have hm_k := hstep_m k hk
         rw [List.getD_eq_getElem _ _ hk]
         convert hm_k using 1
         refine Finset.sum_congr rfl (fun j _ => ?_)
@@ -1078,14 +1081,17 @@ lemma mem_evalPBlockDegsAuxIter2 {a b jc m Nt numDegs : ℕ} (hm : m < 140) (hNt
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [add_zero]; congr 1; exact hw_exp j
       rw [hhead_eq] at hhead
+      have hlen_step : (stepLinearMoms cBox dBox ms).length = ms.length - 1 := by
+        cases ms with
+        | nil => rfl
+        | cons _ tl => simp [stepLinearMoms]
       have hstep_m := mem_stepLinearMoms hc_m hd_m (fun k hk => by
         rw [← List.getD_eq_getElem _ (IBox.ofInt 0) hk]; exact hms k hk)
       have hnext_hms : ∀ k < (stepLinearMoms cBox dBox ms).length,
           ((stepLinearMoms cBox dBox ms).getD k (IBox.ofInt 0)).mem
             (∑ j ∈ Finset.Ico a b, ((8 * f j) * (trialCellMidpoint j : ℝ) ^ (e0 + 1)) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ k) := by
         intro k hk
-        have hk' : k < ms.length - 1 := by omega
-        have hm_k := hstep_m.2 k hk'
+        have hm_k := hstep_m k hk
         rw [List.getD_eq_getElem _ _ hk]
         convert hm_k using 1
         refine Finset.sum_congr rfl (fun j _ => ?_)
@@ -1229,7 +1235,7 @@ theorem mem_evalCapPeMidFull140 {N_tr m : ℕ} (hm : m < 140) (hN1 : 35265 ≤ N
   convert h using 1
   unfold shellGenPolyN genPoly
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]; push_cast; ring
+  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]; push_cast
 
 /-! ### Exact Scale-1 Radial Masks and Tight Block Chunk Evaluators -/
 
