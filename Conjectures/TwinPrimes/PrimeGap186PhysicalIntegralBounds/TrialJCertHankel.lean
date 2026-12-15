@@ -6,11 +6,6 @@ namespace PrimeGap186
 
 section TrialJCertHankel
 
-private lemma PolyMem.length_eq {A : List IBox} {a : List ℝ} (h : PolyMem A a) : A.length = a.length := by
-  induction A generalizing a with
-  | nil => cases a with | nil => rfl | cons _ _ => cases h
-  | cons x xs ih => cases a with | nil => cases h | cons y ys => simp [ih h.2]
-
 private lemma PolyMem.getElem_mem {A : List IBox} {a : List ℝ} (h : PolyMem A a) (k : ℕ) (hk : k < A.length) :
     (A[k]'hk).mem (a[k]'(by rw [← h.length_eq]; exact hk)) := by
   induction A generalizing a k with
@@ -133,7 +128,7 @@ lemma mem_truncPadPolyBox {pBox : List IBox} {p : List ℝ} (hm : PolyMem pBox p
       | zero => rfl
       | succ k ih => simp [List.replicate_succ, evalPoly, ih]
     induction xs with
-    | nil => simpa using h0
+    | nil => simpa [evalPoly] using h0
     | cons a t ih => simp only [List.cons_append, evalPoly, ih]
   refine ⟨by dsimp only [truncPadPolyBox]; rw [hlen_eq]; exact (hm.take L).append (PolyMem.replicate_zero _), ?_⟩
   rw [heval_rep0]
@@ -298,29 +293,21 @@ private lemma sum_range_list_complex (n : ℕ) (g : ℕ → ℂ) :
 private lemma evalPoly_abs_le_absHi_sum {pBox : List IBox} {p : List ℝ} (hm : PolyMem pBox p)
     {u : ℝ} (hu : |u| ≤ 1) :
     |evalPoly p u| ≤ (((pBox.map IBox.absHi).sum : ℤ) : ℝ) / (iScale : ℝ) := by
-  rw [evalPoly_eq_sum]
-  have h1 : |∑ k : Fin p.length, (p[k.val]'k.isLt) * u ^ k.val| ≤
-      ∑ k : Fin p.length, |(p[k.val]'k.isLt)| := by
-    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (fun k _ => ?_))
-    rw [abs_mul, abs_pow]
-    exact mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ (abs_nonneg _) hu)
-  have h2 : ∑ k : Fin p.length, |(p[k.val]'k.isLt)| ≤
-      ∑ k : Fin pBox.length, ((pBox[k.val]'k.isLt).absHi : ℝ) / (iScale : ℝ) := by
-    have heq := hm.length_eq
-    exact Finset.sum_bij (fun k _ => ⟨k.val, by omega⟩) (fun _ _ => Finset.mem_univ _)
-      (fun a₁ _ a₂ _ h => Fin.ext (by simpa using congrArg Fin.val h))
-      (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩)
-      (fun k _ => by exact IBox.abs_le_absHi (hm.getElem_mem k.val (by omega)))
-  have h3 : ∑ k : Fin pBox.length, ((pBox[k.val]'k.isLt).absHi : ℝ) / (iScale : ℝ) =
-      (((pBox.map IBox.absHi).sum : ℤ) : ℝ) / (iScale : ℝ) := by
-    rw [← Finset.sum_div]
-    congr 1
-    have haux : ∀ L : List IBox, ∑ k : Fin L.length, ((L[k.val]'k.isLt).absHi : ℝ) = ((L.map IBox.absHi).sum : ℤ) := by
-      intro L; induction L with
-      | nil => simp
-      | cons a t ih => simp only [List.length_cons, Fin.sum_univ_succ, List.getElem_cons_zero, List.getElem_cons_succ, List.map_cons, List.sum_cons, Int.cast_add]; rw [ih]
-    exact haux pBox
-  exact (h1.trans h2).trans_eq h3
+  induction pBox generalizing p with
+  | nil =>
+    cases p with
+    | nil => simp [evalPoly]
+    | cons _ _ => cases hm
+  | cons b bs ih =>
+    cases p with
+    | nil => cases hm
+    | cons c cs =>
+      simp only [evalPoly, List.map_cons, List.sum_cons, Int.cast_add, add_div]
+      have h1 : |c + u * evalPoly cs u| ≤ |c| + |u| * |evalPoly cs u| := by
+        rw [← abs_mul]; exact abs_add_le _ _
+      have h2 : |u| * |evalPoly cs u| ≤ |evalPoly cs u| :=
+        mul_le_of_le_one_left (abs_nonneg _) hu
+      exact h1.trans (add_le_add (IBox.abs_le_absHi hm.1) (h2.trans (ih hm.2)))
 
 theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W) (hb : b ≤ 98264)
     (hdist : ∀ r ∈ Finset.Ico a b, |(r : ℝ) - (rc : ℝ)| ≤ (W : ℝ))
@@ -425,8 +412,7 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
       intro s u
       rw [evalPoly_eq_sum]
       have hlen : (p s).length = L := by rw [← (hpm s).length_eq, hplen s]
-      rw [← Finset.sum_range (fun k => cVal s k * u ^ k)]
-      subst hlen
+      rw [← hlen, ← Finset.sum_range (fun k => cVal s k * u ^ k)]
       refine Finset.sum_congr rfl (fun k _ => ?_)
       dsimp [cVal]; rw [List.getD_eq_getElem _ _ k.isLt]
     simp_rw [hev]
@@ -451,10 +437,9 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
                 (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) := by
         intro r _
         push_cast
-        rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul]
-        refine Finset.sum_congr rfl (fun k₁ _ => ?_)
-        rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
-        refine Finset.sum_congr rfl (fun k₂ _ => ?_)
+        simp only [Finset.mul_sum, Finset.sum_mul]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun k₁ _ => Finset.sum_congr rfl (fun k₂ _ => ?_))
         rw [pow_add]; push_cast; ring
       rw [Finset.sum_congr rfl h1, Finset.sum_comm]
       refine Finset.sum_congr rfl (fun k₁ _ => ?_)
@@ -462,7 +447,6 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
       refine Finset.sum_congr rfl (fun k₂ _ => ?_)
       dsimp [EVal]; rw [Finset.mul_sum]
     simp_rw [h_rhs]
-    rw [Finset.sum_comm]
     have hswap1 : ∀ s₁ : Fin 11,
         ∑ s₂ : Fin 11, ∑ k₁ ∈ Finset.range L, ∑ k₂ ∈ Finset.range L,
           ((maskVal : ℝ) : ℂ) * (((cVal s₁ k₁ : ℝ) : ℂ) * (((cVal s₂ k₂ : ℝ) : ℂ) * PsiVal s₁ s₂)) * EVal (k₁ + k₂) =
@@ -470,12 +454,12 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
           ((maskVal : ℝ) : ℂ) * (((cVal s₁ k₁ : ℝ) : ℂ) * (((cVal s₂ k₂ : ℝ) : ℂ) * PsiVal s₁ s₂)) * EVal (k₁ + k₂) := by
       intro s₁; rw [Finset.sum_comm]
       refine Finset.sum_congr rfl (fun k₁ _ => Finset.sum_comm)
-    rw [Finset.sum_comm]
     simp_rw [hswap1]
-    rw [Finset.sum_comm]
+    conv_rhs => rw [Finset.sum_comm]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun k₁ _ => ?_)
-    rw [Finset.sum_comm, Finset.mul_sum]
+    conv_rhs => rw [Finset.sum_comm]
+    rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun k₂ _ => ?_)
     rw [Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
@@ -486,37 +470,33 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
   set kMaxZ : Fin 11 → ℤ := fun s => ((pBox s).map IBox.absHi).sum + errK s
   have hkMax_nn : ∀ s, 0 ≤ kMaxZ s := fun s => by
     have hsum_nn : (0 : ℤ) ≤ ((pBox s).map IBox.absHi).sum := by
-      have h1 : ∀ L : List IBox, (0 : ℤ) ≤ (L.map IBox.absHi).sum := by
-        intro L; induction L with
-        | nil => simp
-        | cons a t ih =>
-            simp only [List.map_cons, List.sum_cons]
-            have ha : 0 ≤ a.absHi := by unfold IBox.absHi; omega
-            omega
-      exact h1 (pBox s)
+      have h1 := (abs_nonneg (evalPoly (p s) 0)).trans (evalPoly_abs_le_absHi_sum (hpm s) (by norm_num))
+      rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
     dsimp [kMaxZ]; have := herr_nn s; omega
   have hP_le : ∀ s, ∀ r ∈ Finset.Ico a b,
       |evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))| ≤ (kMaxZ s : ℝ) / (iScale : ℝ) := by
     intro s r hr
     have hu : |((r : ℝ) - (rc : ℝ)) / (W : ℝ)| ≤ 1 := by
-      rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+      rw [abs_div, show |(W : ℝ)| = (W : ℝ) from abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
       exact hdist r hr
     have h1 := evalPoly_abs_le_absHi_sum (hpm s) hu
     have h2 : (((pBox s).map IBox.absHi).sum : ℝ) ≤ (kMaxZ s : ℝ) := by
-      dsimp [kMaxZ]; push_cast; have : (0 : ℝ) ≤ (errK s : ℝ) := by exact_mod_cast herr_nn s; linarith
+      dsimp [kMaxZ]; push_cast
+      have hnn : (0 : ℝ) ≤ (errK s : ℝ) := by exact_mod_cast herr_nn s
+      linarith
     exact h1.trans (div_le_div_of_nonneg_right h2 iScale_pos.le)
   have hK_le : ∀ s, ∀ r ∈ Finset.Ico a b, |K s r| ≤ (kMaxZ s : ℝ) / (iScale : ℝ) := by
     intro s r hr
     have hu : |((r : ℝ) - (rc : ℝ)) / (W : ℝ)| ≤ 1 := by
-      rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+      rw [abs_div, show |(W : ℝ)| = (W : ℝ) from abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
       exact hdist r hr
     have h1 := evalPoly_abs_le_absHi_sum (hpm s) hu
     have h2 := hK s r hr
     have htri : |K s r| ≤ |evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))| +
         |K s r - evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))| := by
-      have : K s r = evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) +
-          (K s r - evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))) := by ring
-      rw [this]; exact abs_add_le _ _
+      calc |K s r| = |evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) +
+              (K s r - evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ)))| := by ring_nf
+        _ ≤ _ := abs_add_le _ _
     refine htri.trans ?_
     have heq : (kMaxZ s : ℝ) / (iScale : ℝ) = (((pBox s).map IBox.absHi).sum : ℝ) / (iScale : ℝ) + (errK s : ℝ) / (iScale : ℝ) := by
       dsimp [kMaxZ]; push_cast; rw [add_div]
@@ -600,9 +580,9 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
             (((errK s₁ : ℝ) / (iScale : ℝ)) * ((kMaxZ s₂ : ℝ) / (iScale : ℝ)) +
              ((kMaxZ s₁ : ℝ) / (iScale : ℝ)) * ((errK s₂ : ℝ) / (iScale : ℝ)))) *
           (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ))) := by
-      rw [Finset.mul_sum, Finset.sum_mul]
+      rw [Finset.mul_sum (a := ((maskBox.absHi : ℝ) / (iScale : ℝ))), Finset.sum_mul]
       refine Finset.sum_le_sum (fun s₁ _ => ?_)
-      rw [← Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul]
+      rw [← Finset.sum_sub_distrib, Finset.mul_sum (a := ((maskBox.absHi : ℝ) / (iScale : ℝ))), Finset.sum_mul]
       refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun s₂ _ => ?_))
       rw [← sub_mul, ← Finset.sum_sub_distrib, norm_mul]
       have hr_le : ‖∑ r ∈ Finset.Ico a b,
