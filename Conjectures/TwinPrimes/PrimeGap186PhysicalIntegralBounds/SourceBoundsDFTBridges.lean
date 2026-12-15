@@ -644,8 +644,8 @@ private lemma sum_prod_one_special_eq_discreteConv {d : ℕ} (w0 wA : ℕ → �
           · intro h; have := congrArg σ h; simpa [σ] using this
           · intro h; subst h; simp [σ]
         by_cases h : l = k2
-        · simp [h, hiff.mpr h]
-        · simp [h, mt hiff.mp h]
+        · rw [if_pos (hiff.mpr h), if_pos h]
+        · rw [if_neg (mt hiff.mp h), if_neg h]
       · rfl
   have hsum_eq : (∑ idx : Fin (d + 1) → Fin (r + 1),
       if (∑ l : Fin (d + 1), (idx l).val) = r then
