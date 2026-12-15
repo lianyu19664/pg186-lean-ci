@@ -12,6 +12,38 @@ private lemma PolyMem.take : ∀ {bs : List IBox} {xs : List ℝ},
   | [], [], _, _ + 1 => trivial
   | _ :: _, _ :: _, h, n + 1 => ⟨h.1, PolyMem.take h.2 n⟩
 
+private lemma mem_logA_of_check {C_sh a : ℕ} {logLo logHi : ℤ}
+    (hC_pos : 0 < C_sh) (hllo_nn : 0 ≤ logLo) (hllo_le : logLo ≤ logHi)
+    (hlhi_sm : logHi * 1000 ≤ iScale * 4096)
+    (heLo_le : ((⟨logLo, logLo⟩ : IBox).expHalve 12).hi * (2 * (C_sh : ℤ)) ≤ (2 * (a : ℤ) + 1) * iScale)
+    (heHi_ge : (2 * (a : ℤ) + 1) * iScale ≤ ((⟨logHi, logHi⟩ : IBox).expHalve 12).lo * (2 * (C_sh : ℤ))) :
+    (⟨logLo, logHi⟩ : IBox).mem (Real.log (((a : ℝ) + 1 / 2) / (C_sh : ℝ))) := by
+  have hAr_pos : (0 : ℝ) < ((a : ℝ) + 1 / 2) / (C_sh : ℝ) := by positivity
+  refine IBox.mem_log_of_expHalve hAr_pos (k := 12) ?_ ?_ ?_ ?_
+  · rw [abs_of_nonneg (div_nonneg (div_nonneg (by exact_mod_cast hllo_nn) iScale_pos.le) (by positivity))]
+    have h1 : (logLo : ℝ) * 1000 ≤ (iScale : ℝ) * 4096 := by
+      exact_mod_cast (by linarith only [hllo_le, hlhi_sm] : logLo * 1000 ≤ iScale * 4096)
+    have h2 : ((2 ^ 12 : ℕ) : ℝ) = 4096 := by norm_num
+    rw [h2, div_le_iff₀ (by norm_num : (0 : ℝ) < 4096), div_le_iff₀ iScale_pos]
+    linarith only [h1]
+  · rw [abs_of_nonneg (div_nonneg (div_nonneg (by exact_mod_cast (hllo_nn.trans hllo_le)) iScale_pos.le) (by positivity))]
+    have h1 : (logHi : ℝ) * 1000 ≤ (iScale : ℝ) * 4096 := by exact_mod_cast hlhi_sm
+    have h2 : ((2 ^ 12 : ℕ) : ℝ) = 4096 := by norm_num
+    rw [h2, div_le_iff₀ (by norm_num : (0 : ℝ) < 4096), div_le_iff₀ iScale_pos]
+    linarith only [h1]
+  · have h1 : (((⟨logLo, logLo⟩ : IBox).expHalve 12).hi : ℝ) * (2 * (C_sh : ℝ)) ≤
+        (2 * (a : ℝ) + 1) * (iScale : ℝ) := by exact_mod_cast heLo_le
+    have hC2 : (0 : ℝ) < 2 * (C_sh : ℝ) := by positivity
+    rw [div_le_iff₀ iScale_pos]
+    have h2 : (2 * (a : ℝ) + 1) / (2 * (C_sh : ℝ)) = ((a : ℝ) + 1 / 2) / (C_sh : ℝ) := by field_simp; try ring
+    rw [← h2, div_mul_eq_mul_div, le_div_iff₀ hC2]; linarith only [h1]
+  · have h1 : (2 * (a : ℝ) + 1) * (iScale : ℝ) ≤
+        (((⟨logHi, logHi⟩ : IBox).expHalve 12).lo : ℝ) * (2 * (C_sh : ℝ)) := by exact_mod_cast heHi_ge
+    have hC2 : (0 : ℝ) < 2 * (C_sh : ℝ) := by positivity
+    rw [le_div_iff₀ iScale_pos]
+    have h2 : (2 * (a : ℝ) + 1) / (2 * (C_sh : ℝ)) = ((a : ℝ) + 1 / 2) / (C_sh : ℝ) := by field_simp; try ring
+    rw [← h2, div_mul_eq_mul_div, div_le_iff₀ hC2]; linarith only [h1]
+
 /-- Certified `IBox` upper bound on `profPolyErr jc W D`. -/
 def profPolyErrBox (jc W D : ℕ) : IBox :=
   let tc := IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)
@@ -305,12 +337,13 @@ theorem mem_margPrefCommonEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh) (k : ℕ) (hk 
         have h2 := hnn.trans h1
         rw [le_div_iff₀ iScale_pos, zero_mul] at h2
         exact_mod_cast h2
-      have htrunc_r : (0 : ℝ) ≤ ((polyTruncErrHi (polyMulBox (polyScaleBox (IBox.ofRat 2742997 258046918656)
-          (profPolyBox a (b - a) 11)) (midPowPolyBox a (b - a) q)) 11 : ℤ) : ℝ) := by exact_mod_cast htrunc_nn
+      let tErr := polyTruncErrHi (polyMulBox (polyScaleBox (IBox.ofRat 2742997 258046918656)
+          (profPolyBox a (b - a) 11)) (midPowPolyBox a (b - a) q)) 11
+      have htrunc_r : (0 : ℝ) ≤ (tErr : ℝ) := by exact_mod_cast htrunc_nn
+      have ht_mem : (IBox.mk 0 tErr).mem ((tErr : ℝ) / (iScale : ℝ)) :=
+        ⟨by simp [div_nonneg htrunc_r iScale_pos.le], le_rfl⟩
       have hebox_mem := IBox.mem_add
-        (IBox.mem_mulFast (IBox.mem_mulFast htm_mem hperr_mem) (IBox.mem_pow hmid_mem q))
-        (⟨by simp [div_nonneg htrunc_r iScale_pos.le], le_rfl⟩ :
-          (IBox.mk 0 (polyTruncErrHi _ 11)).mem ((polyTruncErrHi _ 11 : ℝ) / (iScale : ℝ)))
+        (IBox.mem_mulFast (IBox.mem_mulFast htm_mem hperr_mem) (IBox.mem_pow hmid_mem q)) ht_mem
       have herr_mul := IBox.mem_mulFast (by simpa using IBox.mem_ofInt ((b - a : ℕ) : ℤ)) hebox_mem
       have hsb := mem_prefixStepEndBox hab (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
         hprev hcs_pm (List.length_take_le 11 _)
@@ -529,12 +562,13 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
           have h2 := hnn.trans h1
           rw [le_div_iff₀ iScale_pos, zero_mul] at h2
           exact_mod_cast h2
-        have htrunc_r : (0 : ℝ) ≤ ((polyTruncErrHi (polyMulBox (polyScaleBox (IBox.ofRat 2742997 258046918656)
-            (profPolyBox a (b - a) 11)) (midPowPolyBox a (b - a) q)) 11 : ℤ) : ℝ) := by exact_mod_cast htrunc_nn
+        let tErr := polyTruncErrHi (polyMulBox (polyScaleBox (IBox.ofRat 2742997 258046918656)
+            (profPolyBox a (b - a) 11)) (midPowPolyBox a (b - a) q)) 11
+        have htrunc_r : (0 : ℝ) ≤ (tErr : ℝ) := by exact_mod_cast htrunc_nn
+        have ht_mem : (IBox.mk 0 tErr).mem ((tErr : ℝ) / (iScale : ℝ)) :=
+          ⟨by simp [div_nonneg htrunc_r iScale_pos.le], le_rfl⟩
         have hebox_mem := IBox.mem_add
-          (IBox.mem_mulFast (IBox.mem_mulFast htm_mem hperr_mem) (IBox.mem_pow hmid_mem q))
-          (⟨by simp [div_nonneg htrunc_r iScale_pos.le], le_rfl⟩ :
-            (IBox.mk 0 (polyTruncErrHi _ 11)).mem ((polyTruncErrHi _ 11 : ℝ) / (iScale : ℝ)))
+          (IBox.mem_mulFast (IBox.mem_mulFast htm_mem hperr_mem) (IBox.mem_pow hmid_mem q)) ht_mem
         have herr_mul := IBox.mem_mulFast (by simpa using IBox.mem_ofInt ((b - a : ℕ) : ℤ)) hebox_mem
         have hsb := mem_prefixStepEndBox hab (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
           hprev hcs_pm (List.length_take_le 11 _)
@@ -563,34 +597,12 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
         have hAr_pos : (0 : ℝ) < ((a : ℝ) + 1 / 2) / (C_sh : ℝ) := by positivity
         have hA_mem : (IBox.ofRat (2 * (a : ℤ) + 1) (2 * (C_sh : ℤ))).mem (((a : ℝ) + 1 / 2) / (C_sh : ℝ)) := by
           have hm := IBox.mem_ofRat (2 * (a : ℤ) + 1) (by positivity : (0 : ℤ) < 2 * (C_sh : ℤ))
-          convert hm using 1; push_cast; field_simp; ring
+          convert hm using 1; push_cast; field_simp; try ring
         have hB_mem : (IBox.ofRat ((b - a : ℕ) : ℤ) (C_sh : ℤ)).mem (((b - a : ℕ) : ℝ) / (C_sh : ℝ)) := by
           have hm := IBox.mem_ofRat ((b - a : ℕ) : ℤ) (by positivity : (0 : ℤ) < (C_sh : ℤ))
           convert hm using 1
-        have hlogA_mem : (⟨logLo, logHi⟩ : IBox).mem (Real.log (((a : ℝ) + 1 / 2) / (C_sh : ℝ))) := by
-          refine IBox.mem_log_of_expHalve hAr_pos (k := 12) ?_ ?_ ?_ ?_
-          · rw [abs_of_nonneg (div_nonneg (div_nonneg (by exact_mod_cast hllo_nn) iScale_pos.le) (by positivity))]
-            have h1 : (logLo : ℝ) * 1000 ≤ (iScale : ℝ) * 4096 := by exact_mod_cast (by nlinarith : logLo * 1000 ≤ iScale * 4096)
-            have h2 : ((2 ^ 12 : ℕ) : ℝ) = 4096 := by norm_num
-            rw [h2, div_le_iff₀ (by norm_num : (0 : ℝ) < 4096), div_le_iff₀ iScale_pos]
-            linarith
-          · rw [abs_of_nonneg (div_nonneg (div_nonneg (by exact_mod_cast (hllo_nn.trans hllo_le)) iScale_pos.le) (by positivity))]
-            have h1 : (logHi : ℝ) * 1000 ≤ (iScale : ℝ) * 4096 := by exact_mod_cast hlhi_sm
-            have h2 : ((2 ^ 12 : ℕ) : ℝ) = 4096 := by norm_num
-            rw [h2, div_le_iff₀ (by norm_num : (0 : ℝ) < 4096), div_le_iff₀ iScale_pos]
-            linarith
-          · have h1 : (((⟨logLo, logLo⟩ : IBox).expHalve 12).hi : ℝ) * (2 * (C_sh : ℝ)) ≤
-                (2 * (a : ℝ) + 1) * (iScale : ℝ) := by exact_mod_cast heLo_le
-            have hC2 : (0 : ℝ) < 2 * (C_sh : ℝ) := by positivity
-            rw [div_le_iff₀ iScale_pos]
-            have h2 : (2 * (a : ℝ) + 1) / (2 * (C_sh : ℝ)) = ((a : ℝ) + 1 / 2) / (C_sh : ℝ) := by field_simp; ring
-            rw [← h2, div_mul_eq_mul_div, le_div_iff₀ hC2]; linarith
-          · have h1 : (2 * (a : ℝ) + 1) * (iScale : ℝ) ≤
-                (((⟨logHi, logHi⟩ : IBox).expHalve 12).lo : ℝ) * (2 * (C_sh : ℝ)) := by exact_mod_cast heHi_ge
-            have hC2 : (0 : ℝ) < 2 * (C_sh : ℝ) := by positivity
-            rw [le_div_iff₀ iScale_pos]
-            have h2 : (2 * (a : ℝ) + 1) / (2 * (C_sh : ℝ)) = ((a : ℝ) + 1 / 2) / (C_sh : ℝ) := by field_simp; ring
-            rw [← h2, div_mul_eq_mul_div, div_le_iff₀ hC2]; linarith
+        have hlogA_mem : (⟨logLo, logHi⟩ : IBox).mem (Real.log (((a : ℝ) + 1 / 2) / (C_sh : ℝ))) :=
+          mem_logA_of_check hC_pos hllo_nn hllo_le hlhi_sm heLo_le heHi_ge
         have hpRho_pm : PolyMem (oneSubLogCoeffsBox (IBox.ofRat (2 * (a : ℤ) + 1) (2 * (C_sh : ℤ)))
             (IBox.ofRat ((b - a : ℕ) : ℤ) (C_sh : ℤ)) ⟨logLo, logHi⟩ 11)
             (oneSubLogCoeffs (((a : ℝ) + 1 / 2) / (C_sh : ℝ)) (((b - a : ℕ) : ℝ) / (C_sh : ℝ)) 11) :=
