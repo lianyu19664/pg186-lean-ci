@@ -510,7 +510,7 @@ lemma mem_evalCommonBlkRealBox {idx : ℕ} (hidx : idx < 35) {sNum sDen : ℤ} (
     have hwn : ‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ) = |-σ * (blk.2.2.2 : ℝ)| := by
       rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg hσ_pos.le, abs_mul, abs_neg, abs_of_pos hσ_pos, abs_of_nonneg (Nat.cast_nonneg _)]
     rw [hwn]
-    exact ⟨by positivity, IBox.abs_le_absUpper huR_mem⟩
+    exact ⟨by simp only [Int.cast_zero, zero_div]; exact abs_nonneg _, IBox.abs_le_absUpper huR_mem⟩
   have hu_small : |(‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ)) / ((2 ^ 13 : ℕ) : ℝ)| ≤ 1 / 1000 := by
     rw [abs_of_nonneg (by positivity), norm_neg, Complex.norm_real, Real.norm_of_nonneg hσ_pos.le]
     have hWr : (blk.2.2.2 : ℝ) ≤ 350 := by exact_mod_cast hjcW.2
@@ -586,7 +586,8 @@ theorem jMidSum_le_of_R_bd {C N_tr : ℕ} (hC : 35265 ≤ C) (hN1 : 20444 ≤ N_
         unfold shellGenPolyN
         refine (norm_sum_le _ _).trans ((Finset.sum_le_sum (fun j _ => ?_)).trans (hP e he))
         rw [norm_mul, Complex.norm_real, norm_pow]
-        rw [Real.norm_of_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (trialCellMidpoint_nonneg j) e))]
+        have hmid_nn : 0 ≤ (trialCellMidpoint j : ℝ) := by unfold trialCellMidpoint trialMesh; positivity
+        rw [Real.norm_of_nonneg (mul_nonneg (hf_nn j) (pow_nonneg hmid_nn e))]
         have hzn : ‖z‖ = Real.exp (-(7 / 20000 : ℝ)) := by
           dsimp [z]; rw [norm_mul, norm_pow, rootOfUnity_norm, one_pow, mul_one]
           have harg : -((7 / 20000 : ℝ) : ℂ) = ((-(7 / 20000 : ℝ) : ℝ) : ℂ) := by push_cast; rfl
@@ -600,9 +601,9 @@ theorem jMidSum_le_of_R_bd {C N_tr : ℕ} (hC : 35265 ≤ C) (hN1 : 20444 ≤ N_
     refine mul_le_mul_of_nonneg_left (le_of_eq ?_) (hR_nn s₁ s₂)
     congr 1
     refine List.map_congr_left (fun p hp => ?_)
-    simp only [B_e, if_true]
+    simp only [B_e, ite_true]
     congr 2
-    refine List.map_congr_left (fun e he => ?_)
+    refine congrArg List.prod (List.map_congr_left (fun e he => ?_))
     have hne : e ≠ 0 := by
       have hge2 : ∀ s₁ s₂ : Fin 11, ∀ p ∈ pairTuples39 s₁ s₂, ∀ e ∈ p.2, 2 ≤ e := by decide +kernel
       have := hge2 s₁ s₂ p hp e he; omega
