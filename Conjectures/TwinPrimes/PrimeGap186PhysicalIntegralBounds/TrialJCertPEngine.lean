@@ -597,12 +597,11 @@ private lemma mem_pCommonSB_of_check {A B jc_sup : ℕ} {subs : List (ℕ × ℕ
             (polyScaleBox (IBox.ofInt 8) (normWeightLtCPolyBox (subs.getD k' (0, 0, 0, 0)).2.2.1 (subs.getD k' (0, 0, 0, 0)).2.2.2 13))
             (scale8.mulFast (profSqPolyErrBox (subs.getD k' (0, 0, 0, 0)).2.2.1 (subs.getD k' (0, 0, 0, 0)).2.2.2 13)).hi).length = 36 := by
           unfold subBlockRawMoms
-          have : ∀ w N L, (collectSteppedMoms (IBox.ofRat (((subs.getD k' (0, 0, 0, 0)).2.2.1 : ℤ) - (jc_sup : ℤ)) 1400)
-              (IBox.ofRat ((subs.getD k' (0, 0, 0, 0)).2.2.2 : ℤ) 1400) w N L).length = N := by
-            intro w N; induction N with
+          have : ∀ α β w N L, (collectSteppedMoms α β w N L).length = N := by
+            intro α β w N; induction N with
             | zero => intro L; rfl
-            | succ n ihn => intro L; simp [collectSteppedMoms, ihn]
-          exact this _ 36 _
+            | succ n ihn => intro L; simp only [collectSteppedMoms, List.length_cons, ihn]
+          exact this _ _ _ 36 _
         have hadd := mem_addIBoxLists hrec.1 hlen_sub hrec.2 hsm.2.2
         refine ⟨hadd.1, fun r hr => ?_⟩
         have hprev_eq : (if k' = 0 then A else (subs.getD (k' - 1) (0, 0, 0, 0)).2.1) = (subs.getD k' (0, 0, 0, 0)).1 := by
