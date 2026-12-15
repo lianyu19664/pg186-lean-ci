@@ -76,10 +76,10 @@ lemma mem_profSqPolyErrBox (jc W D : ℕ)
   have hr2 := IBox.mem_mulFast hB2m (IBox.mem_invPos hA2m hA2)
   have hd1 := IBox.mem_mulFast hA1m (IBox.mem_sub (by simpa using IBox.mem_ofInt 1) hr1)
   have hd2 := IBox.mem_mulFast hA2m (IBox.mem_sub (by simpa using IBox.mem_ofInt 1) hr2)
-  have hnum1 := IBox.mem_sub (by simpa using IBox.mem_ofInt ((D + 1 : ℕ) : ℤ))
-    (IBox.mem_mulFast (by simpa using IBox.mem_ofInt (D : ℤ)) hr1)
-  have hnum2 := IBox.mem_sub (by simpa using IBox.mem_ofInt ((D + 1 : ℕ) : ℤ))
-    (IBox.mem_mulFast (by simpa using IBox.mem_ofInt (D : ℤ)) hr2)
+  have hnum1 := IBox.mem_sub (IBox.mem_ofInt ((D + 1 : ℕ) : ℤ))
+    (IBox.mem_mulFast (IBox.mem_ofInt (D : ℤ)) hr1)
+  have hnum2 := IBox.mem_sub (IBox.mem_ofInt ((D + 1 : ℕ) : ℤ))
+    (IBox.mem_mulFast (IBox.mem_ofInt (D : ℤ)) hr2)
   have ht1 := IBox.mem_mulFast (by simpa using IBox.mem_ofRat 441 (by decide : (0 : ℤ) < 40000))
     (IBox.mem_mulFast (IBox.mem_mulFast hnum1 (IBox.mem_pow hr1 D)) (IBox.mem_invPos (IBox.mem_mulFast hd1 hd1) hD1sq))
   have ht2 := IBox.mem_mulFast (by simpa using IBox.mem_ofRat 32041 (by decide : (0 : ℤ) < 40000))
@@ -243,10 +243,10 @@ lemma mem_subBlockRawMoms {a b jc_sub W_sub jc_sup : ℕ}
             exact hpm.getElem m' hm'_lt
           · have hden : (0 : ℤ) < (W_sub : ℤ) ^ (m' + k) := by positivity
             have h1 := IBox.mem_ofRat (sps.getD (m' + k) 0) hden
-            have hsps := shiftedPowSums_getD a b jc_sub (D + 36) hab (by omega : m' + k < D + 36)
+            have hsps := shiftedPowSums_getD a b jc_sub (D + 36) hab (by omega : m' + k ≤ D + 36)
             have heq : ((sps.getD (m' + k) 0 : ℤ) : ℝ) / (((W_sub : ℤ) ^ (m' + k) : ℤ) : ℝ) =
                 ∑ j ∈ Finset.Ico a b, (((j : ℝ) - (jc_sub : ℝ)) / (W_sub : ℝ)) ^ (m' + k) := by
-              rw [hsps]; push_cast; rw [Finset.sum_div]
+              dsimp only [sps]; rw [hsps]; push_cast; rw [Finset.sum_div]
               refine Finset.sum_congr rfl (fun j _ => ?_); rw [div_pow]
             rwa [heq] at h1
     have hD := hfold D le_rfl
@@ -258,9 +258,10 @@ lemma mem_subBlockRawMoms {a b jc_sub W_sub jc_sup : ℕ}
           (((j : ℝ) - (jc_sub : ℝ)) / (W_sub : ℝ)) ^ (d + k)
       · rw [Finset.sum_comm]; refine Finset.sum_congr rfl (fun d _ => by rw [Finset.mul_sum])
       · refine Finset.sum_congr rfl (fun j _ => ?_)
-        rw [evalPoly_eq_sum, Finset.sum_mul, Finset.sum_fin_eq_sum_range, ← hpm.length_eq]
+        have hD_len : D = pReal.length := hpm.length_eq
+        rw [hD_len, evalPoly_eq_sum, Finset.sum_mul, Finset.sum_fin_eq_sum_range]
         refine Finset.sum_congr rfl (fun d hd => ?_)
-        have hd' : d < pReal.length := by rw [← hpm.length_eq]; exact Finset.mem_range.mp hd
+        have hd' : d < pReal.length := Finset.mem_range.mp hd
         simp [hd', List.getD_eq_getElem _ _ hd', pow_add]; ring
     rw [heq] at hD
     simpa [base] using hD
@@ -592,7 +593,9 @@ private lemma mem_pCommonSB_of_check {A B jc_sup : ℕ} {subs : List (ℕ × ℕ
         rw [htake, List.foldl_append, List.foldl_cons, List.foldl_nil]
         have hsm := hsub_mem k' (by omega)
         have hlen_sub : (subBlockRawMoms (subs.getD k' (0, 0, 0, 0)).1 (subs.getD k' (0, 0, 0, 0)).2.1
-            (subs.getD k' (0, 0, 0, 0)).2.2.1 (subs.getD k' (0, 0, 0, 0)).2.2.2 jc_sup _ _).length = 36 := by
+            (subs.getD k' (0, 0, 0, 0)).2.2.1 (subs.getD k' (0, 0, 0, 0)).2.2.2 jc_sup
+            (polyScaleBox (IBox.ofInt 8) (normWeightLtCPolyBox (subs.getD k' (0, 0, 0, 0)).2.2.1 (subs.getD k' (0, 0, 0, 0)).2.2.2 13))
+            (scale8.mulFast (profSqPolyErrBox (subs.getD k' (0, 0, 0, 0)).2.2.1 (subs.getD k' (0, 0, 0, 0)).2.2.2 13)).hi).length = 36 := by
           unfold subBlockRawMoms
           have : ∀ N L, (collectSteppedMoms (IBox.ofRat (((subs.getD k' (0, 0, 0, 0)).2.2.1 : ℤ) - (jc_sup : ℤ)) 1400)
               (IBox.ofRat ((subs.getD k' (0, 0, 0, 0)).2.2.2 : ℤ) 1400) _ N L).length = N := by
