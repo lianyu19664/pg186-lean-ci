@@ -84,7 +84,7 @@ theorem mem_evalShellBlock2 {K m : ℕ} (hK : 0 < K)
   set σ : ℝ := (sigmaNum : ℝ) / (sigmaDen : ℝ)
   set w : ℂ := -(σ : ℂ) + ((2 * Real.pi * (m : ℝ) / ((8 * K : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I
   have hexp : (CBox2.expNegRoot2 K m blk.jc sigmaNum sigmaDen).mem (Complex.exp (w * (blk.jc : ℂ))) := by
-    have h1 := CBox2.mem_expNegRoot2 (K := K) (m := m) (jc := blk.jc) hK hden
+    have h1 := CBox2.mem_expNegRoot2 (K := K) (m := m) (jc := blk.jc) (sigmaNum := sigmaNum) hK hden
     have heq : (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K) ^ m) ^ blk.jc =
         Complex.exp (w * (blk.jc : ℂ)) := by
       rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, rootOfUnity_pow, ← Complex.exp_add]
@@ -94,7 +94,7 @@ theorem mem_evalShellBlock2 {K m : ℕ} (hK : 0 < K)
       ring
     rwa [heq] at h1
   have hstep : (shellGenStepBox2 K m blk.W sigmaNum sigmaDen).mem (w * (blk.W : ℂ)) :=
-    mem_shellGenStepBox2 (K := K) (m := m) (W := blk.W) hK hden
+    mem_shellGenStepBox2 (K := K) (m := m) (W := blk.W) (sigmaNum := sigmaNum) hK hden
   have hbasis_len : (evalBasis2 (shellGenStepBox2 K m blk.W sigmaNum sigmaDen) blk.Nt).length = blk.Nt :=
     evalBasis2_length _ blk.Nt
   have hbasis : ∀ n (hn : n < blk.Nt),
@@ -102,9 +102,10 @@ theorem mem_evalShellBlock2 {K m : ℕ} (hK : 0 < K)
         ((w * (blk.W : ℂ)) ^ n / (Nat.factorial n : ℂ)) :=
     mem_evalBasis2 hstep blk.Nt
   have hwre : w.re = -σ := by
-    dsimp only [w]
-    simp [Complex.add_re, Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
+    change (-(σ : ℂ) + ((2 * Real.pi * (m : ℝ) / ((8 * K : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I).re = -σ
+    rw [Complex.add_re, Complex.neg_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, Complex.I_re, Complex.I_im]
+    ring
   have herr' : Real.exp (w.re * (blk.jc : ℝ)) *
       (∑ j ∈ Finset.Ico blk.a blk.b, |g j|) *
       (‖w * (blk.W : ℂ)‖ ^ blk.Nt / (Nat.factorial blk.Nt : ℝ) * Real.exp ‖w * (blk.W : ℂ)‖) ≤
@@ -204,7 +205,7 @@ private lemma foldl_evalShell_mem {K m : ℕ} {sigmaNum sigmaDen : ℤ} {g : ℕ
           have hle_stop : b.b ≤ stop := by
             clear hrec hacc' hacc hbmem hhead hhead2
             have hmono : ∀ (L : List ShellBlockSpec2) (s : ℕ),
-                (L ≠ [] → s = (L.head (by assumption)).a) →
+                (∀ hne : L ≠ [], s = (L.head hne).a) →
                 (∀ i (hi : i < L.length), (L[i]'hi).a ≤ (L[i]'hi).b) →
                 (∀ i (hi : i + 1 < L.length), (L[i]'(by omega)).b = (L[i + 1]'hi).a) →
                 ∀ hne : L ≠ [], s ≤ (L.getLast hne).b := by
@@ -319,7 +320,7 @@ theorem checkSourceChernoff2_sound {r1 r2 D target : ℕ} (hr2 : r2 < D)
   rcases hchk with ⟨hrlo, hle⟩
   have hR_nn : 0 ≤ R_max := by
     have h0 : (0 : ℝ) ≤ (rMaxBox.lo : ℝ) / (iScale2 : ℝ) :=
-      div_nonneg (Int.cast_nonneg.mpr hrlo) iScale2_pos.le
+      div_nonneg (by exact_mod_cast hrlo) iScale2_pos.le
     exact h0.trans hR_mem.1
   have hch := chernoff_radial_sum_le hr2 hR_nn R c hc_nn hR hM
   have hprod := IBox2.mem_mulFast hR_mem hM_mem
