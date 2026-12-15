@@ -164,8 +164,8 @@ lemma kind0Weight1_lintegral_ne_top {a b c θ : ℝ} (ha : 0 < a) (hab : a ≤ b
     have hXlt : (X.mass : ℝ) < ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) :=
       ((trialCellIndex_eq_iff X n).mp hX.2).2
     rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_nonneg _), ← Real.exp_add]
-    refine mul_le_mul_left' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)) _
-    nlinarith
+    gcongr
+    exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (by nlinarith))
   refine ne_top_of_le_ne_top ?_ hle
   rw [kind0_marked_laplace_exact ha hab hbc hc hs]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
@@ -213,7 +213,9 @@ lemma kind2Weight_lintegral_ne_top {a c : ℝ} (ha : 0 < a) (hac : a ≤ c)
           ENNReal.ofReal (Real.exp ((((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) + -1 * (X.mass : ℝ))) := by
       rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_nonneg _), ← Real.exp_add]
     rw [hmul_eq]
-    simpa only [mul_one] using mul_le_mul_left' h1 (Nat.choose ⌊(unweightedCount X).real (Set.Ioi a)⌋₊ m : ℝ≥0∞)
+    calc (Nat.choose ⌊(unweightedCount X).real (Set.Ioi a)⌋₊ m : ℝ≥0∞)
+        = (Nat.choose ⌊(unweightedCount X).real (Set.Ioi a)⌋₊ m : ℝ≥0∞) * 1 := (mul_one _).symm
+      _ ≤ _ := by gcongr
   refine ne_top_of_le_ne_top ?_ hle
   rw [kind2_laplace_exact ha hac hc zero_lt_one m]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
@@ -236,7 +238,7 @@ lemma measurable_kind0Exp (a θ : ℝ) :
     Measurable (fun x : FiniteMeasure ℝ =>
       ENNReal.ofReal (Real.exp (θ * ((x.mass : ℝ) - (x : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))) := by
   have hm1 : Measurable (fun x : FiniteMeasure ℝ => (x.mass : ℝ)) :=
-    NNReal.measurable_coe.comp (FiniteMeasure.continuous_mass.measurable)
+    (NNReal.continuous_coe.comp FiniteMeasure.continuous_mass).measurable
   have hm2 : Measurable (fun x : FiniteMeasure ℝ => (x : Measure ℝ).real (Set.Ioc (0 : ℝ) a)) :=
     ENNReal.measurable_toReal.comp ((Measure.measurable_coe measurableSet_Ioc).comp measurable_subtype_coe)
   exact ((measurable_const.mul (hm1.sub hm2)).exp).ennreal_ofReal
@@ -250,7 +252,8 @@ lemma measurable_kind0Marked (a b θ : ℝ) :
     have h1 := measurable_lintegral_unweightedCount
       (fun (_ : FiniteMeasure ℝ) (t : ℝ) => (Set.Ioc a b).indicator (fun _ => (1 : ℝ≥0∞)) t)
       ((measurable_const.indicator measurableSet_Ioc).comp measurable_snd)
-    refine h1.congr (fun x => ?_)
+    convert h1 using 1
+    ext x
     rw [lintegral_indicator measurableSet_Ioc, lintegral_const, one_mul, Measure.restrict_apply_univ]
   exact huc.mul (measurable_kind0Exp a θ)
 
@@ -260,7 +263,8 @@ lemma measurable_unweightedCount_Ioi (a : ℝ) :
   have h1 := measurable_lintegral_unweightedCount
     (fun (_ : FiniteMeasure ℝ) (t : ℝ) => (Set.Ioi a).indicator (fun _ => (1 : ℝ≥0∞)) t)
     ((measurable_const.indicator measurableSet_Ioi).comp measurable_snd)
-  refine h1.congr (fun x => ?_)
+  convert h1 using 1
+  ext x
   rw [lintegral_indicator measurableSet_Ioi, lintegral_const, one_mul, Measure.restrict_apply_univ]
 
 /-- Helper: measurable `kind = 2` binomial weight on a single coordinate. -/
@@ -294,7 +298,7 @@ lemma ae_unweightedCount_Ioi_nat {a : ℝ} (ha : 0 < a) (ha_cap : a ≤ (trialLa
     rw [Measure.map_apply measurable_finiteMeasure_add hS_compl]
     have hlint : ((fragmentLaw a).prod (finitePoissonLaw (logIntensity a (trialLargestCap : ℝ))))
         ((fun p : FiniteMeasure ℝ × FiniteMeasure ℝ => p.1 + p.2) ⁻¹' Sᶜ) =
-        ∫⁻ p, ((fun p : FiniteMeasure ℝ × FiniteMeasure ℝ => p.1 + p.2) ⁻¹' Sᶜ).indicator (1 : _ → ℝ≥0∞) p
+        ∫⁻ p, ((fun p : FiniteMeasure ℝ × FiniteMeasure ℝ => p.1 + p.2) ⁻¹' Sᶜ).indicator (fun _ => (1 : ℝ≥0∞)) p
           ∂((fragmentLaw a).prod (finitePoissonLaw (logIntensity a (trialLargestCap : ℝ)))) := by
       rw [lintegral_indicator_one (hS_compl.preimage measurable_finiteMeasure_add)]
     rw [hlint, lintegral_prod _ (measurable_const.indicator (hS_compl.preimage measurable_finiteMeasure_add)).aemeasurable]
@@ -452,7 +456,7 @@ theorem kind0_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
                   ∏ l : Fin d, Real.exp (θ * (((X l).mass : ℝ) -
                     (X l : Measure ℝ).real (Set.Ioc (0 : ℝ) a)))) := by ring
       refine le_trans (ENNReal.ofReal_le_ofReal hprod_le) ?_
-      rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg,
+      rw [ENNReal.ofReal_mul (by unfold Measure.real; exact ENNReal.toReal_nonneg),
         ENNReal.ofReal_mul (mul_nonneg hC0_nn (hW_nn _)),
         ENNReal.ofReal_prod_of_nonneg (fun _ _ => Real.exp_nonneg _)]
       have hNle : ENNReal.ofReal ((physicalSourceCountMeasure X).real (Set.Ioc a b)) ≤
@@ -462,7 +466,7 @@ theorem kind0_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
           _ = (∑ k : Fin d, unweightedCount (X k)) (Set.Ioc a b) := by
               rw [physicalSourceCountMeasure_eq_sum]
           _ = ∑ k : Fin d, (unweightedCount (X k)) (Set.Ioc a b) := by
-              simp [Measure.finset_sum_apply]
+              simp [Measure.coe_finset_sum, Finset.sum_apply]
       have hF : F X = ENNReal.ofReal (C0 * W (fun l => trialCellIndex (X l))) *
           ∑ k : Fin d,
             ∏ l : Fin d,
@@ -510,7 +514,7 @@ theorem kind0_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
               ((∑ k : Fin d, (unweightedCount (X k)) (Set.Ioc a b)) *
                 ∏ l : Fin d, ENNReal.ofReal (Real.exp (θ * (((X l).mass : ℝ) -
                   (X l : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))) :=
-            mul_le_mul_left' (mul_le_mul_right' hNle _) _
+            by gcongr
         _ = _ := by rw [hsum_eq]
     · have hzero : physicalSourceCover g j X = 0 := by
         unfold physicalSourceCover
@@ -520,10 +524,10 @@ theorem kind0_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
           rw [if_pos hcap, hmask r hr, zero_mul]
         · rw [if_neg hcap]
       rw [hzero, zero_mul, ENNReal.ofReal_zero]
-      exact zero_le _
+      exact zero_le
   have hF_meas : Measurable F := by
     have hidx : Measurable (fun X : Fin d → FiniteMeasure ℝ => fun l : Fin d => trialCellIndex (X l)) :=
-      measurable_pi_lambda _ (fun l => measurable_trialCellIndex.comp (measurable_pi_apply l))
+      measurable_pi_iff.mpr (fun l => measurable_trialCellIndex.comp (measurable_pi_apply l))
     have hr_meas : Measurable (fun X : Fin d → FiniteMeasure ℝ => ∑ l : Fin d, trialCellIndex (X l)) :=
       Finset.measurable_sum _ (fun l _ => measurable_trialCellIndex.comp (measurable_pi_apply l))
     have hW_meas : Measurable (fun X : Fin d → FiniteMeasure ℝ =>
@@ -615,8 +619,12 @@ theorem kind0_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
                     (X l : Measure ℝ).real (Set.Ioc (0 : ℝ) a)))))
               ∂Measure.pi (fun _ : Fin d => trialPhysicalMeasure) := by
       have hmeas_cap : MeasurableSet {X : Fin d → FiniteMeasure ℝ |
-          ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi cap) = 0} :=
-        MeasurableSet.iInter (fun l => (measurableSet_singleton 0).preimage
+          ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi cap) = 0} := by
+        have heq_cap : {X : Fin d → FiniteMeasure ℝ | ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi cap) = 0} =
+            ⋂ l : Fin d, (fun X : Fin d → FiniteMeasure ℝ => (X l : Measure ℝ) (Set.Ioi cap)) ⁻¹' {0} := by
+          ext X; simp
+        rw [heq_cap]
+        exact MeasurableSet.iInter (fun l => (measurableSet_singleton 0).preimage
           (((Measure.measurable_coe measurableSet_Ioi).comp measurable_subtype_coe).comp (measurable_pi_apply l)))
       have hcongr : ∀ X ∈ {X : Fin d → FiniteMeasure ℝ | ∀ l : Fin d, trialCellIndex (X l) = (idx l).val},
           F X = ({X : Fin d → FiniteMeasure ℝ | ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi cap) = 0}).indicator
@@ -666,10 +674,17 @@ theorem kind0_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
       · exact kind0Weight1_nonneg _ _ _ _ _
       · exact kind0Weight0_nonneg _ _ _ _))]
     refine Finset.sum_congr rfl (fun k _ => ?_)
-    rw [lintegral_pi_cap_cell_prod cap _ (fun l => by
-      split_ifs
-      · exact measurable_kind0Marked a b θ
-      · exact measurable_kind0Exp a θ) (fun l => (idx l).val)]
+    rw [lintegral_pi_cap_cell_prod cap
+      (fun l x => if l = k then
+          (unweightedCount x) (Set.Ioc a b) *
+            ENNReal.ofReal (Real.exp (θ * ((x.mass : ℝ) - (x : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))
+        else
+          ENNReal.ofReal (Real.exp (θ * ((x.mass : ℝ) - (x : Measure ℝ).real (Set.Ioc (0 : ℝ) a)))))
+      (fun l => by
+        by_cases hlk : l = k
+        · simpa [hlk] using measurable_kind0Marked a b θ
+        · simpa [hlk] using measurable_kind0Exp a θ)
+      (fun l => (idx l).val)]
     rw [ENNReal.ofReal_prod_of_nonneg (fun l _ => by
       split_ifs
       · exact kind0Weight1_nonneg _ _ _ _ _
@@ -737,8 +752,12 @@ theorem kind2_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
     have hpi_eq : Measure.pi (fun _ : Fin d => trialPhysicalMeasure) =
         (∏ _ : Fin d, ENNReal.ofReal (Real.exp Real.eulerMascheroniConstant * (trialLargestCap : ℝ))) •
           Measure.pi (fun _ : Fin d => fragmentLaw (trialLargestCap : ℝ)) := by
+      symm
+      refine (Measure.pi_eq (fun s hs => ?_)).symm
+      rw [Measure.smul_apply, smul_eq_mul, Measure.pi_pi]
       unfold trialPhysicalMeasure
-      exact Measure.pi_smul_left _ _
+      simp_rw [Measure.smul_apply, smul_eq_mul]
+      rw [Finset.prod_mul_distrib]
     rw [hpi_eq, ae_iff, Measure.smul_apply, smul_eq_mul, ae_iff.mp hpi_frag, mul_zero]
   have hpt_ae : ∀ᵐ X : Fin d → FiniteMeasure ℝ ∂Measure.pi (fun _ : Fin d => trialPhysicalMeasure),
       ENNReal.ofReal (physicalSourceCover g j X * W (fun l => trialCellIndex (X l))) ≤ F X := by
@@ -761,9 +780,9 @@ theorem kind2_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
         choose n hn using hXnat
         have hN_eq : (physicalSourceCountMeasure X) (Set.Ioi a) = ((∑ l : Fin d, n l : ℕ) : ℝ≥0∞) := by
           rw [physicalSourceCountMeasure_eq_sum]
-          simp [Measure.finset_sum_apply, hn]
+          simp [Measure.coe_finset_sum, Finset.sum_apply, hn]
         have hreal_N : (physicalSourceCountMeasure X).real (Set.Ioi a) = ((∑ l : Fin d, n l : ℕ) : ℝ) := by
-          simp [Measure.real, hN_eq]
+          simp [Measure.real, hN_eq, ENNReal.toReal_natCast]
         have hreal_l : ∀ l : Fin d, (unweightedCount (X l)).real (Set.Ioi a) = (n l : ℝ) := fun l => by
           simp [Measure.real, hn l]
         rw [hreal_N, Nat.floor_natCast]
@@ -797,7 +816,11 @@ theorem kind2_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
                   Nat.choose ⌊(unweightedCount (X l)).real (Set.Ioi a)⌋₊ (v l).val : ℕ) : ℝ) := by ring
       refine le_trans (ENNReal.ofReal_le_ofReal hle_real) ?_
       rw [ENNReal.ofReal_mul (hW_nn _), ENNReal.ofReal_natCast]
-      simp only [F, hr, hcap, and_self, ↓reduceIte, Nat.cast_sum, Nat.cast_prod, le_refl]
+      have hF_eq : F X = ENNReal.ofReal (W (fun l => trialCellIndex (X l))) *
+          ∑ v ∈ V3, ∏ l : Fin d, (Nat.choose ⌊(unweightedCount (X l)).real (Set.Ioi a)⌋₊ (v l).val : ℝ≥0∞) := by
+        simp only [F, hr, hcap, and_self, ↓reduceIte]
+      rw [hF_eq]
+      simp only [Nat.cast_sum, Nat.cast_prod, le_refl]
     · have hzero : physicalSourceCover g j X = 0 := by
         unfold physicalSourceCover
         dsimp only
@@ -806,10 +829,10 @@ theorem kind2_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
           rw [if_pos hcap, hmask r hr, zero_mul]
         · rw [if_neg hcap]
       rw [hzero, zero_mul, ENNReal.ofReal_zero]
-      exact zero_le _
+      exact zero_le
   have hF_meas : Measurable F := by
     have hidx : Measurable (fun X : Fin d → FiniteMeasure ℝ => fun l : Fin d => trialCellIndex (X l)) :=
-      measurable_pi_lambda _ (fun l => measurable_trialCellIndex.comp (measurable_pi_apply l))
+      measurable_pi_iff.mpr (fun l => measurable_trialCellIndex.comp (measurable_pi_apply l))
     have hr_meas : Measurable (fun X : Fin d → FiniteMeasure ℝ => ∑ l : Fin d, trialCellIndex (X l)) :=
       Finset.measurable_sum _ (fun l _ => measurable_trialCellIndex.comp (measurable_pi_apply l))
     have hW_meas : Measurable (fun X : Fin d → FiniteMeasure ℝ =>
@@ -877,8 +900,12 @@ theorem kind2_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
               (∏ l : Fin d, (Nat.choose ⌊(unweightedCount (X l)).real (Set.Ioi a)⌋₊ (v l).val : ℝ≥0∞))
               ∂Measure.pi (fun _ : Fin d => trialPhysicalMeasure) := by
       have hmeas_cap : MeasurableSet {X : Fin d → FiniteMeasure ℝ |
-          ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi cap) = 0} :=
-        MeasurableSet.iInter (fun l => (measurableSet_singleton 0).preimage
+          ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi cap) = 0} := by
+        have heq_cap : {X : Fin d → FiniteMeasure ℝ | ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi cap) = 0} =
+            ⋂ l : Fin d, (fun X : Fin d → FiniteMeasure ℝ => (X l : Measure ℝ) (Set.Ioi cap)) ⁻¹' {0} := by
+          ext X; simp
+        rw [heq_cap]
+        exact MeasurableSet.iInter (fun l => (measurableSet_singleton 0).preimage
           (((Measure.measurable_coe measurableSet_Ioi).comp measurable_subtype_coe).comp (measurable_pi_apply l)))
       have hcongr : ∀ X ∈ {X : Fin d → FiniteMeasure ℝ | ∀ l : Fin d, trialCellIndex (X l) = (idx l).val},
           F X = ({X : Fin d → FiniteMeasure ℝ | ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi cap) = 0}).indicator
