@@ -476,11 +476,12 @@ private lemma outerShellPrefix_one_eq_kernel (y : Fin 39 → ℕ) :
   have hpref : outerShellPrefix 1 y =
       trialShellMarginal (68225 * (trialMesh : ℝ)) (fun r => r ≤ 89196) y +
       trialShellMarginal (49152 * (trialMesh : ℝ)) (fun r => 89196 < r ∧ r ≤ 95598) y := rfl
+  have h1 := trialShellMarginal_eq_kernel 68225 0 89197 (fun u => u ≤ 89196) (fun u => by omega) y
+  have h2 := trialShellMarginal_eq_kernel 49152 89197 95599 (fun u => 89196 < u ∧ u ≤ 95598) (fun u => by omega) y
+  simp only [Nat.cast_ofNat] at h1 h2
   rw [hpref]
   unfold trialKernel01 trialKernel0
-  rw [trialShellMarginal_eq_kernel 68225 0 89197 (fun u => u ≤ 89196) (fun u => by omega) y,
-    trialShellMarginal_eq_kernel 49152 89197 95599 (fun u => 89196 < u ∧ u ≤ 95598) (fun u => by omega) y,
-    ← mul_add, ← Finset.sum_add_distrib]
+  rw [h1, h2, ← mul_add, ← Finset.sum_add_distrib]
   congr 1
   refine Finset.sum_congr rfl (fun s _ => by ring)
 
@@ -493,12 +494,13 @@ private lemma outerShellPrefix_two_eq_kernel (y : Fin 39 → ℕ) :
       trialShellMarginal (68225 * (trialMesh : ℝ)) (fun r => r ≤ 89196) y +
       trialShellMarginal (49152 * (trialMesh : ℝ)) (fun r => 89196 < r ∧ r ≤ 95598) y +
       trialShellMarginal (46580 * (trialMesh : ℝ)) (fun r => 95598 < r ∧ r ≤ 98263) y := rfl
+  have h1 := trialShellMarginal_eq_kernel 68225 0 89197 (fun u => u ≤ 89196) (fun u => by omega) y
+  have h2 := trialShellMarginal_eq_kernel 49152 89197 95599 (fun u => 89196 < u ∧ u ≤ 95598) (fun u => by omega) y
+  have h3 := trialShellMarginal_eq_kernel 46580 95599 98264 (fun u => 95598 < u ∧ u ≤ 98263) (fun u => by omega) y
+  simp only [Nat.cast_ofNat] at h1 h2 h3
   rw [hpref]
   unfold trialKernel012 trialKernel01 trialKernel0
-  rw [trialShellMarginal_eq_kernel 68225 0 89197 (fun u => u ≤ 89196) (fun u => by omega) y,
-    trialShellMarginal_eq_kernel 49152 89197 95599 (fun u => 89196 < u ∧ u ≤ 95598) (fun u => by omega) y,
-    trialShellMarginal_eq_kernel 46580 95599 98264 (fun u => 95598 < u ∧ u ≤ 98263) (fun u => by omega) y,
-    ← mul_add, ← mul_add, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  rw [h1, h2, h3, ← mul_add, ← mul_add, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   congr 1
   refine Finset.sum_congr rfl (fun s _ => by ring)
 
@@ -637,13 +639,13 @@ private lemma sum_prod_one_special_eq_discreteConv {d : ℕ} (w0 wA : ℕ → �
       dsimp only [Function.comp_apply]
       simp only [hsum]
       split_ifs
-      · refine (Equiv.prod_comp σ (fun l => if l = k2 then wA (idx l).val else w0 (idx l).val)).symm.trans ?_
+      · refine (Equiv.prod_comp σ (fun l => if l = k1 then wA (idx l).val else w0 (idx l).val)).symm.trans ?_
         refine Finset.prod_congr rfl (fun l _ => ?_)
-        have hiff : σ l = k2 ↔ l = k1 := by
+        have hiff : σ l = k1 ↔ l = k2 := by
           constructor
           · intro h; have := congrArg σ h; simpa [σ] using this
           · intro h; subst h; simp [σ]
-        by_cases h : l = k1 <;> simp [h, hiff]
+        by_cases h : l = k2 <;> simp [h, hiff]
       · rfl
   have hsum_eq : (∑ idx : Fin (d + 1) → Fin (r + 1),
       if (∑ l : Fin (d + 1), (idx l).val) = r then
