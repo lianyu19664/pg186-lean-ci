@@ -370,14 +370,25 @@ def evalCapPeFull (m : ℕ) (tailBlocks : List (ℕ × ℕ × ℕ × List IBox))
   let pAll := evalPBlocksFold m tailBlocks pCommon
   pAll.map (fun b => b.widen 40000)
 
-private lemma pCommonBlocks15_chain :
-    0 < pCommonBlocks15.length ∧
-    (pCommonBlocks15.getD 0 (0, 0, 0, [])).1 = 0 ∧
-    (pCommonBlocks15.getD (pCommonBlocks15.length - 1) (0, 0, 0, [])).2.1 = 35265 ∧
-    (List.range (pCommonBlocks15.length - 1)).all (fun i =>
-      (pCommonBlocks15.getD i (0, 0, 0, [])).2.1 == (pCommonBlocks15.getD (i + 1) (0, 0, 0, [])).1) = true ∧
-    pCommonBlocks15.all (fun blk => decide (blk.2.2.1 ≤ 98264)) = true := by
-  decide +kernel
+private lemma pCommonBlocks15_len : pCommonBlocks15.length = 15 := rfl
+
+private lemma pCommonBlocks15_start : (pCommonBlocks15.getD 0 (0, 0, 0, [])).1 = 0 := rfl
+
+private lemma pCommonBlocks15_end :
+    (pCommonBlocks15.getD (pCommonBlocks15.length - 1) (0, 0, 0, [])).2.1 = 35265 := rfl
+
+private lemma pCommonBlocks15_link : ∀ i, i + 1 < pCommonBlocks15.length →
+    (pCommonBlocks15.getD i (0, 0, 0, [])).2.1 = (pCommonBlocks15.getD (i + 1) (0, 0, 0, [])).1 := by
+  intro i hi
+  rw [pCommonBlocks15_len] at hi
+  interval_cases i <;> rfl
+
+private lemma pCommonBlocks15_jc_le : ∀ blk ∈ pCommonBlocks15, blk.2.2.1 ≤ 98264 := by
+  intro blk hblk
+  unfold pCommonBlocks15 at hblk
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hblk
+  rcases hblk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    omega
 
 theorem mem_evalCapPeFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr) (hN2 : N_tr ≤ 98264)
     {f : ℕ → ℝ} (hf_nn : ∀ j, 0 ≤ f j) (hf_le : ∀ j, f j ≤ normWeight C j)
@@ -394,12 +405,12 @@ theorem mem_evalCapPeFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr)
         (∑ j ∈ Finset.Ico blk.1 blk.2.1, (8 * f j) * (((j : ℝ) - (blk.2.2.1 : ℝ)) / 1400) ^ r)) :
     ∀ e < 13, ((evalCapPeFull m tailBlocks).getD e (CBox.ofIBox (IBox.ofInt 0))).mem
       (shellGenPolyN N_tr (fun j => 8 * f j) e (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ m)) := by
-  have hpc := mem_evalPBlocksFold (A := 0) (B := 35265) hm hf_nn pCommonBlocks15_chain.1
-    pCommonBlocks15_chain.2.1 pCommonBlocks15_chain.2.2.1
-    (fun i hi => beq_iff_eq.mp (List.all_eq_true.mp pCommonBlocks15_chain.2.2.2.1 i (List.mem_range.mpr (by omega))))
+  have hpc := mem_evalPBlocksFold (A := 0) (B := 35265) hm hf_nn
+    (by rw [pCommonBlocks15_len]; omega)
+    pCommonBlocks15_start pCommonBlocks15_end pCommonBlocks15_link
     (fun blk hblk => by
       have hm15 := mem_pCommonBlocks15 hf_lt blk hblk
-      have h98 := of_decide_eq_true (List.all_eq_true.mp pCommonBlocks15_chain.2.2.2.2 blk hblk)
+      have h98 := pCommonBlocks15_jc_le blk hblk
       exact ⟨hm15.1, h98, hm15.2.1, hm15.2.2.1, hm15.2.2.2.1, hm15.2.2.2.2⟩)
     (init := List.replicate 13 (CBox.ofIBox (IBox.ofInt 0))) (initVal := fun _ => 0)
     (by simp) (fun e he => by
