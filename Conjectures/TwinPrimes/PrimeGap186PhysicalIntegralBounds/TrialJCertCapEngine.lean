@@ -94,7 +94,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
       have h7 : ((jSigmaNum : ℝ) / (jSigmaDen : ℝ) : ℂ) = ((7 / 20000 : ℝ) : ℂ) := by
         dsimp [jSigmaNum, jSigmaDen]; push_cast; rfl
       rw [h7, exp_neg_root_pow_eq jM m jc (7 / 20000 : ℝ)]
-      dsimp [w]; congr 1; push_cast; ring
+      dsimp [w]; congr 1
     rwa [heq] at h1
   have hu : uBox.mem (w * (1400 : ℂ)) := by
     have h1 := mem_expArgNegBox (M := jM) (m := m) (W := 1400) (by decide) (sigmaNum := jSigmaNum) (sigmaDen := jSigmaDen) (by decide)
@@ -220,7 +220,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
                 symm
                 rw [mul_comm _ (j : ℂ), Complex.exp_nat_mul, pow_mul, ← mul_pow,
                   exp_neg_root_pow_eq jM m j (7 / 20000 : ℝ)]
-                dsimp [w]; congr 1; push_cast; ring)
+                dsimp [w]; congr 1)
             rwa [hsum_eq] at hblk
         | succ d' =>
             have h1 := hrec.2 d' (by omega)
@@ -381,6 +381,7 @@ private lemma pCommonBlocks15_link : ∀ i, i + 1 < pCommonBlocks15.length →
     (pCommonBlocks15.getD i (0, 0, 0, [])).2.1 = (pCommonBlocks15.getD (i + 1) (0, 0, 0, [])).1 := by
   intro i hi
   rw [pCommonBlocks15_len] at hi
+  have hi' : i < 14 := by omega
   interval_cases i <;> rfl
 
 private lemma pCommonBlocks15_jc_le : ∀ blk ∈ pCommonBlocks15, blk.2.2.1 ≤ 98264 := by
@@ -388,7 +389,7 @@ private lemma pCommonBlocks15_jc_le : ∀ blk ∈ pCommonBlocks15, blk.2.2.1 ≤
   unfold pCommonBlocks15 at hblk
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hblk
   rcases hblk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    omega
+    (dsimp only; omega)
 
 theorem mem_evalCapPeFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr) (hN2 : N_tr ≤ 98264)
     {f : ℕ → ℝ} (hf_nn : ∀ j, 0 ≤ f j) (hf_le : ∀ j, f j ≤ normWeight C j)
@@ -1094,8 +1095,9 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
             exact (mul_le_mul_of_nonneg_left hpsq (by have := trialMesh_pos; have := cNorm_pos; positivity)).trans herrProf_mem.2)
           15
       have hprod_pm := (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).1
-      have hprod_err_nn : (0 : ℤ) ≤ (polyProdTruncBox (oneSubLogCoeffsBox (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ)))
-            (IBox.ofRat (1400 : ℤ) (C : ℤ)) ⟨logLo, logHi⟩ 15)
+      have hprod_err_nn : (0 : ℤ) ≤ (polyProdTruncBox
+            (match oneSubLogCoeffsBox (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))) (IBox.ofRat 1400 (C : ℤ)) ⟨logLo, logHi⟩ 15 with
+              | [] => [] | c0 :: cs => (c0.add (IBox.ofRat 1 (6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1)))) :: cs)
             (polyScaleBox (IBox.ofInt 8) (normWeightLtCPolyBox jc 1400 15))
             (rhoMidErrBoxEM a 1400 15).hi (scale8.mulFast (profSqPolyErrBox jc 1400 15)).hi 15).2 := by
         have h2 := (abs_nonneg _).trans (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).2
