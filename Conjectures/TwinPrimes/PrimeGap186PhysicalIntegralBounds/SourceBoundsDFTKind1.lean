@@ -439,10 +439,15 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
         rw [measurable_pi_iff]
         intro i
         refine k.succAboveCases ?_ ?_ i
-        · simpa using measurable_fst
-        · intro j; simpa using (measurable_pi_apply j).comp measurable_snd
+        · simp only [Fin.insertNth_apply_same]; exact measurable_fst
+        · intro j; simp only [Fin.insertNth_apply_succAbove]; exact (measurable_pi_apply j).comp measurable_snd
+      have hcomp : Measurable (fun p : FiniteMeasure ℝ × (Fin d → FiniteMeasure ℝ) =>
+          if condX (k.insertNth (α := fun _ : Fin (d + 1) => FiniteMeasure ℝ) p.1 p.2)
+          then ENNReal.ofReal (W (fun l => trialCellIndex (k.insertNth (α := fun _ : Fin (d + 1) => FiniteMeasure ℝ) p.1 p.2 l)))
+          else 0) :=
+        (Measurable.ite hcondX_meas hW_meas measurable_const).comp hins
       have h1 : Measurable (fun x : FiniteMeasure ℝ => Hx x 0) :=
-        Measurable.lintegral_prod_right' ((Measurable.ite hcondX_meas hW_meas measurable_const).comp hins)
+        Measurable.lintegral_prod_right' hcomp
       exact h1.comp measurable_fst
     rw [trialPhysicalMeasure_mecke_one hq_lo hq_le (le_refl q_hi) hq_cap Hx hHx_meas]
     let B_k : ℝ≥0∞ :=
