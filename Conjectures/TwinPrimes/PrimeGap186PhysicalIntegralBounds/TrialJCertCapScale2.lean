@@ -731,7 +731,7 @@ def evalPBlocksFoldTight10_2 (m Nt shift : ℕ)
 def jExpNegShift35265Box : IBox := toIBox2 (IBox2.expSplit2 (-(7 * 35265)) 20000)
 
 private lemma mem_jExpNegShift35265Box :
-    jExpNegShift35265Box.mem (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ)))) := by
+    jExpNegShift35265Box.mem (Real.exp (-((7 / 20000 : ℝ) * ((35265 : ℕ) : ℝ)))) := by
   unfold jExpNegShift35265Box
   have h := mem_toIBox2 (IBox2.mem_expSplit2 (-(7 * 35265)) (by decide : (0 : ℤ) < 20000))
   convert h using 1; congr 1; push_cast; ring
@@ -858,16 +858,16 @@ private lemma pCommonBlocks15_chain_scale2 :
       (pCommonBlocks15.getD i (0, 0, 0, [])).2.1 == (pCommonBlocks15.getD (i + 1) (0, 0, 0, [])).1) = true := by
   decide +kernel
 
-private lemma mem_zipWith_capPe {N_tr m : ℕ} (hN1 : 35265 ≤ N_tr) {f : ℕ → ℝ}
-    {eSh : IBox} (heSh' : eSh.mem (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ)))))
+private lemma mem_zipWith_capPe {N_tr m shift : ℕ} (hN1 : shift ≤ N_tr) {f : ℕ → ℝ}
+    {eSh : IBox} (heSh' : eSh.mem (Real.exp (-((7 / 20000 : ℝ) * (shift : ℝ)))))
     {pc pt : List CBox}
     (hpc : pc.length = 13 ∧ ∀ e < 13, (pc.getD e (CBox.ofIBox (IBox.ofInt 0))).mem
       ((0 : ℂ) + (Real.exp ((7 / 20000 : ℝ) * (0 : ℕ)) : ℂ) *
-        ∑ j ∈ Finset.Ico 0 35265, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
+        ∑ j ∈ Finset.Ico 0 shift, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
           (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))))
     (hpt : pt.length = 13 ∧ ∀ e < 13, (pt.getD e (CBox.ofIBox (IBox.ofInt 0))).mem
-      ((0 : ℂ) + (Real.exp ((7 / 20000 : ℝ) * (35265 : ℕ)) : ℂ) *
-        ∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
+      ((0 : ℂ) + (Real.exp ((7 / 20000 : ℝ) * (shift : ℝ)) : ℂ) *
+        ∑ j ∈ Finset.Ico shift N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
           (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j)))) :
     (List.zipWith CBox.add pc (pt.map (fun z => ⟨z.re.mulFast eSh, z.im.mulFast eSh⟩))).length = 13 ∧
     ∀ e < 13, ((List.zipWith CBox.add pc (pt.map (fun z => ⟨z.re.mulFast eSh, z.im.mulFast eSh⟩))).getD e (CBox.ofIBox (IBox.ofInt 0))).mem
@@ -880,44 +880,44 @@ private lemma mem_zipWith_capPe {N_tr m : ℕ} (hN1 : 35265 ≤ N_tr) {f : ℕ �
   rw [List.getD_eq_getElem _ _ (by rw [hlen]; exact he), List.getElem_zipWith, List.getElem_map]
   have h1 := hpc.2 e he; rw [List.getD_eq_getElem _ _ (by rw [hpc.1]; exact he), zero_add] at h1
   simp only [Nat.cast_zero, mul_zero, Real.exp_zero, Complex.ofReal_one, one_mul] at h1
-  have h2 := hpt.2 e he; rw [List.getD_eq_getElem _ _ (by rw [hpt.1]; exact he), zero_add, show ((35265 : ℕ) : ℝ) = (35265 : ℝ) by norm_num] at h2
+  have h2 := hpt.2 e he; rw [List.getD_eq_getElem _ _ (by rw [hpt.1]; exact he), zero_add] at h2
   have h2_mul : (CBox.mk (pt[e]'(by rw [hpt.1]; exact he) |>.re.mulFast eSh)
       (pt[e]'(by rw [hpt.1]; exact he) |>.im.mulFast eSh)).mem
-      (∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
+      (∑ j ∈ Finset.Ico shift N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) := by
     have hm2 : (CBox.mk (pt[e]'(by rw [hpt.1]; exact he) |>.re.mulFast eSh)
         (pt[e]'(by rw [hpt.1]; exact he) |>.im.mulFast eSh)).mem
-        (((Real.exp ((7 / 20000 : ℝ) * (35265 : ℝ)) : ℂ) *
-          ∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
+        (((Real.exp ((7 / 20000 : ℝ) * (shift : ℝ)) : ℂ) *
+          ∑ j ∈ Finset.Ico shift N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
             (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) *
-          (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ))) : ℂ)) :=
+          (Real.exp (-((7 / 20000 : ℝ) * (shift : ℝ))) : ℂ)) :=
       ⟨by rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]; exact IBox.mem_mulFast h2.1 heSh',
        by rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add]; exact IBox.mem_mulFast h2.2 heSh'⟩
-    have hcancel : (Real.exp ((7 / 20000 : ℝ) * (35265 : ℝ)) : ℂ) *
-        (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ))) : ℂ) = 1 := by
+    have hcancel : (Real.exp ((7 / 20000 : ℝ) * (shift : ℝ)) : ℂ) *
+        (Real.exp (-((7 / 20000 : ℝ) * (shift : ℝ))) : ℂ) = 1 := by
       rw [← Complex.ofReal_mul, ← Real.exp_add]; simp
-    have hval : ∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
+    have hval : ∑ j ∈ Finset.Ico shift N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
           (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j)) =
-        ((Real.exp ((7 / 20000 : ℝ) * (35265 : ℝ)) : ℂ) *
-          ∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
+        ((Real.exp ((7 / 20000 : ℝ) * (shift : ℝ)) : ℂ) *
+          ∑ j ∈ Finset.Ico shift N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
             (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) *
-          (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ))) : ℂ) := by
-      calc ∑ j ∈ Finset.Ico 35265 N_tr, _
-          = 1 * ∑ j ∈ Finset.Ico 35265 N_tr, _ := (one_mul _).symm
-        _ = ((Real.exp ((7 / 20000 : ℝ) * (35265 : ℝ)) : ℂ) *
-            (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ))) : ℂ)) * ∑ j ∈ Finset.Ico 35265 N_tr, _ := by rw [hcancel]
+          (Real.exp (-((7 / 20000 : ℝ) * (shift : ℝ))) : ℂ) := by
+      calc ∑ j ∈ Finset.Ico shift N_tr, _
+          = 1 * ∑ j ∈ Finset.Ico shift N_tr, _ := (one_mul _).symm
+        _ = ((Real.exp ((7 / 20000 : ℝ) * (shift : ℝ)) : ℂ) *
+            (Real.exp (-((7 / 20000 : ℝ) * (shift : ℝ))) : ℂ)) * ∑ j ∈ Finset.Ico shift N_tr, _ := by rw [hcancel]
         _ = _ := by ring
     rw [hval]; exact hm2
   have hsum := CBox.mem_add h1 h2_mul
   suffices hval : (((10 : ℝ) ^ e : ℂ) * shellGenPolyN N_tr (fun j => 8 * f j) e
       (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ m)) =
-      (∑ j ∈ Finset.Ico 0 35265, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
+      (∑ j ∈ Finset.Ico 0 shift, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) +
-      (∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
+      (∑ j ∈ Finset.Ico shift N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) by
     rw [hval]; exact hsum
   unfold shellGenPolyN genPoly
-  rw [Finset.mul_sum, ← Nat.Ico_zero_eq_range, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1]
+  rw [Finset.mul_sum, ← Nat.Ico_zero_eq_range, ← Finset.sum_Ico_consecutive _ (Nat.zero_le shift) hN1]
   congr 1 <;> (refine Finset.sum_congr rfl fun j _ => ?_; rw [mul_pow, mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]; push_cast; ring)
 
 theorem mem_evalCapPeMain10Tight {N_tr m : ℕ} (hm : m < 140) (hN1 : 35265 ≤ N_tr)
