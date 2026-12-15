@@ -13,10 +13,10 @@ private lemma discreteConv_comm (f g : ℕ → ℝ) (r : ℕ) :
   refine Finset.sum_nbij (fun j => r - j) ?_ ?_ ?_ ?_
   · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
   · intro j1 hj1 j2 hj2 heq
-    simp only [Finset.mem_range] at hj1 hj2; omega
+    simp only [Finset.mem_coe, Finset.mem_range] at hj1 hj2; omega
   · intro k hk
-    simp only [Finset.mem_range] at hk
-    exact ⟨r - k, Finset.mem_range.mpr (by omega), by omega⟩
+    simp only [Finset.mem_coe, Finset.mem_range] at hk
+    exact ⟨r - k, by simp only [Finset.mem_coe, Finset.mem_range]; omega, by omega⟩
   · intro j hj
     simp only [Finset.mem_range] at hj
     have hsub : r - (r - j) = j := by omega
@@ -49,9 +49,9 @@ private lemma discreteConv_assoc (f g h : ℕ → ℝ) (r : ℕ) :
     · exact heq.2
     · simp only [heq_eq_eq]; omega
   · intro q hq
-    simp only [Finset.mem_sigma, Finset.mem_range] at hq
+    simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range] at hq
     refine ⟨⟨q.2, q.1 - q.2⟩, ?_, ?_⟩
-    · simp only [Finset.mem_sigma, Finset.mem_range]; omega
+    · simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range]; omega
     · ext
       · dsimp only; omega
       · simp only [heq_eq_eq]
@@ -94,8 +94,7 @@ private lemma hasDerivAt_linear_finset_prod_zero {ι : Type*} [DecidableEq ι] (
   | empty => simp [hasDerivAt_const]
   | insert j s hj ih =>
     have hj_d : HasDerivAt (fun ε => a j + ε * b j) (b j) 0 := by
-      have h := (hasDerivAt_const 0 (a j)).add ((hasDerivAt_id 0).mul_const (b j))
-      simpa using h
+      convert ((hasDerivAt_id 0).mul_const (b j)).const_add (a j) using 1; ring
     have hmul := hj_d.mul ih
     have heq : (fun ε => ∏ i ∈ insert j s, (a i + ε * b i)) =
         (fun ε => (a j + ε * b j) * ∏ i ∈ s, (a i + ε * b i)) := by
@@ -138,7 +137,7 @@ private lemma hasDerivAt_discreteConvPow (f0 f1 : ℕ → ℝ) :
       exact hasDerivAt_const 0 _
   | d + 1, r => by
       have hf : ∀ j, HasDerivAt (fun ε => f0 j + ε * f1 j) (f1 j) 0 := fun j => by
-        simpa using (hasDerivAt_const 0 (f0 j)).add ((hasDerivAt_id 0).mul_const (f1 j))
+        convert ((hasDerivAt_id 0).mul_const (f1 j)).const_add (f0 j) using 1; ring
       have hg : ∀ k, HasDerivAt (fun ε => discreteConvPow (fun j => f0 j + ε * f1 j) d k)
           ((d : ℝ) * discreteConv f1 (discreteConvPow f0 (d - 1)) k) 0 :=
         fun k => hasDerivAt_discreteConvPow f0 f1 d k
@@ -155,10 +154,11 @@ private lemma hasDerivAt_discreteConvPow (f0 f1 : ℕ → ℝ) :
         cases d with
         | zero =>
             simp only [Nat.cast_zero, zero_mul, discreteConv, mul_zero, Finset.sum_const_zero,
-              add_zero, Nat.cast_one, one_mul]
+              add_zero, zero_add, Nat.cast_one, one_mul]
         | succ d' =>
+            have hcomm : discreteConv f0 f1 = discreteConv f1 f0 := funext (discreteConv_comm f0 f1)
             rw [discreteConv_const_mul_right,
-              discreteConv_assoc, discreteConv_comm f0 f1, ← discreteConv_assoc]
+              discreteConv_assoc, hcomm, ← discreteConv_assoc]
             have hstep : discreteConv f0 (discreteConvPow f0 d') = discreteConvPow f0 (d' + 1) := rfl
             rw [hstep]
             push_cast; ring
@@ -199,20 +199,22 @@ private lemma hasDerivAt_blockConv (f0 f1 : ℕ → ℝ) :
             (oneMarkedBlockConv d f0 f1 rest) r =
           oneMarkedBlockConv (d + 1) f0 f1 (e :: rest) r := by
         unfold oneMarkedBlockConv
-        simp only [hB, hrest, ↓reduceIte, List.length_cons, Nat.add_sub_add_right,
-          Nat.add_sub_cancel]
+        rw [if_pos hB, if_pos hrest]
+        simp only [List.length_cons, Nat.add_sub_add_right, Nat.add_sub_cancel]
         rw [discreteConv_add_right, discreteConv_const_mul_right]
-        have h1 : discreteConv (fun j => f0 j * (trialCellMidpoint j : ℝ) ^ e)
-            (discreteConv f1 (blockConv (d - 1) f0 rest)) r =
-            discreteConv f1 (blockConv d f0 (e :: rest)) r := by
+        have h1 : ((d - rest.length : ℕ) : ℝ) *
+            discreteConv (fun j => f0 j * (trialCellMidpoint j : ℝ) ^ e)
+              (discreteConv f1 (blockConv (d - 1) f0 rest)) r =
+            ((d - rest.length : ℕ) : ℝ) *
+              discreteConv f1 (blockConv d f0 (e :: rest)) r := by
           cases d with
-          | zero =>
-              have hr0 : rest = [] := List.eq_nil_of_length_eq_zero (by omega)
-              subst hr0
-              simp only [Nat.zero_sub, blockConv, discreteConvPow]
-              rw [discreteConv_comm, discreteConv_assoc, discreteConv_comm f1]; rfl
+          | zero => simp
           | succ d' =>
-              rw [discreteConv_assoc, discreteConv_comm _ f1, ← discreteConv_assoc]; rfl
+              congr 1
+              have hcomm : discreteConv (fun j => f0 j * (trialCellMidpoint j : ℝ) ^ e) f1 =
+                  discreteConv f1 (fun j => f0 j * (trialCellMidpoint j : ℝ) ^ e) :=
+                funext (discreteConv_comm _ _)
+              rw [discreteConv_assoc, hcomm, ← discreteConv_assoc]; rfl
         have h2 : discreteConv (fun j => f0 j * (trialCellMidpoint j : ℝ) ^ e)
             (fun k => ((List.finRange rest.length).map (fun idx =>
               discreteConv (fun j => f1 j * (trialCellMidpoint j : ℝ) ^ (rest.get idx))
@@ -240,9 +242,12 @@ private lemma hasDerivAt_blockConv (f0 f1 : ℕ → ℝ) :
           simp only [Function.comp_def]
           have hd1 : 1 ≤ d := by have := idx.isLt; omega
           obtain ⟨d', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
-          rw [discreteConv_assoc,
-            discreteConv_comm _ (fun j => f1 j * (trialCellMidpoint j : ℝ) ^ (rest.get idx)),
-            ← discreteConv_assoc]; rfl
+          have hcomm : discreteConv (fun j => f0 j * (trialCellMidpoint j : ℝ) ^ e)
+              (fun j => f1 j * (trialCellMidpoint j : ℝ) ^ (rest.get idx)) =
+              discreteConv (fun j => f1 j * (trialCellMidpoint j : ℝ) ^ (rest.get idx))
+              (fun j => f0 j * (trialCellMidpoint j : ℝ) ^ e) :=
+            funext (discreteConv_comm _ _)
+          rw [discreteConv_assoc, hcomm, ← discreteConv_assoc]; rfl
         have hfin_succ : ((List.finRange (rest.length + 1)).map (fun idx : Fin (rest.length + 1) =>
             discreteConv (fun j => f1 j * (trialCellMidpoint j : ℝ) ^ ((e :: rest).get idx))
               (blockConv d f0 ((e :: rest).eraseIdx idx.val)) r)).sum =
@@ -464,7 +469,6 @@ private lemma outerShellPrefix_one_eq_kernel (y : Fin 39 → ℕ) :
         ∑ s : Fin 11, trialKernel01 s (∑ l : Fin 39, y l) *
           trialAngularCell (trialAngularSignature s) y := by
   unfold outerShellPrefix trialKernel01 trialKernel0
-  dsimp only
   rw [trialShellMarginal_eq_kernel 68225 0 89197 (fun u => u ≤ 89196) (fun u => by omega) y,
     trialShellMarginal_eq_kernel 49152 89197 95599 (fun u => 89196 < u ∧ u ≤ 95598) (fun u => by omega) y,
     ← mul_add, ← Finset.sum_add_distrib]
@@ -477,7 +481,6 @@ private lemma outerShellPrefix_two_eq_kernel (y : Fin 39 → ℕ) :
         ∑ s : Fin 11, trialKernel012 s (∑ l : Fin 39, y l) *
           trialAngularCell (trialAngularSignature s) y := by
   unfold outerShellPrefix trialKernel012 trialKernel01 trialKernel0
-  dsimp only
   rw [trialShellMarginal_eq_kernel 68225 0 89197 (fun u => u ≤ 89196) (fun u => by omega) y,
     trialShellMarginal_eq_kernel 49152 89197 95599 (fun u => 89196 < u ∧ u ≤ 95598) (fun u => by omega) y,
     trialShellMarginal_eq_kernel 46580 95599 98264 (fun u => 95598 < u ∧ u ≤ 98263) (fun u => by omega) y,
@@ -559,11 +562,17 @@ theorem outerFace0_oneMarked_eq_sum (f0 f1 : ℕ → ℝ) (r : ℕ) :
         else 0) := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun idx _ => by split_ifs <;> ring)
-  rw [hsplit, h1, innerMass_oneMarked_eq_sum f0 f1 r, ← mul_add, ← Finset.sum_add_distrib]
-  congr 1
+  rw [hsplit, h1, innerMass_oneMarked_eq_sum f0 f1 r, ← mul_add]
+  refine congrArg ((1 / (10000000000 : ℝ)) ^ 2 * ·) ?_
+  rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl (fun s₁ _ => ?_)
   rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl (fun s₂ _ => by ring)
+  refine Finset.sum_congr rfl (fun s₂ _ => ?_)
+  set C : ℝ := ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
+    p.1 * oneMarkedBlockConv 39
+      (fun j => f0 j * (trialProfileValue j : ℝ) ^ 2)
+      (fun j => f1 j * (trialProfileValue j : ℝ) ^ 2) p.2 r)).sum
+  ring
 
 private lemma sum_prod_fin_eq_discreteConvPow {d : ℕ} (w : ℕ → ℝ) (r : ℕ) :
     (∑ idx : Fin d → Fin (r + 1),
@@ -571,7 +580,7 @@ private lemma sum_prod_fin_eq_discreteConvPow {d : ℕ} (w : ℕ → ℝ) (r : �
     discreteConvPow w d r := by
   have h := cellMoment_eq_sum_blockConv d w ([] : List ℕ) r
   unfold cellMoment at h
-  simp only [List.coe_nil, trialAngularCell, angularMonomial, Multiset.map_zero,
+  simp only [Multiset.coe_nil, trialAngularCell, angularMonomial, Multiset.map_zero,
     Multiset.prod_zero, mul_one, expandSignature, expandFrom, List.map_singleton,
     List.sum_singleton, one_mul, blockConv] at h
   exact h
@@ -584,7 +593,7 @@ private lemma sum_prod_one_special_eq_discreteConv {d : ℕ} (w0 wA : ℕ → �
       else 0) =
     discreteConv wA (discreteConvPow w0 d) r := by
   have hsym := oneMarkedBlockMoment_eq_sum_oneMarkedBlockConv (d + 1) w0 wA ([] : List ℕ) r
-  simp only [List.coe_nil, trialAngularCell, angularMonomial, Multiset.map_zero,
+  simp only [Multiset.coe_nil, trialAngularCell, angularMonomial, Multiset.map_zero,
     Multiset.prod_zero, mul_one, expandSignature, expandFrom, List.map_singleton,
     List.sum_singleton, one_mul, oneMarkedBlockConv, List.length_nil, Nat.zero_le, ↓reduceIte,
     Nat.add_sub_cancel, List.finRange_zero, List.map_nil, List.sum_nil, add_zero, blockConv] at hsym
@@ -611,6 +620,7 @@ private lemma sum_prod_one_special_eq_discreteConv {d : ℕ} (w0 wA : ℕ → �
     · intro idx _
       have hsum : (∑ l : Fin (d + 1), (idx (σ l)).val) = ∑ l : Fin (d + 1), (idx l).val :=
         Equiv.sum_comp σ (fun l => (idx l).val)
+      dsimp only [Function.comp_apply]
       rw [hsum]
       split_ifs
       · refine (Equiv.prod_comp σ (fun l => if l = k2 then wA (idx l).val else w0 (idx l).val)).symm.trans ?_
@@ -707,7 +717,7 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
         ∑ k : Fin D, ∏ l : Fin D, if l = k then w3 (idx l).val else w0 (idx l).val
       else 0) = (D : ℝ) * discreteConv w3 (discreteConvPow w0 (D - 1)) r := by
     have h := oneMarkedBlockMoment_eq_sum_oneMarkedBlockConv D w0 w3 ([] : List ℕ) r
-    simp only [List.coe_nil, trialAngularCell, angularMonomial, Multiset.map_zero,
+    simp only [Multiset.coe_nil, trialAngularCell, angularMonomial, Multiset.map_zero,
       Multiset.prod_zero, mul_one, expandSignature, expandFrom, List.map_singleton,
       List.sum_singleton, one_mul, oneMarkedBlockConv, List.length_nil, Nat.zero_le, ↓reduceIte,
       Nat.sub_zero, List.finRange_zero, List.map_nil, List.sum_nil, add_zero, blockConv] at h
@@ -733,14 +743,15 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
           if (∑ j : Fin n, (tail j).val) = m - a.val ∧ a.val ≤ m then
             g_tail (fun j => (tail j).val)
           else 0) := by
+      simp_rw [Finset.mul_sum]
       rw [← Fintype.sum_prod_type']
-      refine (Finset.sum_nbij (fun idx => (idx 0, fun j : Fin n => idx j.succ)) ?_ ?_ ?_ ?_).trans ?_
+      refine Finset.sum_nbij (fun idx => (idx 0, fun j : Fin n => idx j.succ)) ?_ ?_ ?_ ?_
       · intro _ _; exact Finset.mem_univ _
       · intro i1 _ i2 _ heq
         rcases Prod.mk.inj heq with ⟨h0, hs⟩
         funext l; refine Fin.cases h0 (fun j => congrFun hs j) l
       · intro p _
-        refine ⟨Fin.cons p.1 p.2, Finset.mem_univ _, ?_⟩
+        refine ⟨Fin.cons p.1 p.2, Finset.mem_coe.mpr (Finset.mem_univ _), ?_⟩
         ext <;> simp
       · intro idx _
         rw [Fin.sum_univ_succ]
@@ -752,9 +763,6 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
         · have hn : ¬ ((∑ j : Fin n, (idx j.succ).val) = m - (idx 0).val ∧ (idx 0).val ≤ m) :=
             fun h' => h (hiff.mpr h')
           simp [h, hn]
-      · refine Finset.sum_congr rfl (fun a _ => ?_)
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl (fun tail _ => by split_ifs <;> ring)
     rw [hstep1, Fin.sum_univ_eq_sum_range (fun a => g_head a *
       (∑ tail : Fin n → Fin (m + 1),
         if (∑ j : Fin n, (tail j).val) = m - a ∧ a ≤ m then
@@ -775,7 +783,7 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
         Finset.sum_congr rfl (fun j _ => Nat.min_eq_left (hle j))
       simpa [hcongr] using htail.2
     · intro t1 ht1 t2 ht2 heq
-      rw [Finset.mem_filter] at ht1 ht2
+      simp only [Finset.mem_coe, Finset.mem_filter] at ht1 ht2
       have hle1 : ∀ j : Fin n, (t1 j).val ≤ m - a := fun j =>
         (Finset.single_le_sum (f := fun j => (t1 j).val) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans ht1.2.le
       have hle2 : ∀ j : Fin n, (t2 j).val ≤ m - a := fun j =>
@@ -787,9 +795,9 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
       rw [Nat.min_eq_left (hle1 j), Nat.min_eq_left (hle2 j)] at hj
       exact hj
     · intro u hu
-      rw [Finset.mem_filter] at hu
+      simp only [Finset.mem_coe, Finset.mem_filter] at hu
       refine ⟨fun j => ⟨(u j).val, by have := (u j).isLt; omega⟩, ?_, ?_⟩
-      · rw [Finset.mem_filter]
+      · simp only [Finset.mem_coe, Finset.mem_filter]
         exact ⟨Finset.mem_univ _, hu.2⟩
       · funext j
         apply Fin.ext
@@ -817,6 +825,7 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
       refine ⟨idx ∘ σ.symm, Finset.mem_univ _, ?_⟩
       funext l; simp
     · intro idx _
+      dsimp only [Function.comp_apply]
       rw [Equiv.sum_comp σ (fun l => (idx l).val)]
       split_ifs
       · exact (Equiv.prod_comp σ (fun l => F l (idx l).val)).symm
@@ -873,7 +882,7 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
               (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩)
               (fun _ _ => rfl)
           rw [h1, this]; rfl
-        rw [hstepA, hstepB]; rfl
+        rw [hstepA, hstepB]
       rw [hprod_fin]
       simp only [hσ0, hσ1, ↓reduceIte, hne.symm]
       congr 2
@@ -894,20 +903,20 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
         else 0) =
       (∑ idx : Fin (D - 1 + 1) → Fin (r + 1),
         if (∑ l : Fin (D - 1 + 1), (idx l).val) = r then
-          w2 (idx 0).val * (w1 (idx ⟨1, by omega⟩).val *
-            ∏ j : Fin (D - 2), w0 (idx ⟨j.val + 2, by omega⟩).val)
+          w2 (idx 0).val * (w1 (idx (Fin.succ ⟨0, by omega⟩)).val *
+            ∏ j : Fin (D - 2), w0 (idx (Fin.succ ⟨j.val + 1, by omega⟩)).val)
         else 0) := by
       refine Finset.sum_nbij (fun idx l => idx ⟨l.val, by omega⟩) ?_ ?_ ?_ ?_
       · intro _ _; exact Finset.mem_univ _
       · intro i1 _ i2 _ heq; funext l; exact congrFun heq ⟨l.val, by omega⟩
-      · intro idx _; refine ⟨fun l => idx ⟨l.val, by omega⟩, Finset.mem_univ _, rfl⟩
+      · intro idx _; refine ⟨fun l => idx ⟨l.val, by omega⟩, Finset.mem_coe.mpr (Finset.mem_univ _), rfl⟩
       · intro idx _
         have hs : (∑ l : Fin D, (idx l).val) = ∑ l : Fin (D - 1 + 1), (idx ⟨l.val, by omega⟩).val :=
           Finset.sum_nbij (fun l => ⟨l.val, by omega⟩) (fun _ _ => Finset.mem_univ _)
             (fun a _ b _ h => Fin.ext (by simpa using congrArg Fin.val h))
-            (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩) (fun _ _ => rfl)
+            (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩) (fun _ _ => rfl)
         rw [hs]; rfl
-    rw [hcast1, hpeel w2 (fun tail => w1 (tail ⟨0, by omega⟩) *
+    rw [hcast1, hpeel (n := D - 1) w2 (fun tail => w1 (tail ⟨0, by omega⟩) *
         ∏ j : Fin (D - 2), w0 (tail ⟨j.val + 1, by omega⟩)) r]
     unfold discreteConv
     refine Finset.sum_congr rfl (fun a _ => ?_)
@@ -1059,7 +1068,7 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
               (fun a _ b _ h => Fin.ext (by simpa using congrArg Fin.val h))
               (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩) (fun _ _ => rfl)
           rw [h1, this]; rfl
-        rw [hA, hB, hC]; rfl
+        rw [hA, hB, hC]
       rw [hprod_fin]
       simp only [hσ0, hσ1, hσ2, true_or, or_true, ↓reduceIte]
       congr 3
@@ -1079,20 +1088,20 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
         else 0) =
       (∑ idx : Fin (D - 1 + 1) → Fin (r + 1),
         if (∑ l : Fin (D - 1 + 1), (idx l).val) = r then
-          w1 (idx 0).val * (w1 (idx ⟨1, by omega⟩).val * (w1 (idx ⟨2, by omega⟩).val *
-            ∏ j : Fin (D - 3), w0 (idx ⟨j.val + 3, by omega⟩).val))
+          w1 (idx 0).val * (w1 (idx (Fin.succ ⟨0, by omega⟩)).val * (w1 (idx (Fin.succ ⟨1, by omega⟩)).val *
+            ∏ j : Fin (D - 3), w0 (idx (Fin.succ ⟨j.val + 2, by omega⟩)).val))
         else 0) := by
       refine Finset.sum_nbij (fun idx l => idx ⟨l.val, by omega⟩) ?_ ?_ ?_ ?_
       · intro _ _; exact Finset.mem_univ _
       · intro i1 _ i2 _ heq; funext l; exact congrFun heq ⟨l.val, by omega⟩
-      · intro idx _; refine ⟨fun l => idx ⟨l.val, by omega⟩, Finset.mem_univ _, rfl⟩
+      · intro idx _; refine ⟨fun l => idx ⟨l.val, by omega⟩, Finset.mem_coe.mpr (Finset.mem_univ _), rfl⟩
       · intro idx _
         have hs : (∑ l : Fin D, (idx l).val) = ∑ l : Fin (D - 1 + 1), (idx ⟨l.val, by omega⟩).val :=
           Finset.sum_nbij (fun l => ⟨l.val, by omega⟩) (fun _ _ => Finset.mem_univ _)
             (fun a _ b _ h => Fin.ext (by simpa using congrArg Fin.val h))
-            (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩) (fun _ _ => rfl)
+            (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩) (fun _ _ => rfl)
         rw [hs]; rfl
-    rw [hcast1, hpeel w1 (fun tail => w1 (tail ⟨0, by omega⟩) * (w1 (tail ⟨1, by omega⟩) *
+    rw [hcast1, hpeel (n := D - 1) w1 (fun tail => w1 (tail ⟨0, by omega⟩) * (w1 (tail ⟨1, by omega⟩) *
         ∏ j : Fin (D - 3), w0 (tail ⟨j.val + 2, by omega⟩))) r]
     unfold discreteConv
     refine Finset.sum_congr rfl (fun a _ => ?_)
@@ -1104,20 +1113,20 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
         else 0) =
       (∑ tail : Fin (D - 2 + 1) → Fin (r - a + 1),
         if (∑ j : Fin (D - 2 + 1), (tail j).val) = r - a then
-          w1 (tail 0).val * (w1 (tail ⟨1, by omega⟩).val *
-            ∏ j : Fin (D - 3), w0 (tail ⟨j.val + 2, by omega⟩).val)
+          w1 (tail 0).val * (w1 (tail (Fin.succ ⟨0, by omega⟩)).val *
+            ∏ j : Fin (D - 3), w0 (tail (Fin.succ ⟨j.val + 1, by omega⟩)).val)
         else 0) := by
       refine Finset.sum_nbij (fun tail j => tail ⟨j.val, by omega⟩) ?_ ?_ ?_ ?_
       · intro _ _; exact Finset.mem_univ _
       · intro i1 _ i2 _ heq; funext l; exact congrFun heq ⟨l.val, by omega⟩
-      · intro tail _; refine ⟨fun l => tail ⟨l.val, by omega⟩, Finset.mem_univ _, rfl⟩
+      · intro tail _; refine ⟨fun l => tail ⟨l.val, by omega⟩, Finset.mem_coe.mpr (Finset.mem_univ _), rfl⟩
       · intro tail _
         have hs : (∑ j : Fin (D - 1), (tail j).val) = ∑ j : Fin (D - 2 + 1), (tail ⟨j.val, by omega⟩).val :=
           Finset.sum_nbij (fun l => ⟨l.val, by omega⟩) (fun _ _ => Finset.mem_univ _)
             (fun a _ b _ h => Fin.ext (by simpa using congrArg Fin.val h))
-            (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩) (fun _ _ => rfl)
+            (fun b _ => ⟨⟨b.val, by omega⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩) (fun _ _ => rfl)
         rw [hs]; rfl
-    rw [hcast2, hpeel w1 (fun tail => w1 (tail ⟨0, by omega⟩) *
+    rw [hcast2, hpeel (n := D - 2) w1 (fun tail => w1 (tail ⟨0, by omega⟩) *
         ∏ j : Fin (D - 3), w0 (tail ⟨j.val + 1, by omega⟩)) (r - a)]
     refine Finset.sum_congr rfl (fun b _ => ?_)
     congr 1
@@ -1214,9 +1223,8 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
             refine Finset.sum_congr rfl (fun k₂ _ => ?_)
             rw [Fin.sum_univ_castSucc]
             congr 1
-            · refine Finset.sum_congr rfl (fun k₃ _ => by simp [Fin.castSucc_lt_castSucc_iff])
-            · have hlt_last : k₂.castSucc < Fin.last m := Fin.castSucc_lt_last k₂
-              simp [Fin.castSucc_lt_castSucc_iff, hlt_last]
+            have hlt_last : k₂.castSucc < Fin.last m := Fin.castSucc_lt_last k₂
+            simp [Fin.castSucc_lt_castSucc_iff, hlt_last]
           simp_rw [hinner2, Finset.sum_add_distrib]
         have hpairs : ∀ m : ℕ, (∑ k₁ : Fin m, ∑ k₂ : Fin m, if k₁ < k₂ then (1 : ℕ) else 0) =
             m * (m - 1) / 2 := by
@@ -1240,9 +1248,13 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
             | succ q =>
               have h2 : 2 ∣ (q + 1) * q := by
                 rcases Nat.even_or_odd q with ⟨t, rfl⟩ | ⟨t, rfl⟩
-                · exact ⟨(q + 1) * t, by ring⟩
+                · exact ⟨(2 * t + 1) * t, by ring⟩
                 · exact ⟨(t + 1) * (2 * t + 1), by ring⟩
-              omega
+              have hmul2 : 2 * ((q + 1) * (q + 1 - 1) / 2 + (q + 1)) = (q + 1 + 1) * (q + 1 + 1 - 1) := by
+                simp only [Nat.add_sub_cancel]
+                rw [mul_add, Nat.mul_div_cancel' h2]; ring
+              have hdiv2 := congrArg (· / 2) hmul2
+              simpa [Nat.mul_div_right _ (by omega : 0 < 2)] using hdiv2
         rw [hsplit_succ, ih, hpairs m]
         have h6 : 6 ∣ m * (m - 1) * (m - 2) := by
           rcases Nat.lt_or_ge m 2 with hm | hm
@@ -1256,7 +1268,12 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
               rw [hmul]
               generalize q % 6 = r at h6'
               interval_cases r <;> rfl
-            exact Nat.dvd_of_mod_eq_zero (by simpa [Nat.add_sub_cancel] using hmod)
+            have hcomm : (2 + q) * (2 + q - 1) * (2 + q - 2) = (q + 2) * (q + 1) * q := by
+              have h1 : 2 + q - 1 = q + 1 := by omega
+              have h2 : 2 + q - 2 = q := by omega
+              rw [h1, h2]; ring
+            rw [hcomm]
+            exact Nat.dvd_of_mod_eq_zero hmod
         have h2 : 2 ∣ m * (m - 1) := by
           rcases Nat.even_or_odd m with ⟨t, rfl⟩ | ⟨t, rfl⟩
           · exact ⟨t * (2 * t - 1), by ring⟩
@@ -1284,7 +1301,9 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
           | succ q =>
             cases q with
             | zero => simp
-            | succ p => simp only [Nat.add_sub_cancel]; ring
+            | succ p =>
+              have hsub2 : p + 1 + 1 - 2 = p := by omega
+              rw [hsub2]; simp only [Nat.add_sub_cancel]; ring
         have hdiv6 := congrArg (· / 6) hmul6
         simpa [Nat.mul_div_right _ (by omega : 0 < 6)] using hdiv6
     have hV : (∑ k₁ : Fin D, ∑ k₂ : Fin D, ∑ k₃ : Fin D, if k₁ < k₂ ∧ k₂ < k₃ then V else 0) =
