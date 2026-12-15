@@ -430,6 +430,8 @@ lemma mem_psiMatLookup_evalPsiMat10 {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ}
           (10 ^ (trialAngularDeg s₁ + trialAngularDeg s₂))))).length := by simp [s₁.2]
   rw [List.getD_eq_getElem _ _ h1, List.getElem_map, List.getElem_finRange]
   rw [List.getD_eq_getElem _ _ (by simp [s₂.2]), List.getElem_map, List.getElem_finRange]
+  simp only [Fin.cast_mk, Fin.eta]
+  unfold evalPairAngularBox
   convert hdiv using 1
   push_cast
   rw [mul_div_cancel_left₀ _ (pow_ne_zero _ (by norm_num : (10 : ℂ) ≠ 0))]
@@ -910,7 +912,7 @@ theorem mem_evalCapPeMidFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 35265 ≤ N_
   convert h using 1
   unfold shellGenPolyN genPoly
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]; push_cast
+  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]
 
 /-! ### Reusable Cap Certificate Bridge Lemmas -/
 
@@ -1351,9 +1353,20 @@ theorem sum_block_re_ge_jFreqTerm {N_tr K A0 B0 : ℕ} (hAB : A0 ≤ B0) (hBN : 
     unfold jRadialDFT
     have h2H : 2 * jH = jM := by decide
     rw [h2H]
+    have hterm : ∀ r : ℕ,
+        (((W s₁ s₂ r / (10 : ℝ) ^ 32 : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) =
+        (((W s₁ s₂ r / (10 : ℝ) ^ 32 : ℝ) : ℂ) * Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) *
+          (rootOfUnity jM ^ (-(r : ℤ))) ^ m) := by
+      intro r
+      rw [mul_assoc]
+      congr 2
+      rw [← zpow_natCast, ← zpow_mul]
+      congr 1; push_cast; ring
+    rw [Finset.sum_congr rfl (fun r _ => hterm r)]
     symm
     refine Finset.sum_subset (fun r hr => Finset.mem_range.mpr (lt_of_lt_of_le (Finset.mem_Ico.mp hr).2 hBN))
-      (fun r hr hnot => ?_)
+      (fun r _ hnot => ?_)
     have h0 : W s₁ s₂ r = 0 := hW0 s₁ s₂ r (by
       rw [Finset.mem_Ico] at hnot; omega)
     simp [h0]
