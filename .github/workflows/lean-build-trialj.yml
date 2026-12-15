@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       phase:
-        description: 'Build phase: engine | capsA | capsB | all'
+        description: 'Build phase: engine | capsB | capsA | all'
         required: false
-        default: 'engine'
+        default: 'all'
 
 jobs:
   build-trialj:
@@ -45,12 +45,14 @@ jobs:
           path: .lake/build
           key: lake-build-trialj-v1-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
           restore-keys: |
+            lake-build-trialj-v1-capsA-
+            lake-build-trialj-v1-capsB-
+            lake-build-trialj-v1-e2-
+            lake-build-trialj-v1-e1-
             lake-build-trialj-v1-
             lake-build-final-v4-
-            lake-build-final-v3-
-            lake-build-base-
 
-      - name: Build TrialJ Engine Part 1 (1..12)
+      - name: Build TrialJ Engine (1..31)
         run: |
           (
             while true; do
@@ -67,40 +69,46 @@ jobs:
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
           for mod in \
-            TrialJReduction \
-            TrialJDFTBridge \
-            TrialJPolyEngine \
-            TrialJKernelEngine \
-            TrialJCertEngine \
-            TrialJCertCommon \
-            TrialJCertCommonBlocks \
-            TrialJCertMidMomsTail \
-            TrialJCertMidMomsData \
-            TrialJCertMidMomsHelper \
-            TrialJCertMidMomsCore \
-            TrialJCertMidMomsA \
-            TrialJCertMidMomsB \
-            TrialJCertMidMoms \
-            TrialJCertMidChecksA \
-            TrialJCertMidChecksB \
-            TrialJCertMid \
-            TrialJCertShells \
-            TrialJCertMainP \
-            TrialJCertMargPref \
-            TrialJCertPEngine; do
+            TrialJCertCapScale2; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
           done
 
-      - name: Save checkpoint TrialJ cache (after Engine Part 1)
+      - name: Build TrialJ CapsB (35265, 35419, 44781, 44976)
+        run: |
+          (
+            while true; do
+              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+              if [ "$avail" -lt 1500000 ]; then
+                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
+                pkill -9 lean || true
+              fi
+              sleep 2
+            done
+          ) &
+          WD_PID=$!
+          trap "kill $WD_PID 2>/dev/null || true" EXIT
+
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          for mod in \
+            TrialJCertCap35265Tail TrialJCertCap35265PeA TrialJCertCap35265PeB TrialJCertCap35265 \
+            TrialJCertCap35419Tail TrialJCertCap35419PeA TrialJCertCap35419PeB TrialJCertCap35419 \
+            TrialJCertCap44781Tail TrialJCertCap44781PeA TrialJCertCap44781PeB TrialJCertCap44781 \
+            TrialJCertCap44976Tail TrialJCertCap44976PeA TrialJCertCap44976PeB TrialJCertCap44976 \
+            TrialJCertCapsB; do
+            echo "=== Building $mod ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
+          done
+
+      - name: Save checkpoint TrialJ cache (after CapsB)
         if: always()
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
           path: .lake/build
-          key: lake-build-trialj-v1-e1-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          key: lake-build-trialj-v1-capsB-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
 
-      - name: Build TrialJ Engine Part 2 (13..21)
+      - name: Build TrialJ CapsA (46580, 49152, 68225) & TrialJBounds
         run: |
           (
             while true; do
@@ -117,16 +125,11 @@ jobs:
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
           for mod in \
-            TrialJCertCapEngineA \
-            TrialJCertCapEngine \
-            TrialJCertHankel \
-            TrialJCertCapRunner \
-            TrialJCertMargPref30 \
-            TrialJCertMargPref30Tail \
-            TrialJCertMargPref30Sound \
-            TrialJCertRadialPoly \
-            TrialJCertCapScale \
-            TrialJCertCapScale2; do
+            TrialJCertCap68225Tail TrialJCertCap68225PeA TrialJCertCap68225PeB TrialJCertCap68225RChk TrialJCertCap68225 \
+            TrialJCertCap49152Tail TrialJCertCap49152PeA TrialJCertCap49152PeB TrialJCertCap49152RChk TrialJCertCap49152 \
+            TrialJCertCap46580Tail TrialJCertCap46580PeA TrialJCertCap46580PeB TrialJCertCap46580RChk TrialJCertCap46580 \
+            TrialJCertCapsA \
+            TrialJBounds; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
           done
@@ -137,4 +140,4 @@ jobs:
         continue-on-error: true
         with:
           path: .lake/build
-          key: lake-build-trialj-v1-e2-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          key: lake-build-trialj-v1-capsA-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
