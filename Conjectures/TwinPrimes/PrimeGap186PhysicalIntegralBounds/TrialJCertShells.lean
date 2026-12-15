@@ -7,6 +7,28 @@ namespace PrimeGap186
 
 section TrialJCertShells
 
+private lemma pairTuples39_valid_local :
+    ∀ s₁ s₂ : Fin 11, ∀ p ∈ pairTuples39 s₁ s₂, p.2.length ≤ 6 ∧ ∀ e ∈ p.2, e < 13 := by
+  decide +kernel
+
+private lemma expandFrom_coeff_nonneg (d : ℕ) :
+    ∀ (L blocks : List ℕ), ∀ p ∈ expandFrom d blocks L, (0 : ℝ) ≤ p.1
+  | [], blocks, p, hp => by
+      simp only [expandFrom, List.mem_singleton] at hp
+      rw [hp]; norm_num
+  | e :: rest, blocks, p, hp => by
+      simp only [expandFrom, List.mem_append, List.mem_flatMap] at hp
+      rcases hp with h1 | ⟨idx, _, h2⟩
+      · split_ifs at h1 with hlt
+        · rw [List.mem_map] at h1
+          rcases h1 with ⟨q, hq, rfl⟩
+          have hsub : (0 : ℝ) ≤ (d : ℝ) - (blocks.length : ℝ) := by
+            have : (blocks.length : ℝ) ≤ (d : ℝ) := by exact_mod_cast hlt.le
+            linarith
+          exact mul_nonneg hsub (expandFrom_coeff_nonneg d rest (e :: blocks) q hq)
+        · simp at h1
+      · exact expandFrom_coeff_nonneg d rest _ p h2
+
 /-- Soundness of `finiteGeomTailBox u v sNum sDen` for `u < v ≤ 98264` and `0 < σ ≤ 1/2000`. -/
 lemma mem_finiteGeomTailBox {u v : ℕ} (huv : u < v) (hv : v ≤ 98264)
     {sNum sDen : ℤ} (hden : 0 < sDen) (hs_pos : 0 < sNum) (hs_le : (sNum : ℝ) / (sDen : ℝ) ≤ 4 / 10000)
@@ -33,9 +55,9 @@ lemma mem_finiteGeomTailBox {u v : ℕ} (huv : u < v) (hv : v ≤ 98264)
   have hA1m := IBox.mem_add (by simpa using IBox.mem_ofInt 1) (IBox.mem_mulFast htu h100)
   have hA2m := IBox.mem_add (by simpa using IBox.mem_ofInt 1) (IBox.mem_mulFast htu h907)
   have htu_nn : (0 : ℤ) ≤ (IBox.ofRat ((2 * (u : ℤ) + 1) * 2742997) (2 * 258046918656)).lo := by
-    unfold IBox.ofRat; apply Int.ediv_nonneg <;> positivity
+    unfold IBox.ofRat intDivFloor iScale; dsimp only; exact Int.ediv_nonneg (by omega) (by decide)
   have htu_hi_nn : (0 : ℤ) ≤ (IBox.ofRat ((2 * (u : ℤ) + 1) * 2742997) (2 * 258046918656)).hi := by
-    have hpos : (0 : ℝ) ≤ (trialCellMidpoint u : ℝ) := by unfold trialCellMidpoint; push_cast; positivity
+    have hpos : (0 : ℝ) ≤ (trialCellMidpoint u : ℝ) := by unfold trialCellMidpoint trialMesh; positivity
     have hhi : (0 : ℝ) ≤ ((IBox.ofRat ((2 * (u : ℤ) + 1) * 2742997) (2 * 258046918656)).hi : ℝ) / (iScale : ℝ) := hpos.trans htu.2
     have hnum : (0 : ℝ) ≤ ((IBox.ofRat ((2 * (u : ℤ) + 1) * 2742997) (2 * 258046918656)).hi : ℝ) := by
       have := mul_nonneg hhi iScale_pos.le
@@ -46,18 +68,20 @@ lemma mem_finiteGeomTailBox {u v : ℕ} (huv : u < v) (hv : v ≤ 98264)
       have h100_nn : (0 : ℤ) ≤ (IBox.ofRat 1 100).lo := by decide
       have h100_hi : (0 : ℤ) ≤ (IBox.ofRat 1 100).hi := by decide
       unfold IBox.mulFast; dsimp only
-      apply Int.ediv_nonneg _ (by decide : (0 : ℤ) ≤ iScale)
+      rw [fdivNat_eq_ediv _ (by decide : 0 < iScaleNat), intMinFast_eq, intMinFast_eq, intMinFast_eq]
+      apply Int.ediv_nonneg _ (by decide : (0 : ℤ) ≤ (iScaleNat : ℤ))
       simp only [le_min_iff]
-      exact ⟨⟨⟨mul_nonneg htu_nn h100_nn, mul_nonneg htu_nn h100_hi⟩, mul_nonneg htu_hi_nn h100_nn⟩, mul_nonneg htu_hi_nn h100_hi⟩
+      exact ⟨⟨mul_nonneg htu_nn h100_nn, mul_nonneg htu_nn h100_hi⟩, ⟨mul_nonneg htu_hi_nn h100_nn, mul_nonneg htu_hi_nn h100_hi⟩⟩
     unfold IBox.add IBox.ofInt; dsimp only; unfold iScale; omega
   have hA2_pos : 0 < ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (u : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).lo := by
     have hlo2 : (0 : ℤ) ≤ ((IBox.ofRat ((2 * (u : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5)).lo := by
       have h907_nn : (0 : ℤ) ≤ (IBox.ofRat 907 5).lo := by decide
       have h907_hi : (0 : ℤ) ≤ (IBox.ofRat 907 5).hi := by decide
       unfold IBox.mulFast; dsimp only
-      apply Int.ediv_nonneg _ (by decide : (0 : ℤ) ≤ iScale)
+      rw [fdivNat_eq_ediv _ (by decide : 0 < iScaleNat), intMinFast_eq, intMinFast_eq, intMinFast_eq]
+      apply Int.ediv_nonneg _ (by decide : (0 : ℤ) ≤ (iScaleNat : ℤ))
       simp only [le_min_iff]
-      exact ⟨⟨⟨mul_nonneg htu_nn h907_nn, mul_nonneg htu_nn h907_hi⟩, mul_nonneg htu_hi_nn h907_nn⟩, mul_nonneg htu_hi_nn h907_hi⟩
+      exact ⟨⟨mul_nonneg htu_nn h907_nn, mul_nonneg htu_nn h907_hi⟩, ⟨mul_nonneg htu_hi_nn h907_nn, mul_nonneg htu_hi_nn h907_hi⟩⟩
     unfold IBox.add IBox.ofInt; dsimp only; unfold iScale; omega
   have hp1 := IBox.mem_mulFast (by simpa using IBox.mem_ofRat 21 (by decide : (0 : ℤ) < 200)) (IBox.mem_invPos hA1m hA1_pos)
   have hp2 := IBox.mem_mulFast (by simpa using IBox.mem_ofRat 179 (by decide : (0 : ℤ) < 200)) (IBox.mem_invPos hA2m hA2_pos)
@@ -83,7 +107,7 @@ lemma mem_finiteGeomTailBox {u v : ℕ} (huv : u < v) (hv : v ≤ 98264)
     rw [abs_div, abs_mul, abs_neg, abs_of_pos hσ_pos, abs_of_nonneg (Nat.cast_nonneg u),
       abs_of_pos (by norm_num : (0 : ℝ) < ((2 ^ 16 : ℕ) : ℝ))]
     have hur : (u : ℝ) ≤ 98264 := by exact_mod_cast (le_trans huv.le hv)
-    have hmul : σ * (u : ℝ) ≤ (1 / 2000 : ℝ) * 98264 := mul_le_mul hs_le hur (Nat.cast_nonneg u) (by norm_num)
+    have hmul : σ * (u : ℝ) ≤ (4 / 10000 : ℝ) * 98264 := mul_le_mul hs_le hur (Nat.cast_nonneg u) (by norm_num)
     norm_num at hmul ⊢; linarith only [hmul]
   have hteU := IBox.mem_expHalve 16 hu_arg hu_small
   have hlen_arg : (IBox.ofRat (-sNum * ((v - u : ℕ) : ℤ)) sDen).mem (-σ * ((v - u : ℕ) : ℝ)) := by
@@ -93,7 +117,7 @@ lemma mem_finiteGeomTailBox {u v : ℕ} (huv : u < v) (hv : v ≤ 98264)
     rw [abs_div, abs_mul, abs_neg, abs_of_pos hσ_pos, abs_of_nonneg (Nat.cast_nonneg _),
       abs_of_pos (by norm_num : (0 : ℝ) < ((2 ^ 16 : ℕ) : ℝ))]
     have hvr : ((v - u : ℕ) : ℝ) ≤ 98264 := by exact_mod_cast (show v - u ≤ 98264 by omega)
-    have hmul : σ * ((v - u : ℕ) : ℝ) ≤ (1 / 2000 : ℝ) * 98264 := mul_le_mul hs_le hvr (Nat.cast_nonneg _) (by norm_num)
+    have hmul : σ * ((v - u : ℕ) : ℝ) ≤ (4 / 10000 : ℝ) * 98264 := mul_le_mul hs_le hvr (Nat.cast_nonneg _) (by norm_num)
     norm_num at hmul ⊢; linarith only [hmul]
   have hteLen := IBox.mem_expHalve 16 hlen_arg hlen_small
   have hgeom := IBox.mem_mulFast (IBox.mem_mulFast hteU (IBox.mem_sub (by simpa using IBox.mem_ofInt 1) hteLen)) hinv_step
@@ -106,7 +130,7 @@ lemma mem_finiteGeomTailBox {u v : ℕ} (huv : u < v) (hv : v ≤ 98264)
 
 /-- General real-exponent upper bound on `∑_{j < N_tr} f j * t(j)^e * exp(-σ * j)` via 35 blocks + tail intervals. -/
 lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
-    {sNum sDen : ℤ} (hden : 0 < sDen) (hs_pos : 0 < sNum) (hs_le : (sNum : ℝ) / (sDen : ℝ) ≤ 1 / 2000)
+    {sNum sDen : ℤ} (hden : 0 < sDen) (hs_pos : 0 < sNum) (hs_le : (sNum : ℝ) / (sDen : ℝ) ≤ 4 / 10000)
     (hstep_pos : 0 < ((IBox.ofInt 1).sub ((IBox.ofRat (-sNum) sDen).expHalve 0)).lo)
     {tails : List (ℕ × ℕ)}
     (htails_start : match tails with | [] => False | (u0, _) :: _ => u0 = 20444)
@@ -122,7 +146,7 @@ lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
   have hmono : ∑ j ∈ Finset.range N_tr, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) ≤
       ∑ j ∈ Finset.range 98264, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) := by
     refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hN2) (fun j _ _ => ?_)
-    exact mul_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (by unfold trialCellMidpoint; push_cast; positivity) e)) (Real.exp_nonneg _)
+    exact mul_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) e)) (Real.exp_nonneg _)
   refine hmono.trans ?_
   have hsplit : ∑ j ∈ Finset.range 98264, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) =
       (∑ j ∈ Finset.Ico 0 20444, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ))) +
@@ -141,7 +165,7 @@ lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
       (by have := h35_end.1; rcases h : (commonJBlocks.take 35).map (fun t => (t.1, t.2.1)) with _ | ⟨p, ps⟩ <;> simp_all)
       h35_chain
       (by rw [h35_end.2]; omega)
-    simpa only [List.map_map] using h1
+    rw [List.map_map] at h1; exact h1
   have htail_split : ∑ j ∈ Finset.Ico 20444 98264, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) =
       (tails.map (fun uv => ∑ j ∈ Finset.Ico uv.1 uv.2, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)))).sum := by
     exact sum_Ico_blocks _ tails 20444 98264
@@ -162,7 +186,7 @@ lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
     have hlt_blk : blk.1 < blk.2.1 := by
       have hall : (commonJBlocks.take 35).all (fun t => decide (t.1 < t.2.1)) = true := by decide
       have hmem : blk ∈ commonJBlocks.take 35 := by
-        rw [List.getD_eq_getElem _ _ hidx_len]
+        dsimp only [blk]; rw [List.getD_eq_getElem _ _ hidx_len]
         have hlt35 : idx < (commonJBlocks.take 35).length := by simp; omega
         simpa only [List.getElem_take] using List.getElem_mem hlt35
       exact of_decide_eq_true (List.all_eq_true.mp hall blk hmem)
@@ -184,7 +208,7 @@ lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
       unfold trialCellMidpoint; push_cast
       exact mul_le_mul_of_nonneg_right (by linarith [Nat.cast_le (α := ℝ).mpr (show j ≤ blk.2.1 - 1 by omega)]) trialMesh_pos.le
     have hpow : (trialCellMidpoint j : ℝ) ^ e ≤ (trialCellMidpoint (blk.2.1 - 1) : ℝ) ^ e :=
-      pow_le_pow_left₀ (by unfold trialCellMidpoint; push_cast; positivity) ht_le e
+      pow_le_pow_left₀ (by unfold trialCellMidpoint trialMesh; positivity) ht_le e
     have hfe : 0 ≤ f j * Real.exp (-σ * (j : ℝ)) := mul_nonneg (hf_nn j) (Real.exp_nonneg _)
     calc f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ))
         = (trialCellMidpoint j : ℝ) ^ e * (f j * Real.exp (-σ * (j : ℝ))) := by ring
@@ -235,7 +259,7 @@ lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
           have heq : (((2 * ((uv.2 - 1 : ℕ) : ℤ) + 1) * 2742997 : ℤ) : ℝ) / ((2 * 258046918656 : ℤ) : ℝ) =
               (trialCellMidpoint (uv.2 - 1) : ℝ) := by unfold trialCellMidpoint trialMesh; push_cast; ring
           rwa [heq] at h1
-        have hfg := mem_finiteGeomTailBox huv hv98 hden hs_pos (hs_le.trans (by norm_num)) hstep_pos
+        have hfg := mem_finiteGeomTailBox huv hv98 hden hs_pos hs_le hstep_pos
         set gval : ℝ := ((trialMesh : ℝ) * (trialProfileValue uv.1 : ℝ) ^ 2 / (cNorm : ℝ)) *
           (Real.exp (-σ * (uv.1 : ℝ)) * (1 - Real.exp (-σ * ((uv.2 - uv.1 : ℕ) : ℝ))) / (1 - Real.exp (-σ)))
         have hgval_nn : 0 ≤ gval := by
@@ -255,7 +279,7 @@ lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
           have hle1 : ∑ j ∈ Finset.Ico uv.1 uv.2, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) ≤
               ∑ j ∈ Finset.Ico uv.1 uv.2, normWeight C j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-σ * (j : ℝ)) :=
             Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_right (hf_le j) (pow_nonneg (by unfold trialCellMidpoint; push_cast; positivity) e))
+              (mul_le_mul_of_nonneg_right (hf_le j) (pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) e))
               (Real.exp_nonneg _))
           have hle2 := normWeight_finite_geom_le (C := C) (e := e) huv hσ_pos
           refine hle1.trans (hle2.trans (le_of_eq ?_))
@@ -279,8 +303,8 @@ theorem shellGenPolyN_m0_le {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264) (he : e < 13
       ((jPeM0HiInts.getD e 0 : ℤ) : ℝ) / (iScale : ℝ) := by
   have h1 := sum_range_pe_le_compute (C := C) (N_tr := N_tr) (e := e) hN2
     (sNum := 7) (sDen := 20000) (by decide) (by decide) (by norm_num) (by decide)
-    (tails := tailIntervalsSig) (by decide) (by decide) (by decide) (by decide) hf_nn hf_le hf_lt
-  have hchk : (List.range 13).all (fun e => decide (computePeUpperInt 7 20000 tailIntervalsSig e ≤ jPeM0HiInts.getD e 0)) = true := by decide
+    (tails := tailIntervalsSig) (by simp [tailIntervalsSig]) (by decide) (by simp [tailIntervalsSig]) (by decide) hf_nn hf_le hf_lt
+  have hchk : (List.range 13).all (fun e => decide (computePeUpperInt 7 20000 tailIntervalsSig e ≤ jPeM0HiInts.getD e 0)) = true := by decide +kernel
   have hle_int := of_decide_eq_true (List.all_eq_true.mp hchk e (List.mem_range.mpr he))
   have h2 : (computePeUpperInt 7 20000 tailIntervalsSig e : ℝ) / (iScale : ℝ) ≤
       ((jPeM0HiInts.getD e 0 : ℤ) : ℝ) / (iScale : ℝ) :=
@@ -295,8 +319,8 @@ theorem shellGenPolyN_sigp_le {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264) (he : e < 
       ((jPeSigpHiInts.getD e 0 : ℤ) : ℝ) / (iScale : ℝ) := by
   have h1 := sum_range_pe_le_compute (C := C) (N_tr := N_tr) (e := e) hN2
     (sNum := 1) (sDen := 12500) (by decide) (by decide) (by norm_num) (by decide)
-    (tails := tailIntervalsSigp) (by decide) (by decide) (by decide) (by decide) hf_nn hf_le hf_lt
-  have hchk : (List.range 13).all (fun e => decide (computePeUpperInt 1 12500 tailIntervalsSigp e ≤ jPeSigpHiInts.getD e 0)) = true := by decide
+    (tails := tailIntervalsSigp) (by simp [tailIntervalsSigp]) (by decide) (by simp [tailIntervalsSigp]) (by decide) hf_nn hf_le hf_lt
+  have hchk : (List.range 13).all (fun e => decide (computePeUpperInt 1 12500 tailIntervalsSigp e ≤ jPeSigpHiInts.getD e 0)) = true := by decide +kernel
   have hle_int := of_decide_eq_true (List.all_eq_true.mp hchk e (List.mem_range.mpr he))
   have h2 : (computePeUpperInt 1 12500 tailIntervalsSigp e : ℝ) / (iScale : ℝ) ≤
       ((jPeSigpHiInts.getD e 0 : ℤ) : ℝ) / (iScale : ℝ) :=
@@ -306,7 +330,7 @@ theorem shellGenPolyN_sigp_le {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264) (he : e < 
 /-- Scaling identity for `shellGenPolyN`: `S` pulls out linearly. -/
 lemma shellGenPolyN_scale (N_tr : ℕ) (f : ℕ → ℝ) (S : ℝ) (e : ℕ) (z : ℂ) :
     shellGenPolyN N_tr (fun j => S * f j) e z = (S : ℂ) * shellGenPolyN N_tr f e z := by
-  unfold shellGenPolyN
+  unfold shellGenPolyN genPoly
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl (fun j _ => by push_cast; ring)
 
@@ -320,8 +344,8 @@ lemma blockGenPoly39_scale (N_tr : ℕ) (f : ℕ → ℝ) (S : ℝ) (B : List �
     intro L; induction L with
     | nil => simp
     | cons e rest ih =>
-        simp only [List.map_cons, List.prod_cons, List.length_cons, pow_succ', shellGenPolyN_scale, ih]
-        ring
+        simp only [List.map_cons, List.prod_cons, List.length_cons, pow_succ', ih]
+        rw [shellGenPolyN_scale]; ring
   rw [hprod B, shellGenPolyN_scale, mul_pow]
   have hexp : B.length + (39 - B.length) = 39 := Nat.add_sub_of_le hB
   calc (S : ℂ) ^ B.length * (B.map (fun e => shellGenPolyN N_tr f e z)).prod *
@@ -362,7 +386,7 @@ theorem jFreqTerm_scale (M : ℕ) (σ : ℝ) (N_tr : ℕ) (f : ℕ → ℝ) (W :
           simp only [List.map_cons, List.sum_cons]
           rw [blockGenPoly39_scale N_tr f S p.2 (hL p (by simp)), ih (fun q hq => hL q (by simp [hq]))]
           ring
-    exact haux (pairTuples39 s₁ s₂) (fun p hp => le_trans (pairTuples39_valid s₁ s₂ p hp).1 (by decide))
+    exact haux (pairTuples39 s₁ s₂) (fun p hp => le_trans (pairTuples39_valid_local s₁ s₂ p hp).1 (by decide))
   unfold jFreqTerm
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl (fun s₁ _ => ?_)
@@ -395,7 +419,7 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
     by_cases he : e < jPeSigpHiInts.length
     · rw [List.getD_eq_getElem _ _ he]
       have h0 := of_decide_eq_true (List.all_eq_true.mp hall _ (List.getElem_mem he))
-      exact div_nonneg (Int.cast_nonneg.mpr h0) iScale_pos.le
+      exact div_nonneg (by exact_mod_cast h0) iScale_pos.le
     · rw [List.getD_eq_default _ _ (Nat.le_of_not_lt he)]; simp
   have hPe_re : ∀ e < 13,
       (shellGenPolyN N_tr f e (Complex.exp (-((1 / 12500 : ℝ) : ℂ)))).re ≤ Psp e ∧
@@ -403,7 +427,7 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
     intro e he
     have hre : (shellGenPolyN N_tr f e (Complex.exp (-((1 / 12500 : ℝ) : ℂ)))).re =
         ∑ j ∈ Finset.range N_tr, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)) := by
-      unfold shellGenPolyN
+      unfold shellGenPolyN genPoly
       rw [Complex.re_sum]
       refine Finset.sum_congr rfl (fun j _ => ?_)
       have hpow : (Complex.exp (-((1 / 12500 : ℝ) : ℂ))) ^ j = ((Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)) : ℝ) : ℂ) := by
@@ -415,7 +439,7 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
       rw [hmul, Complex.ofReal_re]
     rw [hre]
     exact ⟨shellGenPolyN_sigp_le hN2 he hf_nn hf_le hf_lt,
-      Finset.sum_nonneg (fun j _ => mul_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (by unfold trialCellMidpoint; push_cast; positivity) e)) (Real.exp_nonneg _))⟩
+      Finset.sum_nonneg (fun j _ => mul_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) e)) (Real.exp_nonneg _))⟩
   have hsum_le : ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (∑ r ∈ Finset.range N_tr, |W s₁ s₂ r| * Real.exp ((7 / 20000 : ℝ) * (r : ℝ))) *
         ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
@@ -435,10 +459,10 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
       have hreal_e : ∀ e : ℕ, ∃ x : ℝ, 0 ≤ x ∧ shellGenPolyN N_tr f e (Complex.exp (-((1 / 12500 : ℝ) : ℂ))) = (x : ℂ) := by
         intro e
         refine ⟨∑ j ∈ Finset.range N_tr, f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)),
-          Finset.sum_nonneg (fun j _ => mul_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (by unfold trialCellMidpoint; push_cast; positivity) e)) (Real.exp_nonneg _)), ?_⟩
-        unfold shellGenPolyN; push_cast
+          Finset.sum_nonneg (fun j _ => mul_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) e)) (Real.exp_nonneg _)), ?_⟩
+        unfold shellGenPolyN genPoly; push_cast
         refine Finset.sum_congr rfl (fun j _ => ?_)
-        have hpow : (Complex.exp (-((1 / 12500 : ℝ) : ℂ))) ^ j = ((Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)) : ℝ) : ℂ) := by
+        have hpow : (Complex.exp (-(1 / 12500 : ℂ))) ^ j = ((Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)) : ℝ) : ℂ) := by
           rw [← Complex.exp_nat_mul, Complex.ofReal_exp]; congr 1; push_cast; ring
         rw [hpow]; push_cast; ring
       have hprod_re : ∀ L : List ℕ, (∀ e ∈ L, e < 13) →
@@ -477,10 +501,8 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
           (p.1 : ℝ) * (blockGenPoly39 N_tr f p.2 (Complex.exp (-((1 / 12500 : ℝ) : ℂ)))).re)).sum := by
       have hc := congrArg Complex.re (expandSignature39_eq_pairTuples39 N_tr f s₁ s₂ (Complex.exp (-((1 / 12500 : ℝ) : ℂ))))
       -- Both sides have strictly positive coefficients since expandSignature 39 only adds Nat multiplicities
-      have hpos_exp : ∀ p ∈ expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂), 0 ≤ p.1 := by
-        have hall : ∀ a b : Fin 11, ∀ p ∈ expandSignature 39 (trialAngularList a ++ trialAngularList b), 0 ≤ p.1 := by
-          intro a b; fin_cases a <;> fin_cases b <;> decide
-        exact hall s₁ s₂
+      have hpos_exp : ∀ p ∈ expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂), 0 ≤ p.1 :=
+        expandFrom_coeff_nonneg 39 (trialAngularList s₁ ++ trialAngularList s₂) []
       have hre_list : ∀ L : List (ℝ × List ℕ),
           ((L.map (fun p => (p.1 : ℂ) * blockGenPoly39 N_tr f p.2 (Complex.exp (-((1 / 12500 : ℝ) : ℂ))))).sum).re =
           (L.map (fun p => p.1 * (blockGenPoly39 N_tr f p.2 (Complex.exp (-((1 / 12500 : ℝ) : ℂ)))).re)).sum := by
@@ -502,7 +524,7 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
         (p.1 : ℝ) * (blockGenPoly39 N_tr f p.2 (Complex.exp (-((1 / 12500 : ℝ) : ℂ)))).re)).sum := by
       refine List.sum_nonneg (by
         intro z hz; rw [List.mem_map] at hz; rcases hz with ⟨p, hp, rfl⟩
-        exact mul_nonneg (Nat.cast_nonneg _) (hblk_real p.2 (pairTuples39_valid s₁ s₂ p hp).2).1)
+        exact mul_nonneg (Nat.cast_nonneg _) (hblk_real p.2 (pairTuples39_valid_local s₁ s₂ p hp).2).1)
     have hsum_bd : ((pairTuples39 s₁ s₂).map (fun p =>
           (p.1 : ℝ) * (blockGenPoly39 N_tr f p.2 (Complex.exp (-((1 / 12500 : ℝ) : ℂ)))).re)).sum ≤
         ((pairTuples39 s₁ s₂).map (fun p =>
@@ -517,7 +539,7 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
             refine add_le_add ?_ (ih (fun q hq => hL q (by simp [hq])))
             rw [mul_assoc]
             exact mul_le_mul_of_nonneg_left (hblk_real p.2 (hL p (by simp))).2 (Nat.cast_nonneg _)
-      exact haux (pairTuples39 s₁ s₂) (fun p hp => (pairTuples39_valid s₁ s₂ p hp).2)
+      exact haux (pairTuples39 s₁ s₂) (fun p hp => (pairTuples39_valid_local s₁ s₂ p hp).2)
     exact mul_le_mul (hR s₁ s₂) hsum_bd hsum_nn hRbd_nn
   have hsum_nn_tot : 0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, R_bd s₁ s₂ *
       ((pairTuples39 s₁ s₂).map (fun p => (p.1 : ℝ) * (p.2.map Psp).prod * (Psp 0) ^ (39 - p.2.length))).sum := by
@@ -1107,7 +1129,7 @@ theorem mem_evalRPolyL1Box {a b rc W : ℕ} (hab : a ≤ b) (hW : 0 < W) (hb : b
       simp only [polyTruncErrHi, List.drop_zero] at h2
       have hnn : 0 ≤ (p.map (fun c => |c|)).sum := List.sum_nonneg (by intro x hx; simp at hx; rcases hx with ⟨c, _, rfl⟩; exact abs_nonneg c)
       exact hnn.trans h2
-    have he : 0 ≤ (errG : ℝ) / (iScale : ℝ) := div_nonneg (Int.cast_nonneg.mpr herrG_nn) hisc.le
+    have he : 0 ≤ (errG : ℝ) / (iScale : ℝ) := div_nonneg (by exact_mod_cast herrG_nn) hisc.le
     dsimp [cSum]; push_cast; rw [add_div]; linarith only [h0, he]
   have hsum_le : ∑ r ∈ Finset.Ico a b, |g r| * Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) ≤
       ((cSum : ℝ) / (iScale : ℝ)) * ∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) := by
