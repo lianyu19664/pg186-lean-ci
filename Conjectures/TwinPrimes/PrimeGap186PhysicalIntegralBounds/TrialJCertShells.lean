@@ -29,8 +29,8 @@ private lemma expandFrom_coeff_nonneg (d : ℕ) :
         · simp at h1
       · exact expandFrom_coeff_nonneg d rest _ p h2
 
-private lemma PolyMem_of_forall : ∀ {bs : List IBox} {xs : List ℝ},
-    bs.length = xs.length →
+private lemma PolyMem_of_forall : ∀ {bs : List IBox} {xs : List ℝ}
+    (hlen : bs.length = xs.length),
     (∀ i (hi : i < bs.length), (bs[i]'hi).mem (xs[i]'(by omega))) →
     PolyMem bs xs
   | [], [], _, _ => trivial
@@ -450,11 +450,8 @@ theorem jAlias_le_of_R_bd {C N_tr : ℕ} (hN2 : N_tr ≤ 98264)
       refine Finset.sum_congr rfl (fun j _ => ?_)
       have hpow : (Complex.exp (-((1 / 12500 : ℝ) : ℂ))) ^ j = ((Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)) : ℝ) : ℂ) := by
         rw [← Complex.exp_nat_mul, Complex.ofReal_exp]; congr 1; push_cast; ring
-      rw [hpow]
-      have hmul : (f j : ℂ) * ((trialCellMidpoint j : ℝ) : ℂ) ^ e * ((Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)) : ℝ) : ℂ) =
-          ((f j * (trialCellMidpoint j : ℝ) ^ e * Real.exp (-(1 / 12500 : ℝ) * (j : ℝ)) : ℝ) : ℂ) := by
-        push_cast; ring
-      rw [hmul, Complex.ofReal_re]
+      dsimp only
+      rw [hpow, ← Complex.ofReal_mul, Complex.ofReal_re]
     rw [hre]
     exact ⟨shellGenPolyN_sigp_le hN2 he hf_nn hf_le hf_lt,
       Finset.sum_nonneg (fun j _ => mul_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) e)) (Real.exp_nonneg _))⟩
@@ -999,6 +996,7 @@ theorem mem_evalRPolyDFTBox {a b rc W Nt P m : ℕ} (hab : a ≤ b) (hW : 0 < W)
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl (fun d _ => by ring)
     have h1' := Finset.sum_congr rfl h1
+    simp only [Nat.cast_mul] at h1'
     rw [h1', Finset.sum_comm]
     refine Finset.sum_congr rfl (fun d _ => ?_)
     rw [← Finset.mul_sum]
@@ -1015,7 +1013,7 @@ theorem mem_evalRPolyDFTBox {a b rc W Nt P m : ℕ} (hab : a ≤ b) (hW : 0 < W)
     induction k with
     | zero =>
         intro _; simp only [List.take_zero, List.foldl_nil, Finset.range_zero, Finset.sum_empty]
-        simpa using CBox.mem_ofIBox (by simpa using IBox.mem_ofInt 0)
+        simpa [Complex.ofReal_zero] using CBox.mem_ofIBox (by simpa using IBox.mem_ofInt 0)
     | succ n ih =>
         intro hn
         set L := cs.zip ((List.range cs.length).map
@@ -1207,7 +1205,7 @@ lemma PolyMem_faulhaberScaledBox {k W : ℕ} (hk : k ≤ 10) (hW : 0 < W) :
     have hpow : (IBox.ofInt ((W : ℤ) ^ (i - k))).mem ((W : ℝ) ^ i / (W : ℝ) ^ k) := by
       have h1 := IBox.mem_ofInt ((W : ℤ) ^ (i - k))
       have heq : (((W : ℤ) ^ (i - k) : ℤ) : ℝ) = (W : ℝ) ^ i / (W : ℝ) ^ k := by
-        push_cast; rw [← pow_sub₀ (W : ℝ) hWr.ne' hki]
+        push_cast; rw [div_eq_mul_inv, ← pow_sub₀ (W : ℝ) hWr.ne' hki]
       rwa [heq] at h1
     exact IBox.mem_mulFast hci hpow
   · simp only [hki, ↓reduceIte]
