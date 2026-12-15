@@ -193,14 +193,14 @@ lemma IBox30.mem_mulFast {a b : IBox30} {x y : ℝ} (ha : a.mem x) (hb : b.mem y
     exact h2.trans hprod.1
   · rw [cdivNat_eq_intDivCeil mx hsNat, hsc]
     unfold intDivCeil
-    have h1 : (mx : ℝ) ≤ (((mx + iScale30 - 1) / iScale30 : ℤ) : ℝ) * (iScale30 : ℝ) := by
-      have hle : mx ≤ ((mx + iScale30 - 1) / iScale30) * iScale30 := by
-        have hmod := Int.mul_ediv_add_emod (mx + iScale30 - 1) iScale30
-        have hrem : (mx + iScale30 - 1) % iScale30 < iScale30 := Int.emod_lt_of_pos _ iScale30_pos
-        nlinarith
+    have h1 : (mx : ℝ) ≤ ((-(-mx / iScale30) : ℤ) : ℝ) * (iScale30 : ℝ) := by
+      have hle : mx ≤ (-(-mx / iScale30)) * iScale30 := by
+        have hmod := Int.mul_ediv_add_emod (-mx) iScale30
+        have hrem : 0 ≤ (-mx) % iScale30 := Int.emod_nonneg (-mx) iScale30_pos.ne'
+        nlinarith only [hmod, hrem]
       exact_mod_cast hle
-    have h2 : (mx : ℝ) / ((iScale30 : ℝ) * (iScale30 : ℝ)) ≤ (((mx + iScale30 - 1) / iScale30 : ℤ) : ℝ) / (iScale30 : ℝ) := by
-      rw [div_le_div_iff₀ (mul_pos hs hs) hs]; nlinarith
+    have h2 : (mx : ℝ) / ((iScale30 : ℝ) * (iScale30 : ℝ)) ≤ ((-(-mx / iScale30) : ℤ) : ℝ) / (iScale30 : ℝ) := by
+      rw [div_le_div_iff₀ (mul_pos hs hs) hs]; nlinarith only [h1, hs]
     exact hprod.2.trans h2
 
 lemma IBox30.mem_invPos {a : IBox30} {x : ℝ} (ha : a.mem x) (hpos : 0 < a.lo) :
