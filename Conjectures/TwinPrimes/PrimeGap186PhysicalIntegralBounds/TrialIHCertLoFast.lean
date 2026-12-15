@@ -523,14 +523,24 @@ private lemma mem_evalPBlocksFast {C m : ℕ} {basis : List CBox2} (hblen : basi
       have hbv := hvalid blk (List.mem_cons_self ..)
       have hblk := mem_evalPBlockWithZ hbv.1 hbv.2.1 hblen hbasis hbv.2.2.1 hbv.2.2.2
       have hadd := addCBoxLists_getD hilen hblk.1 hinit hblk.2
-      have hadd' : ∀ e < 13, ((addCBoxLists init _).getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
+      have hadd' : ∀ e < 13,
+          ((addCBoxLists init (evalPBlockWithZ basis (remBoxForM m)
+            (IBox2.ofRat (10 * 2048 * 2742997) (2624989 * 98304))
+            (CBox2.expNegRoot2 65536 m blk.2.2.1 1 4000)
+            (IBox2.expSplit2 (-(blk.2.2.1 : ℤ)) 4000)
+            (IBox2.ofRat (10 * (2 * (blk.2.2.1 : ℤ) + 1) * 2742997) (2 * (2624989 * 98304)))
+            (IBox2.ofRat (10 * (2 * (blk.2.1 : ℤ) + 1) * 2742997) (2 * (2624989 * 98304)))
+            blk.2.2.2)).getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
           (∑ j ∈ Finset.Ico A blk.2.1,
             (((4 * normWeight C j * (10 * (trialCellMidpoint j : ℝ)) ^ e) : ℝ) : ℂ) *
               Complex.exp (wNeg m * (j : ℂ))) := by
         intro e he
         have h := hadd.2 e he
-        rw [← h1, Finset.sum_Ico_consecutive _ hAcur h2] at h
+        rw [h1, Finset.sum_Ico_consecutive _ hAcur (h1 ▸ h2)] at h
         exact h
+      unfold evalPBlocksFast
+      dsimp only
+      rw [List.foldl_cons]
       exact mem_evalPBlocksFast hblen hbasis rest A blk.2.1 _ hadd.1 hadd' B
         (fun b hb => hvalid b (List.mem_cons_of_mem blk hb)) ⟨hAcur.trans (h1 ▸ h2), hrest_c⟩
 
@@ -598,26 +608,50 @@ private lemma mem_evalPTailsTriplesFast {m : ℕ} {basis : List CBox2} (hblen : 
       have ha0 := addCBoxLists_getD h0l hb0.1 h0 hb0.2
       have ha1 := addCBoxLists_getD h1l hb1.1 h1 hb1.2
       have ha2 := addCBoxLists_getD h2l hb2.1 h2 hb2.2
-      have ha0' : ∀ e < 13, ((addCBoxLists init0 _).getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
+      have ha0' : ∀ e < 13,
+          ((addCBoxLists init0 (evalPBlockWithZ basis (remBoxForM m)
+            (IBox2.ofRat (10 * 2048 * 2742997) (2624989 * 98304))
+            (CBox2.expNegRoot2 65536 m t.2.2.1 1 4000)
+            (IBox2.expSplit2 (-(t.2.2.1 : ℤ)) 4000)
+            (IBox2.ofRat (10 * (2 * (t.2.2.1 : ℤ) + 1) * 2742997) (2 * (2624989 * 98304)))
+            (IBox2.ofRat (10 * (2 * (t.2.1 : ℤ) + 1) * 2742997) (2 * (2624989 * 98304)))
+            t.2.2.2.1)).getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
           (∑ j ∈ Finset.Ico A t.2.1,
             (((4 * normWeight 68225 j * (10 * (trialCellMidpoint j : ℝ)) ^ e) : ℝ) : ℂ) *
               Complex.exp (wNeg m * (j : ℂ))) := fun e he => by
-        have h := ha0.2 e he; rw [← hc1, Finset.sum_Ico_consecutive _ hAcur hc2] at h; exact h
-      have ha1' : ∀ e < 13, ((addCBoxLists init1 _).getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
+        have h := ha0.2 e he; rw [hc1, Finset.sum_Ico_consecutive _ hAcur (hc1 ▸ hc2)] at h; exact h
+      have ha1' : ∀ e < 13,
+          ((addCBoxLists init1 (evalPBlockWithZ basis (remBoxForM m)
+            (IBox2.ofRat (10 * 2048 * 2742997) (2624989 * 98304))
+            (CBox2.expNegRoot2 65536 m t.2.2.1 1 4000)
+            (IBox2.expSplit2 (-(t.2.2.1 : ℤ)) 4000)
+            (IBox2.ofRat (10 * (2 * (t.2.2.1 : ℤ) + 1) * 2742997) (2 * (2624989 * 98304)))
+            (IBox2.ofRat (10 * (2 * (t.2.1 : ℤ) + 1) * 2742997) (2 * (2624989 * 98304)))
+            t.2.2.2.2.1)).getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
           (∑ j ∈ Finset.Ico A t.2.1,
             (((4 * normWeight 49152 j * (10 * (trialCellMidpoint j : ℝ)) ^ e) : ℝ) : ℂ) *
               Complex.exp (wNeg m * (j : ℂ))) := fun e he => by
-        have h := ha1.2 e he; rw [← hc1, Finset.sum_Ico_consecutive _ hAcur hc2] at h; exact h
-      have ha2' : ∀ e < 13, ((addCBoxLists init2 _).getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
+        have h := ha1.2 e he; rw [hc1, Finset.sum_Ico_consecutive _ hAcur (hc1 ▸ hc2)] at h; exact h
+      have ha2' : ∀ e < 13,
+          ((addCBoxLists init2 (evalPBlockWithZ basis (remBoxForM m)
+            (IBox2.ofRat (10 * 2048 * 2742997) (2624989 * 98304))
+            (CBox2.expNegRoot2 65536 m t.2.2.1 1 4000)
+            (IBox2.expSplit2 (-(t.2.2.1 : ℤ)) 4000)
+            (IBox2.ofRat (10 * (2 * (t.2.2.1 : ℤ) + 1) * 2742997) (2 * (2624989 * 98304)))
+            (IBox2.ofRat (10 * (2 * (t.2.1 : ℤ) + 1) * 2742997) (2 * (2624989 * 98304)))
+            t.2.2.2.2.2)).getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem
           (∑ j ∈ Finset.Ico A t.2.1,
             (((4 * normWeight 46580 j * (10 * (trialCellMidpoint j : ℝ)) ^ e) : ℝ) : ℂ) *
               Complex.exp (wNeg m * (j : ℂ))) := fun e he => by
-        have h := ha2.2 e he; rw [← hc1, Finset.sum_Ico_consecutive _ hAcur hc2] at h; exact h
+        have h := ha2.2 e he; rw [hc1, Finset.sum_Ico_consecutive _ hAcur (hc1 ▸ hc2)] at h; exact h
+      unfold evalPTailsTriplesFast
+      dsimp only
+      rw [List.foldl_cons]
       exact mem_evalPTailsTriplesFast hblen hbasis rest A t.2.1 _ _ _
         ha0.1 ha1.1 ha2.1 ha0' ha1' ha2' B
         (fun x hx => hvalid x (List.mem_cons_of_mem t hx)) ⟨hAcur.trans (hc1 ▸ hc2), hrest_c⟩
 
-private lemma mem_evalQBlockFromDots {a b jc m : ℕ} (hab : a < b)
+private lemma mem_evalQBlockFromDots {a b jc m : ℕ} (_hab : a < b)
     (hlo : jc ≤ a + 2048) (hhi : b ≤ jc + 2048 + 1)
     {dots : List CBox2} (hdlen : dots.length = 13)
     (hdots : ∀ s (hs : s < dots.length), (dots[s]'hs).mem
@@ -921,7 +955,7 @@ theorem mem_evalAllShellsFast (m : ℕ) :
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
             sum_Ico_eq_sum_range_shift (W := 2048) (by omega) (by omega) p]
-          simpa using mem_unitMoms_3181.2 p hp)
+          convert mem_unitMoms_3181.2 p hp using 2; norm_num)
       simpa only [zero_add] using hm s hs)
   have hQ0 := addCBoxLists_getD hQ0Pre.1 hQ0Tail.1 hQ0Pre.2 hQ0Tail.2
   have hQ0' : ∀ k < 13, ((addCBoxLists _ _).getD k (CBox2.ofIBox (IBox2.ofInt 0))).mem
@@ -941,7 +975,7 @@ theorem mem_evalAllShellsFast (m : ℕ) :
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
             sum_Ico_eq_sum_range_shift (W := 2048) (by omega) (by omega) p]
-          simpa using mem_unitMoms_2306.2 p hp)
+          convert mem_unitMoms_2306.2 p hp using 2; norm_num)
       simpa only [zero_add] using hm s hs)
   have hQ1 := addCBoxLists_getD hQ1Pre.1 hQ1Tail.1 hQ1Pre.2 hQ1Tail.2
   have hQ1' : ∀ k < 13, ((addCBoxLists _ _).getD k (CBox2.ofIBox (IBox2.ofInt 0))).mem
@@ -958,7 +992,7 @@ theorem mem_evalAllShellsFast (m : ℕ) :
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
             sum_Ico_eq_sum_range_shift (W := 2048) (by omega) (by omega) p]
-          simpa using mem_unitMoms_2665.2 p hp)
+          convert mem_unitMoms_2665.2 p hp using 2; norm_num)
       simpa only [zero_add] using hm s hs)
   have hs0 := mem_evalRescaledTable2 (M := 524288) (σ := 1 / 4000) (A := 0) (B_end := 89197) (C := 68225) (m := m)
     (fun k hk => by rw [← sum_Q_eq_scaled_radialDFTWeight]; exact hQ0' k hk)
