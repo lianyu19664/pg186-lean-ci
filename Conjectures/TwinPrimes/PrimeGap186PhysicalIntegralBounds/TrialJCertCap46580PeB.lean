@@ -1,8 +1,36 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap46580Tail
 
+set_option Elab.async false
+
 namespace PrimeGap186PhysicalIntegralBounds
 
 open PrimeGap186 Complex
+
+private def eqIBox (a b : IBox) : Bool := decide (a.lo = b.lo) && decide (a.hi = b.hi)
+private def eqCBox (a b : CBox) : Bool := eqIBox a.re b.re && eqIBox a.im b.im
+private def eqCBoxList : List CBox → List CBox → Bool
+  | [], [] => true
+  | a :: as, b :: bs => eqCBox a b && eqCBoxList as bs
+  | _, _ => false
+
+private lemma eqIBox_eq {a b : IBox} (h : eqIBox a b = true) : a = b := by
+  cases a; cases b; unfold eqIBox at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  rcases h with ⟨rfl, rfl⟩; rfl
+
+private lemma eqCBox_eq {a b : CBox} (h : eqCBox a b = true) : a = b := by
+  cases a; cases b; unfold eqCBox at h
+  simp only [Bool.and_eq_true] at h
+  rw [eqIBox_eq h.1, eqIBox_eq h.2]
+
+private lemma eqCBoxList_eq : ∀ {xs ys : List CBox}, eqCBoxList xs ys = true → xs = ys
+  | [], [], _ => rfl
+  | [], _ :: _, h => by simp [eqCBoxList] at h
+  | _ :: _, [], h => by simp [eqCBoxList] at h
+  | a :: as, b :: bs, h => by
+      unfold eqCBoxList at h
+      simp only [Bool.and_eq_true] at h
+      rw [eqCBox_eq h.1, eqCBoxList_eq h.2]
 
 private def cap46580PeMainB_0 : List (ℕ × List CBox) := [
     (52, [⟨⟨1054262263693877058, 1054262263694020426⟩, ⟨734824421301251352, 734824421301419933⟩⟩, ⟨⟨3933606854053833, 3933606854110041⟩, ⟨51080093719659900, 51080093719724355⟩⟩, ⟨⟨-3936712005269820, -3936712005236491⟩, ⟨2413932045516244, 2413932045553092⟩⟩, ⟨⟨-539651939331549, -539651939302154⟩, ⟨-448521880650776, -448521880619513⟩⟩, ⟨⟨69449448244242, 69449448280246⟩, ⟨-142706388550711, -142706388513559⟩⟩, ⟨⟨47795646615296, 47795646672946⟩, ⟨12507067638873, 12507067697334⟩⟩, ⟨⟨-957927766452, -957927649856⟩, ⟨20475525047772, 20475525165419⟩⟩, ⟨⟨-7952467770100, -7952467477185⟩, ⟨5099430009468, 5099430305662⟩⟩, ⟨⟨6052087490768, 6052088396488⟩, ⟨14489851894644, 14489852812575⟩⟩, ⟨⟨38841848679421, 38841852062782⟩, ⟨98431890634771, 98431894058547⟩⟩, ⟨⟨161726113766946, 161726128491503⟩, ⟨507337293603709, 507337308435458⟩⟩, ⟨⟨707719694171826, 707719765642326⟩, ⟨2541656980985040, 2541657052610058⟩⟩, ⟨⟨3092477267691648, 3092477640781501⟩, ⟨12749414918717193, 12749415291198088⟩⟩]),
@@ -72,32 +100,32 @@ private def cap46580PeMainB_6 : List (ℕ × List CBox) := [
 ]
 def cap46580PeMainB : List (ℕ × List CBox) := cap46580PeMainB_0 ++ cap46580PeMainB_1 ++ cap46580PeMainB_2 ++ cap46580PeMainB_3 ++ cap46580PeMainB_4 ++ cap46580PeMainB_5 ++ cap46580PeMainB_6
 
-private lemma cap46580PeMainB_chk_0 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (0 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_1 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (2 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_2 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (4 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_3 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (6 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_4 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (8 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_5 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (10 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_6 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (12 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_7 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (14 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_8 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (16 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_9 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (18 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_10 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (20 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_11 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (22 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_12 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (24 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_13 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (26 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_14 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (28 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_15 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (30 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_16 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (32 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_17 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (34 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_18 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (36 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_19 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (38 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_20 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (40 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_21 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (42 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_22 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (44 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_23 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (46 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_24 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (48 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
-private lemma cap46580PeMainB_chk_25 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (50 + j) (0, []); decide (evalCapPeMain10Tight p.1 cap46580TailBlocks = p.2)) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_0 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (0 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_1 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (2 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_2 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (4 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_3 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (6 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_4 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (8 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_5 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (10 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_6 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (12 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_7 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (14 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_8 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (16 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_9 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (18 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_10 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (20 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_11 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (22 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_12 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (24 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_13 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (26 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_14 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (28 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_15 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (30 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_16 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (32 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_17 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (34 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_18 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (36 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_19 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (38 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_20 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (40 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_21 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (42 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_22 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (44 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_23 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (46 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_24 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (48 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
+private lemma cap46580PeMainB_chk_25 : (List.range 2).all (fun j => let p := cap46580PeMainB.getD (50 + j) (0, []); eqCBoxList (evalCapPeMain10Tight p.1 cap46580TailBlocks) p.2) = true := by decide +kernel
 
 theorem cap46580PeMainB_mem :
     ∀ pair ∈ cap46580PeMainB, pair.1 < 112 ∧ ∀ e < 13,
@@ -121,128 +149,128 @@ theorem cap46580PeMainB_mem :
           · have hm := List.all_eq_true.mp cap46580PeMainB_chk_0 (k - 0) (List.mem_range.mpr (by omega))
             dsimp only at hm
             rw [show 0 + (k - 0) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact of_decide_eq_true hm
+            exact eqCBoxList_eq hm
           · by_cases h_1_3 : k < 4
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_1 (k - 2) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 2 + (k - 2) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_2 (k - 4) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 4 + (k - 4) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
         · by_cases h_3_6 : k < 8
           · have hm := List.all_eq_true.mp cap46580PeMainB_chk_3 (k - 6) (List.mem_range.mpr (by omega))
             dsimp only at hm
             rw [show 6 + (k - 6) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact of_decide_eq_true hm
+            exact eqCBoxList_eq hm
           · by_cases h_4_6 : k < 10
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_4 (k - 8) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 8 + (k - 8) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_5 (k - 10) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 10 + (k - 10) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
       · by_cases h_6_13 : k < 18
         · by_cases h_6_9 : k < 14
           · have hm := List.all_eq_true.mp cap46580PeMainB_chk_6 (k - 12) (List.mem_range.mpr (by omega))
             dsimp only at hm
             rw [show 12 + (k - 12) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact of_decide_eq_true hm
+            exact eqCBoxList_eq hm
           · by_cases h_7_9 : k < 16
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_7 (k - 14) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 14 + (k - 14) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_8 (k - 16) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 16 + (k - 16) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
         · by_cases h_9_13 : k < 22
           · by_cases h_9_11 : k < 20
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_9 (k - 18) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 18 + (k - 18) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_10 (k - 20) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 20 + (k - 20) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
           · by_cases h_11_13 : k < 24
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_11 (k - 22) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 22 + (k - 22) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_12 (k - 24) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 24 + (k - 24) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
     · by_cases h_13_26 : k < 38
       · by_cases h_13_19 : k < 32
         · by_cases h_13_16 : k < 28
           · have hm := List.all_eq_true.mp cap46580PeMainB_chk_13 (k - 26) (List.mem_range.mpr (by omega))
             dsimp only at hm
             rw [show 26 + (k - 26) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact of_decide_eq_true hm
+            exact eqCBoxList_eq hm
           · by_cases h_14_16 : k < 30
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_14 (k - 28) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 28 + (k - 28) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_15 (k - 30) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 30 + (k - 30) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
         · by_cases h_16_19 : k < 34
           · have hm := List.all_eq_true.mp cap46580PeMainB_chk_16 (k - 32) (List.mem_range.mpr (by omega))
             dsimp only at hm
             rw [show 32 + (k - 32) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact of_decide_eq_true hm
+            exact eqCBoxList_eq hm
           · by_cases h_17_19 : k < 36
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_17 (k - 34) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 34 + (k - 34) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_18 (k - 36) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 36 + (k - 36) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
       · by_cases h_19_26 : k < 44
         · by_cases h_19_22 : k < 40
           · have hm := List.all_eq_true.mp cap46580PeMainB_chk_19 (k - 38) (List.mem_range.mpr (by omega))
             dsimp only at hm
             rw [show 38 + (k - 38) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact of_decide_eq_true hm
+            exact eqCBoxList_eq hm
           · by_cases h_20_22 : k < 42
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_20 (k - 40) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 40 + (k - 40) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_21 (k - 42) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 42 + (k - 42) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
         · by_cases h_22_26 : k < 48
           · by_cases h_22_24 : k < 46
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_22 (k - 44) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 44 + (k - 44) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_23 (k - 46) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 46 + (k - 46) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
           · by_cases h_24_26 : k < 50
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_24 (k - 48) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 48 + (k - 48) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
             · have hm := List.all_eq_true.mp cap46580PeMainB_chk_25 (k - 50) (List.mem_range.mpr (by omega))
               dsimp only at hm
               rw [show 50 + (k - 50) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-              exact of_decide_eq_true hm
+              exact eqCBoxList_eq hm
   refine ⟨hm112, ?_⟩
   rw [← heq]
   exact (mem_evalCapPeMain10Tight (N_tr := 98264) (by omega) (by decide) (normWeight_nonneg_cap 46580) (fun j hj => normWeight_eq_of_lt (by decide : 0 < 46580) (lt_of_lt_of_le hj (by decide)))
