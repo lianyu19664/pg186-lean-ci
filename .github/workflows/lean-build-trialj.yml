@@ -117,6 +117,7 @@ jobs:
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
           for mod in \
+            TrialJCertCapEngineA \
             TrialJCertCapEngine \
             TrialJCertHankel \
             TrialJCertCapRunner \
