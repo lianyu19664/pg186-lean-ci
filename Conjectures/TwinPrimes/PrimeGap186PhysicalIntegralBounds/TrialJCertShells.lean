@@ -1013,7 +1013,9 @@ theorem mem_evalRPolyDFTBox {a b rc W Nt P m : ℕ} (hab : a ≤ b) (hW : 0 < W)
     induction k with
     | zero =>
         intro _; simp only [List.take_zero, List.foldl_nil, Finset.range_zero, Finset.sum_empty]
-        simpa [Complex.ofReal_zero] using CBox.mem_ofIBox (by simpa using IBox.mem_ofInt 0)
+        have h0 : (CBox.ofIBox (IBox.ofInt 0)).mem ((0 : ℝ) : ℂ) :=
+          CBox.mem_ofIBox (by simpa using IBox.mem_ofInt 0)
+        rw [Complex.ofReal_zero] at h0; exact h0
     | succ n ih =>
         intro hn
         set L := cs.zip ((List.range cs.length).map
