@@ -94,7 +94,8 @@ lemma mem_evalBlockFromBasis_scale {a b jc W Nt : ℕ} (hW : 0 < W)
           have hb := hbasis k (by omega)
           have hm := hmoms k (by omega)
           rw [List.getD_eq_getElem _ _ (by omega)] at hb hm
-          exact CBox.mem_mulIBox hb hm
+          rw [mul_comm]
+          exact CBox.mem_mulIBox hm hb
         exact CBox.mem_add hprev hitem
     have hfull := hfold Nt le_rfl
     rwa [List.take_of_length_le hlen_zip.le] at hfull
