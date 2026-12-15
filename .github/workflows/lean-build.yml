@@ -167,10 +167,10 @@ jobs:
           trap "kill $WD_PID 2>/dev/null || true" EXIT
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          echo "=== Building TrialIHCertLo1..6 in parallel ==="
-          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 2400 lake build \
-            "${PREFIX}.TrialIHCertLo1" "${PREFIX}.TrialIHCertLo2" "${PREFIX}.TrialIHCertLo3" \
-            "${PREFIX}.TrialIHCertLo4" "${PREFIX}.TrialIHCertLo5" "${PREFIX}.TrialIHCertLo6"
+          for mod in TrialIHCertLo1 TrialIHCertLo2 TrialIHCertLo3 TrialIHCertLo4 TrialIHCertLo5 TrialIHCertLo6; do
+            echo "=== Building $mod ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1200 lake build "${PREFIX}.${mod}"
+          done
 
       - name: Save checkpoint Lake build cache (after Lo6)
         if: always()
@@ -196,10 +196,10 @@ jobs:
           trap "kill $WD_PID 2>/dev/null || true" EXIT
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          echo "=== Building TrialIHCertLo7..12 in parallel ==="
-          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 2400 lake build \
-            "${PREFIX}.TrialIHCertLo7" "${PREFIX}.TrialIHCertLo8" "${PREFIX}.TrialIHCertLo9" \
-            "${PREFIX}.TrialIHCertLo10" "${PREFIX}.TrialIHCertLo11" "${PREFIX}.TrialIHCertLo12"
+          for mod in TrialIHCertLo7 TrialIHCertLo8 TrialIHCertLo9 TrialIHCertLo10 TrialIHCertLo11 TrialIHCertLo12; do
+            echo "=== Building $mod ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1200 lake build "${PREFIX}.${mod}"
+          done
           echo "=== Building TrialIHCert ==="
           /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 lake build "${PREFIX}.TrialIHCert"
 
