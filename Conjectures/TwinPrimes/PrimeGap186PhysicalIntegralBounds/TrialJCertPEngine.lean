@@ -55,7 +55,7 @@ lemma mem_profSqPolyErrBox (jc W D : ℕ)
     rwa [heq] at h1
   have hwh : (IBox.ofRat ((W : ℤ) * 2742997) 258046918656).mem ((W : ℝ) * (trialMesh : ℝ)) := by
     have h1 := IBox.mem_ofRat ((W : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
-    have heq : (((W : ℤ) * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = (W : ℝ) * (trialMesh : ℝ) := by
+    have heq : (((W : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (W : ℝ) * (trialMesh : ℝ) := by
       unfold trialMesh; push_cast; ring
     rwa [heq] at h1
   have h100 : (IBox.ofRat 1 100).mem (1 / 100 : ℝ) := by simpa using IBox.mem_ofRat 1 (by decide : (0 : ℤ) < 100)
@@ -128,7 +128,8 @@ lemma mem_stepLinearMoms {α β : ℝ} {αB βB : IBox} (hα : αB.mem α) (hβ 
                   ∑ j ∈ S, (g j * (α + β * v j)) * (v j) ^ 0 := by
                 rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
                 refine Finset.sum_congr rfl (fun j _ => by ring)
-              simpa [stepLinearMoms, heq] using hadd
+              rw [heq] at hadd
+              simpa [stepLinearMoms] using hadd
           | succ k' =>
               have hk' : k' < (stepLinearMoms αB βB (b :: r)).length := by
                 simpa [stepLinearMoms] using hk
@@ -235,11 +236,13 @@ lemma mem_subBlockRawMoms {a b jc_sub W_sub jc_sup : ℕ}
           intro hm
           rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, Finset.sum_range_succ]
           refine IBox.mem_add (ih (by omega)) (IBox.mem_mulFast ?_ ?_)
-          · rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by rw [← hpm.1]; omega)]
-            exact hpm.2 m' (by omega)
+          · have hm'_lt : m' < pBox.length := by dsimp [D] at hm; omega
+            have hm'_lt2 : m' < pReal.length := by rw [← hpm.length_eq]; exact hm'_lt
+            rw [List.getD_eq_getElem _ _ hm'_lt, List.getD_eq_getElem _ _ hm'_lt2]
+            exact hpm.getElem m' hm'_lt
           · have hden : (0 : ℤ) < (W_sub : ℤ) ^ (m' + k) := by positivity
             have h1 := IBox.mem_ofRat (sps.getD (m' + k) 0) hden
-            have hsps := shiftedPowSums_getD (a := a) (b := b) (jc := jc_sub) (K := D + 36) (k := m' + k) (by omega)
+            have hsps := shiftedPowSums_getD (a := a) (b := b) (jc := jc_sub) (P := D + 36) (p := m' + k) (by omega)
             have heq : ((sps.getD (m' + k) 0 : ℤ) : ℝ) / (((W_sub : ℤ) ^ (m' + k) : ℤ) : ℝ) =
                 ∑ j ∈ Finset.Ico a b, (((j : ℝ) - (jc_sub : ℝ)) / (W_sub : ℝ)) ^ (m' + k) := by
               rw [hsps]; push_cast; rw [Finset.sum_div]
@@ -254,7 +257,7 @@ lemma mem_subBlockRawMoms {a b jc_sub W_sub jc_sup : ℕ}
           (((j : ℝ) - (jc_sub : ℝ)) / (W_sub : ℝ)) ^ (d + k)
       · rw [Finset.sum_comm]; refine Finset.sum_congr rfl (fun d _ => by rw [Finset.mul_sum])
       · refine Finset.sum_congr rfl (fun j _ => ?_)
-        rw [evalPoly_eq_sum, Finset.sum_mul, ← hpm.1]
+        rw [evalPoly_eq_sum, Finset.sum_mul, ← hpm.length_eq]
         refine Finset.sum_congr rfl (fun d _ => by rw [pow_add]; ring)
     rw [heq] at hD
     simpa [base] using hD
@@ -466,7 +469,9 @@ private lemma mem_pCommonSB_of_check {A B jc_sup : ℕ} {subs : List (ℕ × ℕ
         (subs.getD i (0, 0, 0, 0)).1 ≤ (subs.getD j (0, 0, 0, 0)).1 := by
       intro i j hij hj
       induction j with
-      | zero => have : i = 0 := by omega; subst this; exact le_rfl
+      | zero =>
+          have hi0 : i = 0 := by omega
+          subst hi0; exact le_rfl
       | succ j' ih =>
           by_cases hij' : i ≤ j'
           · have hlt_i := ih hij' (by omega)
@@ -474,7 +479,8 @@ private lemma mem_pCommonSB_of_check {A B jc_sup : ℕ} {subs : List (ℕ × ℕ
               (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _))
             have hch := beq_iff_eq.mp (List.all_eq_true.mp hlink j' (List.mem_range.mpr (by omega)))
             omega
-          · have : i = j' + 1 := by omega; subst this; exact le_rfl
+          · have hij1 : i = j' + 1 := by omega
+            subst hij1; exact le_rfl
     intro k hk
     set blk := subs.getD k (0, 0, 0, 0)
     have hblk_mem : blk ∈ subs := by rw [show blk = subs[k]'hk from List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
@@ -488,6 +494,8 @@ private lemma mem_pCommonSB_of_check {A B jc_sup : ℕ} {subs : List (ℕ × ℕ
         have h1 := hmono (k + 1) (subs.length - 1) (by omega) (by omega)
         have hgl := of_decide_eq_true (List.all_eq_true.mp hgeom (subs.getD (subs.length - 1) (0, 0, 0, 0))
           (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _))
+        have hlast_lt := hgl.1
+        have hblk_eq : blk.2.1 = (subs.getD k (0, 0, 0, 0)).2.1 := rfl
         omega
     refine ⟨hA_le, hb_le, ?_⟩
     have hB2_lt : ((907 / 5 : ℝ) * ((blk.2.2.2 : ℝ) * (trialMesh : ℝ))) <
@@ -501,7 +509,7 @@ private lemma mem_pCommonSB_of_check {A B jc_sup : ℕ} {subs : List (ℕ × ℕ
         rwa [heq] at h1
       have hwh : (IBox.ofRat ((blk.2.2.2 : ℤ) * 2742997) 258046918656).mem ((blk.2.2.2 : ℝ) * (trialMesh : ℝ)) := by
         have h1 := IBox.mem_ofRat ((blk.2.2.2 : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
-        have heq : (((blk.2.2.2 : ℤ) * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = (blk.2.2.2 : ℝ) * (trialMesh : ℝ) := by
+        have heq : (((blk.2.2.2 : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (blk.2.2.2 : ℝ) * (trialMesh : ℝ) := by
           unfold trialMesh; push_cast; ring
         rwa [heq] at h1
       have h907 : (IBox.ofRat 907 5).mem (907 / 5 : ℝ) := by simpa using IBox.mem_ofRat 907 (by decide : (0 : ℤ) < 5)
@@ -672,12 +680,13 @@ lemma mem_evalCBasis {u : ℂ} {uB : CBox} (hu : uB.mem u) (Nt : ℕ) :
         intro k curB hcur
         have hnext : ((curB.mulFast uB).mulIBox (IBox.ofRat 1 ((k + 1 : ℕ) : ℤ))).mem
             (u ^ (k + 1) / (Nat.factorial (k + 1) : ℂ)) := by
-          have h1 := CBox.mem_mulIBox (CBox.mem_mulFast hcur hu)
+          have h1 := CBox.mem_mulIBox
             (IBox.mem_ofRat 1 (by positivity : (0 : ℤ) < ((k + 1 : ℕ) : ℤ)))
+            (CBox.mem_mulFast hcur hu)
           convert h1 using 1
           rw [pow_succ, Nat.factorial_succ]
           push_cast; field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k), Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)]
-          ring
+          try ring
         have hrec := ih (k + 1) _ hnext
         refine ⟨by simp [evalCBasisAux, hrec.1], fun i hi => ?_⟩
         cases i with
@@ -770,7 +779,8 @@ lemma mem_evalBlockFromBasis {a b jc W Nt : ℕ} (hW : 0 < W)
                   (fun i => fB (i + 1)) (fun i => fM (i + 1))
                   (fun i hi => by simpa using hB (i + 1) (by omega))
                   (fun i hi => by simpa using hM (i + 1) (by omega))
-                have hhead := CBox.mem_mulIBox (hB 0 (by omega)) (hM 0 (by omega))
+                have hhead := CBox.mem_mulIBox (hM 0 (by omega)) (hB 0 (by omega))
+                rw [mul_comm] at hhead
                 have htot := hfold_shift (List.zipWith (fun b m => b.mulIBox m) bt mt)
                   ((CBox.ofIBox (IBox.ofInt 0)).add (b.mulIBox m)) (fB 0 * (fM 0 : ℂ))
                   (∑ i ∈ Finset.range k', fB (i + 1) * (fM (i + 1) : ℂ))
@@ -828,19 +838,14 @@ lemma mem_evalBlockFromBasis {a b jc W Nt : ℕ} (hW : 0 < W)
           rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_exp]
           have hre : (w * (jc : ℂ)).re = w.re * (jc : ℝ) := by simp
           rw [hre]
-          have htay := complex_exp_taylor_rem (w * (((j : ℝ) - (jc : ℝ)) : ℂ)) Nt
           have hnorm : ‖w * (((j : ℝ) - (jc : ℝ)) : ℂ)‖ ≤ ‖w‖ * (W : ℝ) := by
             rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
             exact mul_le_mul_of_nonneg_left (hdist j hj) (norm_nonneg w)
-          have hrem_le : ‖w * (((j : ℝ) - (jc : ℝ)) : ℂ)‖ ^ Nt / (Nat.factorial Nt : ℝ) *
-                Real.exp ‖w * (((j : ℝ) - (jc : ℝ)) : ℂ)‖ ≤
-              (‖w‖ * (W : ℝ)) ^ Nt / (Nat.factorial Nt : ℝ) * Real.exp (‖w‖ * (W : ℝ)) :=
-            mul_le_mul (div_le_div_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hnorm Nt) (by positivity))
-              (Real.exp_le_exp.mpr hnorm) (Real.exp_nonneg _) (by positivity)
-          exact mul_le_mul_of_nonneg_left (htay.trans hrem_le) (mul_nonneg (abs_nonneg _) (Real.exp_nonneg _))
+          have htay := complex_exp_sub_sum_le hnorm Nt
+          exact mul_le_mul_of_nonneg_left htay (mul_nonneg (abs_nonneg _) (Real.exp_nonneg _))
       _ = Real.exp (w.re * (jc : ℝ)) * (∑ j ∈ Finset.Ico a b, |g j|) *
             ((‖w‖ * (W : ℝ)) ^ Nt / (Nat.factorial Nt : ℝ) * Real.exp (‖w‖ * (W : ℝ))) := by
-          rw [← Finset.sum_mul, ← Finset.sum_mul, Finset.mul_sum]; ring
+          rw [← Finset.sum_mul, ← Finset.sum_mul]; ring
       _ ≤ (err : ℝ) / (iScale : ℝ) := herr
   exact CBox.mem_widen hmul hdiff
 
