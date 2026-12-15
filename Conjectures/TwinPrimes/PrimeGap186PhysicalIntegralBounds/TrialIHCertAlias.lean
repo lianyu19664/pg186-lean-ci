@@ -67,24 +67,30 @@ private lemma alias_tri_le :
   rw [← add_mul, ← add_mul, hcons] at hsum_c
   exact hsum_c
 
+private lemma sum_Ico_cons_eq (g : ℕ → ℝ) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c)
+    (rest : List (ℕ × ℕ × ℕ × ℕ)) (u v : ℕ)
+    (hrest : ∑ r ∈ Finset.Ico b c, g r = (rest.map (fun pc => ∑ r ∈ Finset.Ico pc.1 pc.2.1, g r)).sum) :
+    ∑ r ∈ Finset.Ico a c, g r = (((a, b, u, v) :: rest).map (fun pc => ∑ r ∈ Finset.Ico pc.1 pc.2.1, g r)).sum := by
+  simp only [List.map_cons, List.sum_cons]
+  rw [← hrest, Finset.sum_Ico_consecutive g hab hbc]
+
 private lemma sum_Ico_aliasAllPieces (g : ℕ → ℝ) :
     ∑ r ∈ Finset.Ico 0 98264, g r = (aliasAllPieces.map (fun pc => ∑ r ∈ Finset.Ico pc.1 pc.2.1, g r)).sum := by
-  simp only [aliasAllPieces, aliasPieces0, aliasPieces1, aliasPieces2,
-    List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-    List.sum_cons, List.sum_nil, add_zero]
-  rw [← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 95599) (by omega : 95599 ≤ 98264),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 89197) (by omega : 89197 ≤ 95599),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 80000) (by omega : 80000 ≤ 89197),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 72000) (by omega : 72000 ≤ 80000),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 64000) (by omega : 64000 ≤ 72000),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 56000) (by omega : 56000 ≤ 64000),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 48000) (by omega : 48000 ≤ 56000),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 40000) (by omega : 40000 ≤ 48000),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 32000) (by omega : 32000 ≤ 40000),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 24000) (by omega : 24000 ≤ 32000),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 16000) (by omega : 16000 ≤ 24000),
-    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 8000) (by omega : 8000 ≤ 16000)]
-  simp only [add_assoc]
+  unfold aliasAllPieces aliasPieces0 aliasPieces1 aliasPieces2
+  simp only [List.cons_append, List.nil_append]
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  refine sum_Ico_cons_eq g (by decide) (by decide) _ _ _ ?_
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
 
 private lemma alias_div_mul (a c : ℕ) :
     (a : ℝ) / (10 : ℝ) ^ 56 * ((c : ℝ) / 100) = ((a * c : ℕ) : ℝ) / (10 : ℝ) ^ 58 := by
