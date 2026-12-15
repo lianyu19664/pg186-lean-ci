@@ -1237,19 +1237,101 @@ lemma sum_finRange_11_complex (g : Fin 11 → ℂ) :
 /-- Upper-bound `IBox` for `‖jFreqTerm (2 * jH) (7 / 20000) N_tr f W m‖` given `rBd32`
 (enclosing `R_bd s₁ s₂ / 10^32`) and `pe8` enclosing `shellGenPolyN N_tr (8 * f) e z_m`. -/
 
-private lemma pairTuples39_valid_cap_all :
-    ((List.finRange 11).all fun s₁ => (List.finRange 11).all fun s₂ =>
-      (pairTuples39 s₁ s₂).all fun p =>
-        decide (p.2.length ≤ 6 ∧ (p.2.all fun e => decide (e < 13)) = true)) = true := by
-  decide +kernel
+private lemma list_sum_set_add : ∀ (L : List ℕ) (i : ℕ) (hi : i < L.length) (e : ℕ),
+    (L.set i (L.get ⟨i, hi⟩ + e)).sum = L.sum + e
+  | [], _, hi, _ => by simp at hi
+  | x :: xs, 0, hi, e => by
+      have h : (x :: xs).set 0 ((x :: xs).get ⟨0, hi⟩ + e) = (x + e) :: xs := rfl
+      rw [h, List.sum_cons, List.sum_cons]; omega
+  | x :: xs, i + 1, hi, e => by
+      have hi' : i < xs.length := by simp at hi; omega
+      have h : (x :: xs).set (i + 1) ((x :: xs).get ⟨i + 1, hi⟩ + e) =
+          x :: xs.set i (xs.get ⟨i, hi'⟩ + e) := rfl
+      rw [h, List.sum_cons, List.sum_cons, list_sum_set_add xs i hi' e]; omega
+
+private lemma list_mem_le_sum : ∀ {L : List ℕ} {e : ℕ}, e ∈ L → e ≤ L.sum
+  | [], _, h => by cases h
+  | x :: xs, e, h => by
+      simp only [List.mem_cons] at h
+      rw [List.sum_cons]
+      rcases h with rfl | h
+      · omega
+      · have := list_mem_le_sum h; omega
+
+private lemma mem_expandFromNat_bounds (d : ℕ) :
+    ∀ (L blocks : List ℕ) (p : ℕ × List ℕ),
+      p ∈ expandFromNat d blocks L →
+      p.2.length ≤ blocks.length + L.length ∧ p.2.sum = blocks.sum + L.sum
+  | [], blocks, p, hp => by
+      simp only [expandFromNat, List.mem_singleton] at hp
+      rw [hp]; simp
+  | e :: rest, blocks, p, hp => by
+      simp only [expandFromNat, List.mem_append] at hp
+      rcases hp with h1 | h2
+      · split_ifs at h1 with hlt
+        · rw [List.mem_map] at h1
+          rcases h1 with ⟨q, hq, rfl⟩
+          have ih := mem_expandFromNat_bounds d rest (e :: blocks) q hq
+          simp only [List.length_cons, List.sum_cons] at ih ⊢
+          omega
+        · simp at h1
+      · rw [List.mem_flatMap] at h2
+        rcases h2 with ⟨idx, _, hq⟩
+        have ih := mem_expandFromNat_bounds d rest (blocks.set idx.val (blocks.get idx + e)) p hq
+        have hlen : (blocks.set idx.val (blocks.get idx + e)).length = blocks.length := List.length_set
+        have hsum : (blocks.set idx.val (blocks.get idx + e)).sum = blocks.sum + e :=
+          list_sum_set_add blocks idx.val idx.isLt e
+        simp only [List.length_cons, List.sum_cons]
+        omega
+
+private lemma mem_insertNatTuple_snd (c : ℕ) (B : List ℕ) :
+    ∀ (L : List (ℕ × List ℕ)) (p : ℕ × List ℕ),
+      p ∈ insertNatTuple c B L → p.2 = B ∨ ∃ q ∈ L, p.2 = q.2
+  | [], p, hp => by
+      simp only [insertNatTuple, List.mem_singleton] at hp
+      left; rw [hp]
+  | (c', B') :: tail, p, hp => by
+      unfold insertNatTuple at hp
+      split_ifs at hp with hbeq
+      · simp only [List.mem_cons] at hp
+        rcases hp with rfl | hp
+        · right; exact ⟨(c', B'), by simp, rfl⟩
+        · right; exact ⟨p, List.mem_cons_of_mem _ hp, rfl⟩
+      · simp only [List.mem_cons] at hp
+        rcases hp with rfl | hp
+        · right; exact ⟨(c', B'), by simp, rfl⟩
+        · rcases mem_insertNatTuple_snd c B tail p hp with hB | ⟨q, hq, hqeq⟩
+          · left; exact hB
+          · right; exact ⟨q, List.mem_cons_of_mem _ hq, hqeq⟩
+
+private lemma mem_mergeNatTuples_perm :
+    ∀ (L : List (ℕ × List ℕ)) (p : ℕ × List ℕ),
+      p ∈ mergeNatTuples L → ∃ q ∈ L, p.2.Perm q.2
+  | [], p, hp => by simp [mergeNatTuples] at hp
+  | (c, B) :: rest, p, hp => by
+      unfold mergeNatTuples at hp
+      rcases mem_insertNatTuple_snd c (sortNatList B) (mergeNatTuples rest) p hp with hB | ⟨r, hr, hreq⟩
+      · exact ⟨(c, B), by simp, hB ▸ sortNatList_perm B⟩
+      · rcases mem_mergeNatTuples_perm rest r hr with ⟨q, hq, hperm⟩
+        exact ⟨q, List.mem_cons_of_mem _ hq, hreq ▸ hperm⟩
+
+private lemma trialAngularList_bounds (s : Fin 11) :
+    (trialAngularList s).length ≤ 3 ∧ (trialAngularList s).sum ≤ 6 := by
+  fin_cases s <;> decide
 
 private lemma pairTuples39_valid_cap (s₁ s₂ : Fin 11) :
     ∀ p ∈ pairTuples39 s₁ s₂, p.2.length ≤ 6 ∧ ∀ e ∈ p.2, e < 13 := by
   intro p hp
-  have h1 := List.all_eq_true.mp pairTuples39_valid_cap_all s₁ (List.mem_finRange s₁)
-  have h2 := List.all_eq_true.mp h1 s₂ (List.mem_finRange s₂)
-  have h3 := of_decide_eq_true (List.all_eq_true.mp h2 p hp)
-  exact ⟨h3.1, fun e he => of_decide_eq_true (List.all_eq_true.mp h3.2 e he)⟩
+  rcases mem_mergeNatTuples_perm _ p hp with ⟨q, hq, hperm⟩
+  have hbd := mem_expandFromNat_bounds 39 (trialAngularList s₁ ++ trialAngularList s₂) [] q hq
+  have h1 := trialAngularList_bounds s₁
+  have h2 := trialAngularList_bounds s₂
+  have hlen_p : p.2.length = q.2.length := hperm.length_eq
+  have hsum_p : p.2.sum = q.2.sum := hperm.sum_eq
+  simp only [List.length_nil, List.sum_nil, zero_add, List.length_append, List.sum_append] at hbd
+  refine ⟨by omega, fun e he => ?_⟩
+  have hle := list_mem_le_sum he
+  omega
 
 def evalMid1TermBox (rBd32 : Fin 11 → Fin 11 → ℤ) (pe8 : List CBox) : IBox :=
   let peHi : ℕ → IBox := fun e => IBox.mk 0 ((pe8.getD e (CBox.ofIBox (IBox.ofInt 0))).normL1Hi)
