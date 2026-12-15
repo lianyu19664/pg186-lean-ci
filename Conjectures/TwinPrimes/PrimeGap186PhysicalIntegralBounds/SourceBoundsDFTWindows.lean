@@ -127,7 +127,7 @@ theorem outer1_radialMask_support (j r : ℕ) (hm : physicalSourceRadialMask 1 j
     r ∈ Finset.Icc 95599 98263 := by
   have hlo := physicalSourceRadialMask_lower_le 1 j 40 r hm
   have hhi := physicalSourceRadialMask_le_rmax 1 j 40 r hm
-  dsimp only at hhi
+  norm_num at hhi
   rw [group1_lowerRadius_floor] at hlo
   rw [Finset.mem_Icc]
   omega
@@ -147,7 +147,7 @@ theorem inner3_radialMask_support (j r : ℕ) (hm : physicalSourceRadialMask 3 j
     r ∈ Finset.Icc 87195 89524 := by
   have hlo := physicalSourceRadialMask_lower_le 3 j 39 r hm
   have hhi := physicalSourceRadialMask_le_rmax 3 j 39 r hm
-  dsimp only at hhi
+  norm_num at hhi
   rw [group3_lowerRadius_floor] at hlo
   rw [Finset.mem_Icc]
   omega
@@ -167,7 +167,7 @@ theorem inner5_radialMask_support (j r : ℕ) (hm : physicalSourceRadialMask 5 j
     r ∈ Finset.Icc 87250 89914 := by
   have hlo := physicalSourceRadialMask_lower_le 5 j 39 r hm
   have hhi := physicalSourceRadialMask_le_rmax 5 j 39 r hm
-  dsimp only at hhi
+  norm_num at hhi
   rw [group5_lowerRadius_floor] at hlo
   rw [Finset.mem_Icc]
   omega
