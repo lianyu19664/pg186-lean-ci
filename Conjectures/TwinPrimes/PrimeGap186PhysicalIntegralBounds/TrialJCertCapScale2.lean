@@ -880,7 +880,7 @@ private lemma mem_zipWith_capPe {N_tr m : ℕ} (hN1 : 35265 ≤ N_tr) {f : ℕ �
   rw [List.getD_eq_getElem _ _ (by rw [hlen]; exact he), List.getElem_zipWith, List.getElem_map]
   have h1 := hpc.2 e he; rw [List.getD_eq_getElem _ _ (by rw [hpc.1]; exact he), zero_add] at h1
   simp only [Nat.cast_zero, mul_zero, Real.exp_zero, Complex.ofReal_one, one_mul] at h1
-  have h2 := hpt.2 e he; rw [List.getD_eq_getElem _ _ (by rw [hpt.1]; exact he), zero_add, Nat.cast_ofNat] at h2
+  have h2 := hpt.2 e he; rw [List.getD_eq_getElem _ _ (by rw [hpt.1]; exact he), zero_add, show ((35265 : ℕ) : ℝ) = (35265 : ℝ) by norm_num] at h2
   have h2_mul : (CBox.mk (pt[e]'(by rw [hpt.1]; exact he) |>.re.mulFast eSh)
       (pt[e]'(by rw [hpt.1]; exact he) |>.im.mulFast eSh)).mem
       (∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
