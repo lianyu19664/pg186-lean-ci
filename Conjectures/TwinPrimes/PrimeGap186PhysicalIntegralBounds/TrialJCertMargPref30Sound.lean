@@ -410,7 +410,7 @@ theorem sum_range_pow_eq_faulhaber26 {k : ℕ} (hk : k < 26) (m : ℕ) :
       have h0 : ∃ tl, faulhaberRat k = 0 :: tl := by
         unfold faulhaberRat
         rw [List.range_eq_range', List.range'_succ, List.map_cons]
-        refine ⟨_, ?_⟩; simp only [beq_self_eq_true, ↓reduceIte]
+        simp only [beq_self_eq_true, ↓reduceIte]; exact ⟨_, rfl⟩
       rcases h0 with ⟨tl, htl⟩
       rw [htl]; simp [evalPoly]
   | succ m ih =>
@@ -504,7 +504,7 @@ lemma evalPoly_faulhaberScaledReal {k W : ℕ} (hW : 0 < W) (m : ℝ) :
       push_cast
       set num : ℝ := ((Nat.choose (k + 1) (k + 1 - i.val) : ℕ) : ℝ) *
         ((bernoulliRatTable.getD (k + 1 - i.val) (0, 1)).1 : ℝ)
-      set den : ℝ := ((k + 1 : ℕ) : ℝ) *
+      set den : ℝ := ((k : ℝ) + 1) *
         ((bernoulliRatTable.getD (k + 1 - i.val) (0, 1)).2 : ℝ)
       calc (W : ℝ) * (num / (den * (W : ℝ) ^ (k + 1 - i.val)) * (m ^ i.val / (W : ℝ) ^ i.val))
           = (num / den) * m ^ i.val * ((W : ℝ) / ((W : ℝ) ^ (k + 1 - i.val) * (W : ℝ) ^ i.val)) := by ring
@@ -801,8 +801,10 @@ lemma rhoBar_one_two_em4_bound {C j : ℕ} (hC : 0 < C) (hjC : C ≤ j) (hj2C : 
     have heq' : x ^ 4 / 20 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2 =
         x ^ 4 / 20 + (-((j : ℝ) + 1) * R1 + (j : ℝ) * R2) := by ring
     rw [heq']
-    exact (abs_add_le _ _).trans (add_le_add_right (le_of_eq (abs_of_nonneg (by positivity : (0 : ℝ) ≤ x ^ 4 / 20))) _)
-  linarith [htri, hrem, h5_le, pow_pos hx_pos 4]
+    have hx4_abs : |x ^ 4 / 20| = x ^ 4 / 20 := abs_of_nonneg (by positivity)
+    have h := abs_add_le (x ^ 4 / 20) (-((j : ℝ) + 1) * R1 + (j : ℝ) * R2)
+    linarith only [h, hx4_abs]
+  linarith only [htri, hrem, h5_le, pow_pos hx_pos 4]
 
 /-! ### `IBox30` Coefficient and Error Enclosures -/
 
@@ -941,7 +943,7 @@ lemma mem_oneSubLogCoeffs30 {AB BB logAB : IBox30} {A B : ℝ}
 
 lemma mem_midPowPoly30 (N₀ W q : ℕ) :
     PolyMem30 (midPowPoly30 N₀ W q) (midPowPolyReal N₀ W q) := by
-  unfold midPowPoly30 midPowPolyReal
+  unfold midPowPoly30
   have ht0 : (IBox30.ofRat ((2 * (N₀ : ℤ) + 1) * 2742997) (2 * 258046918656)).mem
       (trialCellMidpoint N₀ : ℝ) := by
     have h1 := IBox30.mem_ofRat ((2 * (N₀ : ℤ) + 1) * 2742997) (by decide : (0 : ℤ) < 2 * 258046918656)
@@ -975,8 +977,8 @@ lemma mem_midPowPoly30 (N₀ W q : ℕ) :
     | zero => rfl
     | succ n ih =>
         unfold midPowPolyReal at ih ⊢
-        rw [Function.iterate_succ_apply']
-        exact congrArg (fun p => polyMul p _) ih
+        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
+          Function.iterate_succ_apply', ih]
   rw [hpow q]
   exact haux q [IBox30.ofInt 1] [1] h1
 
@@ -1206,7 +1208,7 @@ lemma mem_margLtCBlockPoly30 {C_sh N₀ W q : ℕ} (hC : N₀ + W ≤ C_sh)
     rw [hsplit]; exact (abs_add_le _ _).trans (add_le_add h1 htr)
   have hfin : (W : ℝ) * |margWeight C_sh (N₀ + t) * (trialCellMidpoint (N₀ + t) : ℝ) ^ q - evalPoly csR u| ≤
       ((margLtCBlockPoly30 N₀ W q).2 : ℝ) / (iScale30 : ℝ) := by
-    unfold margLtCBlockPoly30
+    dsimp only [margLtCBlockPoly30]
     exact (mul_le_mul_of_nonneg_left htot hWr.le).trans herr_mem.2
   rw [le_div_iff₀ (mul_pos hWr hs)]
   have hfin2 := (le_div_iff₀ hs).mp hfin
@@ -1279,7 +1281,7 @@ lemma mem_margMidBlockPoly30 {C_sh N₀ W q : ℕ} {logA : IBox30}
     convert h1 using 1; dsimp [Ar]; push_cast; ring
   have hBr_mem : (IBox30.ofRat (W : ℤ) (C_sh : ℤ)).mem Br := by
     have h1 := IBox30.mem_ofRat (W : ℤ) (by omega : (0 : ℤ) < (C_sh : ℤ))
-    convert h1 using 1; dsimp [Br]; push_cast
+    convert h1 using 1
   have hpRho0 : PolyMem30
       (oneSubLogCoeffs30 (IBox30.ofRat (2 * (N₀ : ℤ) + 1) (2 * (C_sh : ℤ)))
         (IBox30.ofRat (W : ℤ) (C_sh : ℤ)) logA 26)
@@ -1413,7 +1415,7 @@ lemma mem_margMidBlockPoly30 {C_sh N₀ W q : ℕ} {logA : IBox30}
             have hk1 : k - 1 + 1 = k := by omega
             rw [hk1, mul_pow]
             have hpow : (-1 : ℝ) ^ k = -((-1 : ℝ) ^ (k - 1)) := by
-              conv_lhs => rw [← hk1, pow_succ]; ring
+              nth_rw 1 [← hk1]; rw [pow_succ]; ring
             rw [hpow]; ring
         rw [hshift]; ring
       rw [hlog_split, hpoly_eq]
