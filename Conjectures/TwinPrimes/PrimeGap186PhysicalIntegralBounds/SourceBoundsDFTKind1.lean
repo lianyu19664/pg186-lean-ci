@@ -255,6 +255,20 @@ private lemma kind1_bochner_integral_le {d : ℕ} (X : Fin (d + 1) → FiniteMea
       rw [setIntegral_eq_zero_of_forall_eq_zero hzero_on]
     rw [hzero_int, ENNReal.ofReal_zero]
 
+private lemma measurable_lintegral_insertNth {d : ℕ} (k : Fin (d + 1))
+    (g : (Fin (d + 1) → FiniteMeasure ℝ) → ℝ≥0∞) (hg : Measurable g) :
+    Measurable (fun x : FiniteMeasure ℝ =>
+      ∫⁻ Y : Fin d → FiniteMeasure ℝ, g (k.insertNth (α := fun _ => FiniteMeasure ℝ) x Y)
+        ∂Measure.pi (fun _ : Fin d => trialPhysicalMeasure)) := by
+  have hins : Measurable (fun p : FiniteMeasure ℝ × (Fin d → FiniteMeasure ℝ) =>
+      k.insertNth (α := fun _ : Fin (d + 1) => FiniteMeasure ℝ) p.1 p.2) := by
+    rw [measurable_pi_iff]
+    intro i
+    refine k.succAboveCases ?_ ?_ i
+    · simp only [Fin.insertNth_apply_same]; exact measurable_fst
+    · intro j; simp only [Fin.insertNth_apply_succAbove]; exact (measurable_pi_apply j).comp measurable_snd
+  exact Measurable.lintegral_prod_right' (hg.comp hins)
+
 /-- Exact `kind = 1` cell-disintegration upper bound on any subinterval `Ioc q_lo q_hi`:
 applies `trialPhysicalMeasure_mecke_one`, `lintegral_pi_radial_decomp`,
 `lintegral_pi_cap_cell_prod`, `trialPhysicalMeasure_cell`, `trialPhysicalMeasure_cell_diff`,
@@ -399,11 +413,12 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
             else 0 := by
     intro k
     rw [lintegral_pi_finSuccAbove_phys k (Fk k) (hFk_meas k)]
+    let gX : (Fin (d + 1) → FiniteMeasure ℝ) → ℝ≥0∞ :=
+      fun X => if condX X then ENNReal.ofReal (W (fun l => trialCellIndex (X l))) else 0
+    have hgX_meas : Measurable gX := Measurable.ite hcondX_meas hW_meas measurable_const
     let Hx : FiniteMeasure ℝ → ℝ → ℝ≥0∞ := fun x _ =>
       ∫⁻ Y : Fin d → FiniteMeasure ℝ,
-        (if condX (k.insertNth x Y)
-          then ENNReal.ofReal (W (fun l => trialCellIndex (k.insertNth (α := fun _ => FiniteMeasure ℝ) x Y l)))
-          else 0)
+        gX (k.insertNth (α := fun _ => FiniteMeasure ℝ) x Y)
         ∂(Measure.pi (fun _ : Fin d => trialPhysicalMeasure))
     have hrew_x : ∫⁻ x : FiniteMeasure ℝ,
         (∫⁻ Y : Fin d → FiniteMeasure ℝ, Fk k (k.insertNth x Y)
@@ -433,22 +448,8 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
           intro Y; dsimp only [Fk]; simp [Fin.insertNth_apply_same, hx]
         simp_rw [hzero, lintegral_zero]
     rw [hrew_x]
-    have hHx_meas : Measurable (Function.uncurry Hx) := by
-      have hins : Measurable (fun p : FiniteMeasure ℝ × (Fin d → FiniteMeasure ℝ) =>
-          k.insertNth (α := fun _ : Fin (d + 1) => FiniteMeasure ℝ) p.1 p.2) := by
-        rw [measurable_pi_iff]
-        intro i
-        refine k.succAboveCases ?_ ?_ i
-        · simp only [Fin.insertNth_apply_same]; exact measurable_fst
-        · intro j; simp only [Fin.insertNth_apply_succAbove]; exact (measurable_pi_apply j).comp measurable_snd
-      have hcomp : Measurable (fun p : FiniteMeasure ℝ × (Fin d → FiniteMeasure ℝ) =>
-          if condX (k.insertNth (α := fun _ : Fin (d + 1) => FiniteMeasure ℝ) p.1 p.2)
-          then ENNReal.ofReal (W (fun l => trialCellIndex (k.insertNth (α := fun _ : Fin (d + 1) => FiniteMeasure ℝ) p.1 p.2 l)))
-          else 0) :=
-        (Measurable.ite hcondX_meas hW_meas measurable_const).comp hins
-      have h1 : Measurable (fun x : FiniteMeasure ℝ => Hx x 0) :=
-        Measurable.lintegral_prod_right' hcomp
-      exact h1.comp measurable_fst
+    have hHx_meas : Measurable (Function.uncurry Hx) :=
+      (measurable_lintegral_insertNth k gX hgX_meas).comp measurable_fst
     rw [trialPhysicalMeasure_mecke_one hq_lo hq_le (le_refl q_hi) hq_cap Hx hHx_meas]
     let B_k : ℝ≥0∞ :=
       ∑ dq ∈ Finset.Icc ⌊q_lo / (trialMesh : ℝ)⌋₊ (⌊q_hi / (trialMesh : ℝ)⌋₊ + 1),
@@ -529,7 +530,7 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
           refine lintegral_mono (fun x => ?_)
           by_cases hx : (x : Measure ℝ) (Set.Ioi q_hi) = 0
           · rw [Set.indicator_of_mem hx]
-            dsimp only [Hx]
+            dsimp only [Hx, gX]
             refine lintegral_mono (fun Y => ?_)
             set X : Fin (d + 1) → FiniteMeasure ℝ := k.insertNth (α := fun _ => FiniteMeasure ℝ) x Y
             set X' : Fin (d + 1) → FiniteMeasure ℝ := k.insertNth (α := fun _ => FiniteMeasure ℝ) (x + weightedAtom q) Y
