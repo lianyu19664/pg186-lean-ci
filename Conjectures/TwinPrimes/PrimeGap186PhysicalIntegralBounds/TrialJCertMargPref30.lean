@@ -111,20 +111,20 @@ lemma IBox30.mem_widen {a : IBox30} {x y : ℝ} {e : ℤ}
 lemma IBox30.abs_le_absHi {a : IBox30} {x : ℝ} (ha : a.mem x) :
     |x| ≤ (a.absHi : ℝ) / (iScale30 : ℝ) := by
   unfold IBox30.mem IBox30.absHi at *
-  have hmax : intMaxFast (-a.lo) a.hi = max (-a.lo) a.hi := by
-    unfold intMaxFast; split_ifs <;> omega
+  have hmax : intMaxFast (-a.lo) a.hi = max (-a.lo) a.hi := intMaxFast_eq _ _
   rw [hmax, abs_le]
   have h1 : (-a.lo : ℤ) ≤ max (-a.lo) a.hi := le_max_left _ _
   have h2 : a.hi ≤ max (-a.lo) a.hi := le_max_right _ _
   have hs : (0 : ℝ) < (iScale30 : ℝ) := by exact_mod_cast iScale30_pos
   have h1r : (-(a.lo : ℝ)) / (iScale30 : ℝ) ≤ ((max (-a.lo) a.hi : ℤ) : ℝ) / (iScale30 : ℝ) := by
     apply div_le_div_of_nonneg_right _ hs.le; exact_mod_cast h1
+  rw [neg_div] at h1r
   have h2r : (a.hi : ℝ) / (iScale30 : ℝ) ≤ ((max (-a.lo) a.hi : ℤ) : ℝ) / (iScale30 : ℝ) := by
     apply div_le_div_of_nonneg_right _ hs.le; exact_mod_cast h2
   constructor <;> linarith
 
 lemma IBox30.absHi_nonneg {a : IBox30} (hne : a.lo ≤ a.hi) : 0 ≤ a.absHi := by
-  unfold IBox30.absHi intMaxFast; split_ifs <;> omega
+  unfold IBox30.absHi; rw [intMaxFast_eq]; omega
 
 lemma IBox30.mem_mulFast {a b : IBox30} {x y : ℝ} (ha : a.mem x) (hb : b.mem y) :
     (a.mulFast b).mem (x * y) := by
@@ -134,10 +134,10 @@ lemma IBox30.mem_mulFast {a b : IBox30} {x y : ℝ} (ha : a.mem x) (hb : b.mem y
   have hsc : ((iScale30Nat : ℕ) : ℤ) = iScale30 := rfl
   have hmn : intMinFast (intMinFast (a.lo * b.lo) (a.lo * b.hi)) (intMinFast (a.hi * b.lo) (a.hi * b.hi)) =
       min (min (a.lo * b.lo) (a.lo * b.hi)) (min (a.hi * b.lo) (a.hi * b.hi)) := by
-    unfold intMinFast; repeat (split_ifs <;> omega)
+    simp only [intMinFast_eq]
   have hmx : intMaxFast (intMaxFast (a.lo * b.lo) (a.lo * b.hi)) (intMaxFast (a.hi * b.lo) (a.hi * b.hi)) =
       max (max (a.lo * b.lo) (a.lo * b.hi)) (max (a.hi * b.lo) (a.hi * b.hi)) := by
-    unfold intMaxFast; repeat (split_ifs <;> omega)
+    simp only [intMaxFast_eq]
   set mn := min (min (a.lo * b.lo) (a.lo * b.hi)) (min (a.hi * b.lo) (a.hi * b.hi))
   set mx := max (max (a.lo * b.lo) (a.lo * b.hi)) (max (a.hi * b.lo) (a.hi * b.hi))
   have hprod : (mn : ℝ) / ((iScale30 : ℝ) * (iScale30 : ℝ)) ≤ x * y ∧
@@ -146,34 +146,43 @@ lemma IBox30.mem_mulFast {a b : IBox30} {x y : ℝ} (ha : a.mem x) (hb : b.mem y
     have ha2 : x * (iScale30 : ℝ) ≤ (a.hi : ℝ) := (le_div_iff₀ hs).mp ha.2
     have hb1 : (b.lo : ℝ) ≤ y * (iScale30 : ℝ) := (div_le_iff₀ hs).mp hb.1
     have hb2 : y * (iScale30 : ℝ) ≤ (b.hi : ℝ) := (le_div_iff₀ hs).mp hb.2
+    have hlin : ∀ (u v c1 c2 : ℝ), c1 ≤ u → u ≤ c2 →
+        min (c1 * v) (c2 * v) ≤ u * v ∧ u * v ≤ max (c1 * v) (c2 * v) := by
+      intro u v c1 c2 hc1 hc2
+      by_cases hv : 0 ≤ v
+      · exact ⟨(min_le_left _ _).trans (mul_le_mul_of_nonneg_right hc1 hv),
+          (mul_le_mul_of_nonneg_right hc2 hv).trans (le_max_right _ _)⟩
+      · have hv' : v ≤ 0 := le_of_not_ge hv
+        exact ⟨(min_le_right _ _).trans (mul_le_mul_of_nonpos_right hc2 hv'),
+          (mul_le_mul_of_nonpos_right hc1 hv').trans (le_max_left _ _)⟩
+    have hu := hlin (x * (iScale30 : ℝ)) (y * (iScale30 : ℝ)) (a.lo : ℝ) (a.hi : ℝ) ha1 ha2
+    have hlo_v := hlin (y * (iScale30 : ℝ)) (a.lo : ℝ) (b.lo : ℝ) (b.hi : ℝ) hb1 hb2
+    have hhi_v := hlin (y * (iScale30 : ℝ)) (a.hi : ℝ) (b.lo : ℝ) (b.hi : ℝ) hb1 hb2
     have hxy_lo : (mn : ℝ) ≤ (x * (iScale30 : ℝ)) * (y * (iScale30 : ℝ)) := by
       have h1 : (mn : ℝ) ≤ (a.lo : ℝ) * (b.lo : ℝ) := by exact_mod_cast (min_le_left _ _).trans (min_le_left _ _)
       have h2 : (mn : ℝ) ≤ (a.lo : ℝ) * (b.hi : ℝ) := by exact_mod_cast (min_le_left _ _).trans (min_le_right _ _)
       have h3 : (mn : ℝ) ≤ (a.hi : ℝ) * (b.lo : ℝ) := by exact_mod_cast (min_le_right _ _).trans (min_le_left _ _)
       have h4 : (mn : ℝ) ≤ (a.hi : ℝ) * (b.hi : ℝ) := by exact_mod_cast (min_le_right _ _).trans (min_le_right _ _)
-      by_cases hx : 0 ≤ x * (iScale30 : ℝ)
-      · by_cases hy : 0 ≤ y * (iScale30 : ℝ)
-        · nlinarith
-        · nlinarith
-      · by_cases hy : 0 ≤ y * (iScale30 : ℝ)
-        · nlinarith
-        · nlinarith
+      have hlo1 : (mn : ℝ) ≤ (a.lo : ℝ) * (y * (iScale30 : ℝ)) := by
+        rw [mul_comm]; exact (le_min (by rw [mul_comm]; exact h1) (by rw [mul_comm]; exact h2)).trans hlo_v.1
+      have hhi1 : (mn : ℝ) ≤ (a.hi : ℝ) * (y * (iScale30 : ℝ)) := by
+        rw [mul_comm]; exact (le_min (by rw [mul_comm]; exact h3) (by rw [mul_comm]; exact h4)).trans hhi_v.1
+      exact (le_min hlo1 hhi1).trans hu.1
     have hxy_hi : (x * (iScale30 : ℝ)) * (y * (iScale30 : ℝ)) ≤ (mx : ℝ) := by
       have h1 : (a.lo : ℝ) * (b.lo : ℝ) ≤ (mx : ℝ) := by exact_mod_cast (le_max_left _ _).trans (le_max_left _ _)
       have h2 : (a.lo : ℝ) * (b.hi : ℝ) ≤ (mx : ℝ) := by exact_mod_cast (le_max_right _ _).trans (le_max_left _ _)
       have h3 : (a.hi : ℝ) * (b.lo : ℝ) ≤ (mx : ℝ) := by exact_mod_cast (le_max_left _ _).trans (le_max_right _ _)
       have h4 : (a.hi : ℝ) * (b.hi : ℝ) ≤ (mx : ℝ) := by exact_mod_cast (le_max_right _ _).trans (le_max_right _ _)
-      by_cases hx : 0 ≤ x * (iScale30 : ℝ)
-      · by_cases hy : 0 ≤ y * (iScale30 : ℝ)
-        · nlinarith
-        · nlinarith
-      · by_cases hy : 0 ≤ y * (iScale30 : ℝ)
-        · nlinarith
-        · nlinarith
+      have hlo1 : (a.lo : ℝ) * (y * (iScale30 : ℝ)) ≤ (mx : ℝ) := by
+        rw [mul_comm]; exact hlo_v.2.trans (max_le (by rw [mul_comm]; exact h1) (by rw [mul_comm]; exact h2))
+      have hhi1 : (a.hi : ℝ) * (y * (iScale30 : ℝ)) ≤ (mx : ℝ) := by
+        rw [mul_comm]; exact hhi_v.2.trans (max_le (by rw [mul_comm]; exact h3) (by rw [mul_comm]; exact h4))
+      exact hu.2.trans (max_le hlo1 hhi1)
     have hs2 : (0 : ℝ) < (iScale30 : ℝ) * (iScale30 : ℝ) := mul_pos hs hs
     constructor
     · rw [div_le_iff₀ hs2]; linarith
     · rw [le_div_iff₀ hs2]; linarith
+  dsimp only
   rw [hmn, hmx]
   constructor
   · rw [fdivNat_eq_ediv mn hsNat, hsc]
@@ -202,7 +211,7 @@ lemma IBox30.mem_invPos {a : IBox30} {x : ℝ} (ha : a.mem x) (hpos : 0 < a.lo) 
   have hx : 0 < x := lt_of_lt_of_le (div_pos halo hs) ha.1
   have hahi : (0 : ℝ) < (a.hi : ℝ) := by
     have : (a.lo : ℝ) / (iScale30 : ℝ) ≤ (a.hi : ℝ) / (iScale30 : ℝ) := ha.1.trans ha.2
-    have : (a.lo : ℝ) ≤ (a.hi : ℝ) := by nlinarith
+    have : (a.lo : ℝ) ≤ (a.hi : ℝ) := (div_le_div_iff_of_pos_right hs).mp this
     linarith
   have hahiZ : 0 < a.hi := by exact_mod_cast hahi
   constructor
@@ -243,11 +252,11 @@ lemma IBox30.mem_toIBox {a : IBox30} {x : ℝ} (ha : a.mem x) : a.toIBox.mem x :
     exact h2.trans ha.1
   · rw [cdivNat_eq_intDivCeil a.hi hd]
     unfold intDivCeil
-    have h1 : (a.hi : ℝ) ≤ (((a.hi + 1000000000000 - 1) / 1000000000000 : ℤ) : ℝ) * (1000000000000 : ℝ) := by
-      have hle : a.hi ≤ ((a.hi + 1000000000000 - 1) / 1000000000000) * 1000000000000 := by omega
+    have h1 : (a.hi : ℝ) ≤ ((-(-a.hi / (1000000000000 : ℤ)) : ℤ) : ℝ) * (1000000000000 : ℝ) := by
+      have hle : a.hi ≤ (-(-a.hi / (1000000000000 : ℤ))) * 1000000000000 := by omega
       exact_mod_cast hle
-    have h2 : (a.hi : ℝ) / (iScale30 : ℝ) ≤ (((a.hi + 1000000000000 - 1) / 1000000000000 : ℤ) : ℝ) / (iScale : ℝ) := by
-      rw [hs30, div_le_div_iff₀ (by positivity) hs18]; nlinarith
+    have h2 : (a.hi : ℝ) / (iScale30 : ℝ) ≤ ((-(-a.hi / (1000000000000 : ℤ)) : ℤ) : ℝ) / (iScale : ℝ) := by
+      rw [hs30, div_le_div_iff₀ (by positivity) hs18]; nlinarith only [h1, hs18]
     exact ha.2.trans h2
 
 lemma IBox30.errToIBox_ge (e : ℤ) :
@@ -258,10 +267,10 @@ lemma IBox30.errToIBox_ge (e : ℤ) :
   unfold intDivCeil
   have hs18 : (0 : ℝ) < (iScale : ℝ) := by exact_mod_cast iScale_pos
   have hs30 : (iScale30 : ℝ) = (iScale : ℝ) * (1000000000000 : ℝ) := by norm_num [iScale30, iScale]
-  have hle : e ≤ ((e + 1000000000000 - 1) / 1000000000000) * 1000000000000 := by omega
-  have h1 : (e : ℝ) ≤ (((e + 1000000000000 - 1) / 1000000000000 : ℤ) : ℝ) * (1000000000000 : ℝ) := by
+  have hle : e ≤ (-(-e / (1000000000000 : ℤ))) * 1000000000000 := by omega
+  have h1 : (e : ℝ) ≤ ((-(-e / (1000000000000 : ℤ)) : ℤ) : ℝ) * (1000000000000 : ℝ) := by
     exact_mod_cast hle
-  rw [hs30, div_le_div_iff₀ (by positivity) hs18]; nlinarith
+  rw [hs30, div_le_div_iff₀ (by positivity) hs18]; nlinarith only [h1, hs18]
 
 lemma IBox30.errToIBox_nonneg {e : ℤ} (he : 0 ≤ e) : 0 ≤ IBox30.errToIBox e := by
   unfold IBox30.errToIBox
@@ -341,8 +350,8 @@ lemma IBox30.mem_expTaylor32 {x : ℝ} {u : IBox30} (hx0 : 0 ≤ x) (hx1 : x ≤
 /-! ## Polynomial Arithmetic in IBox30 -/
 
 def PolyMem30 (pBox : List IBox30) (pReal : List ℝ) : Prop :=
-  pBox.length = pReal.length ∧ ∀ i (hi : i < pBox.length),
-    (pBox[i]'hi).mem (pReal[i]'(by omega))
+  ∃ hlen : pBox.length = pReal.length, ∀ i (hi : i < pBox.length),
+    (pBox[i]'hi).mem (pReal[i]'(hlen ▸ hi))
 
 def p30Add : List IBox30 → List IBox30 → List IBox30
   | [], q => q
