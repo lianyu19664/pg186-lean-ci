@@ -459,7 +459,7 @@ private lemma evalPoly_shellKernelPolyReal30 {rc W : ℕ} (hW : 0 < W) (s : Fin 
     | zero => simp [evalPoly]
     | succ k ih =>
         simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-        dsimp
+        dsimp at ih ⊢
         constructor
         · rw [evalPoly_polyAdd, evalPoly_polyMul, ih.1, ih.2, hq_eval k, Finset.sum_range_succ]
         · rw [evalPoly_polyMul, ih.2, hu_eval, pow_succ]
@@ -682,8 +682,8 @@ private lemma mem_shellPolyTruncBox_at {shId A_sh B_sh tagA idxA tagB idxB a b r
           ((margPref (shellCapOfId shId) q (B_sh - r) - margPref (shellCapOfId shId) q (A_sh - r)) -
             evalPoly (mpDiffR q) (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)))) := by
       rw [mul_div_assoc, Finset.sum_div, ← mul_sub, ← Finset.sum_sub_distrib]
-      congr 1; refine Finset.sum_congr rfl fun q _ => ?_
-      rw [mul_div_right_comm, ← mul_sub]
+      apply congrArg ((radialU r - (trialMesh : ℝ) / 2) ^ k * ·)
+      exact Finset.sum_congr rfl fun q _ => by rw [mul_div_right_comm, ← mul_sub]
     rw [hrew, abs_mul, abs_pow]
     refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg (abs_nonneg _) k)
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun q hq => ?_)
@@ -850,14 +850,24 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
     fun s => (htrunc_all s).2.2,
     fun s r hr => ?_⟩
   · have hsum_nn : 0 ≤ (((shellPolyTruncBox shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L).1 s).map IBox.absHi).sum := by
-      have haux : ∀ xs : List IBox, 0 ≤ (xs.map IBox.absHi).sum := by
-        intro xs; induction xs with
-        | nil => simp
+      have hs18 : (0 : ℝ) < (iScale : ℝ) := by exact_mod_cast iScale_pos
+      have haux : ∀ (pb : List IBox) (pr : List ℝ), PolyMem pb pr → 0 ≤ (pb.map IBox.absHi).sum := by
+        intro pb; induction pb with
+        | nil => intro pr _; simp
         | cons x t ih =>
-            simp only [List.map_cons, List.sum_cons]
-            have hx : 0 ≤ x.absHi := by unfold IBox.absHi; omega
-            omega
-      exact haux _
+            intro pr hm
+            cases pr with
+            | nil => exact False.elim hm
+            | cons y ys =>
+                simp only [List.map_cons, List.sum_cons]
+                have hxR : (0 : ℝ) ≤ (x.absHi : ℝ) / (iScale : ℝ) :=
+                  (abs_nonneg y).trans (IBox.abs_le_absHi hm.1)
+                have hx : (0 : ℤ) ≤ x.absHi := by
+                  have h0 : (0 : ℝ) ≤ (x.absHi : ℝ) := by
+                    by_contra hlt; push_neg at hlt; have := div_neg_of_neg_of_pos hlt hs18; linarith
+                  exact_mod_cast h0
+                exact add_nonneg hx (ih ys hm.2)
+      exact haux _ _ (htrunc_all s).1
     exact add_nonneg hsum_nn (htrunc_all s).2.1
   · have hu : |(((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))| ≤ 1 := by
       have hWrr : (0 : ℝ) < (W_r : ℝ) := Nat.cast_pos.mpr hW_r
@@ -878,9 +888,10 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
                 calc |y + (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)) * evalPoly ys (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))|
                     ≤ |y| + |(((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))| * |evalPoly ys (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))| := by
                       rw [← abs_mul]; exact abs_add_le _ _
-                  _ ≤ (x.absHi : ℝ) / (iScale : ℝ) + 1 * ((xs.map IBox.absHi).sum : ℝ) / (iScale : ℝ) := by
+                  _ ≤ (x.absHi : ℝ) / (iScale : ℝ) + ((xs.map IBox.absHi).sum : ℝ) / (iScale : ℝ) := by
                       have h1 := IBox.abs_le_absHi hm.1
                       have h2 := mul_le_mul hu (ih ys hm.2) (abs_nonneg _) zero_le_one
+                      rw [one_mul] at h2
                       linarith
                   _ = (((x.absHi + (xs.map IBox.absHi).sum : ℤ) : ℝ)) / (iScale : ℝ) := by push_cast; ring
       exact haux _ _ (htrunc_all s).1
