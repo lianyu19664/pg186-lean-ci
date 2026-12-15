@@ -1622,7 +1622,7 @@ theorem mem_evalMid2BoundBox140 {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀
   have hpm0 : ∀ e, (⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩ : IBox).mem (((jPeM0HiInts.getD e 0 : ℤ) : ℝ) / (iScale : ℝ)) :=
     fun _ => ⟨le_rfl, le_rfl⟩
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
   have hang : ∀ s₁ s₂ : Fin 11,
       ((pairTuples39 s₁ s₂).foldl (fun a p =>
         let prodB := p.2.foldl (fun q e => q.mulFast ⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
@@ -1783,7 +1783,7 @@ theorem certifyCapLower_scale1 {C N_tr K : ℕ}
     have hall : (List.range 13).all (fun k => decide (0 ≤ jPeM0HiInts.getD k 0)) = true := by decide +kernel
     by_cases he : e < 13
     · have h1 := of_decide_eq_true (List.all_eq_true.mp hall e (List.mem_range.mpr he))
-      exact div_nonneg (Int.cast_nonneg.mpr h1) iScale_pos.le
+      exact div_nonneg (by exact_mod_cast h1) iScale_pos.le
     · have hlen : jPeM0HiInts.length = 13 := by decide
       rw [List.getD_eq_default _ _ (by omega)]; simp
   have hP0_bd : ∀ e < 13,

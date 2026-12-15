@@ -91,13 +91,13 @@ lemma mainPCommonBlocks_bounds :
   decide
 
 /-- Certified tail bound on `[85000, N_tr)` for any cap `C` and `e < 13`:
-`‖∑ j ∈ Finset.Ico 85000 N_tr, (8 * f j) * mid(j)^e * exp(-7/20000 * j) * ω^(m*j)‖ ≤ 1 / 10^15`. -/
+`‖∑ j ∈ Finset.Ico 85000 N_tr, (8 * f j) * mid(j)^e * exp(-7/20000 * j) * ω^(m*j)‖ ≤ 4 / 10^14`. -/
 theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr ≤ 98264) (he : e < 13)
     {f : ℕ → ℝ} (hf_nn : ∀ j, 0 ≤ f j) (hf_le : ∀ j, f j ≤ normWeight C j) :
     ‖∑ j ∈ Finset.Ico 85000 N_tr,
         (((8 * f j : ℝ) * (trialCellMidpoint j : ℝ) ^ e : ℝ) : ℂ) *
           (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))‖ ≤
-      1 / (1000000000000000 : ℝ) := by
+      4 / (100000000000000 : ℝ) := by
   have hmid_le : ∀ j ∈ Finset.Ico 85000 N_tr, (trialCellMidpoint j : ℝ) ^ e ≤ 2 := by
     intro j hj
     have hj_lt : j < 98264 := lt_of_lt_of_le (Finset.mem_Ico.mp hj).2 hN2
@@ -188,25 +188,25 @@ theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr 
         rw [div_le_div_iff₀ iScale_pos (by norm_num : (0 : ℝ) < 3000)]; exact_mod_cast hchk
       exact hbox.2.trans h1
     linarith only [hhi]
-  have hprof_le : (trialProfileValue 85000 : ℝ) ≤ 1 / 8 := by
+  have hprof_le : (trialProfileValue 85000 : ℝ) ≤ 11 / 100 := by
     unfold trialProfileValue trialProfile trialCellMidpoint trialMesh
     norm_num
-  have hw85_le : ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue 85000 : ℝ) ^ 2 ≤ 1 / 10000000 := by
-    have hp2 : (trialProfileValue 85000 : ℝ) ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
+  have hw85_le : ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue 85000 : ℝ) ^ 2 ≤ 61 / 10000000 := by
+    have hp2 : (trialProfileValue 85000 : ℝ) ^ 2 ≤ (11 / 100 : ℝ) ^ 2 := by
       have hnn : 0 ≤ (trialProfileValue 85000 : ℝ) := by unfold trialProfileValue trialProfile trialCellMidpoint trialMesh; positivity
       nlinarith only [hprof_le, hnn]
-    have htm : (trialMesh : ℝ) / (cNorm : ℝ) ≤ 1 / 199000 := by
+    have htm : (trialMesh : ℝ) / (cNorm : ℝ) ≤ 501 / 1000000 := by
       unfold trialMesh cNorm; norm_num
-    have hmul := mul_le_mul htm hp2 (sq_nonneg _) (by norm_num : (0 : ℝ) ≤ 1 / 199000)
+    have hmul := mul_le_mul htm hp2 (sq_nonneg _) (by norm_num : (0 : ℝ) ≤ 501 / 1000000)
     linarith only [hmul]
   have hstep : ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue 85000 : ℝ) ^ 2 *
       (Real.exp (-(7 / 20000 : ℝ) * (85000 : ℝ)) / (1 - Real.exp (-(7 / 20000 : ℝ)))) ≤
-      (1 / 10000000 : ℝ) * ((1 / 8000000000000 : ℝ) / (1 / 3000 : ℝ)) := by
+      (61 / 10000000 : ℝ) * ((1 / 8000000000000 : ℝ) / (1 / 3000 : ℝ)) := by
     refine mul_le_mul hw85_le (div_le_div₀ (by positivity) hexp_hi (by norm_num) hden_lo) ?_ (by positivity)
     exact div_nonneg (Real.exp_nonneg _) (by linarith only [hden_lo])
   have hcomb := hnorm.trans (mul_le_mul_of_nonneg_left (hgeom.trans hstep) (by positivity))
-  have hfin : 16 * ((1 / 10000000 : ℝ) * ((1 / 8000000000000 : ℝ) / (1 / 3000 : ℝ))) ≤
-      1 / (1000000000000000 : ℝ) := by norm_num
+  have hfin : 16 * ((61 / 10000000 : ℝ) * ((1 / 8000000000000 : ℝ) / (1 / 3000 : ℝ))) ≤
+      4 / (100000000000000 : ℝ) := by norm_num
   exact hcomb.trans hfin
 
 /-- One-shot 4-region cap lower bound combining `jCapSum_lower_of_four_region`, `jMidSum_le_of_R_bd`,

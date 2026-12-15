@@ -244,15 +244,15 @@ lemma mem_p30ProdTrunc {p1B p2B : List IBox30} {p1 p2 : List ℝ} {e1 e2 : ℤ} 
        (((e1 : ℝ) / (iScale30 : ℝ)) * ((e2 : ℝ) / (iScale30 : ℝ)) +
         (tErr : ℝ) / (iScale30 : ℝ))) := by
     have he1m : (IBox30.mk 0 e1).mem ((e1 : ℝ) / (iScale30 : ℝ)) :=
-      ⟨by simp [div_nonneg (Int.cast_nonneg.mpr he1) hs.le], le_rfl⟩
+      ⟨by simp [div_nonneg (by exact_mod_cast he1) hs.le], le_rfl⟩
     have he2m : (IBox30.mk 0 e2).mem ((e2 : ℝ) / (iScale30 : ℝ)) :=
-      ⟨by simp [div_nonneg (Int.cast_nonneg.mpr he2) hs.le], le_rfl⟩
+      ⟨by simp [div_nonneg (by exact_mod_cast he2) hs.le], le_rfl⟩
     have hm1m : (IBox30.mk 0 m1).mem ((m1 : ℝ) / (iScale30 : ℝ)) :=
-      ⟨by simp [div_nonneg (Int.cast_nonneg.mpr hm1_nn) hs.le], le_rfl⟩
+      ⟨by simp [div_nonneg (by exact_mod_cast hm1_nn) hs.le], le_rfl⟩
     have hm2m : (IBox30.mk 0 m2).mem ((m2 : ℝ) / (iScale30 : ℝ)) :=
-      ⟨by simp [div_nonneg (Int.cast_nonneg.mpr hm2_nn) hs.le], le_rfl⟩
+      ⟨by simp [div_nonneg (by exact_mod_cast hm2_nn) hs.le], le_rfl⟩
     have htm : (IBox30.mk 0 tErr).mem ((tErr : ℝ) / (iScale30 : ℝ)) :=
-      ⟨by simp [div_nonneg (Int.cast_nonneg.mpr ht_nn) hs.le], le_rfl⟩
+      ⟨by simp [div_nonneg (by exact_mod_cast ht_nn) hs.le], le_rfl⟩
     exact IBox30.mem_add
       (IBox30.mem_add (IBox30.mem_mulFast he1m hm2m) (IBox30.mem_mulFast hm1m he2m))
       (IBox30.mem_add (IBox30.mem_mulFast he1m he2m) htm)
@@ -288,13 +288,13 @@ lemma mem_p30ProdTrunc {p1B p2B : List IBox30} {p1 p2 : List ℝ} {e1 e2 : ℤ} 
   rw [hsplit]
   have h1 : |(f1 - evalPoly p1 u) * evalPoly p2 u| ≤
       ((e1 : ℝ) / (iScale30 : ℝ)) * ((m2 : ℝ) / (iScale30 : ℝ)) := by
-    rw [abs_mul]; exact mul_le_mul hf1 hM2 (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr he1) hs.le)
+    rw [abs_mul]; exact mul_le_mul hf1 hM2 (abs_nonneg _) (div_nonneg (by exact_mod_cast he1) hs.le)
   have h2 : |evalPoly p1 u * (f2 - evalPoly p2 u)| ≤
       ((m1 : ℝ) / (iScale30 : ℝ)) * ((e2 : ℝ) / (iScale30 : ℝ)) := by
-    rw [abs_mul]; exact mul_le_mul hM1 hf2 (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr hm1_nn) hs.le)
+    rw [abs_mul]; exact mul_le_mul hM1 hf2 (abs_nonneg _) (div_nonneg (by exact_mod_cast hm1_nn) hs.le)
   have h3 : |(f1 - evalPoly p1 u) * (f2 - evalPoly p2 u)| ≤
       ((e1 : ℝ) / (iScale30 : ℝ)) * ((e2 : ℝ) / (iScale30 : ℝ)) := by
-    rw [abs_mul]; exact mul_le_mul hf1 hf2 (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr he1) hs.le)
+    rw [abs_mul]; exact mul_le_mul hf1 hf2 (abs_nonneg _) (div_nonneg (by exact_mod_cast he1) hs.le)
   have htri1 := abs_add_le
     ((f1 - evalPoly p1 u) * evalPoly p2 u + evalPoly p1 u * (f2 - evalPoly p2 u) +
       (f1 - evalPoly p1 u) * (f2 - evalPoly p2 u))
@@ -1131,9 +1131,9 @@ lemma mem_margLtCBlockPoly30 {C_sh N₀ W q : ℕ} (hC : N₀ + W ≤ C_sh)
       (((eProf : ℝ) / (iScale30 : ℝ)) * (trialCellMidpoint (N₀ + W) : ℝ) ^ q +
         (truncHi : ℝ) / (iScale30 : ℝ)) :=
     IBox30.mem_add
-      (IBox30.mem_mulFast ⟨by simp [div_nonneg (Int.cast_nonneg.mpr heProf_nn) hs.le], le_rfl⟩
+      (IBox30.mem_mulFast ⟨by simp [div_nonneg (by exact_mod_cast heProf_nn) hs.le], le_rfl⟩
         (IBox30.mem_pow hmidEnd q))
-      ⟨by simp [div_nonneg (Int.cast_nonneg.mpr htrunc_nn) hs.le], le_rfl⟩
+      ⟨by simp [div_nonneg (by exact_mod_cast htrunc_nn) hs.le], le_rfl⟩
   have herr_mem := IBox30.mem_mulFast (by simpa using IBox30.mem_ofInt (W : ℤ)) heBox_mem
   have herr_nn : 0 ≤ (margLtCBlockPoly30 N₀ W q).2 := by
     have hval_nn : (0 : ℝ) ≤ (W : ℝ) * (((eProf : ℝ) / (iScale30 : ℝ)) *
@@ -1187,7 +1187,7 @@ lemma mem_margLtCBlockPoly30 {C_sh N₀ W q : ℕ} (hC : N₀ + W ≤ C_sh)
         (eProf : ℝ) / (iScale30 : ℝ) :=
       (mul_le_mul_of_nonneg_left hprof trialMesh_pos.le).trans heProf_mem.2
     exact mul_le_mul h1a hmid_le (pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) q)
-      (div_nonneg (Int.cast_nonneg.mpr heProf_nn) hs.le)
+      (div_nonneg (by exact_mod_cast heProf_nn) hs.le)
   have htot : |margWeight C_sh q (N₀ + t) - evalPoly csR u| ≤
       ((eProf : ℝ) / (iScale30 : ℝ)) * (trialCellMidpoint (N₀ + W) : ℝ) ^ q +
         (truncHi : ℝ) / (iScale30 : ℝ) :=
@@ -1335,11 +1335,11 @@ lemma mem_margMidBlockPoly30 {C_sh N₀ W q : ℕ} {logA : IBox30}
       ((IBox30.ofRat 2742997 258046918656).mulFast (profPolyErr30 N₀ W 26)).hi 26).2
     0 26
   have herr_mem := IBox30.mem_mulFast (by simpa using IBox30.mem_ofInt (W : ℤ))
-    (⟨by simp [div_nonneg (Int.cast_nonneg.mpr htot.2.1) hs.le], le_rfl⟩ :
+    (⟨by simp [div_nonneg (by exact_mod_cast htot.2.1) hs.le], le_rfl⟩ :
       (IBox30.mk 0 totB.2).mem ((totB.2 : ℝ) / (iScale30 : ℝ)))
   have herr_nn : 0 ≤ (margMidBlockPoly30 C_sh N₀ W logA q).2 := by
     have hval_nn : (0 : ℝ) ≤ (W : ℝ) * ((totB.2 : ℝ) / (iScale30 : ℝ)) :=
-      mul_nonneg hWr.le (div_nonneg (Int.cast_nonneg.mpr htot.2.1) hs.le)
+      mul_nonneg hWr.le (div_nonneg (by exact_mod_cast htot.2.1) hs.le)
     have hle := hval_nn.trans herr_mem.2
     have : (0 : ℝ) ≤ ((margMidBlockPoly30 C_sh N₀ W logA q).2 : ℝ) := by
       by_contra hlt; push_neg at hlt; have := div_neg_of_neg_of_pos hlt hs; linarith
@@ -1637,9 +1637,9 @@ lemma log_mem_of_expTaylor32_check {C_sh N₀ : ℕ} {logLo logHi : ℤ}
       ((2 * (N₀ : ℝ) + 1) / (2 * (C_sh : ℝ))) := by
     have h1 := IBox30.mem_ofRat (2 * (N₀ : ℤ) + 1) (by omega : (0 : ℤ) < 2 * (C_sh : ℤ))
     convert h1 using 1; push_cast; ring
-  have huLo0 : (0 : ℝ) ≤ (logLo : ℝ) / (iScale30 : ℝ) := div_nonneg (Int.cast_nonneg.mpr hlo0) hs.le
+  have huLo0 : (0 : ℝ) ≤ (logLo : ℝ) / (iScale30 : ℝ) := div_nonneg (by exact_mod_cast hlo0) hs.le
   have huLo1 : (logLo : ℝ) / (iScale30 : ℝ) ≤ 1 := (div_le_one hs).mpr (by exact_mod_cast (hlohi.trans hhi1))
-  have huHi0 : (0 : ℝ) ≤ (logHi : ℝ) / (iScale30 : ℝ) := div_nonneg (Int.cast_nonneg.mpr (hlo0.trans hlohi)) hs.le
+  have huHi0 : (0 : ℝ) ≤ (logHi : ℝ) / (iScale30 : ℝ) := div_nonneg (by exact_mod_cast (hlo0.trans hlohi)) hs.le
   have huHi1 : (logHi : ℝ) / (iScale30 : ℝ) ≤ 1 := (div_le_one hs).mpr (by exact_mod_cast hhi1)
   have hmLo := IBox30.mem_expTaylor32 huLo0 huLo1 (⟨le_rfl, le_rfl⟩ : (IBox30.mk logLo logLo).mem ((logLo : ℝ) / (iScale30 : ℝ)))
   have hmHi := IBox30.mem_expTaylor32 huHi0 huHi1 (⟨le_rfl, le_rfl⟩ : (IBox30.mk logHi logHi).mem ((logHi : ℝ) / (iScale30 : ℝ)))

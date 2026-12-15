@@ -592,7 +592,7 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
               exact_mod_cast (div_le_div_iff_of_pos_right hs30).mp this
             have h1 := IBox30.absHi_nonneg hleA
             unfold intMaxFast; split_ifs <;> omega
-          exact div_nonneg (Int.cast_nonneg.mpr hnn) hs30.le
+          exact div_nonneg (by exact_mod_cast hnn) hs30.le
       have houter := foldl_ibox30_add_mem (List.range 7)
         (fun k =>
           let inner := (List.range 13).foldl (fun acc2 q =>
@@ -618,7 +618,7 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
                   · rw [abs_of_neg (by exact_mod_cast hlt)]; push_cast; rfl
                   · rw [abs_of_nonneg (by exact_mod_cast (not_lt.mp hlt))]
                 rwa [habs] at h1
-              exact IBox30.mem_mulFast hc ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (herrQ_nn q hq')) hs30.le], le_rfl⟩)
+              exact IBox30.mem_mulFast hc ⟨by simp [div_nonneg (by exact_mod_cast (herrQ_nn q hq')) hs30.le], le_rfl⟩)
             (accBox := IBox30.ofInt 0) (accVal := 0) (by simpa using IBox30.mem_ofInt 0)
           simp only [zero_add] at hinner
           have h13 : ((List.range 13).map (fun q => (|((shellKernelCoeff s k q : ℝ))| / 10000000000) *
@@ -641,7 +641,7 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
         rw [h7]
         exact Finset.sum_nonneg (fun k _ => mul_nonneg (pow_nonneg le_rfl k)
           (Finset.sum_nonneg (fun q hq => mul_nonneg (div_nonneg (abs_nonneg _) (by norm_num))
-            (div_nonneg (Int.cast_nonneg.mpr (herrQ_nn q (Finset.mem_range.mp hq))) hs30.le))))
+            (div_nonneg (by exact_mod_cast (herrQ_nn q (Finset.mem_range.mp hq))) hs30.le))))
       have hle := hnn.trans houter.2
       have : (0 : ℝ) ≤ (((List.range 7).foldl _ (IBox30.ofInt 0)).hi : ℝ) := by
         by_contra hlt; push_neg at hlt; have := div_neg_of_neg_of_pos hlt hs30; linarith
@@ -725,7 +725,7 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
                 · rw [abs_of_neg (by exact_mod_cast hlt)]; push_cast; rfl
                 · rw [abs_of_nonneg (by exact_mod_cast (not_lt.mp hlt))]
               rwa [habs] at h1
-            exact IBox30.mem_mulFast hc ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (herrQ_nn q hq')) hs30.le], le_rfl⟩)
+            exact IBox30.mem_mulFast hc ⟨by simp [div_nonneg (by exact_mod_cast (herrQ_nn q hq')) hs30.le], le_rfl⟩)
           (accBox := IBox30.ofInt 0) (accVal := 0) (by simpa using IBox30.mem_ofInt 0)
         simp only [zero_add] at hinner
         have h13 : ((List.range 13).map (fun q => (|((shellKernelCoeff s k q : ℝ))| / 10000000000) *

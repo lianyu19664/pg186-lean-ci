@@ -1059,14 +1059,14 @@ def evalCapPeMain (m : ℕ) (tailBlocks : List (ℕ × ℕ × ℕ × List IBox))
   let zero13 := List.replicate 13 (CBox.ofIBox (IBox.ofInt 0))
   let pCommon := evalPBlocksFoldIter m 24 13 pCommonBlocks15 zero13
   let pAll := evalPBlocksFoldIter m 24 13 tailBlocks pCommon
-  pAll.map (fun b => b.widen 1000)
+  pAll.map (fun b => b.widen 40000)
 
 /-- Tight `evalCapPeMid` (`Nt = 30`, `numDegs = 7`) for `m ∈ [K, 112)` using `jRemBox1400Iter`. -/
 def evalCapPeMid (m : ℕ) (tailBlocks : List (ℕ × ℕ × ℕ × List IBox)) : List CBox :=
   let zero7 := List.replicate 7 (CBox.ofIBox (IBox.ofInt 0))
   let pCommon := evalPBlocksFoldIter m 30 7 pCommonBlocks15 zero7
   let pAll := evalPBlocksFoldIter m 30 7 tailBlocks pCommon
-  pAll.map (fun b => b.widen 1000)
+  pAll.map (fun b => b.widen 40000)
 
 theorem mem_evalCapPeIter {C N_tr m Nt numDegs : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr) (hN2 : N_tr ≤ 98264)
     (hNtDeg : Nt + numDegs ≤ 37) (hDeg13 : numDegs ≤ 13)
@@ -1085,7 +1085,7 @@ theorem mem_evalCapPeIter {C N_tr m Nt numDegs : ℕ} (hm : m < 112) (hN1 : 8500
     ∀ e < numDegs,
       (((evalPBlocksFoldIter m Nt numDegs tailBlocks
         (evalPBlocksFoldIter m Nt numDegs pCommonBlocks15
-          (List.replicate numDegs (CBox.ofIBox (IBox.ofInt 0))))).map (fun b => b.widen 1000)).getD e
+          (List.replicate numDegs (CBox.ofIBox (IBox.ofInt 0))))).map (fun b => b.widen 40000)).getD e
         (CBox.ofIBox (IBox.ofInt 0))).mem
       (shellGenPolyN N_tr (fun j => 8 * f j) e (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ m)) := by
   have hch := pCommonBlocks15_chain_runner
@@ -1135,9 +1135,9 @@ theorem mem_evalCapPeIter {C N_tr m Nt numDegs : ℕ} (hm : m < 112) (hN1 : 8500
   have hdiff : ‖shellGenPolyN N_tr (fun j => 8 * f j) e (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ m) -
       (∑ j ∈ Finset.Ico 0 85000, (((8 * f j : ℝ) * (trialCellMidpoint j : ℝ) ^ e : ℝ) : ℂ) *
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j)))‖ ≤
-      ((1000 : ℤ) : ℝ) / (iScale : ℝ) := by
+      ((40000 : ℤ) : ℝ) / (iScale : ℝ) := by
     rw [hfull_eq, add_sub_cancel_left]
-    have hnorm_eq : ((1000 : ℤ) : ℝ) / (iScale : ℝ) = (1 : ℝ) / (10 : ℝ) ^ 15 := by
+    have hnorm_eq : ((40000 : ℤ) : ℝ) / (iScale : ℝ) = 4 / (100000000000000 : ℝ) := by
       unfold iScale; norm_num
     rw [hnorm_eq]
     refine htail.trans_eq' ?_
@@ -1237,7 +1237,7 @@ lemma norm_le_cboxNormL2Hi {z : CBox} {w : ℂ} (hw : z.mem w) :
   have hle_sq : ‖w‖ ^ 2 ≤ ((cboxNormL2Hi z : ℝ) / (iScale : ℝ)) ^ 2 := by
     rw [hnorm_sq]; linarith only [hre_sq, him_sq, hsq_real]
   have hnn_rhs : 0 ≤ (cboxNormL2Hi z : ℝ) / (iScale : ℝ) :=
-    div_nonneg (Int.cast_nonneg.mpr (cboxNormL2Hi_nonneg z)) iScale_pos.le
+    div_nonneg (by exact_mod_cast (cboxNormL2Hi_nonneg z)) iScale_pos.le
   nlinarith [norm_nonneg w, hnn_rhs, hle_sq]
 
 /-- Tight L2 `mid1` term bound using `pe7` (`e = 0..6`) and `8 * jPeM0HiInts[e]` (`e = 7..12`). -/
@@ -1322,9 +1322,9 @@ theorem mem_evalMid1TermBoxMid {C N_tr m : ℕ} (hN2 : N_tr ≤ 98264)
       linarith only [this]
   have hnorm := norm_jFreqTerm_le_of_Pe8 W hR hpe_nn hpe_bd
   have hpe_mem : ∀ e < 13, (IBox.mk 0 (peMidHiZ pe7 e)).mem ((peMidHiZ pe7 e : ℝ) / (iScale : ℝ)) := fun e he =>
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hpe_nn e he)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hpe_nn e he)) iScale_pos.le], le_rfl⟩
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
   have hfac_mem : (IBox.ofRat (10 ^ 32) (8 ^ 39)).mem ((10 : ℝ) ^ 32 / (8 : ℝ) ^ 39) := by
     simpa using IBox.mem_ofRat (10 ^ 32) (by decide : (0 : ℤ) < 8 ^ 39)
   have hang_mem : ∀ s₁ s₂ : Fin 11,

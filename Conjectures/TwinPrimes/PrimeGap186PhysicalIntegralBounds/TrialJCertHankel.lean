@@ -133,11 +133,11 @@ lemma mem_evalKernelL1BlockBox {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 98264)
       ((evalKernelL1BlockBox a b maskAbsHi kMax s₁ s₂).hi : ℝ) / (iScale : ℝ) := by
   have hg := mem_geomSumPosBox hab hb
   have hm_m : (IBox.mk 0 maskAbsHi).mem ((maskAbsHi : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr hm_nn) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast hm_nn) iScale_pos.le], le_rfl⟩
   have hk1_m : (IBox.mk 0 (kMax s₁)).mem ((kMax s₁ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hk_nn s₁)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hk_nn s₁)) iScale_pos.le], le_rfl⟩
   have hk2_m : (IBox.mk 0 (kMax s₂)).mem ((kMax s₂ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hk_nn s₂)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hk_nn s₂)) iScale_pos.le], le_rfl⟩
   have hprod := IBox.mem_mulFast (IBox.mem_mulFast (IBox.mem_mulFast hm_m hk1_m) hk2_m) hg
   have hterm : ∀ r ∈ Finset.Ico a b, |maskVal * K s₁ r * K s₂ r| * Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) ≤
       ((maskAbsHi : ℝ) / (iScale : ℝ)) * ((kMax s₁ : ℝ) / (iScale : ℝ)) * ((kMax s₂ : ℝ) / (iScale : ℝ)) *
@@ -145,9 +145,9 @@ lemma mem_evalKernelL1BlockBox {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 98264)
     intro r hr
     rw [abs_mul, abs_mul]
     refine mul_le_mul_of_nonneg_right ?_ (Real.exp_nonneg _)
-    exact mul_le_mul (mul_le_mul hmask (hK s₁ r hr) (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr hm_nn) iScale_pos.le))
+    exact mul_le_mul (mul_le_mul hmask (hK s₁ r hr) (abs_nonneg _) (div_nonneg (by exact_mod_cast hm_nn) iScale_pos.le))
       (hK s₂ r hr) (abs_nonneg _)
-      (mul_nonneg (div_nonneg (Int.cast_nonneg.mpr hm_nn) iScale_pos.le) (div_nonneg (Int.cast_nonneg.mpr (hk_nn s₁)) iScale_pos.le))
+      (mul_nonneg (div_nonneg (by exact_mod_cast hm_nn) iScale_pos.le) (div_nonneg (by exact_mod_cast (hk_nn s₁)) iScale_pos.le))
   calc ∑ r ∈ Finset.Ico a b, |maskVal * K s₁ r * K s₂ r| * Real.exp ((7 / 20000 : ℝ) * (r : ℝ))
       ≤ ∑ r ∈ Finset.Ico a b, ((maskAbsHi : ℝ) / (iScale : ℝ)) * ((kMax s₁ : ℝ) / (iScale : ℝ)) *
           ((kMax s₂ : ℝ) / (iScale : ℝ)) * Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) :=
@@ -177,15 +177,15 @@ lemma mem_evalKernelDiffL1BlockBox {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 98264
       ((evalKernelDiffL1BlockBox a b maskAbsHi kAMax kDMax s₁ s₂).hi : ℝ) / (iScale : ℝ) := by
   have hg := mem_geomSumPosBox hab hb
   have hm_m : (IBox.mk 0 maskAbsHi).mem ((maskAbsHi : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr hm_nn) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast hm_nn) iScale_pos.le], le_rfl⟩
   have hA1 : (IBox.mk 0 (kAMax s₁)).mem ((kAMax s₁ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hA_nn s₁)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hA_nn s₁)) iScale_pos.le], le_rfl⟩
   have hA2 : (IBox.mk 0 (kAMax s₂)).mem ((kAMax s₂ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hA_nn s₂)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hA_nn s₂)) iScale_pos.le], le_rfl⟩
   have hD1 : (IBox.mk 0 (kDMax s₁)).mem ((kDMax s₁ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hD_nn s₁)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hD_nn s₁)) iScale_pos.le], le_rfl⟩
   have hD2 : (IBox.mk 0 (kDMax s₂)).mem ((kDMax s₂ : ℝ) / (iScale : ℝ)) :=
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hD_nn s₂)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hD_nn s₂)) iScale_pos.le], le_rfl⟩
   have hprod := IBox.mem_mulFast (IBox.mem_mulFast hm_m
     (IBox.mem_add (IBox.mem_add (IBox.mem_mulFast hD1 hA2) (IBox.mem_mulFast hA1 hD2)) (IBox.mem_mulFast hD1 hD2))) hg
   have hterm : ∀ r ∈ Finset.Ico a b,
@@ -206,10 +206,10 @@ lemma mem_evalKernelDiffL1BlockBox {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 98264
         ((kDMax s₁ : ℝ) / (iScale : ℝ)) * ((kDMax s₂ : ℝ) / (iScale : ℝ)) := by
       rw [hdiff_eq]
       refine (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add ?_ ?_)) ?_)
-      · rw [abs_mul]; exact mul_le_mul (hKD s₁ r hr) (hKA s₂ r hr) (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr (hD_nn s₁)) iScale_pos.le)
-      · rw [abs_mul]; exact mul_le_mul (hKA s₁ r hr) (hKD s₂ r hr) (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr (hA_nn s₁)) iScale_pos.le)
-      · rw [abs_mul]; exact mul_le_mul (hKD s₁ r hr) (hKD s₂ r hr) (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr (hD_nn s₁)) iScale_pos.le)
-    exact mul_le_mul hmask hdiff_le (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr hm_nn) iScale_pos.le)
+      · rw [abs_mul]; exact mul_le_mul (hKD s₁ r hr) (hKA s₂ r hr) (abs_nonneg _) (div_nonneg (by exact_mod_cast (hD_nn s₁)) iScale_pos.le)
+      · rw [abs_mul]; exact mul_le_mul (hKA s₁ r hr) (hKD s₂ r hr) (abs_nonneg _) (div_nonneg (by exact_mod_cast (hA_nn s₁)) iScale_pos.le)
+      · rw [abs_mul]; exact mul_le_mul (hKD s₁ r hr) (hKD s₂ r hr) (abs_nonneg _) (div_nonneg (by exact_mod_cast (hD_nn s₁)) iScale_pos.le)
+    exact mul_le_mul hmask hdiff_le (abs_nonneg _) (div_nonneg (by exact_mod_cast hm_nn) iScale_pos.le)
   calc ∑ r ∈ Finset.Ico a b,
           |maskVal * ((KA s₁ r + KD s₁ r) * (KA s₂ r + KD s₂ r) - KA s₁ r * KA s₂ r)| * Real.exp ((7 / 20000 : ℝ) * (r : ℝ))
       ≤ ∑ r ∈ Finset.Ico a b, ((maskAbsHi : ℝ) / (iScale : ℝ)) *
@@ -473,7 +473,7 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
       exact hdist r hr
     have h1 := evalPoly_abs_le_absHi_sum (hpm s) hu
     have h2 : (((pBox s).map IBox.absHi).sum : ℝ) ≤ (kMaxZ s : ℝ) := by
-      dsimp [kMaxZ]; push_cast; have : (0 : ℝ) ≤ (errK s : ℝ) := Int.cast_nonneg.mpr (herr_nn s); linarith
+      dsimp [kMaxZ]; push_cast; have : (0 : ℝ) ≤ (errK s : ℝ) := by exact_mod_cast herr_nn s; linarith
     exact h1.trans (div_le_div_of_nonneg_right h2 iScale_pos.le)
   have hK_le : ∀ s, ∀ r ∈ Finset.Ico a b, |K s r| ≤ (kMaxZ s : ℝ) / (iScale : ℝ) := by
     intro s r hr
@@ -521,21 +521,21 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
           simp only [List.foldl_cons, List.map_cons, List.sum_cons]
           have h1 := foldl_ibox_add_mem (List.finRange 11) _ _ (fun s₂ _ =>
             IBox.mem_mulFast
-              (⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hpsi_nn a s₂)) iScale_pos.le], le_rfl⟩)
+              (⟨by simp [div_nonneg (by exact_mod_cast (hpsi_nn a s₂)) iScale_pos.le], le_rfl⟩)
               (IBox.mem_add
                 (IBox.mem_mulFast
-                  (⟨by simp [div_nonneg (Int.cast_nonneg.mpr (herr_nn a)) iScale_pos.le], le_rfl⟩)
-                  (⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hkMax_nn s₂)) iScale_pos.le], le_rfl⟩))
+                  (⟨by simp [div_nonneg (by exact_mod_cast (herr_nn a)) iScale_pos.le], le_rfl⟩)
+                  (⟨by simp [div_nonneg (by exact_mod_cast (hkMax_nn s₂)) iScale_pos.le], le_rfl⟩))
                 (IBox.mem_mulFast
-                  (⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hkMax_nn a)) iScale_pos.le], le_rfl⟩)
-                  (⟨by simp [div_nonneg (Int.cast_nonneg.mpr (herr_nn s₂)) iScale_pos.le], le_rfl⟩)))) init x0 h0
+                  (⟨by simp [div_nonneg (by exact_mod_cast (hkMax_nn a)) iScale_pos.le], le_rfl⟩)
+                  (⟨by simp [div_nonneg (by exact_mod_cast (herr_nn s₂)) iScale_pos.le], le_rfl⟩)))) init x0 h0
           rw [sum_finRange_11_real] at h1
           have h2 := ih _ _ h1
           rwa [add_assoc] at h2
     have h0 := houter (List.finRange 11) (IBox.ofInt 0) 0 (by simpa using IBox.mem_ofInt 0)
     rw [zero_add, sum_finRange_11_real] at h0; exact h0
   have hrad_mem := IBox.mem_mulFast
-    (IBox.mem_mulFast (⟨by simp [div_nonneg (Int.cast_nonneg.mpr hmask_nn) iScale_pos.le], le_rfl⟩ :
+    (IBox.mem_mulFast (⟨by simp [div_nonneg (by exact_mod_cast hmask_nn) iScale_pos.le], le_rfl⟩ :
       (IBox.mk 0 maskBox.absHi).mem ((maskBox.absHi : ℝ) / (iScale : ℝ))) herr_sum_mem)
     (mem_geomSumPosBox hab hb)
   have hdiff : ‖(∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
@@ -603,13 +603,13 @@ theorem mem_evalHankelBlockBox {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W)
                 (K s₂ r - evalPoly (p s₂) (((r : ℝ) - (rc : ℝ)) / (W : ℝ)))) := by ring
         rw [hfac, abs_mul]
         refine mul_le_mul (IBox.abs_le_absHi hmask) ((abs_add_le _ _).trans (add_le_add ?_ ?_)) (abs_nonneg _)
-          (div_nonneg (Int.cast_nonneg.mpr hmask_nn) iScale_pos.le)
-        · rw [abs_mul]; exact mul_le_mul (hK s₁ r hr) (hK_le s₂ r hr) (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr (herr_nn s₁)) iScale_pos.le)
-        · rw [abs_mul]; exact mul_le_mul (hP_le s₁ r hr) (hK s₂ r hr) (abs_nonneg _) (div_nonneg (Int.cast_nonneg.mpr (hkMax_nn s₁)) iScale_pos.le)
+          (div_nonneg (by exact_mod_cast hmask_nn) iScale_pos.le)
+        · rw [abs_mul]; exact mul_le_mul (hK s₁ r hr) (hK_le s₂ r hr) (abs_nonneg _) (div_nonneg (by exact_mod_cast (herr_nn s₁)) iScale_pos.le)
+        · rw [abs_mul]; exact mul_le_mul (hP_le s₁ r hr) (hK s₂ r hr) (abs_nonneg _) (div_nonneg (by exact_mod_cast (hkMax_nn s₁)) iScale_pos.le)
       have hmul := mul_le_mul hr_le (CBox.norm_le_normL1Hi (hPsi s₁ s₂)) (norm_nonneg _)
-        (mul_nonneg (mul_nonneg (div_nonneg (Int.cast_nonneg.mpr hmask_nn) iScale_pos.le)
-          (add_nonneg (mul_nonneg (div_nonneg (Int.cast_nonneg.mpr (herr_nn s₁)) iScale_pos.le) (div_nonneg (Int.cast_nonneg.mpr (hkMax_nn s₂)) iScale_pos.le))
-            (mul_nonneg (div_nonneg (Int.cast_nonneg.mpr (hkMax_nn s₁)) iScale_pos.le) (div_nonneg (Int.cast_nonneg.mpr (herr_nn s₂)) iScale_pos.le))))
+        (mul_nonneg (mul_nonneg (div_nonneg (by exact_mod_cast hmask_nn) iScale_pos.le)
+          (add_nonneg (mul_nonneg (div_nonneg (by exact_mod_cast (herr_nn s₁)) iScale_pos.le) (div_nonneg (by exact_mod_cast (hkMax_nn s₂)) iScale_pos.le))
+            (mul_nonneg (div_nonneg (by exact_mod_cast (hkMax_nn s₁)) iScale_pos.le) (div_nonneg (by exact_mod_cast (herr_nn s₂)) iScale_pos.le))))
           (Finset.sum_nonneg (fun _ _ => Real.exp_nonneg _)))
       exact hmul.trans_eq (by ring)
     exact hstep1.trans hrad_mem.2

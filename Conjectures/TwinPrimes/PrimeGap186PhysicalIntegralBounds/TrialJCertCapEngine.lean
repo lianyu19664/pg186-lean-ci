@@ -184,7 +184,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
             have hrem_nn : 0 ≤ ((jRemBox1400 m).hi : ℝ) / (iScale : ℝ) :=
               (by positivity : (0 : ℝ) ≤ (‖w‖ * 1400) ^ 24 / (Nat.factorial 24 : ℝ) * Real.exp (‖w‖ * 1400)).trans hrem_le
             have hprod_m := IBox.mem_mulFast (IBox.mem_mulFast hrem_mem_hi hexpNeg)
-              (⟨by simp [div_nonneg (Int.cast_nonneg.mpr habs_nn) iScale_pos.le], le_rfl⟩ :
+              (⟨by simp [div_nonneg (by exact_mod_cast habs_nn) iScale_pos.le], le_rfl⟩ :
                 (IBox.mk 0 (L.getD 0 (IBox.ofInt 0)).absHi).mem (((L.getD 0 (IBox.ofInt 0)).absHi : ℝ) / (iScale : ℝ)))
             have herr_bd : Real.exp (w.re * (jc : ℝ)) * (∑ j ∈ Finset.Ico a b, |8 * f j * (trialCellMidpoint j : ℝ) ^ e0|) *
                 ((‖w‖ * 1400) ^ 24 / (Nat.factorial 24 : ℝ) * Real.exp (‖w‖ * 1400)) ≤
@@ -345,13 +345,13 @@ theorem mem_evalPBlocksFold {m A B : ℕ} (hm : m < 112)
   simpa only [hne0, ↓reduceIte, hend] using hfull
 
 /-- Evaluate `8 * shellGenPolyN N_tr f e (exp(-7/20000) * ω^m)` for all `e < 13` using
-`pCommonBlocks15` (`[0, 35265)`), `tailBlocks` (`[35265, 85000)`), and widening by `1000` (`10^{-15}`)
+`pCommonBlocks15` (`[0, 35265)`), `tailBlocks` (`[35265, 85000)`), and widening by `40000` (`4 * 10^{-14}`)
 for `[85000, N_tr)` via `mainPTail85000_le`. -/
 def evalCapPeFull (m : ℕ) (tailBlocks : List (ℕ × ℕ × ℕ × List IBox)) : List CBox :=
   let zero13 := List.replicate 13 (CBox.ofIBox (IBox.ofInt 0))
   let pCommon := evalPBlocksFold m pCommonBlocks15 zero13
   let pAll := evalPBlocksFold m tailBlocks pCommon
-  pAll.map (fun b => b.widen 1000)
+  pAll.map (fun b => b.widen 40000)
 
 private lemma pCommonBlocks15_chain :
     0 < pCommonBlocks15.length ∧
@@ -409,9 +409,9 @@ theorem mem_evalCapPeFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr)
   have hdiff : ‖shellGenPolyN N_tr (fun j => 8 * f j) e (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ m) -
       (∑ j ∈ Finset.Ico 0 85000, (((8 * f j : ℝ) * (trialCellMidpoint j : ℝ) ^ e : ℝ) : ℂ) *
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j)))‖ ≤
-      ((1000 : ℤ) : ℝ) / (iScale : ℝ) := by
+      ((40000 : ℤ) : ℝ) / (iScale : ℝ) := by
     rw [hfull_eq, add_sub_cancel_left]
-    have hnorm_eq : ((1000 : ℤ) : ℝ) / (iScale : ℝ) = (1 : ℝ) / (10 : ℝ) ^ 15 := by
+    have hnorm_eq : ((40000 : ℤ) : ℝ) / (iScale : ℝ) = 4 / (100000000000000 : ℝ) := by
       unfold iScale; norm_num
     rw [hnorm_eq]
     refine htail.trans_eq' ?_
@@ -544,9 +544,9 @@ theorem IBox.mem_log_of_expTaylor20 {x : ℝ} (hx : 0 < x) {lo hi : ℤ}
     (⟨lo, hi⟩ : IBox).mem (Real.log x) := by
   have h1 : (⟨lo, lo⟩ : IBox).mem ((lo : ℝ) / (iScale : ℝ)) := ⟨le_rfl, le_rfl⟩
   have h2 : (⟨hi, hi⟩ : IBox).mem ((hi : ℝ) / (iScale : ℝ)) := ⟨le_rfl, le_rfl⟩
-  have he1 := IBox.mem_expTaylor20 h1 (div_nonneg (Int.cast_nonneg.mpr hlo0) iScale_pos.le)
+  have he1 := IBox.mem_expTaylor20 h1 (div_nonneg (by exact_mod_cast hlo0) iScale_pos.le)
     ((div_le_one iScale_pos).mpr (by exact_mod_cast hlo1))
-  have he2 := IBox.mem_expTaylor20 h2 (div_nonneg (Int.cast_nonneg.mpr hhi0) iScale_pos.le)
+  have he2 := IBox.mem_expTaylor20 h2 (div_nonneg (by exact_mod_cast hhi0) iScale_pos.le)
     ((div_le_one iScale_pos).mpr (by exact_mod_cast hhi1))
   constructor
   · rw [Real.le_log_iff_exp_le hx]; exact he1.2.trans hlo_exp
@@ -1257,9 +1257,9 @@ theorem mem_evalMid1TermBox {N_tr m : ℕ} {f : ℕ → ℝ} (W : Fin 11 → Fin
     rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
   have hnorm := norm_jFreqTerm_le_of_Pe8 W hR hpe_nn (fun e he => CBox.norm_le_normL1Hi (hpe e he))
   have hpe_mem : ∀ e < 13, (IBox.mk 0 (peHiZ e)).mem ((peHiZ e : ℝ) / (iScale : ℝ)) := fun e he =>
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hpe_nn e he)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hpe_nn e he)) iScale_pos.le], le_rfl⟩
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
   have hfac_mem : (IBox.ofRat (10 ^ 32) (8 ^ 39)).mem ((10 : ℝ) ^ 32 / (8 : ℝ) ^ 39) := by
     simpa using IBox.mem_ofRat (10 ^ 32) (by decide : (0 : ℤ) < 8 ^ 39)
   have hang_mem : ∀ s₁ s₂ : Fin 11,
@@ -1361,7 +1361,7 @@ theorem mem_evalMid2BoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s�
   have hpm0 : ∀ e, (⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩ : IBox).mem (((jPeM0HiInts.getD e 0 : ℤ) : ℝ) / (iScale : ℝ)) :=
     fun _ => ⟨le_rfl, le_rfl⟩
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
   have hang : ∀ s₁ s₂ : Fin 11,
       ((pairTuples39 s₁ s₂).foldl (fun a p =>
         let prodB := p.2.foldl (fun q e => q.mulFast ⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
@@ -1491,7 +1491,7 @@ theorem mem_evalHiBoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s₁
     have h1 := IBox.mem_ofRat 73 (by decide : (0 : ℤ) < 100 * (2 * (jH : ℤ)))
     convert h1 using 1; push_cast; rfl
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
   have hang : ∀ s₁ s₂ : Fin 11,
       ((pairTuples39 s₁ s₂).foldl (fun a p =>
         let prodB := p.2.foldl (fun q e => q.mulFast ⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
@@ -1571,7 +1571,7 @@ theorem mem_evalAliasBoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s
     have h1 := IBox.mem_ofRat 183 (by decide : (0 : ℤ) < 10 * 2 ^ 39)
     convert h1 using 1; push_cast; rfl
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
-    ⟨by simp [div_nonneg (Int.cast_nonneg.mpr (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
+    ⟨by simp [div_nonneg (by exact_mod_cast (hr_nn s₁ s₂)) iScale_pos.le], le_rfl⟩
   have hang : ∀ s₁ s₂ : Fin 11,
       ((pairTuples39 s₁ s₂).foldl (fun a p =>
         let prodB := p.2.foldl (fun q e => q.mulFast ⟨2 * jPeSigpHiInts.getD e 0, 2 * jPeSigpHiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
