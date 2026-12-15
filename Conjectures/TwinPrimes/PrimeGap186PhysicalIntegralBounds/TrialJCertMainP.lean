@@ -98,20 +98,21 @@ theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr 
         (((8 * f j : ℝ) * (trialCellMidpoint j : ℝ) ^ e : ℝ) : ℂ) *
           (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))‖ ≤
       1 / (1000000000000000 : ℝ) := by
-  have hmid_le : ∀ j ∈ Finset.Ico 85000 N_tr, (trialCellMidpoint j : ℝ) ^ e ≤ (2 : ℝ) ^ 12 := by
+  have hmid_le : ∀ j ∈ Finset.Ico 85000 N_tr, (trialCellMidpoint j : ℝ) ^ e ≤ 2 := by
     intro j hj
     have hj_lt : j < 98264 := lt_of_lt_of_le (Finset.mem_Ico.mp hj).2 hN2
     have hm_nn : 0 ≤ (trialCellMidpoint j : ℝ) := by unfold trialCellMidpoint trialMesh; positivity
-    have hm_le2 : (trialCellMidpoint j : ℝ) ≤ 2 := by
+    have hm_le : (trialCellMidpoint j : ℝ) ≤ 105 / 100 := by
       unfold trialCellMidpoint trialMesh
       have hjr : (j : ℝ) ≤ 98264 := by exact_mod_cast le_of_lt hj_lt
       norm_num; linarith only [hjr]
-    calc (trialCellMidpoint j : ℝ) ^ e ≤ (2 : ℝ) ^ e := pow_le_pow_left₀ hm_nn hm_le2 e
-      _ ≤ (2 : ℝ) ^ 12 := pow_le_pow_right₀ (by norm_num) (by omega)
+    calc (trialCellMidpoint j : ℝ) ^ e ≤ (105 / 100 : ℝ) ^ e := pow_le_pow_left₀ hm_nn hm_le e
+      _ ≤ (105 / 100 : ℝ) ^ 12 := pow_le_pow_right₀ (by norm_num) (by omega)
+      _ ≤ 2 := by norm_num
   have hnorm : ‖∑ j ∈ Finset.Ico 85000 N_tr,
         (((8 * f j : ℝ) * (trialCellMidpoint j : ℝ) ^ e : ℝ) : ℂ) *
           (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))‖ ≤
-      (8 * (2 : ℝ) ^ 12) * ∑ j ∈ Finset.Ico 85000 N_tr,
+      16 * ∑ j ∈ Finset.Ico 85000 N_tr,
         normWeight C j * Real.exp (-(7 / 20000 : ℝ) * (j : ℝ)) := by
     calc ‖∑ j ∈ Finset.Ico 85000 N_tr,
             (((8 * f j : ℝ) * (trialCellMidpoint j : ℝ) ^ e : ℝ) : ℂ) *
@@ -121,7 +122,7 @@ theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr 
               (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))‖ :=
           norm_sum_le _ _
       _ ≤ ∑ j ∈ Finset.Ico 85000 N_tr,
-            (8 * (2 : ℝ) ^ 12) * (normWeight C j * Real.exp (-(7 / 20000 : ℝ) * (j : ℝ))) := by
+            16 * (normWeight C j * Real.exp (-(7 / 20000 : ℝ) * (j : ℝ))) := by
           refine Finset.sum_le_sum (fun j hj => ?_)
           rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_mul, Complex.norm_exp,
             norm_pow, rootOfUnity_norm jM, one_pow, mul_one]
@@ -130,12 +131,13 @@ theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr 
           have hm_nn : 0 ≤ (trialCellMidpoint j : ℝ) ^ e :=
             pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) e
           rw [abs_of_nonneg (mul_nonneg (mul_nonneg (by norm_num) (hf_nn j)) hm_nn)]
-          have h1 : 8 * f j * (trialCellMidpoint j : ℝ) ^ e ≤ (8 * (2 : ℝ) ^ 12) * normWeight C j := by
+          have h1 : 8 * f j * (trialCellMidpoint j : ℝ) ^ e ≤ 16 * normWeight C j := by
             have hle1 : f j ≤ normWeight C j := hf_le j
-            have hle2 : (trialCellMidpoint j : ℝ) ^ e ≤ (2 : ℝ) ^ 12 := hmid_le j hj
+            have hle2 : (trialCellMidpoint j : ℝ) ^ e ≤ 2 := hmid_le j hj
             nlinarith [hf_nn j, hm_nn]
+          rw [← mul_assoc]
           exact mul_le_mul_of_nonneg_right h1 (Real.exp_nonneg _)
-      _ = (8 * (2 : ℝ) ^ 12) * ∑ j ∈ Finset.Ico 85000 N_tr,
+      _ = 16 * ∑ j ∈ Finset.Ico 85000 N_tr,
             normWeight C j * Real.exp (-(7 / 20000 : ℝ) * (j : ℝ)) := by rw [← Finset.mul_sum]
   by_cases hlt : 85000 < N_tr
   swap
@@ -160,16 +162,16 @@ theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr 
     rw [heq_pre] at hgeom0
     exact hgeom0.trans (mul_le_mul_of_nonneg_left h2 (by have := trialMesh_pos; have := cNorm_pos; positivity))
   -- Bound (trialMesh / cNorm) * (trialProfileValue 85000)^2 * exp(-7/20000 * 85000) / (1 - exp(-7/20000))
-  have hexp_hi : Real.exp (-(7 / 20000 : ℝ) * (85000 : ℝ)) ≤ 1 / (1000000000000 : ℝ) := by
+  have hexp_hi : Real.exp (-(7 / 20000 : ℝ) * (85000 : ℝ)) ≤ 1 / (8000000000000 : ℝ) := by
     have h1 : (-(7 / 20000 : ℝ) * (85000 : ℝ)) = -(119 / 4 : ℝ) := by norm_num
     rw [h1, Real.exp_neg]
-    have h2 : (1000000000000 : ℝ) ≤ Real.exp (119 / 4 : ℝ) := by
-      have hbox : (expHalve 16 (IBox.ofRat 119 4)).mem (Real.exp (119 / 4 : ℝ)) := by
+    have h2 : (8000000000000 : ℝ) ≤ Real.exp (119 / 4 : ℝ) := by
+      have hbox : (IBox.expHalve 16 (IBox.ofRat 119 4)).mem (Real.exp (119 / 4 : ℝ)) := by
         have hrat := IBox.mem_ofRat 119 (by decide : (0 : ℤ) < 4)
         have hsm : |(119 / 4 : ℝ) / ((2 ^ 16 : ℕ) : ℝ)| ≤ 1 / 1000 := by norm_num
-        exact mem_expHalve 16 (by simpa using hrat) hsm
-      have hchk : (1000000000000 : ℤ) * iScale ≤ (expHalve 16 (IBox.ofRat 119 4)).lo := by decide
-      have hle : (1000000000000 : ℝ) ≤ ((expHalve 16 (IBox.ofRat 119 4)).lo : ℝ) / (iScale : ℝ) := by
+        exact IBox.mem_expHalve 16 (by simpa using hrat) hsm
+      have hchk : (8000000000000 : ℤ) * iScale ≤ (IBox.expHalve 16 (IBox.ofRat 119 4)).lo := by decide
+      have hle : (8000000000000 : ℝ) ≤ ((IBox.expHalve 16 (IBox.ofRat 119 4)).lo : ℝ) / (iScale : ℝ) := by
         rw [le_div_iff₀ iScale_pos]; exact_mod_cast hchk
       exact hle.trans hbox.1
     rw [inv_eq_one_div]
@@ -177,7 +179,7 @@ theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr 
   have hden_lo : (1 / 3000 : ℝ) ≤ 1 - Real.exp (-(7 / 20000 : ℝ)) := by
     have hbox : (IBox.expTiny (IBox.ofRat (-7) 20000)).mem (Real.exp (-(7 / 20000 : ℝ))) := by
       have hrat := IBox.mem_ofRat (-7) (by decide : (0 : ℤ) < 20000)
-      have heq : ((-7 : ℤ) : ℝ) / (20000 : ℝ) = -(7 / 20000 : ℝ) := by norm_num
+      have heq : ((-7 : ℤ) : ℝ) / ((20000 : ℤ) : ℝ) = -(7 / 20000 : ℝ) := by norm_num
       rw [heq] at hrat
       exact IBox.mem_expTiny hrat (by norm_num)
     have hchk : (IBox.expTiny (IBox.ofRat (-7) 20000)).hi * 3000 ≤ 2999 * iScale := by decide
@@ -195,14 +197,15 @@ theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr 
       nlinarith only [hprof_le, hnn]
     have htm : (trialMesh : ℝ) / (cNorm : ℝ) ≤ 1 / 200000 := by
       unfold trialMesh cNorm; norm_num
-    nlinarith only [hp2, htm, trialMesh_pos, cNorm_pos]
+    have hmul := mul_le_mul htm hp2 (sq_nonneg _) (by norm_num : (0 : ℝ) ≤ 1 / 200000)
+    linarith only [hmul]
   have hstep : ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue 85000 : ℝ) ^ 2 *
       (Real.exp (-(7 / 20000 : ℝ) * (85000 : ℝ)) / (1 - Real.exp (-(7 / 20000 : ℝ)))) ≤
-      (1 / 10000000 : ℝ) * ((1 / 1000000000000 : ℝ) / (1 / 3000 : ℝ)) := by
+      (1 / 10000000 : ℝ) * ((1 / 8000000000000 : ℝ) / (1 / 3000 : ℝ)) := by
     refine mul_le_mul hw85_le (div_le_div₀ (by positivity) hexp_hi (by norm_num) hden_lo) ?_ (by positivity)
     exact div_nonneg (Real.exp_nonneg _) (by linarith only [hden_lo])
   have hcomb := hnorm.trans (mul_le_mul_of_nonneg_left (hgeom.trans hstep) (by positivity))
-  have hfin : (8 * (2 : ℝ) ^ 12) * ((1 / 10000000 : ℝ) * ((1 / 1000000000000 : ℝ) / (1 / 3000 : ℝ))) ≤
+  have hfin : 16 * ((1 / 10000000 : ℝ) * ((1 / 8000000000000 : ℝ) / (1 / 3000 : ℝ))) ≤
       1 / (1000000000000000 : ℝ) := by norm_num
   exact hcomb.trans hfin
 
@@ -427,7 +430,13 @@ theorem norm_jFreqTerm_le_of_Pe8 {N_tr m : ℕ} {f : ℕ → ℝ} (W : Fin 11 �
   congr 1; congr 1
   refine List.map_congr_left (fun p hp => ?_)
   have h0 : (0 : ℕ) < 13 := by decide
-  have hlt := (pairTuples39_valid s₁ s₂ p hp).2
+  have hlt : ∀ e ∈ p.2, e < 13 := fun e he => by
+    have hall : (List.finRange 11).all (fun a => (List.finRange 11).all (fun b =>
+        (pairTuples39 a b).all (fun q => q.2.all (fun x => decide (x < 13))))) = true := by decide +kernel
+    have h1' := List.all_eq_true.mp hall s₁ (List.mem_finRange s₁)
+    have h2' := List.all_eq_true.mp h1' s₂ (List.mem_finRange s₂)
+    have h3' := List.all_eq_true.mp h2' p hp
+    exact of_decide_eq_true (List.all_eq_true.mp h3' e he)
   have hmap : p.2.map B = p.2.map (fun e => (pe8Hi e : ℝ) / (iScale : ℝ)) :=
     List.map_congr_left (fun e he => by dsimp [B]; rw [if_pos (hlt e he)])
   rw [hmap]
@@ -521,7 +530,10 @@ lemma margIntegrandLtC_approx {C_sh N₀ W q : ℕ} (hW : 0 < W) (hNC : N₀ + W
   have hpm_full : PolyMem (polyMulBox (polyScaleBox (IBox.ofRat 2742997 258046918656) (profPolyBox N₀ W 11))
       (midPowPolyBox N₀ W q)) fullP := by
     refine PolyMem.mul (PolyMem.scale ?_ (mem_profPolyBox N₀ W 11 hA1 hA2)) (PolyMem_midPowPolyBox N₀ W q)
-    simpa [trialMesh] using IBox.mem_ofRat 2742997 (by decide : (0 : ℤ) < 258046918656)
+    have htm := IBox.mem_ofRat 2742997 (by decide : (0 : ℤ) < 258046918656)
+    have heq : ((2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (trialMesh : ℝ) := by
+      unfold trialMesh; norm_num
+    rwa [heq] at htm
   have htrunc := (evalPoly_take_sub_abs_le (p := fullP) hu 11).trans (polyTruncErrHi_ge hpm_full 11)
   have hfull_err : |margWeight C_sh (N₀ + t) * (trialCellMidpoint (N₀ + t) : ℝ) ^ q -
       evalPoly fullP ((t : ℝ) / (W : ℝ))| ≤
@@ -535,8 +547,9 @@ lemma margIntegrandLtC_approx {C_sh N₀ W q : ℕ} (hW : 0 < W) (hNC : N₀ + W
     have hm_nn : 0 ≤ (trialCellMidpoint (N₀ + t) : ℝ) := by unfold trialCellMidpoint trialMesh; positivity
     rw [abs_of_nonneg (pow_nonneg hm_nn q)]
     have hm_le : (trialCellMidpoint (N₀ + t) : ℝ) ≤ (trialCellMidpoint (N₀ + W) : ℝ) := by
-      unfold trialCellMidpoint
+      unfold trialCellMidpoint; push_cast
       have : ((N₀ + t : ℕ) : ℝ) ≤ ((N₀ + W : ℕ) : ℝ) := by exact_mod_cast (by omega : N₀ + t ≤ N₀ + W)
+      push_cast at this
       nlinarith only [this, trialMesh_pos]
     have h1 := mul_le_mul_of_nonneg_left hprof trialMesh_pos.le
     exact mul_le_mul h1 (pow_le_pow_left₀ hm_nn hm_le q) (pow_nonneg hm_nn q)
