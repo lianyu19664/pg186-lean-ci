@@ -531,7 +531,7 @@ private lemma mem_pTailBlock_mode1 {C mode a b jc : ℕ} {logLo logHi : ℤ} {ta
     rw [harg, hrat] at hlog
     have h2 : ((1400 : ℝ) / ((jc : ℝ) + 1 / 2)) ^ 15 / ((15 : ℝ) * (1 - (1400 : ℝ) / ((jc : ℝ) + 1 / 2))) ≤
         ((1400 : ℝ) / ((a : ℝ) + 1 / 2)) ^ 15 / ((15 : ℝ) * (1 - (1400 : ℝ) / ((a : ℝ) + 1 / 2))) := by
-      refine div_le_div₀ (by positivity) (pow_le_pow_left₀ (by positivity) hmono_r 15) (by nlinarith) (by nlinarith)
+      refine div_le_div₀ (by positivity) (pow_le_pow_left₀ (by positivity) hmono_r 15) (by linarith only [hr_a_lt1]) (by linarith only [hmono_r])
     have htri : rhoBar C j - (evalPoly (oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15)
           (((j : ℝ) - (jc : ℝ)) / 1400) + 1 / (6 * (2 * (jc : ℝ) + 1) ^ 2)) =
         (rhoBar C j - (1 - Real.log (((j : ℝ) + 1 / 2) / (C : ℝ)) + 1 / (6 * (2 * (jc : ℝ) + 1) ^ 2))) +
