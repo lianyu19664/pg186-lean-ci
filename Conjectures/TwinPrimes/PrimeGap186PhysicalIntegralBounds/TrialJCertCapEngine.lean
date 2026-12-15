@@ -94,7 +94,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
       have h7 : ((jSigmaNum : ℝ) / (jSigmaDen : ℝ) : ℂ) = ((7 / 20000 : ℝ) : ℂ) := by
         dsimp [jSigmaNum, jSigmaDen]; push_cast; rfl
       rw [h7, exp_neg_root_pow_eq jM m jc (7 / 20000 : ℝ)]
-      dsimp [w]; congr 1; congr 1; push_cast; ring
+      dsimp [w]; congr 1; push_cast; ring
     rwa [heq] at h1
   have hu : uBox.mem (w * (1400 : ℂ)) := by
     have h1 := mem_expArgNegBox (M := jM) (m := m) (W := 1400) (by decide) (sigmaNum := jSigmaNum) (sigmaDen := jSigmaDen) (by decide)
@@ -193,7 +193,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
             have hrem_nn : 0 ≤ ((jRemBox1400 m).hi : ℝ) / (iScale : ℝ) :=
               (by positivity : (0 : ℝ) ≤ (‖w‖ * 1400) ^ 24 / (Nat.factorial 24 : ℝ) * Real.exp (‖w‖ * 1400)).trans hrem_le
             have hprod_m := IBox.mem_mulFast (IBox.mem_mulFast hrem_mem_hi hexpNeg)
-              (⟨by simp [div_nonneg (by exact_mod_cast habs_nn : (0 : ℝ) ≤ ((L.getD 0 (IBox.ofInt 0)).absHi : ℝ)) iScale_pos.le], le_rfl⟩ :
+              (⟨by simp only [Int.cast_zero, zero_div]; exact div_nonneg (by exact_mod_cast habs_nn) iScale_pos.le, le_rfl⟩ :
                 (IBox.mk 0 (L.getD 0 (IBox.ofInt 0)).absHi).mem (((L.getD 0 (IBox.ofInt 0)).absHi : ℝ) / (iScale : ℝ)))
             have herr_bd : Real.exp (w.re * (jc : ℝ)) * (∑ j ∈ Finset.Ico a b, |8 * f j * (trialCellMidpoint j : ℝ) ^ e0|) *
                 ((‖w‖ * 1400) ^ 24 / (Nat.factorial 24 : ℝ) * Real.exp (‖w‖ * 1400)) ≤
@@ -209,7 +209,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
                 _ ≤ _ := hprod_m.2
             have hblk := mem_evalBlockFromBasis (a := a) (b := b) (jc := jc) (W := 1400) (Nt := 24)
               (by decide) hdist (g := fun j => 8 * f j * (trialCellMidpoint j : ℝ) ^ e0)
-              hz hbas.1 hbas.2 (by omega)
+              hz hbas.1 hbas.2 (moms := L) (by omega)
               (fun n hn => by rw [List.getD_eq_getElem _ _ (by omega)]; exact hL n (by omega))
               herr_bd
             have hsum_eq : ∑ j ∈ Finset.Ico a b, ((8 * f j * (trialCellMidpoint j : ℝ) ^ e0 : ℝ) : ℂ) * Complex.exp (w * (j : ℂ)) =
@@ -220,7 +220,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
                 symm
                 rw [mul_comm _ (j : ℂ), Complex.exp_nat_mul, pow_mul, ← mul_pow,
                   exp_neg_root_pow_eq jM m j (7 / 20000 : ℝ)]
-                dsimp [w]; congr 1; congr 1; push_cast; ring)
+                dsimp [w]; congr 1; push_cast; ring)
             rwa [hsum_eq] at hblk
         | succ d' =>
             have h1 := hrec.2 d' (by omega)
