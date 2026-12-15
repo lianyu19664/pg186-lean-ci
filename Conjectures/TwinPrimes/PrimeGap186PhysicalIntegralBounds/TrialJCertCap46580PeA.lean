@@ -1,6 +1,5 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap46580Tail
 
-set_option Elab.async false
 
 namespace PrimeGap186PhysicalIntegralBounds
 
