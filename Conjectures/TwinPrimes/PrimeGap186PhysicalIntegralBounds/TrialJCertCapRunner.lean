@@ -148,7 +148,7 @@ theorem mem_evalRBlockPowListBox {a b rc W L Nt P m : ℕ}
         refine div_le_div_of_nonneg_right ?_ (by positivity)
         nlinarith only [hW_r, hm_r]
       have huRe_le : uReR ≤ 7 * 1400 / 20000 := by dsimp [uReR]; linarith only [hW_r]
-      have hjM : (jM : ℝ) = 196528 := by norm_num [jM]
+      have hjM : (jM : ℝ) = 196528 := by unfold jM; norm_num
       rw [hjM] at huIm_le
       norm_num at huIm_le huRe_le ⊢; linarith only [huIm_le, huRe_le]
     have hexpU_m := IBox.mem_expHalve (k := 13) huHi_m huHi_small
@@ -181,12 +181,14 @@ theorem mem_evalRBlockPowListBox {a b rc W L Nt P m : ℕ}
         (∑ r ∈ Finset.Ico a b, |(((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d|) *
         ((‖w‖ * (W : ℝ)) ^ Nt / (Nat.factorial Nt : ℝ) * Real.exp (‖w‖ * (W : ℝ))) ≤
         (Real.exp (w.re * (rc : ℝ)) * ((b - a : ℕ) : ℝ)) *
-        (((uReR + uImR) ^ Nt * (1 / (Nat.factorial Nt : ℝ))) * Real.exp (uReR + uImR)) := by
+        (((uReR + uImR) ^ Nt / (Nat.factorial Nt : ℝ)) * Real.exp (uReR + uImR)) := by
       exact mul_le_mul (mul_le_mul_of_nonneg_left hsum_le (Real.exp_nonneg _)) hrem_le
         (by positivity) (by positivity)
     exact hprod_le.trans htot_m.2
-  have heval := mem_evalBlockFromBasis (s := Finset.Ico a b) (rc := rc) (W := W) (Nt := Nt)
-    hW (fun r hr => hdist r hr) hexp hbasis (by simp) hmoms herr
+  have heval := mem_evalBlockFromBasis (a := a) (b := b) (jc := rc) (W := W) (Nt := Nt)
+    hW hdist (g := fun r => (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d) (w := w)
+    hexp hbasis.1 hbasis.2 (by simp)
+    (fun n hn => by rw [List.getD_eq_getElem _ _ (by simp [hn])]; exact hmoms n hn) herr
   unfold evalRBlockPowListBox
   dsimp only
   rw [List.getD_eq_getElem _ _ (by simp [hd]), List.getElem_map, List.getElem_range]
@@ -375,6 +377,7 @@ lemma psiMatLookup_evalPsiMat (pe8 : List CBox) (s₁ s₂ : Fin 11) :
     psiMatLookup (evalPsiMat pe8) s₁ s₂ =
       evalPairAngularBox pe8 ((pe8.getD 0 (CBox.ofIBox (IBox.ofInt 0))).pow 33) s₁ s₂ := by
   unfold psiMatLookup evalPsiMat
+  dsimp only
   rw [List.getD_eq_getElem _ _ (by simp [s₁.2]), List.getElem_map, List.getElem_finRange,
     List.getD_eq_getElem _ _ (by simp [s₂.2]), List.getElem_map, List.getElem_finRange]
   rfl
@@ -751,8 +754,9 @@ lemma mem_jRemBox1400Iter {m Nt : ℕ} (hm : m < 112) :
     have hre : |w.re| = (7 / 20000 : ℝ) := by
       dsimp [w]; simp [abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 7 / 20000)]
     have him : |w.im| = 2 * Real.pi * (m : ℝ) / (jM : ℝ) := by
-      dsimp [w]; simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-        Complex.I_im, mul_zero, mul_one, zero_add, add_zero]
+      have hwim : w.im = 2 * Real.pi * (m : ℝ) / (jM : ℝ) := by
+        dsimp [w]; simp
+      rw [hwim]
       have hjMp : (0 : ℝ) < (jM : ℝ) := by unfold jM; norm_num
       exact abs_of_nonneg (by positivity)
     have hmul := mul_le_mul_of_nonneg_right (hnorm.trans_eq (by rw [hre, him])) (by norm_num : (0 : ℝ) ≤ 1400)
@@ -817,7 +821,7 @@ lemma mem_evalPBlockDegsAuxIter {a b jc m Nt numDegs : ℕ} (hm : m < 112) (hjc 
         Complex.exp (w * (jc : ℂ)) := by
       have hs : (((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) : ℂ) = ((7 / 20000 : ℝ) : ℂ) := by
         dsimp [jSigmaNum, jSigmaDen]; norm_num
-      rw [hs, mul_comm _ (jc : ℂ), ← Complex.exp_nat_mul, ← mul_pow]
+      rw [hs, mul_comm _ (jc : ℂ), Complex.exp_nat_mul, ← mul_pow]
       simpa [w] using exp_neg_root_pow_eq jM m jc (7 / 20000 : ℝ)
     rwa [heq] at h1
   have hu : uBox.mem (w * (1400 : ℂ)) := by
@@ -1299,8 +1303,10 @@ theorem mem_evalMid1TermBoxMid {C N_tr m : ℕ} (hN2 : N_tr ≤ 98264)
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
     hmk0 _ (hr_nn s₁ s₂)
   have hfac_mem : (IBox.ofRat (10 ^ 32) (8 ^ 39)).mem ((10 : ℝ) ^ 32 / (8 : ℝ) ^ 39) := by
-    convert IBox.mem_ofRat (10 ^ 32) (by norm_num : (0 : ℤ) < 8 ^ 39) using 1
-    norm_cast
+    have h1 := IBox.mem_ofRat (10 ^ 32) (by norm_num : (0 : ℤ) < 8 ^ 39)
+    have heq : ((10 ^ 32 : ℤ) : ℝ) / ((8 ^ 39 : ℤ) : ℝ) = (10 : ℝ) ^ 32 / (8 : ℝ) ^ 39 := by
+      push_cast; rfl
+    rwa [heq] at h1
   have hang_mem : ∀ s₁ s₂ : Fin 11,
       ((pairTuples39 s₁ s₂).foldl (fun a p =>
         let prodB := p.2.foldl (fun q e => q.mulFast (IBox.mk 0 (peMidHiZ pe7 e))) (IBox.ofInt (p.1 : ℤ))
@@ -1310,7 +1316,14 @@ theorem mem_evalMid1TermBoxMid {C N_tr m : ℕ} (hN2 : N_tr ≤ 98264)
         (p.1 : ℝ) * (p.2.map (fun e => (peMidHiZ pe7 e : ℝ) / (iScale : ℝ))).prod *
           ((peMidHiZ pe7 0 : ℝ) / (iScale : ℝ)) ^ (39 - p.2.length))).sum) := by
     intro s₁ s₂
-    have h0 := foldl_ibox_add_mem (pairTuples39 s₁ s₂) _ _
+    have h0 := foldl_ibox_add_mem (pairTuples39 s₁ s₂)
+      (fun p =>
+        let prodB := p.2.foldl (fun q e => q.mulFast (IBox.mk 0 (peMidHiZ pe7 e))) (IBox.ofInt (p.1 : ℤ))
+        let remP := (IBox.mk 0 (peMidHiZ pe7 0)).pow (6 - p.2.length)
+        (prodB.mulFast remP).mulFast ((IBox.mk 0 (peMidHiZ pe7 0)).pow 33))
+      (fun p =>
+        (p.1 : ℝ) * (p.2.map (fun e => (peMidHiZ pe7 e : ℝ) / (iScale : ℝ))).prod *
+          ((peMidHiZ pe7 0 : ℝ) / (iScale : ℝ)) ^ (39 - p.2.length))
       (fun p hp => by
         have hval := pairTuples39_valid_runner s₁ s₂ p hp
         have hp1 := foldl_ibox_mul_mem p.2 (fun e => IBox.mk 0 (peMidHiZ pe7 e))
@@ -1319,10 +1332,15 @@ theorem mem_evalMid1TermBoxMid {C N_tr m : ℕ} (hN2 : N_tr ≤ 98264)
         have hp2 := IBox.mem_pow (hpe_mem 0 (by decide)) (6 - p.2.length)
         have hp3 := IBox.mem_pow (hpe_mem 0 (by decide)) 33
         have hmul := IBox.mem_mulFast (IBox.mem_mulFast hp1 hp2) hp3
-        convert hmul using 1
-        rw [mul_assoc, ← pow_add]
-        have hlen : 6 - p.2.length + 33 = 39 - p.2.length := by have := hval.1; omega
-        rw [hlen])
+        have heq : (p.1 : ℝ) * (p.2.map (fun e => (peMidHiZ pe7 e : ℝ) / (iScale : ℝ))).prod *
+            ((peMidHiZ pe7 0 : ℝ) / (iScale : ℝ)) ^ (6 - p.2.length) *
+            ((peMidHiZ pe7 0 : ℝ) / (iScale : ℝ)) ^ 33 =
+            (p.1 : ℝ) * (p.2.map (fun e => (peMidHiZ pe7 e : ℝ) / (iScale : ℝ))).prod *
+              ((peMidHiZ pe7 0 : ℝ) / (iScale : ℝ)) ^ (39 - p.2.length) := by
+          rw [mul_assoc, ← pow_add]
+          have hlen : 6 - p.2.length + 33 = 39 - p.2.length := by have := hval.1; omega
+          rw [hlen]
+        rwa [heq] at hmul)
       (IBox.ofInt 0) 0 (by simpa using IBox.mem_ofInt 0)
     simpa only [zero_add] using h0
   have houter : ∀ (L : List (Fin 11)) (init : IBox) (x0 : ℝ), init.mem x0 →
