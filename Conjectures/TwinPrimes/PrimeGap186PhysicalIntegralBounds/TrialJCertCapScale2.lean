@@ -631,7 +631,7 @@ lemma mem_evalPBlockDegsAuxTight10_2 {a b jc m Nt shift : ℕ}
     rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul] at h
     have h1 : Complex.exp (w * (j : ℂ)) =
         Complex.exp ((-((7 / 20000 : ℝ) : ℂ) + (2 * Real.pi * (m : ℝ) / (jM : ℝ) : ℝ) * Complex.I) * (j : ℂ)) := by
-      dsimp [w]; congr 1; push_cast
+      dsimp [w]; congr 1
     rw [h1, ← h, mul_comm (j : ℂ)]
   have hz : z_jc.mem ((s : ℂ) * Complex.exp (w * (jc : ℂ))) := by
     have h : z_jc.mem (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc - shift : ℕ) : ℝ) : ℂ)) * rootOfUnity jM ^ (m * jc)) :=
@@ -708,13 +708,15 @@ lemma mem_evalPBlockDegsAuxTight10_2 {a b jc m Nt shift : ℕ}
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [add_zero]; congr 1; exact hw_exp j
       rw [hhead_eq] at hhead
-      have hstep_m := mem_stepLinearMoms hc_m hd_m hms
+      have hstep_m := mem_stepLinearMoms hc_m hd_m (fun k hk => by
+        rw [← List.getD_eq_getElem _ (IBox.ofInt 0) hk]; exact hms k hk)
       have hnext_hms : ∀ k < (stepLinearMoms cBox dBox ms).length,
           ((stepLinearMoms cBox dBox ms).getD k (IBox.ofInt 0)).mem
             (∑ j ∈ Finset.Ico a b, ((8 * f j) * (10 * (trialCellMidpoint j : ℝ)) ^ (e0 + 1)) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ k) := by
         intro k hk
         have hk' : k < ms.length - 1 := by omega
         have hm_k := hstep_m.2 k hk'
+        rw [List.getD_eq_getElem _ _ hk]
         convert hm_k using 1
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [pow_succ, hmid_eq j]; ring
@@ -728,7 +730,8 @@ lemma mem_evalPBlockDegsAuxTight10_2 {a b jc m Nt shift : ℕ}
         have heq : e0 + 1 + k' = e0 + (k' + 1) := by omega
         rw [heq] at ht
         simpa [evalPBlockDegsAux] using ht
-  exact hstep 13 0 moms (by omega) (by omega) (fun r hr => by simpa [pow_zero, mul_one] using hmoms r (hmlen ▸ hr))
+  have hres := hstep 13 0 moms (by omega) (by omega) (fun r hr => by simpa [pow_zero, mul_one] using hmoms r (hmlen ▸ hr))
+  exact ⟨hres.1, fun e he => by simpa [zero_add] using hres.2 e he⟩
 
 /-- Tight fold for `10^e`-scaled `W = 1400` blocks using `IBox2.expSplit2` and `cbExpNegRootTight2`. -/
 def evalPBlocksFoldTight10_2 (m Nt shift : ℕ)
@@ -952,7 +955,7 @@ theorem mem_evalCapPeMain10Tight {N_tr m : ℕ} (hm : m < 140) (hN1 : 35265 ≤ 
   convert hsum using 1
   unfold shellGenPolyN genPoly
   rw [Finset.mul_sum, ← Nat.Ico_zero_eq_range, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1]
-  congr 1 <;> (refine Finset.sum_congr rfl fun j _ => ?_; rw [mul_pow, mul_pow, ← Complex.exp_nat_mul, ← pow_mul]; push_cast; ring)
+  congr 1 <;> (refine Finset.sum_congr rfl fun j _ => ?_; rw [mul_pow, mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]; push_cast; ring)
 
 /-- Tight fold for unscaled `8 * P_e(z_m)` (`e < numDegs`, `m < 140`) using `IBox2.expSplit2` and `cbExpNegRootTight2`. -/
 def evalPBlocksFoldIter2 (m Nt numDegs : ℕ) (blocks : List (ℕ × ℕ × ℕ × List IBox)) (init : List CBox) : List CBox :=
@@ -1005,7 +1008,7 @@ lemma mem_evalPBlockDegsAuxIter2 {a b jc m Nt numDegs : ℕ} (hm : m < 140) (hNt
     rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul] at h
     have h1 : Complex.exp (w * (j : ℂ)) =
         Complex.exp ((-((7 / 20000 : ℝ) : ℂ) + (2 * Real.pi * (m : ℝ) / (jM : ℝ) : ℝ) * Complex.I) * (j : ℂ)) := by
-      dsimp [w]; congr 1; push_cast
+      dsimp [w]; congr 1
     rw [h1, ← h, mul_comm (j : ℂ)]
   have hz : z_jc.mem (Complex.exp (w * (jc : ℂ))) := by
     have h := mem_cbExpNegRootTight2 m jc 0
@@ -1075,13 +1078,15 @@ lemma mem_evalPBlockDegsAuxIter2 {a b jc m Nt numDegs : ℕ} (hm : m < 140) (hNt
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [add_zero]; congr 1; exact hw_exp j
       rw [hhead_eq] at hhead
-      have hstep_m := mem_stepLinearMoms hc_m hd_m hms
+      have hstep_m := mem_stepLinearMoms hc_m hd_m (fun k hk => by
+        rw [← List.getD_eq_getElem _ (IBox.ofInt 0) hk]; exact hms k hk)
       have hnext_hms : ∀ k < (stepLinearMoms cBox dBox ms).length,
           ((stepLinearMoms cBox dBox ms).getD k (IBox.ofInt 0)).mem
             (∑ j ∈ Finset.Ico a b, ((8 * f j) * (trialCellMidpoint j : ℝ) ^ (e0 + 1)) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ k) := by
         intro k hk
         have hk' : k < ms.length - 1 := by omega
         have hm_k := hstep_m.2 k hk'
+        rw [List.getD_eq_getElem _ _ hk]
         convert hm_k using 1
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [pow_succ, hmid_eq j]; ring
@@ -1224,7 +1229,7 @@ theorem mem_evalCapPeMidFull140 {N_tr m : ℕ} (hm : m < 140) (hN1 : 35265 ≤ N
   convert h using 1
   unfold shellGenPolyN genPoly
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul]; push_cast; ring
+  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]; push_cast; ring
 
 /-! ### Exact Scale-1 Radial Masks and Tight Block Chunk Evaluators -/
 
