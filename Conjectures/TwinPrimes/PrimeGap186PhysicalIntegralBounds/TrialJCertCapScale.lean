@@ -810,7 +810,7 @@ theorem mem_evalCapPeMain10 {C N_tr m : ℕ} (hm : m < 112) (hN1 : 35265 ≤ N_t
   have hsum := CBox.mem_add h1 h2_mul
   convert hsum using 1
   unfold shellGenPolyN
-  rw [Finset.mul_sum, ← Finset.Ico_zero_eq_range, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1]
+  rw [Finset.mul_sum, ← Nat.Ico_zero_eq_range, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1]
   congr 1 <;> (refine Finset.sum_congr rfl fun j _ => ?_; rw [mul_pow, mul_pow, ← Complex.exp_nat_mul, ← pow_mul]; push_cast; ring)
 
 theorem mem_evalCapPeMidFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 35265 ≤ N_tr)
@@ -860,7 +860,7 @@ theorem mem_evalCapPeMidFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 35265 ≤ N_
   unfold evalCapPeMidFull
   refine ⟨hpt.1, fun e he => ?_⟩
   have h := hpt.2 e he
-  rw [zero_add, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1, Finset.Ico_zero_eq_range] at h
+  rw [zero_add, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1, Nat.Ico_zero_eq_range] at h
   convert h using 1
   unfold shellGenPolyN
   refine Finset.sum_congr rfl fun j _ => ?_

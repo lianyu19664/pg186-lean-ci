@@ -474,7 +474,7 @@ theorem mem_evalRBlockPowListBoxTight2 {a b rc W L Nt P m : ℕ}
   set uImR : ℝ := Real.pi * ((2 * (W : ℝ) * (m : ℝ)) / (jM : ℝ))
   have hw_le : ‖w‖ * (W : ℝ) ≤ uReR + uImR := by
     have hnorm : ‖w‖ ≤ |w.re| + |w.im| := by
-      have h1 := Complex.norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
+      have h1 := norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
       have h2 : (w.re : ℂ) + (w.im : ℂ) * Complex.I = w := Complex.re_add_im w
       rw [h2, Complex.norm_real, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
         Real.norm_eq_abs, Real.norm_eq_abs] at h1
@@ -560,7 +560,7 @@ lemma mem_jRemBox1400Iter140 {m Nt : ℕ} (hm : m < 140) :
   set uIm : ℝ := Real.pi * ((2 * 1400 * (m : ℝ)) / (jM : ℝ))
   have hw_le : ‖w‖ * 1400 ≤ uRe + uIm := by
     have hnorm : ‖w‖ ≤ |w.re| + |w.im| := by
-      have h1 := Complex.norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
+      have h1 := norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
       have h2 : (w.re : ℂ) + (w.im : ℂ) * Complex.I = w := Complex.re_add_im w
       rw [h2, Complex.norm_real, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
         Real.norm_eq_abs, Real.norm_eq_abs] at h1
@@ -932,7 +932,7 @@ theorem mem_evalCapPeMain10Tight {N_tr m : ℕ} (hm : m < 140) (hN1 : 35265 ≤ 
   have hsum := CBox.mem_add h1 h2_mul
   convert hsum using 1
   unfold shellGenPolyN
-  rw [Finset.mul_sum, ← Finset.Ico_zero_eq_range, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1]
+  rw [Finset.mul_sum, ← Nat.Ico_zero_eq_range, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1]
   congr 1 <;> (refine Finset.sum_congr rfl fun j _ => ?_; rw [mul_pow, mul_pow, ← Complex.exp_nat_mul, ← pow_mul]; push_cast; ring)
 
 /-- Tight fold for unscaled `8 * P_e(z_m)` (`e < numDegs`, `m < 140`) using `IBox2.expSplit2` and `cbExpNegRootTight2`. -/
@@ -1194,7 +1194,7 @@ theorem mem_evalCapPeMidFull140 {N_tr m : ℕ} (hm : m < 140) (hN1 : 35265 ≤ N
   unfold evalCapPeMidFull140
   refine ⟨hpt.1, fun e he => ?_⟩
   have h := hpt.2 e he
-  rw [zero_add, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1, Finset.Ico_zero_eq_range] at h
+  rw [zero_add, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1, Nat.Ico_zero_eq_range] at h
   convert h using 1
   unfold shellGenPolyN
   refine Finset.sum_congr rfl fun j _ => ?_

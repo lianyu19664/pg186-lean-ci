@@ -81,7 +81,7 @@ lemma IBox30.mem_ofRat (p : ℤ) {q : ℤ} (hq : 0 < q) :
     push_cast at h1 ⊢; linarith
   · rw [div_le_div_iff₀ hqr hsr]
     have h2 : ((p * iScale30 : ℤ) : ℝ) ≤ (((p * iScale30 + q - 1) / q : ℤ) : ℝ) * (q : ℝ) := by
-      have hmod := Int.ediv_add_emod (p * iScale30 + q - 1) q
+      have hmod := Int.mul_ediv_add_emod (p * iScale30 + q - 1) q
       have hrem : (p * iScale30 + q - 1) % q < q := Int.emod_lt_of_pos _ hq
       have hle : p * iScale30 ≤ q * ((p * iScale30 + q - 1) / q) := by omega
       exact_mod_cast (by linarith : p * iScale30 ≤ ((p * iScale30 + q - 1) / q) * q)
@@ -186,7 +186,7 @@ lemma IBox30.mem_mulFast {a b : IBox30} {x y : ℝ} (ha : a.mem x) (hb : b.mem y
     unfold intDivCeil
     have h1 : (mx : ℝ) ≤ (((mx + iScale30 - 1) / iScale30 : ℤ) : ℝ) * (iScale30 : ℝ) := by
       have hle : mx ≤ ((mx + iScale30 - 1) / iScale30) * iScale30 := by
-        have hmod := Int.ediv_add_emod (mx + iScale30 - 1) iScale30
+        have hmod := Int.mul_ediv_add_emod (mx + iScale30 - 1) iScale30
         have hrem : (mx + iScale30 - 1) % iScale30 < iScale30 := Int.emod_lt_of_pos _ iScale30_pos
         nlinarith
       exact_mod_cast hle
@@ -213,7 +213,7 @@ lemma IBox30.mem_invPos {a : IBox30} {x : ℝ} (ha : a.mem x) (hpos : 0 < a.lo) 
     exact h2.trans (inv_anti₀ hx ha.2)
   · have h1 : ((iScale30 * iScale30 : ℤ) : ℝ) ≤ (((iScale30 * iScale30 + a.lo - 1) / a.lo : ℤ) : ℝ) * (a.lo : ℝ) := by
       have hle : iScale30 * iScale30 ≤ ((iScale30 * iScale30 + a.lo - 1) / a.lo) * a.lo := by
-        have hmod := Int.ediv_add_emod (iScale30 * iScale30 + a.lo - 1) a.lo
+        have hmod := Int.mul_ediv_add_emod (iScale30 * iScale30 + a.lo - 1) a.lo
         have hrem : (iScale30 * iScale30 + a.lo - 1) % a.lo < a.lo := Int.emod_lt_of_pos _ hpos
         nlinarith
       exact_mod_cast hle

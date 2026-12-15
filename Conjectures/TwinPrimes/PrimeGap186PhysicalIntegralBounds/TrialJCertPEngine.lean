@@ -887,8 +887,8 @@ def evalPBlocksFold (m : ℕ) (blocks : List (ℕ × ℕ × ℕ × List IBox)) (
   blocks.foldl (fun acc blk =>
     let jc := blk.2.2.1
     let moms := blk.2.2.2
-    let z_jc := CBox.expNegRoot jM m jc 14 8 jSigmaNum jSigmaDen
-    let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 14
+    let z_jc := CBox.expNegRoot jM m jc 16 8 jSigmaNum jSigmaDen
+    let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 16
     let cBox := IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)
     addCBoxLists acc (evalPBlockDegsAux basis z_jc remBox expNeg cBox dBox 13 moms)) init
 

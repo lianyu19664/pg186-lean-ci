@@ -16,7 +16,7 @@ lemma mem_jRemBox1400 {m : ℕ} (hm : m < 112) :
   set uIm : ℝ := Real.pi * ((2 * 1400 * (m : ℝ)) / (jM : ℝ))
   have hw_le : ‖w‖ * 1400 ≤ uRe + uIm := by
     have hnorm : ‖w‖ ≤ |w.re| + |w.im| := by
-      have h1 := Complex.norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
+      have h1 := norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
       have h2 : (w.re : ℂ) + (w.im : ℂ) * Complex.I = w := Complex.re_add_im w
       rw [h2, Complex.norm_real, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
         Real.norm_eq_abs, Real.norm_eq_abs] at h1
@@ -24,17 +24,18 @@ lemma mem_jRemBox1400 {m : ℕ} (hm : m < 112) :
     have hre : |w.re| = (7 / 20000 : ℝ) := by
       dsimp [w]; simp [abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 7 / 20000)]
     have him : |w.im| = 2 * Real.pi * (m : ℝ) / (jM : ℝ) := by
-      dsimp [w]; simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
+      dsimp [w]; simp only [Complex.add_im, Complex.ofReal_im, Complex.ofReal_re, Complex.mul_im, Complex.I_re,
         Complex.I_im, mul_zero, mul_one, zero_add, add_zero]
       exact abs_of_nonneg (by positivity)
     have hmul := mul_le_mul_of_nonneg_right (hnorm.trans_eq (by rw [hre, him])) (by norm_num : (0 : ℝ) ≤ 1400)
     convert hmul using 1; dsimp [uRe, uIm]; ring
   have huRe_m : (IBox.ofRat (7 * 1400) 20000).mem uRe := by
-    simpa [uRe] using IBox.mem_ofRat (7 * 1400) (by decide : (0 : ℤ) < 20000)
+    have h := IBox.mem_ofRat (7 * 1400) (by decide : (0 : ℤ) < 20000)
+    convert h using 1; dsimp [uRe]; norm_num
   have huIm_m : (IBox.pi.mulFast (IBox.ofRat (2 * 1400 * (m : ℤ)) (jM : ℤ))).mem uIm := by
     have h1 := IBox.mem_ofRat (2 * 1400 * (m : ℤ)) (by decide : (0 : ℤ) < (jM : ℤ))
     have heq : ((2 * 1400 * (m : ℤ) : ℤ) : ℝ) / ((jM : ℤ) : ℝ) = (2 * 1400 * (m : ℝ)) / (jM : ℝ) := by
-      push_cast; rfl
+      push_cast; ring
     rw [heq] at h1
     exact IBox.mem_mulFast IBox.mem_pi h1
   have huHi_m := IBox.mem_add huRe_m huIm_m
@@ -65,8 +66,8 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
       (∑ j ∈ Finset.Ico a b, (8 * f j) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ r)) :
     let uBox := expArgNegBox jM m 1400 jSigmaNum jSigmaDen
     let basis := evalCBasis uBox 24
-    let z_jc := CBox.expNegRoot jM m jc 14 8 jSigmaNum jSigmaDen
-    let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 14
+    let z_jc := CBox.expNegRoot jM m jc 16 8 jSigmaNum jSigmaDen
+    let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 16
     let cBox := IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)
     let dBox := IBox.ofRat (1400 * 2742997) 258046918656
     (evalPBlockDegsAux basis z_jc (jRemBox1400 m) expNeg cBox dBox 13 moms).length = 13 ∧
@@ -77,16 +78,16 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
   set w : ℂ := (-((7 / 20000 : ℝ)) : ℝ) + ((2 * Real.pi * (m : ℝ) / (jM : ℝ)) : ℝ) * Complex.I
   set uBox := expArgNegBox jM m 1400 jSigmaNum jSigmaDen
   set basis := evalCBasis uBox 24
-  set z_jc := CBox.expNegRoot jM m jc 14 8 jSigmaNum jSigmaDen
-  set expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 14
+  set z_jc := CBox.expNegRoot jM m jc 16 8 jSigmaNum jSigmaDen
+  set expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 16
   set cBox := IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)
   set dBox := IBox.ofRat (1400 * 2742997) 258046918656
-  have hjc_sm : |(((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) * (jc : ℝ)) / ((2 ^ 14 : ℕ) : ℝ)| ≤ 1 / 1000 := by
-    dsimp [jSigmaNum, jSigmaDen]; rw [abs_of_nonneg (by positivity)]
+  have hjc_sm : |(-((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) * (jc : ℝ)) / ((2 ^ 16 : ℕ) : ℝ)| ≤ 1 / 1000 := by
+    dsimp [jSigmaNum, jSigmaDen]; rw [neg_mul, neg_div, abs_neg, abs_of_nonneg (by positivity)]
     have hjcr : (jc : ℝ) ≤ 98264 := by exact_mod_cast hjc
     norm_num; linarith only [hjcr]
   have hz : z_jc.mem (Complex.exp (w * (jc : ℂ))) := by
-    have h1 := CBox.mem_expNegRoot (M := jM) (m := m) (jc := jc) (k_exp := 14) (k_trig := 8) (by decide) (by decide) hjc_sm
+    have h1 := CBox.mem_expNegRoot (M := jM) (m := m) (jc := jc) (k_exp := 16) (k_trig := 8) (by decide) (by decide) hjc_sm
     have heq : Complex.exp (-(((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) : ℂ) * (jc : ℂ)) * rootOfUnity jM ^ (m * jc) =
         Complex.exp (w * (jc : ℂ)) := by
       simpa only [jSigmaNum, jSigmaDen, w] using exp_neg_root_pow_eq jM m jc (7 / 20000 : ℝ)
@@ -99,11 +100,11 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
     have h1 : (IBox.ofRat (-7 * (jc : ℤ)) 20000).mem (w.re * (jc : ℝ)) := by
       have hr := IBox.mem_ofRat (-7 * (jc : ℤ)) (by decide : (0 : ℤ) < 20000)
       convert hr using 1; dsimp [w]; push_cast; simp; ring
-    have hsm : |(w.re * (jc : ℝ)) / ((2 ^ 14 : ℕ) : ℝ)| ≤ 1 / 1000 := by
-      have : w.re * (jc : ℝ) = -(((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) * (jc : ℝ)) := by
+    have hsm : |(w.re * (jc : ℝ)) / ((2 ^ 16 : ℕ) : ℝ)| ≤ 1 / 1000 := by
+      have : w.re * (jc : ℝ) = -((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) * (jc : ℝ) := by
         dsimp [w, jSigmaNum, jSigmaDen]; simp; ring
-      rw [this, neg_div, abs_neg]; exact hjc_sm
-    exact IBox.mem_expHalve 14 h1 hsm
+      rw [this]; exact hjc_sm
+    exact IBox.mem_expHalve 16 h1 hsm
   have hc_m : cBox.mem (trialCellMidpoint jc : ℝ) := by
     have h1 := IBox.mem_ofRat ((2 * (jc : ℤ) + 1) * 2742997) (by decide : (0 : ℤ) < 2 * 258046918656)
     have heq : (((2 * (jc : ℤ) + 1) * 2742997 : ℤ) : ℝ) / ((2 * 258046918656 : ℤ) : ℝ) = (trialCellMidpoint jc : ℝ) := by
@@ -266,7 +267,9 @@ theorem mem_evalPBlocksFold {m A B : ℕ} (hm : m < 112)
       (blocks.getD i (0, 0, 0, [])).1 ≤ (blocks.getD j (0, 0, 0, [])).1 := by
     intro i j hij hj
     induction j with
-    | zero => have : i = 0 := by omega; subst this; exact le_rfl
+    | zero =>
+        have : i = 0 := by omega
+        subst this; exact le_rfl
     | succ j' ih =>
         by_cases hij' : i ≤ j'
         · have h1 := ih hij' (by omega)
@@ -275,7 +278,8 @@ theorem mem_evalPBlocksFold {m A B : ℕ} (hm : m < 112)
           have h2 := (hblks _ hmem).1
           have h3 := hlink j' (by omega)
           omega
-        · have : i = j' + 1 := by omega; subst this; exact le_rfl
+        · have : i = j' + 1 := by omega
+          subst this; exact le_rfl
   unfold evalPBlocksFold
   set uBox := expArgNegBox jM m 1400 jSigmaNum jSigmaDen
   set basis := evalCBasis uBox 24
@@ -284,8 +288,8 @@ theorem mem_evalPBlocksFold {m A B : ℕ} (hm : m < 112)
   have hpref : ∀ k (hk : k ≤ blocks.length),
       let acc := (blocks.take k).foldl (fun acc blk =>
         let jc := blk.2.2.1; let moms := blk.2.2.2
-        let z_jc := CBox.expNegRoot jM m jc 14 8 jSigmaNum jSigmaDen
-        let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 14
+        let z_jc := CBox.expNegRoot jM m jc 16 8 jSigmaNum jSigmaDen
+        let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 16
         let cBox := IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)
         addCBoxLists acc (evalPBlockDegsAux basis z_jc remBox expNeg cBox dBox 13 moms)) init
       acc.length = 13 ∧
@@ -360,7 +364,7 @@ private lemma pCommonBlocks15_chain :
     (List.range (pCommonBlocks15.length - 1)).all (fun i =>
       (pCommonBlocks15.getD i (0, 0, 0, [])).2.1 == (pCommonBlocks15.getD (i + 1) (0, 0, 0, [])).1) = true ∧
     pCommonBlocks15.all (fun blk => decide (blk.2.2.1 ≤ 98264)) = true := by
-  decide
+  decide +kernel
 
 theorem mem_evalCapPeFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr) (hN2 : N_tr ≤ 98264)
     {f : ℕ → ℝ} (hf_nn : ∀ j, 0 ≤ f j) (hf_le : ∀ j, f j ≤ normWeight C j)
@@ -400,7 +404,7 @@ theorem mem_evalCapPeFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr)
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) := by
     rw [Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 85000) hN1]
     unfold shellGenPolyN
-    rw [Finset.Ico_zero_eq_range]
+    rw [Nat.Ico_zero_eq_range]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul]
     congr 1; · push_cast; ring
@@ -414,15 +418,12 @@ theorem mem_evalCapPeFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr)
     have hnorm_eq : ((40000 : ℤ) : ℝ) / (iScale : ℝ) = 4 / (100000000000000 : ℝ) := by
       unfold iScale; norm_num
     rw [hnorm_eq]
-    refine htail.trans_eq' ?_
-    congr 1
-    refine Finset.sum_congr rfl (fun j _ => ?_)
-    push_cast; ring
+    exact htail
   have hw := CBox.mem_widen h1 hdiff
   unfold evalCapPeFull; dsimp only
   have hlt : e < (evalPBlocksFold m tailBlocks (evalPBlocksFold m pCommonBlocks15 (List.replicate 13 (CBox.ofIBox (IBox.ofInt 0))))).length := by
     rw [hpt.1]; exact he
-  rw [List.getD_eq_getElem _ _ (by simp [hlt]), List.getElem_map]
+  rw [List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hlt), List.getElem_map]
   rwa [List.getD_eq_getElem _ _ hlt] at hw
 
 
@@ -442,8 +443,9 @@ lemma IBox.mem_divNatPos {a : IBox} {x : ℝ} {d : ℕ} (ha : a.mem x) (hd : 0 <
     calc ((a.lo / (d : ℤ) : ℤ) : ℝ) * (d : ℝ) ≤ (a.lo : ℝ) := h2
       _ ≤ x * (iScale : ℝ) := (div_le_iff₀ iScale_pos).mp ha.1
   · have h1 : a.hi ≤ ((a.hi + (d : ℤ) - 1) / (d : ℤ)) * (d : ℤ) := by
-      have hm := Int.ediv_add_emod (a.hi + (d : ℤ) - 1) (d : ℤ)
+      have hm := Int.mul_ediv_add_emod (a.hi + (d : ℤ) - 1) (d : ℤ)
       have hlt := Int.emod_lt_of_pos (a.hi + (d : ℤ) - 1) hdZ
+      have hc := mul_comm (d : ℤ) ((a.hi + (d : ℤ) - 1) / (d : ℤ))
       linarith
     have h2 : (a.hi : ℝ) ≤ (((a.hi + (d : ℤ) - 1) / (d : ℤ) : ℤ) : ℝ) * (d : ℝ) := by exact_mod_cast h1
     rw [div_le_div_iff₀ hdR iScale_pos]
@@ -496,8 +498,6 @@ lemma IBox.mem_expTaylor20 {x : IBox} {r : ℝ} (hx : x.mem r) (hr0 : 0 ≤ r) (
         have h2 : 19 - k = (19 - (k + 1)) + 1 := by omega
         have h3 : (Nat.factorial (19 - k) : ℝ) = ((19 - k : ℕ) : ℝ) * (Nat.factorial (19 - (k + 1)) : ℝ) := by
           rw [h2, Nat.factorial_succ, Nat.cast_mul]
-          have h4 : 19 - (k + 1) + 1 = 19 - k := by omega
-          rw [h4]
         rw [h1, h3, pow_succ]
         have hfne : (Nat.factorial (19 - (k + 1)) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
         have hkne : ((19 - k : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -507,9 +507,9 @@ lemma IBox.mem_expTaylor20 {x : IBox} {r : ℝ} (hx : x.mem r) (hr0 : 0 ≤ r) (
   have hsum := hgo 19 (le_refl 19) (IBox.ofInt 1) (IBox.ofInt 1) 1 1 (by simpa using IBox.mem_ofInt 1) (by simpa using IBox.mem_ofInt 1)
   have hpart : (1 : ℝ) + ∑ j ∈ Finset.range 19, 1 * (r ^ (j + 1) / ((Nat.factorial (20 - 19 + j) : ℝ) / (Nat.factorial (19 - 19) : ℝ))) =
       ∑ k ∈ Finset.range 20, r ^ k / (Nat.factorial k : ℝ) := by
-    rw [Finset.sum_range_succ']
+    symm
+    rw [Finset.sum_range_succ', add_comm]
     simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_mul, Nat.sub_self]
-    rw [add_comm]
     congr 1
     refine Finset.sum_congr rfl fun j _ => ?_
     have : 20 - 19 + j = j + 1 := by omega
@@ -578,13 +578,13 @@ lemma mem_expNegTightBox {p q : ℕ} (hq : 0 < q) (hpq : p ≤ 32 * q) :
     have hrat_le : (IBox.ofRat (p : ℤ) (32 * (q : ℤ))).lo ≤ (IBox.ofRat (p : ℤ) (32 * (q : ℤ))).hi := by
       have := hrat.1.trans hrat.2
       exact_mod_cast (div_le_div_iff_of_pos_right iScale_pos).mp this
-    have hgo_lo : ∀ (n : ℕ) (acc term : IBox), 0 < acc.lo → 0 ≤ term.lo → term.lo ≤ term.hi →
+    have hgo_lo : ∀ (n : ℕ) (hn : n ≤ 19) (acc term : IBox), 0 < acc.lo → 0 ≤ term.lo → term.lo ≤ term.hi →
         0 < (IBox.expTaylor20.go (IBox.ofRat (p : ℤ) (32 * (q : ℤ))) n acc term).lo := by
       intro n
       induction n with
-      | zero => intro acc _ ha _ _; exact ha
+      | zero => intro _ acc _ ha _ _; exact ha
       | succ k ih =>
-        intro acc term ha ht htle
+        intro hk acc term ha ht htle
         simp only [IBox.expTaylor20.go]
         have hmlo : 0 ≤ (term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).lo := by
           unfold IBox.mulFast; dsimp only
@@ -597,15 +597,15 @@ lemma mem_expNegTightBox {p q : ℕ} (hq : 0 < q) (hpq : p ≤ 32 * q) :
             (term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).hi := by
           have := IBox.mem_mulFast (⟨le_rfl, (div_le_div_iff_of_pos_right iScale_pos).mpr (Int.cast_le.mpr htle)⟩ : term.mem ((term.lo : ℝ) / iScale)) hrat
           exact_mod_cast (div_le_div_iff_of_pos_right iScale_pos).mp (this.1.trans this.2)
-        have hdlo : 0 ≤ ((term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).divNatPos (20 - k)).lo :=
+        have hdlo : 0 ≤ ((term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).divNatPos (19 - k)).lo :=
           Int.ediv_nonneg hmlo (by omega)
-        have hdle : ((term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).divNatPos (20 - k)).lo ≤
-            ((term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).divNatPos (20 - k)).hi := by
+        have hdle : ((term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).divNatPos (19 - k)).lo ≤
+            ((term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).divNatPos (19 - k)).hi := by
           have := IBox.mem_divNatPos (⟨le_rfl, (div_le_div_iff_of_pos_right iScale_pos).mpr (Int.cast_le.mpr hmle)⟩ :
-            (term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).mem _) (by omega : 0 < 20 - k)
+            (term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).mem _) (by omega : 0 < 19 - k)
           exact_mod_cast (div_le_div_iff_of_pos_right iScale_pos).mp (this.1.trans this.2)
-        exact ih _ _ (by unfold IBox.add; dsimp only; omega) hdlo hdle
-    exact hgo_lo 19 (IBox.ofInt 1) (IBox.ofInt 1) (by unfold IBox.ofInt iScale; decide) (by unfold IBox.ofInt iScale; decide) (le_refl _)
+        exact ih (by omega) _ _ (by unfold IBox.add; dsimp only; omega) hdlo hdle
+    exact hgo_lo 19 (le_refl 19) (IBox.ofInt 1) (IBox.ofInt 1) (by unfold IBox.ofInt iScale; decide) (by unfold IBox.ofInt iScale; decide) (le_refl _)
   have hinv := IBox.mem_invPos hexp hlo_pos
   have hs1 := IBox.mem_mulFast hinv hinv
   have hs2 := IBox.mem_mulFast hs1 hs1

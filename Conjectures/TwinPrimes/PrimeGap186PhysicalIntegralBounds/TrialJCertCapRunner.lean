@@ -113,7 +113,7 @@ theorem mem_evalRBlockPowListBox {a b rc W L Nt P m : ℕ}
     set uImR : ℝ := Real.pi * ((2 * (W : ℝ) * (m : ℝ)) / (jM : ℝ))
     have hw_le : ‖w‖ * (W : ℝ) ≤ uReR + uImR := by
       have hnorm : ‖w‖ ≤ |w.re| + |w.im| := by
-        have h1 := Complex.norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
+        have h1 := norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
         have h2 : (w.re : ℂ) + (w.im : ℂ) * Complex.I = w := Complex.re_add_im w
         rw [h2, Complex.norm_real, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
           Real.norm_eq_abs, Real.norm_eq_abs] at h1
@@ -773,7 +773,7 @@ lemma mem_jRemBox1400Iter {m Nt : ℕ} (hm : m < 112) :
   set uIm : ℝ := Real.pi * ((2 * 1400 * (m : ℝ)) / (jM : ℝ))
   have hw_le : ‖w‖ * 1400 ≤ uRe + uIm := by
     have hnorm : ‖w‖ ≤ |w.re| + |w.im| := by
-      have h1 := Complex.norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
+      have h1 := norm_add_le (w.re : ℂ) ((w.im : ℂ) * Complex.I)
       have h2 : (w.re : ℂ) + (w.im : ℂ) * Complex.I = w := Complex.re_add_im w
       rw [h2, Complex.norm_real, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
         Real.norm_eq_abs, Real.norm_eq_abs] at h1
@@ -819,8 +819,8 @@ lemma mem_evalPBlockDegsAuxIter {a b jc m Nt numDegs : ℕ} (hm : m < 112) (hjc 
       (∑ j ∈ Finset.Ico a b, (8 * f j) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ r)) :
     let uBox := expArgNegBox jM m 1400 jSigmaNum jSigmaDen
     let basis := evalCBasis uBox Nt
-    let z_jc := CBox.expNegRoot jM m jc 14 8 jSigmaNum jSigmaDen
-    let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 14
+    let z_jc := CBox.expNegRoot jM m jc 16 8 jSigmaNum jSigmaDen
+    let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 16
     let cBox := IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)
     let dBox := IBox.ofRat (1400 * 2742997) 258046918656
     (evalPBlockDegsAux basis z_jc (jRemBox1400Iter m Nt) expNeg cBox dBox numDegs moms).length = numDegs ∧
@@ -831,16 +831,16 @@ lemma mem_evalPBlockDegsAuxIter {a b jc m Nt numDegs : ℕ} (hm : m < 112) (hjc 
   set w : ℂ := (-((7 / 20000 : ℝ)) : ℝ) + ((2 * Real.pi * (m : ℝ) / (jM : ℝ)) : ℝ) * Complex.I
   set uBox := expArgNegBox jM m 1400 jSigmaNum jSigmaDen
   set basis := evalCBasis uBox Nt
-  set z_jc := CBox.expNegRoot jM m jc 14 8 jSigmaNum jSigmaDen
-  set expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 14
+  set z_jc := CBox.expNegRoot jM m jc 16 8 jSigmaNum jSigmaDen
+  set expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 16
   set cBox := IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)
   set dBox := IBox.ofRat (1400 * 2742997) 258046918656
-  have hjc_sm : |(((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) * (jc : ℝ)) / ((2 ^ 14 : ℕ) : ℝ)| ≤ 1 / 1000 := by
-    dsimp [jSigmaNum, jSigmaDen]; rw [abs_of_nonneg (by positivity)]
+  have hjc_sm : |(-((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) * (jc : ℝ)) / ((2 ^ 16 : ℕ) : ℝ)| ≤ 1 / 1000 := by
+    dsimp [jSigmaNum, jSigmaDen]; rw [neg_mul, neg_div, abs_neg, abs_of_nonneg (by positivity)]
     have hjcr : (jc : ℝ) ≤ 98264 := by exact_mod_cast hjc
     norm_num; linarith only [hjcr]
   have hz : z_jc.mem (Complex.exp (w * (jc : ℂ))) := by
-    have h1 := CBox.mem_expNegRoot (M := jM) (m := m) (jc := jc) (k_exp := 14) (k_trig := 8) (by decide) (by decide) hjc_sm
+    have h1 := CBox.mem_expNegRoot (M := jM) (m := m) (jc := jc) (k_exp := 16) (k_trig := 8) (by decide) (by decide) hjc_sm
     have heq : Complex.exp (-(((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) : ℂ) * (jc : ℂ)) * rootOfUnity jM ^ (m * jc) =
         Complex.exp (w * (jc : ℂ)) := by
       simpa only [jSigmaNum, jSigmaDen, w] using exp_neg_root_pow_eq jM m jc (7 / 20000 : ℝ)
@@ -853,11 +853,11 @@ lemma mem_evalPBlockDegsAuxIter {a b jc m Nt numDegs : ℕ} (hm : m < 112) (hjc 
     have h1 : (IBox.ofRat (-7 * (jc : ℤ)) 20000).mem (w.re * (jc : ℝ)) := by
       have hr := IBox.mem_ofRat (-7 * (jc : ℤ)) (by decide : (0 : ℤ) < 20000)
       convert hr using 1; dsimp [w]; push_cast; simp; ring
-    have hsm : |(w.re * (jc : ℝ)) / ((2 ^ 14 : ℕ) : ℝ)| ≤ 1 / 1000 := by
-      have : w.re * (jc : ℝ) = -(((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) * (jc : ℝ)) := by
+    have hsm : |(w.re * (jc : ℝ)) / ((2 ^ 16 : ℕ) : ℝ)| ≤ 1 / 1000 := by
+      have : w.re * (jc : ℝ) = -((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) * (jc : ℝ) := by
         dsimp [w, jSigmaNum, jSigmaDen]; simp; ring
-      rw [this, neg_div, abs_neg]; exact hjc_sm
-    exact IBox.mem_expHalve 14 h1 hsm
+      rw [this]; exact hjc_sm
+    exact IBox.mem_expHalve 16 h1 hsm
   have hc_m : cBox.mem (trialCellMidpoint jc : ℝ) := by
     have h1 := IBox.mem_ofRat ((2 * (jc : ℤ) + 1) * 2742997) (by decide : (0 : ℤ) < 2 * 258046918656)
     have heq : (((2 * (jc : ℤ) + 1) * 2742997 : ℤ) : ℝ) / ((2 * 258046918656 : ℤ) : ℝ) = (trialCellMidpoint jc : ℝ) := by
@@ -954,8 +954,8 @@ def evalPBlocksFoldIter (m Nt numDegs : ℕ) (blocks : List (ℕ × ℕ × ℕ �
   blocks.foldl (fun acc blk =>
     let jc := blk.2.2.1
     let moms := blk.2.2.2
-    let z_jc := CBox.expNegRoot jM m jc 14 8 jSigmaNum jSigmaDen
-    let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 14
+    let z_jc := CBox.expNegRoot jM m jc 16 8 jSigmaNum jSigmaDen
+    let expNeg := (IBox.ofRat (-7 * (jc : ℤ)) 20000).expHalve 16
     let cBox := IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)
     addCBoxLists acc (evalPBlockDegsAux basis z_jc remBox expNeg cBox dBox numDegs moms)) init
 
@@ -1126,7 +1126,7 @@ theorem mem_evalCapPeIter {C N_tr m Nt numDegs : ℕ} (hm : m < 112) (hN1 : 8500
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) := by
     rw [Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 85000) hN1]
     unfold shellGenPolyN
-    rw [Finset.Ico_zero_eq_range]
+    rw [Nat.Ico_zero_eq_range]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul]
     congr 1; · push_cast; ring
