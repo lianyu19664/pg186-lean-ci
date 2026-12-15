@@ -88,9 +88,13 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
     norm_num; linarith only [hjcr]
   have hz : z_jc.mem (Complex.exp (w * (jc : ℂ))) := by
     have h1 := CBox.mem_expNegRoot (M := jM) (m := m) (jc := jc) (k_exp := 16) (k_trig := 8) (by decide) (by decide) hjc_sm
-    have heq : Complex.exp (-(((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) : ℂ) * (jc : ℂ)) * rootOfUnity jM ^ (m * jc) =
+    have heq : Complex.exp (-(((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) : ℂ) * (jc : ℂ)) * (rootOfUnity jM ^ m) ^ jc =
         Complex.exp (w * (jc : ℂ)) := by
-      simpa only [jSigmaNum, jSigmaDen, w] using exp_neg_root_pow_eq jM m jc (7 / 20000 : ℝ)
+      rw [mul_comm _ (jc : ℂ), Complex.exp_nat_mul, ← mul_pow]
+      have h7 : ((jSigmaNum : ℝ) / (jSigmaDen : ℝ) : ℂ) = ((7 / 20000 : ℝ) : ℂ) := by
+        dsimp [jSigmaNum, jSigmaDen]; push_cast; rfl
+      rw [h7, exp_neg_root_pow_eq jM m jc (7 / 20000 : ℝ)]
+      dsimp [w]; congr 1; congr 1; push_cast; ring
     rwa [heq] at h1
   have hu : uBox.mem (w * (1400 : ℂ)) := by
     have h1 := mem_expArgNegBox (M := jM) (m := m) (W := 1400) (by decide) (sigmaNum := jSigmaNum) (sigmaDen := jSigmaDen) (by decide)
@@ -102,7 +106,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
       convert hr using 1; dsimp [w]; push_cast; simp; ring
     have hsm : |(w.re * (jc : ℝ)) / ((2 ^ 16 : ℕ) : ℝ)| ≤ 1 / 1000 := by
       have : w.re * (jc : ℝ) = -((jSigmaNum : ℝ) / (jSigmaDen : ℝ)) * (jc : ℝ) := by
-        dsimp [w, jSigmaNum, jSigmaDen]; simp; ring
+        dsimp [w, jSigmaNum, jSigmaDen]; simp
       rw [this]; exact hjc_sm
     exact IBox.mem_expHalve 16 h1 hsm
   have hc_m : cBox.mem (trialCellMidpoint jc : ℝ) := by
@@ -117,14 +121,15 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
     rwa [heq] at h1
   have hmid_eq : ∀ j : ℕ, (trialCellMidpoint jc : ℝ) + ((1400 : ℝ) * (trialMesh : ℝ)) * (((j : ℝ) - (jc : ℝ)) / 1400) =
       (trialCellMidpoint j : ℝ) := by
-    intro j; unfold trialCellMidpoint trialMesh; ring
+    intro j; unfold trialCellMidpoint trialMesh; push_cast; ring
   have hrem_mem_hi : (jRemBox1400 m).mem (((jRemBox1400 m).hi : ℝ) / (iScale : ℝ)) := by
     have h1 : (IBox.ofRat (7 * 1400) 20000).mem ((7 * 1400 : ℝ) / 20000) := by
-      simpa using IBox.mem_ofRat (7 * 1400) (by decide : (0 : ℤ) < 20000)
+      have h := IBox.mem_ofRat (7 * 1400) (by decide : (0 : ℤ) < 20000)
+      convert h using 1; norm_num
     have h2 : (IBox.pi.mulFast (IBox.ofRat (2 * 1400 * (m : ℤ)) (jM : ℤ))).mem
         (Real.pi * ((2 * 1400 * (m : ℝ)) / (jM : ℝ))) := by
       have hr := IBox.mem_ofRat (2 * 1400 * (m : ℤ)) (by decide : (0 : ℤ) < (jM : ℤ))
-      have heq : ((2 * 1400 * (m : ℤ) : ℤ) : ℝ) / ((jM : ℤ) : ℝ) = (2 * 1400 * (m : ℝ)) / (jM : ℝ) := by push_cast; rfl
+      have heq : ((2 * 1400 * (m : ℤ) : ℤ) : ℝ) / ((jM : ℤ) : ℝ) = (2 * 1400 * (m : ℝ)) / (jM : ℝ) := by push_cast; ring
       rw [heq] at hr; exact IBox.mem_mulFast IBox.mem_pi hr
     have h3 := IBox.mem_add h1 h2
     have hsm : |((7 * 1400 : ℝ) / 20000 + Real.pi * ((2 * 1400 * (m : ℝ)) / (jM : ℝ))) / ((2 ^ 13 : ℕ) : ℝ)| ≤ 1 / 1000 := by
@@ -149,7 +154,10 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
     | zero => intro _ _ _ _; exact ⟨rfl, fun d hd => by omega⟩
     | succ rem' ih =>
         intro e0 L hLlen hL
-        have h24 : 24 + rem' ≤ L.length := by rcases hLlen with h0 | hle; · omega; · simpa using hle
+        have h24 : 24 + rem' ≤ L.length := by
+          rcases hLlen with h0 | hle
+          · omega
+          · simpa using hle
         have hstep := mem_stepLinearMoms hc_m hd_m hL
         have hstep' : ∀ k (hk : k < (stepLinearMoms cBox dBox L).length),
             ((stepLinearMoms cBox dBox L)[k]'hk).mem
@@ -163,7 +171,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
             Finset.sum_congr rfl (fun j _ => by rw [hmid_eq, pow_succ]; ring)
           rwa [heq] at h1
         have hrec := ih (e0 + 1) (stepLinearMoms cBox dBox L)
-          (by by_cases h0 : rem' = 0; · exact Or.inl h0; · exact Or.inr (by rw [length_stepLinearMoms]; omega)) hstep'
+          (if h0 : rem' = 0 then Or.inl h0 else Or.inr (by rw [length_stepLinearMoms]; omega)) hstep'
         refine ⟨by simp [evalPBlockDegsAux, hrec.1], fun d hd => ?_⟩
         cases d with
         | zero =>
@@ -185,7 +193,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
             have hrem_nn : 0 ≤ ((jRemBox1400 m).hi : ℝ) / (iScale : ℝ) :=
               (by positivity : (0 : ℝ) ≤ (‖w‖ * 1400) ^ 24 / (Nat.factorial 24 : ℝ) * Real.exp (‖w‖ * 1400)).trans hrem_le
             have hprod_m := IBox.mem_mulFast (IBox.mem_mulFast hrem_mem_hi hexpNeg)
-              (⟨by simp [div_nonneg (by exact_mod_cast habs_nn) iScale_pos.le], le_rfl⟩ :
+              (⟨by simp [div_nonneg (by exact_mod_cast habs_nn : (0 : ℝ) ≤ ((L.getD 0 (IBox.ofInt 0)).absHi : ℝ)) iScale_pos.le], le_rfl⟩ :
                 (IBox.mk 0 (L.getD 0 (IBox.ofInt 0)).absHi).mem (((L.getD 0 (IBox.ofInt 0)).absHi : ℝ) / (iScale : ℝ)))
             have herr_bd : Real.exp (w.re * (jc : ℝ)) * (∑ j ∈ Finset.Ico a b, |8 * f j * (trialCellMidpoint j : ℝ) ^ e0|) *
                 ((‖w‖ * 1400) ^ 24 / (Nat.factorial 24 : ℝ) * Real.exp (‖w‖ * 1400)) ≤
@@ -207,7 +215,12 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
             have hsum_eq : ∑ j ∈ Finset.Ico a b, ((8 * f j * (trialCellMidpoint j : ℝ) ^ e0 : ℝ) : ℂ) * Complex.exp (w * (j : ℂ)) =
                 ∑ j ∈ Finset.Ico a b, (((8 * f j : ℝ) * (trialCellMidpoint j : ℝ) ^ e0 : ℝ) : ℂ) *
                   (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j)) :=
-              Finset.sum_congr rfl (fun j _ => by rw [exp_neg_root_pow_eq])
+              Finset.sum_congr rfl (fun j _ => by
+                congr 1
+                symm
+                rw [mul_comm _ (j : ℂ), Complex.exp_nat_mul, pow_mul, ← mul_pow,
+                  exp_neg_root_pow_eq jM m j (7 / 20000 : ℝ)]
+                dsimp [w]; congr 1; congr 1; push_cast; ring)
             rwa [hsum_eq] at hblk
         | succ d' =>
             have h1 := hrec.2 d' (by omega)
@@ -407,7 +420,8 @@ theorem mem_evalCapPeFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr)
     rw [Nat.Ico_zero_eq_range]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul]
-    congr 1; · push_cast; ring
+    congr 1
+    · push_cast; ring
     · congr 1; congr 1; ring
   have htail := mainPTail85000_le (C := C) (N_tr := N_tr) (e := e) (m := m) hN1 hN2 he hf_nn hf_le
   have hdiff : ‖shellGenPolyN N_tr (fun j => 8 * f j) e (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ m) -
