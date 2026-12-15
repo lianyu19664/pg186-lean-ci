@@ -578,16 +578,17 @@ theorem IBox.mem_log_of_expTaylor20 {x : ℝ} (hx : 0 < x) {lo hi : ℤ}
   · rw [Real.le_log_iff_exp_le hx]; exact he1.2.trans hlo_exp
   · rw [Real.log_le_iff_le_exp hx]; exact hhi_exp.trans he2.1
 
+/-- Square an `IBox` via `mulFast`. -/
+def IBox.sq (a : IBox) : IBox := a.mulFast a
+
+lemma IBox.mem_sq {a : IBox} {x : ℝ} (ha : a.mem x) : a.sq.mem (x ^ 2) := by
+  unfold IBox.sq; rw [sq]; exact IBox.mem_mulFast ha ha
+
 /-- Tight enclosure of `Real.exp (-(p : ℝ) / (q : ℝ))` for `0 ≤ p ≤ 32 * q` via
 `((expTaylor20 (p / (32 * q)))⁻¹)^32` (5 squarings). -/
 def expNegTightBox (p q : ℕ) : IBox :=
   let e := (IBox.ofRat (p : ℤ) (32 * (q : ℤ))).expTaylor20
-  let s0 := e.invPos
-  let s1 := s0.mulFast s0
-  let s2 := s1.mulFast s1
-  let s3 := s2.mulFast s2
-  let s4 := s3.mulFast s3
-  s4.mulFast s4
+  e.invPos.sq.sq.sq.sq.sq
 
 lemma mem_expNegTightBox {p q : ℕ} (hq : 0 < q) (hpq : p ≤ 32 * q) :
     (expNegTightBox p q).mem (Real.exp (-(p : ℝ) / (q : ℝ))) := by
@@ -631,17 +632,17 @@ lemma mem_expNegTightBox {p q : ℕ} (hq : 0 < q) (hpq : p ≤ 32 * q) :
             (term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).mem _) (by omega : 0 < 19 - k)
           exact_mod_cast (div_le_div_iff_of_pos_right iScale_pos).mp (this.1.trans this.2)
         exact ih (by omega) _ _ (by unfold IBox.add; dsimp only; omega) hdlo hdle
+    unfold IBox.expTaylor20; dsimp only
     exact hgo_lo 19 (le_refl 19) (IBox.ofInt 1) (IBox.ofInt 1) (by unfold IBox.ofInt iScale; decide) (by unfold IBox.ofInt iScale; decide) (le_refl _)
   have hinv := IBox.mem_invPos hexp hlo_pos
-  have hs1 := IBox.mem_mulFast hinv hinv
-  have hs2 := IBox.mem_mulFast hs1 hs1
-  have hs3 := IBox.mem_mulFast hs2 hs2
-  have hs4 := IBox.mem_mulFast hs3 hs3
-  have hs5 := IBox.mem_mulFast hs4 hs4
-  convert hs5 using 1
-  rw [← Real.exp_neg]
-  repeat rw [← Real.exp_add]
-  congr 1; push_cast; field_simp [show (q : ℝ) ≠ 0 by positivity]; ring
+  have hs5 := IBox.mem_sq (IBox.mem_sq (IBox.mem_sq (IBox.mem_sq (IBox.mem_sq hinv))))
+  have heq : ((((((Real.exp (((p : ℤ) : ℝ) / ((32 * (q : ℤ) : ℤ) : ℝ)))⁻¹) ^ 2) ^ 2) ^ 2) ^ 2) ^ 2 =
+      Real.exp (-(p : ℝ) / (q : ℝ)) := by
+    rw [← Real.exp_neg]
+    simp only [← Real.exp_nat_mul]
+    congr 1; push_cast; field_simp [show (q : ℝ) ≠ 0 by positivity]; ring
+  unfold expNegTightBox; dsimp only
+  rwa [heq] at hs5
 
 
 end TrialJCertCapEngine
