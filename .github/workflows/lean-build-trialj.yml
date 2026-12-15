@@ -47,6 +47,7 @@ jobs:
           restore-keys: |
             lake-build-trialj-v1-capsA-
             lake-build-trialj-v1-capsB-
+            lake-build-trialj-v1-common-
             lake-build-trialj-v1-e2-
             lake-build-trialj-v1-e1-
             lake-build-trialj-v1-
@@ -69,10 +70,20 @@ jobs:
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
           for mod in \
-            TrialJCertCapScale2; do
+            TrialJCertCapScale2 \
+            TrialJCertCapCommonPe0 TrialJCertCapCommonPe1 TrialJCertCapCommonPe2 TrialJCertCapCommonPe3 \
+            TrialJCertCapCommonPe; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
           done
+
+      - name: Save checkpoint TrialJ cache (after CommonPe)
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .lake/build
+          key: lake-build-trialj-v1-common-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
 
       - name: Build TrialJ CapsB (35265, 35419, 44781, 44976)
         run: |
