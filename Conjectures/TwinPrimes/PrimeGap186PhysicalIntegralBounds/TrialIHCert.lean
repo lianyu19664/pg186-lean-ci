@@ -58,8 +58,8 @@ private lemma sum_threeShellFreqRe_Ico_zero_240 :
   simp only [↓reduceIte, one_mul]
 
 private lemma loSum_all_bounds :
-    (1241792791287 : ℝ) / (10 : ℝ) ^ 20 ≤ ∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m ∧
-    ∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m ≤ (1241792794030 : ℝ) / (10 : ℝ) ^ 20 := by
+    (1241792791279 : ℝ) / (10 : ℝ) ^ 20 ≤ ∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m ∧
+    ∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m ≤ (1241792794037 : ℝ) / (10 : ℝ) ^ 20 := by
   have hsplit : ∑ m ∈ Finset.Ico 0 240, threeShellFreqRe m =
       (∑ m ∈ Finset.Ico 0 20, threeShellFreqRe m) +
       (∑ m ∈ Finset.Ico 20 40, threeShellFreqRe m) +
@@ -120,10 +120,10 @@ private lemma dft_sum_eq_three_regions :
   ring
 
 private lemma dft_sum_bounds :
-    (1241792791287 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 - (2 : ℝ) / (10 : ℝ) ^ 21 ≤
+    (1241792791279 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 - (2 : ℝ) / (10 : ℝ) ^ 21 ≤
       ∑ m ∈ Finset.range 524288, (threeShellTerm m).re ∧
     ∑ m ∈ Finset.range 524288, (threeShellTerm m).re ≤
-      (1241792794030 : ℝ) / (10 : ℝ) ^ 20 + (22 : ℝ) / (10 : ℝ) ^ 19 + (2 : ℝ) / (10 : ℝ) ^ 21 := by
+      (1241792794037 : ℝ) / (10 : ℝ) ^ 20 + (22 : ℝ) / (10 : ℝ) ^ 19 + (2 : ℝ) / (10 : ℝ) ^ 21 := by
   rw [dft_sum_eq_three_regions]
   have h1 := loSum_all_bounds
   have h2 := abs_le.mp region2_abs_le
@@ -135,11 +135,11 @@ private lemma dft_sum_bounds :
   constructor <;> linarith
 
 private lemma shellRaw_sum_bounds :
-    (1 / (524288 : ℝ)) * ((1241792791287 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
+    (1 / (524288 : ℝ)) * ((1241792791279 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
         (2 : ℝ) / (10 : ℝ) ^ 21) - (15 : ℝ) / (10 : ℝ) ^ 25 ≤
       shellRaw 0 89197 68225 + shellRaw 89197 95599 49152 + shellRaw 95599 98264 46580 ∧
     shellRaw 0 89197 68225 + shellRaw 89197 95599 49152 + shellRaw 95599 98264 46580 ≤
-      (1 / (524288 : ℝ)) * ((1241792794030 : ℝ) / (10 : ℝ) ^ 20 + (22 : ℝ) / (10 : ℝ) ^ 19 +
+      (1 / (524288 : ℝ)) * ((1241792794037 : ℝ) / (10 : ℝ) ^ 20 + (22 : ℝ) / (10 : ℝ) ^ 19 +
         (2 : ℝ) / (10 : ℝ) ^ 21) + (15 : ℝ) / (10 : ℝ) ^ 25 := by
   have hdft := dft_sum_bounds
   have halias := abs_le.mp aliasing_abs_le
@@ -183,17 +183,17 @@ theorem trialIH_lower : (23685317816 : ℝ) / (10 : ℝ) ^ 24 ≤ PrimeGap186.tr
   have hraw := shellRaw_sum_bounds.1
   have hnf_nn : (0 : ℝ) ≤ 1 + (40 : ℕ) * (-18 / (212181325411850 : ℝ)) := by norm_num
   have hraw_nn : (0 : ℝ) ≤
-      (1 / (524288 : ℝ)) * ((1241792791287 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
+      (1 / (524288 : ℝ)) * ((1241792791279 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
         (2 : ℝ) / (10 : ℝ) ^ 21) - (15 : ℝ) / (10 : ℝ) ^ 25 := by norm_num
   have hmul : (1 + (40 : ℕ) * (-18 / (212181325411850 : ℝ))) *
-      ((1 / (524288 : ℝ)) * ((1241792791287 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
+      ((1 / (524288 : ℝ)) * ((1241792791279 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
         (2 : ℝ) / (10 : ℝ) ^ 21) - (15 : ℝ) / (10 : ℝ) ^ 25) ≤
       ((cNorm : ℝ) / ((trialMesh : ℝ) * (trialProfileNormalizer : ℝ))) ^ 40 *
         (shellRaw 0 89197 68225 + shellRaw 89197 95599 49152 + shellRaw 95599 98264 46580) :=
     mul_le_mul hnf hraw hraw_nn (hnf_nn.trans hnf)
   have hnum : (23685317816 : ℝ) / (10 : ℝ) ^ 24 ≤
       (1 + (40 : ℕ) * (-18 / (212181325411850 : ℝ))) *
-        ((1 / (524288 : ℝ)) * ((1241792791287 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
+        ((1 / (524288 : ℝ)) * ((1241792791279 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
           (2 : ℝ) / (10 : ℝ) ^ 21) - (15 : ℝ) / (10 : ℝ) ^ 25) := by norm_num
   exact hnum.trans hmul
 
@@ -206,18 +206,18 @@ theorem trialIH_upper : PrimeGap186.trialIH ≤ (23685317890 : ℝ) / (10 : ℝ)
       shellRaw 0 89197 68225 + shellRaw 89197 95599 49152 + shellRaw 95599 98264 46580 := by
     have h1 := shellRaw_sum_bounds.1
     have h2 : (0 : ℝ) ≤
-        (1 / (524288 : ℝ)) * ((1241792791287 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
+        (1 / (524288 : ℝ)) * ((1241792791279 : ℝ) / (10 : ℝ) ^ 20 - (22 : ℝ) / (10 : ℝ) ^ 19 -
           (2 : ℝ) / (10 : ℝ) ^ 21) - (15 : ℝ) / (10 : ℝ) ^ 25 := by norm_num
     exact h2.trans h1
   have hnf_hi_nn : (0 : ℝ) ≤ 1 / (1 + (40 : ℕ) * (-18 / (212181325411832 : ℝ))) := by norm_num
   have hmul : ((cNorm : ℝ) / ((trialMesh : ℝ) * (trialProfileNormalizer : ℝ))) ^ 40 *
         (shellRaw 0 89197 68225 + shellRaw 89197 95599 49152 + shellRaw 95599 98264 46580) ≤
       (1 / (1 + (40 : ℕ) * (-18 / (212181325411832 : ℝ)))) *
-        ((1 / (524288 : ℝ)) * ((1241792794030 : ℝ) / (10 : ℝ) ^ 20 + (22 : ℝ) / (10 : ℝ) ^ 19 +
+        ((1 / (524288 : ℝ)) * ((1241792794037 : ℝ) / (10 : ℝ) ^ 20 + (22 : ℝ) / (10 : ℝ) ^ 19 +
           (2 : ℝ) / (10 : ℝ) ^ 21) + (15 : ℝ) / (10 : ℝ) ^ 25) :=
     mul_le_mul hnf hraw hraw_nn hnf_hi_nn
   have hnum : (1 / (1 + (40 : ℕ) * (-18 / (212181325411832 : ℝ)))) *
-        ((1 / (524288 : ℝ)) * ((1241792794030 : ℝ) / (10 : ℝ) ^ 20 + (22 : ℝ) / (10 : ℝ) ^ 19 +
+        ((1 / (524288 : ℝ)) * ((1241792794037 : ℝ) / (10 : ℝ) ^ 20 + (22 : ℝ) / (10 : ℝ) ^ 19 +
           (2 : ℝ) / (10 : ℝ) ^ 21) + (15 : ℝ) / (10 : ℝ) ^ 25) ≤
       (23685317890 : ℝ) / (10 : ℝ) ^ 24 := by norm_num
   exact hmul.trans hnum

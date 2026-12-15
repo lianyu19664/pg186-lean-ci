@@ -68,7 +68,7 @@ private lemma loBatch_12_chk_16 : checkFreqBatch loBatch_12_c16 = true := by dec
 private def loBatch_12_c17 : List (ℕ × IBox2) := [(237, ⟨-6, 6⟩)]
 private lemma loBatch_12_chk_17 : checkFreqBatch loBatch_12_c17 = true := by decide +kernel
 
-private def loBatch_12_c18 : List (ℕ × IBox2) := [(238, ⟨-6, 4⟩)]
+private def loBatch_12_c18 : List (ℕ × IBox2) := [(238, ⟨-6, 6⟩)]
 private lemma loBatch_12_chk_18 : checkFreqBatch loBatch_12_c18 = true := by decide +kernel
 
 private def loBatch_12_c19 : List (ℕ × IBox2) := [(239, ⟨-6, 6⟩)]
@@ -81,7 +81,7 @@ private lemma loBatch_12_chk : checkFreqBatch loBatch_12 = true :=
 
 theorem loSum_12_bounds :
     (-98 : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico 220 240, threeShellFreqRe m ∧
-    ∑ m ∈ Finset.Ico 220 240, threeShellFreqRe m ≤ (92 : ℝ) / (iScale2 : ℝ) :=
+    ∑ m ∈ Finset.Ico 220 240, threeShellFreqRe m ≤ (94 : ℝ) / (iScale2 : ℝ) :=
   sum_Ico_bounds_of_checkFreqBatch (start := 220) (len := 20) (entries := loBatch_12)
     loBatch_12_chk (by decide) (by decide) (by decide)
 

@@ -435,8 +435,12 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
     rw [hrew_x]
     have hHx_meas : Measurable (Function.uncurry Hx) := by
       have hins : Measurable (fun p : FiniteMeasure ℝ × (Fin d → FiniteMeasure ℝ) =>
-          k.insertNth (α := fun _ : Fin (d + 1) => FiniteMeasure ℝ) p.1 p.2) :=
-        (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (d + 1) => FiniteMeasure ℝ) k).symm.measurable
+          k.insertNth (α := fun _ : Fin (d + 1) => FiniteMeasure ℝ) p.1 p.2) := by
+        rw [measurable_pi_iff]
+        intro i
+        refine k.succAboveCases ?_ ?_ i
+        · simpa using measurable_fst
+        · intro j; simpa using (measurable_pi_apply j).comp measurable_snd
       have h1 : Measurable (fun x : FiniteMeasure ℝ => Hx x 0) :=
         Measurable.lintegral_prod_right' ((Measurable.ite hcondX_meas hW_meas measurable_const).comp hins)
       exact h1.comp measurable_fst

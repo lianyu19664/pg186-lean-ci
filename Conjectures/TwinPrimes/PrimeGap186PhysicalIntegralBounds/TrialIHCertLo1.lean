@@ -14,13 +14,13 @@ private lemma checkFreqBatch_append {a b : List (ℕ × IBox2)}
   rw [List.all_append, ha, hb]
   rfl
 
-private def loBatch_1_c0 : List (ℕ × IBox2) := [(0, ⟨327744216845, 327744216900⟩)]
+private def loBatch_1_c0 : List (ℕ × IBox2) := [(0, ⟨327744216845, 327744216901⟩)]
 private lemma loBatch_1_chk_0 : checkFreqBatch loBatch_1_c0 = true := by decide +kernel
 
 private def loBatch_1_c1 : List (ℕ × IBox2) := [(1, ⟨491486094292, 491486094442⟩)]
 private lemma loBatch_1_chk_1 : checkFreqBatch loBatch_1_c1 = true := by decide +kernel
 
-private def loBatch_1_c2 : List (ℕ × IBox2) := [(2, ⟨155851774438, 155851774580⟩)]
+private def loBatch_1_c2 : List (ℕ × IBox2) := [(2, ⟨155851774438, 155851774582⟩)]
 private lemma loBatch_1_chk_2 : checkFreqBatch loBatch_1_c2 = true := by decide +kernel
 
 private def loBatch_1_c3 : List (ℕ × IBox2) := [(3, ⟨-76145679028, -76145678896⟩)]
@@ -35,13 +35,13 @@ private lemma loBatch_1_chk_5 : checkFreqBatch loBatch_1_c5 = true := by decide 
 private def loBatch_1_c6 : List (ℕ × IBox2) := [(6, ⟨32814141820, 32814141930⟩)]
 private lemma loBatch_1_chk_6 : checkFreqBatch loBatch_1_c6 = true := by decide +kernel
 
-private def loBatch_1_c7 : List (ℕ × IBox2) := [(7, ⟨63375658614, 63375658704⟩)]
+private def loBatch_1_c7 : List (ℕ × IBox2) := [(7, ⟨63375658612, 63375658706⟩)]
 private lemma loBatch_1_chk_7 : checkFreqBatch loBatch_1_c7 = true := by decide +kernel
 
 private def loBatch_1_c8 : List (ℕ × IBox2) := [(8, ⟨76306050568, 76306050642⟩)]
 private lemma loBatch_1_chk_8 : checkFreqBatch loBatch_1_c8 = true := by decide +kernel
 
-private def loBatch_1_c9 : List (ℕ × IBox2) := [(9, ⟨80620510774, 80620510844⟩)]
+private def loBatch_1_c9 : List (ℕ × IBox2) := [(9, ⟨80620510772, 80620510844⟩)]
 private lemma loBatch_1_chk_9 : checkFreqBatch loBatch_1_c9 = true := by decide +kernel
 
 private def loBatch_1_c10 : List (ℕ × IBox2) := [(10, ⟨72052024942, 72052024990⟩)]
@@ -80,8 +80,8 @@ private lemma loBatch_1_chk : checkFreqBatch loBatch_1 = true :=
   checkFreqBatch_append (checkFreqBatch_append (checkFreqBatch_append (checkFreqBatch_append (loBatch_1_chk_0) (loBatch_1_chk_1)) (checkFreqBatch_append (loBatch_1_chk_2) (checkFreqBatch_append (loBatch_1_chk_3) (loBatch_1_chk_4)))) (checkFreqBatch_append (checkFreqBatch_append (loBatch_1_chk_5) (loBatch_1_chk_6)) (checkFreqBatch_append (loBatch_1_chk_7) (checkFreqBatch_append (loBatch_1_chk_8) (loBatch_1_chk_9))))) (checkFreqBatch_append (checkFreqBatch_append (checkFreqBatch_append (loBatch_1_chk_10) (loBatch_1_chk_11)) (checkFreqBatch_append (loBatch_1_chk_12) (checkFreqBatch_append (loBatch_1_chk_13) (loBatch_1_chk_14)))) (checkFreqBatch_append (checkFreqBatch_append (loBatch_1_chk_15) (loBatch_1_chk_16)) (checkFreqBatch_append (loBatch_1_chk_17) (checkFreqBatch_append (loBatch_1_chk_18) (loBatch_1_chk_19)))))
 
 theorem loSum_1_bounds :
-    (1262694301325 : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico 0 20, threeShellFreqRe m ∧
-    ∑ m ∈ Finset.Ico 0 20, threeShellFreqRe m ≤ (1262694302632 : ℝ) / (iScale2 : ℝ) :=
+    (1262694301321 : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico 0 20, threeShellFreqRe m ∧
+    ∑ m ∈ Finset.Ico 0 20, threeShellFreqRe m ≤ (1262694302637 : ℝ) / (iScale2 : ℝ) :=
   sum_Ico_bounds_of_checkFreqBatch (start := 0) (len := 20) (entries := loBatch_1)
     loBatch_1_chk (by decide) (by decide) (by decide)
 

@@ -35,10 +35,10 @@ private lemma loBatch_11_chk_5 : checkFreqBatch loBatch_11_c5 = true := by decid
 private def loBatch_11_c6 : List (ℕ × IBox2) := [(206, ⟨-2, 6⟩)]
 private lemma loBatch_11_chk_6 : checkFreqBatch loBatch_11_c6 = true := by decide +kernel
 
-private def loBatch_11_c7 : List (ℕ × IBox2) := [(207, ⟨0, 6⟩)]
+private def loBatch_11_c7 : List (ℕ × IBox2) := [(207, ⟨-2, 6⟩)]
 private lemma loBatch_11_chk_7 : checkFreqBatch loBatch_11_c7 = true := by decide +kernel
 
-private def loBatch_11_c8 : List (ℕ × IBox2) := [(208, ⟨-4, 2⟩)]
+private def loBatch_11_c8 : List (ℕ × IBox2) := [(208, ⟨-6, 2⟩)]
 private lemma loBatch_11_chk_8 : checkFreqBatch loBatch_11_c8 = true := by decide +kernel
 
 private def loBatch_11_c9 : List (ℕ × IBox2) := [(209, ⟨-6, 2⟩)]
@@ -80,7 +80,7 @@ private lemma loBatch_11_chk : checkFreqBatch loBatch_11 = true :=
   checkFreqBatch_append (checkFreqBatch_append (checkFreqBatch_append (checkFreqBatch_append (loBatch_11_chk_0) (loBatch_11_chk_1)) (checkFreqBatch_append (loBatch_11_chk_2) (checkFreqBatch_append (loBatch_11_chk_3) (loBatch_11_chk_4)))) (checkFreqBatch_append (checkFreqBatch_append (loBatch_11_chk_5) (loBatch_11_chk_6)) (checkFreqBatch_append (loBatch_11_chk_7) (checkFreqBatch_append (loBatch_11_chk_8) (loBatch_11_chk_9))))) (checkFreqBatch_append (checkFreqBatch_append (checkFreqBatch_append (loBatch_11_chk_10) (loBatch_11_chk_11)) (checkFreqBatch_append (loBatch_11_chk_12) (checkFreqBatch_append (loBatch_11_chk_13) (loBatch_11_chk_14)))) (checkFreqBatch_append (checkFreqBatch_append (loBatch_11_chk_15) (loBatch_11_chk_16)) (checkFreqBatch_append (loBatch_11_chk_17) (checkFreqBatch_append (loBatch_11_chk_18) (loBatch_11_chk_19)))))
 
 theorem loSum_11_bounds :
-    (-68 : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico 200 220, threeShellFreqRe m ∧
+    (-72 : ℝ) / (iScale2 : ℝ) ≤ ∑ m ∈ Finset.Ico 200 220, threeShellFreqRe m ∧
     ∑ m ∈ Finset.Ico 200 220, threeShellFreqRe m ≤ (80 : ℝ) / (iScale2 : ℝ) :=
   sum_Ico_bounds_of_checkFreqBatch (start := 200) (len := 20) (entries := loBatch_11)
     loBatch_11_chk (by decide) (by decide) (by decide)
