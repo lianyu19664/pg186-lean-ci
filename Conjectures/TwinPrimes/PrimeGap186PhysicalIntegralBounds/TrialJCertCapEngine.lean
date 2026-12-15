@@ -1237,9 +1237,19 @@ lemma sum_finRange_11_complex (g : Fin 11 → ℂ) :
 /-- Upper-bound `IBox` for `‖jFreqTerm (2 * jH) (7 / 20000) N_tr f W m‖` given `rBd32`
 (enclosing `R_bd s₁ s₂ / 10^32`) and `pe8` enclosing `shellGenPolyN N_tr (8 * f) e z_m`. -/
 
+private lemma pairTuples39_valid_cap_all :
+    ((List.finRange 11).all fun s₁ => (List.finRange 11).all fun s₂ =>
+      (pairTuples39 s₁ s₂).all fun p =>
+        decide (p.2.length ≤ 6 ∧ (p.2.all fun e => decide (e < 13)) = true)) = true := by
+  decide +kernel
+
 private lemma pairTuples39_valid_cap (s₁ s₂ : Fin 11) :
     ∀ p ∈ pairTuples39 s₁ s₂, p.2.length ≤ 6 ∧ ∀ e ∈ p.2, e < 13 := by
-  fin_cases s₁ <;> fin_cases s₂ <;> decide
+  intro p hp
+  have h1 := List.all_eq_true.mp pairTuples39_valid_cap_all s₁ (List.mem_finRange s₁)
+  have h2 := List.all_eq_true.mp h1 s₂ (List.mem_finRange s₂)
+  have h3 := of_decide_eq_true (List.all_eq_true.mp h2 p hp)
+  exact ⟨h3.1, fun e he => of_decide_eq_true (List.all_eq_true.mp h3.2 e he)⟩
 
 def evalMid1TermBox (rBd32 : Fin 11 → Fin 11 → ℤ) (pe8 : List CBox) : IBox :=
   let peHi : ℕ → IBox := fun e => IBox.mk 0 ((pe8.getD e (CBox.ofIBox (IBox.ofInt 0))).normL1Hi)
