@@ -585,7 +585,10 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                     simp [hne]
                   have hge : (1 : ℝ≥0∞) ≤ ∑ j' : Fin (d + 1),
                       if (X j' : Measure ℝ) (Set.Ioc r_lo q_hi) ≠ 0 then (1 : ℝ≥0∞) else 0 :=
-                    ht.symm.le.trans (Finset.single_le_sum (fun _ _ => zero_le) (Finset.mem_univ i))
+                    ht.symm.le.trans (Finset.single_le_sum
+                      (f := fun j' : Fin (d + 1) =>
+                        if (X j' : Measure ℝ) (Set.Ioc r_lo q_hi) ≠ 0 then (1 : ℝ≥0∞) else 0)
+                      (fun _ _ => zero_le) (Finset.mem_univ i))
                   exact not_lt_of_ge hge hlt
                 have hN0 : physicalSourceCountMeasure X (Set.Ioc r_lo q_hi) = 0 := by
                   rw [physicalSourceCountMeasure_eq_sum, finset_sum_measure_apply]
@@ -594,6 +597,7 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                 have hdir : (Measure.dirac q) (Set.Ioc r_lo q_hi) = 1 := by
                   rw [Measure.dirac_apply' q measurableSet_Ioc,
                     Set.indicator_of_mem (Set.mem_Ioc.mpr ⟨hr_lo_lt_q, hq.2⟩)]
+                  rfl
                 have hreal : (physicalSourceCountMeasure X + Measure.dirac q).real (Set.Ioc r_lo q_hi) = 1 := by
                   rw [Measure.real, add_apply, hN0, zero_add, hdir]; simp
                 linarith
@@ -606,17 +610,26 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                           if (X i : Measure ℝ) (Set.Ioc r_lo q_hi) ≠ 0 then (1 : ℝ≥0∞) else 0
                       else 0)
                   else 0) := by
-                simp only [hdq0_le, hsum_eq, hcapX, and_self, ↓reduceIte]
+                simp only [hdq0_le, hsum_eq, hcapX, ↓reduceIte]
                 rw [congrArg W (funext hX'_idx)]
                 calc ENNReal.ofReal (W (fun l => if l = k then trialCellIndex (X l) + dq0 else trialCellIndex (X l)))
                     = ENNReal.ofReal (W (fun l => if l = k then trialCellIndex (X l) + dq0 else trialCellIndex (X l))) * 1 :=
                       (mul_one _).symm
-                  _ ≤ _ := mul_le_mul_left' hind1 _
+                  _ ≤ _ := mul_le_mul' le_rfl hind1
               refine hsingle.trans ?_
-              have hstep_r : (if dq0 ≤ r0 then _ else 0) ≤
-                  ∑ r ∈ Finset.Icc rLo rHi, if dq0 ≤ r then _ else 0 :=
-                Finset.single_le_sum (fun _ _ => zero_le) hrX'
-              exact hstep_r.trans (Finset.single_le_sum (fun _ _ => zero_le) hdq0_mem)
+              let term_fn : ℕ → ℕ → ℝ≥0∞ := fun dq r =>
+                if dq ≤ r then
+                  (if (∑ l : Fin (d + 1), trialCellIndex (X l)) = r - dq ∧
+                      (∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0)
+                    then ENNReal.ofReal (W (fun l => if l = k then trialCellIndex (X l) + dq else trialCellIndex (X l))) *
+                      ∑ i : Fin (d + 1),
+                        if (X i : Measure ℝ) (Set.Ioc r_lo q_hi) ≠ 0 then (1 : ℝ≥0∞) else 0
+                    else 0)
+                else 0
+              have hstep_r : term_fn dq0 r0 ≤ ∑ r ∈ Finset.Icc rLo rHi, term_fn dq0 r :=
+                Finset.single_le_sum (f := fun r => term_fn dq0 r) (fun _ _ => zero_le) hrX'
+              exact hstep_r.trans (Finset.single_le_sum (f := fun dq => ∑ r ∈ Finset.Icc rLo rHi, term_fn dq r)
+                (fun _ _ => zero_le) hdq0_mem)
             · exact zero_le
           · rw [Set.indicator_of_notMem hx]; exact zero_le
         refine hle_pi.trans (le_of_eq ?_)
@@ -686,14 +699,23 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                   W (fun l => if l = k then (idx l).val + dq else (idx l).val) :=
                 congrArg W (funext (fun l => by rw [hXcell l]))
               by_cases hXcap : ∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0
-              · rw [Set.indicator_of_mem hXcell, Set.indicator_of_mem ⟨hXcap, hXcell⟩]
+              · have hXinter : X ∈ {X : Fin (d + 1) → FiniteMeasure ℝ | ∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0} ∩
+                    {X : Fin (d + 1) → FiniteMeasure ℝ | ∀ l : Fin (d + 1), trialCellIndex (X l) = (idx l).val} :=
+                  ⟨hXcap, hXcell⟩
+                rw [Set.indicator_of_mem hXcell, Set.indicator_of_mem hXinter]
                 simp only [hsumX, hXcap, and_self, ↓reduceIte, hWX]
                 congr 1
                 refine Finset.sum_congr rfl (fun i _ => ?_)
                 rw [Finset.prod_ite_eq' Finset.univ i]; simp
-              · rw [Set.indicator_of_mem hXcell, Set.indicator_of_notMem (fun h => hXcap h.1)]
+              · have hnot1 : X ∉ {X : Fin (d + 1) → FiniteMeasure ℝ | ∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0} ∩
+                    {X : Fin (d + 1) → FiniteMeasure ℝ | ∀ l : Fin (d + 1), trialCellIndex (X l) = (idx l).val} :=
+                  fun h => hXcap h.1
+                rw [Set.indicator_of_mem hXcell, Set.indicator_of_notMem hnot1]
                 simp [hXcap]
-            · rw [Set.indicator_of_notMem hXcell, Set.indicator_of_notMem (fun h => hXcell h.2)]
+            · have hnot2 : X ∉ {X : Fin (d + 1) → FiniteMeasure ℝ | ∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0} ∩
+                  {X : Fin (d + 1) → FiniteMeasure ℝ | ∀ l : Fin (d + 1), trialCellIndex (X l) = (idx l).val} :=
+                fun h => hXcell h.2
+              rw [Set.indicator_of_notMem hXcell, Set.indicator_of_notMem hnot2]
           have hprod_m : ∀ i : Fin (d + 1), Measurable (fun X : Fin (d + 1) → FiniteMeasure ℝ =>
               ∏ l : Fin (d + 1),
                 if l = i then (if (X l : Measure ℝ) (Set.Ioc r_lo q_hi) ≠ 0 then (1 : ℝ≥0∞) else 0) else 1) :=
