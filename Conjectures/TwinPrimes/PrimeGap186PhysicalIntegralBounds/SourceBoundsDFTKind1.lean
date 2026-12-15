@@ -14,7 +14,7 @@ private lemma finset_sum_measure_apply {ι : Type*} [DecidableEq ι] (s : Finset
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s' ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, Measure.add_apply, ih]
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, add_apply, ih]
 
 private lemma measurable_trialCellIndex_vec {d : ℕ} :
     Measurable (fun X : Fin d → FiniteMeasure ℝ => fun l : Fin d => trialCellIndex (X l)) :=
@@ -113,11 +113,15 @@ private lemma trialCellIndex_add_weightedAtom_bounds (x : FiniteMeasure ℝ) {q 
   have hmass : ((x + weightedAtom q).mass : ℝ) = (x.mass : ℝ) + q := by
     change (((x + weightedAtom q : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal =
       ((x : Measure ℝ) Set.univ).toReal + q
-    rw [FiniteMeasure.toMeasure_add, Measure.add_apply,
+    rw [FiniteMeasure.toMeasure_add, add_apply,
       ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)]
     congr 1
     unfold weightedAtom
-    simp [FiniteMeasure.coe_mk, hq0.le]
+    let atom : FiniteMeasure ℝ := ⟨Measure.dirac q, inferInstance⟩
+    change ((q.toNNReal • atom).toMeasure Set.univ).toReal = q
+    rw [FiniteMeasure.toMeasure_smul]
+    change (((q.toNNReal : ℝ≥0∞) * Measure.dirac q Set.univ)).toReal = q
+    simp [hq0.le]
   have hdiv : ((x + weightedAtom q).mass : ℝ) / (trialMesh : ℝ) =
       (x.mass : ℝ) / (trialMesh : ℝ) + q / (trialMesh : ℝ) := by
     rw [hmass, add_div]
@@ -168,7 +172,7 @@ private lemma kind1_ioi_zero_of_count_zero {d : ℕ} (X : Fin d → FiniteMeasur
       (∑ i : Fin d, unweightedCount (X i)) (Set.Ioi q) := by
     rw [finset_sum_measure_apply]
     exact Finset.single_le_sum (f := fun i => unweightedCount (X i) (Set.Ioi q))
-      (fun _ _ => zero_le _) (Finset.mem_univ l)
+      (fun _ _ => zero_le) (Finset.mem_univ l)
   have hu0 : unweightedCount (X l) (Set.Ioi q) = 0 := le_antisymm (hle.trans hN.le) zero_le
   unfold unweightedCount at hu0
   rw [withDensity_apply _ measurableSet_Ioi,
@@ -206,7 +210,7 @@ private lemma kind1_bochner_integral_le {d : ℕ} (X : Fin (d + 1) → FiniteMea
       then (1 : ℝ) else 0
   by_cases hcond : (∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0) ∧
       (2 : ℝ) ≤ (physicalSourceCountMeasure X).real (Set.Ioc r_lo q_hi)
-  · simp only [hcond, ↓reduceIte]
+  · rw [ite_eq_left_iff.mpr (fun h => absurd hcond h)]
     have hfin : physicalSourceCountMeasure X (Set.Ioc q_lo q_hi) ≠ ⊤ :=
       countMeasure_Ioc_ne_top X hq_lo
     by_cases hint : Integrable f ((physicalSourceCountMeasure X).restrict (Set.Ioc q_lo q_hi))
@@ -227,7 +231,7 @@ private lemma kind1_bochner_integral_le {d : ℕ} (X : Fin (d + 1) → FiniteMea
             rw [physicalSourceCountMeasure_eq_sum, finset_sum_measure_apply]
     · rw [integral_undef hint, ENNReal.ofReal_zero]
       exact zero_le
-  · simp only [hcond, ↓reduceIte]
+  · rw [ite_eq_right_iff.mpr (fun h => absurd h hcond)]
     have hzero_on : ∀ q ∈ Set.Ioc q_lo q_hi, f q = 0 := by
       intro q hq
       dsimp only [f]
@@ -346,14 +350,18 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
       refine (mul_le_mul' hboch le_rfl).trans ?_
       by_cases h2 : (∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0) ∧
           (2 : ℝ) ≤ (physicalSourceCountMeasure X).real (Set.Ioc r_lo q_hi)
-      · simp only [h2, ↓reduceIte]
+      · have h2' : (∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0) ∧
+            (2 : ℝ) ≤ (physicalSourceCountMeasure X).real (Set.Ioc ((T - q_hi) / μ) q_hi) := h2
+        rw [ite_eq_left_iff.mpr (fun h => absurd h2' h)]
         rw [Finset.sum_mul]
         refine Finset.sum_le_sum (fun k _ => ?_)
         dsimp only [Fk]
         have hcond_ok : condX X := ⟨hr, h2.1, h2.2⟩
         simp only [h2.1 k, hcond_ok, ↓reduceIte, one_mul]
         rw [mul_comm]
-      · simp only [h2, ↓reduceIte, zero_mul]
+      · have h2' : ¬((∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0) ∧
+            (2 : ℝ) ≤ (physicalSourceCountMeasure X).real (Set.Ioc ((T - q_hi) / μ) q_hi)) := h2
+        rw [ite_eq_right_iff.mpr (fun h => absurd h h2'), zero_mul]
         exact zero_le
     · simp only [hr, ↓reduceIte, zero_mul, ENNReal.ofReal_zero]
       exact zero_le
@@ -427,7 +435,7 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
     rw [hrew_x]
     have hHx_meas : Measurable (Function.uncurry Hx) := by
       have hins : Measurable (fun p : FiniteMeasure ℝ × (Fin d → FiniteMeasure ℝ) =>
-          k.insertNth p.1 p.2) :=
+          k.insertNth (α := fun _ : Fin (d + 1) => FiniteMeasure ℝ) p.1 p.2) :=
         (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (d + 1) => FiniteMeasure ℝ) k).symm.measurable
       have h1 : Measurable (fun x : FiniteMeasure ℝ => Hx x 0) :=
         Measurable.lintegral_prod_right' ((Measurable.ite hcondX_meas hW_meas measurable_const).comp hins)
@@ -514,8 +522,8 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
           · rw [Set.indicator_of_mem hx]
             dsimp only [Hx]
             refine lintegral_mono (fun Y => ?_)
-            set X := k.insertNth x Y
-            set X' := k.insertNth (x + weightedAtom q) Y
+            set X : Fin (d + 1) → FiniteMeasure ℝ := k.insertNth (α := fun _ => FiniteMeasure ℝ) x Y
+            set X' : Fin (d + 1) → FiniteMeasure ℝ := k.insertNth (α := fun _ => FiniteMeasure ℝ) (x + weightedAtom q) Y
             split_ifs with hcond
             · rcases hcond with ⟨hrX', hcapX', h2⟩
               have hbd := trialCellIndex_add_weightedAtom_bounds x hq_lo hq
@@ -567,7 +575,7 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                     simp [hne]
                   have hge : (1 : ℝ≥0∞) ≤ ∑ j' : Fin (d + 1),
                       if (X j' : Measure ℝ) (Set.Ioc r_lo q_hi) ≠ 0 then (1 : ℝ≥0∞) else 0 :=
-                    ht.symm.le.trans (Finset.single_le_sum (fun _ _ => zero_le _) (Finset.mem_univ i))
+                    ht.symm.le.trans (Finset.single_le_sum (fun _ _ => zero_le) (Finset.mem_univ i))
                   exact not_lt_of_ge hge hlt
                 have hN0 : physicalSourceCountMeasure X (Set.Ioc r_lo q_hi) = 0 := by
                   rw [physicalSourceCountMeasure_eq_sum, finset_sum_measure_apply]
@@ -577,7 +585,7 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                   rw [Measure.dirac_apply' q measurableSet_Ioc,
                     Set.indicator_of_mem (Set.mem_Ioc.mpr ⟨hr_lo_lt_q, hq.2⟩)]
                 have hreal : (physicalSourceCountMeasure X + Measure.dirac q).real (Set.Ioc r_lo q_hi) = 1 := by
-                  rw [Measure.real, Measure.add_apply, hN0, zero_add, hdir]; simp
+                  rw [Measure.real, add_apply, hN0, zero_add, hdir]; simp
                 linarith
               have hsingle : ENNReal.ofReal (W (fun l => trialCellIndex (X' l))) ≤
                   (if dq0 ≤ r0 then
@@ -597,14 +605,14 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
               refine hsingle.trans ?_
               have hstep_r : (if dq0 ≤ r0 then _ else 0) ≤
                   ∑ r ∈ Finset.Icc rLo rHi, if dq0 ≤ r then _ else 0 :=
-                Finset.single_le_sum (fun _ _ => zero_le _) hrX'
-              exact hstep_r.trans (Finset.single_le_sum (fun _ _ => zero_le _) hdq0_mem)
-            · exact zero_le _
-          · rw [Set.indicator_of_notMem hx]; exact zero_le _
+                Finset.single_le_sum (fun _ _ => zero_le) hrX'
+              exact hstep_r.trans (Finset.single_le_sum (fun _ _ => zero_le) hdq0_mem)
+            · exact zero_le
+          · rw [Set.indicator_of_notMem hx]; exact zero_le
         refine hle_pi.trans (le_of_eq ?_)
-        rw [lintegral_finset_sum_ennreal _ _ (fun dq => Finset.measurable_sum _ (fun r _ => hterm_meas dq r))]
+        rw [lintegral_finset_sum_ennreal _ _ (fun dq _ => Finset.measurable_sum _ (fun r _ => hterm_meas dq r))]
         refine Finset.sum_congr rfl (fun dq _ => ?_)
-        rw [lintegral_finset_sum_ennreal _ _ (fun r => hterm_meas dq r)]
+        rw [lintegral_finset_sum_ennreal _ _ (fun r _ => hterm_meas dq r)]
         refine Finset.sum_congr rfl (fun r _ => ?_)
         split_ifs
         · rfl
@@ -657,7 +665,8 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                         (if (X l : Measure ℝ) (Set.Ioc r_lo q_hi) ≠ 0 then (1 : ℝ≥0∞) else 0)
                       else 1)
                 ∂Measure.pi (fun _ : Fin (d + 1) => trialPhysicalMeasure) := by
-            rw [← lintegral_indicator hcell_set,
+            have hset_inter : {X : Fin (d + 1) → FiniteMeasure ℝ | (∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0) ∧ (∀ l : Fin (d + 1), trialCellIndex (X l) = (idx l).val)} = {X : Fin (d + 1) → FiniteMeasure ℝ | ∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0} ∩ {X : Fin (d + 1) → FiniteMeasure ℝ | ∀ l : Fin (d + 1), trialCellIndex (X l) = (idx l).val} := rfl
+            rw [hset_inter, ← lintegral_indicator hcell_set,
               ← lintegral_indicator ((measurableSet_all_cap_zero q_hi).inter hcell_set)]
             refine lintegral_congr (fun X => ?_)
             by_cases hXcell : ∀ l : Fin (d + 1), trialCellIndex (X l) = (idx l).val
@@ -684,7 +693,7 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                   measurable_const measurable_const
               · exact measurable_const)
           rw [hsub_ind, lintegral_const_mul _ (Finset.measurable_sum _ (fun i _ => hprod_m i)),
-            lintegral_finset_sum_ennreal _ _ hprod_m]
+            lintegral_finset_sum_ennreal _ _ (fun i _ => hprod_m i)]
           have hprod_eval : ∀ i : Fin (d + 1),
               ∫⁻ X in {X : Fin (d + 1) → FiniteMeasure ℝ |
                   (∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi q_hi) = 0) ∧
@@ -740,7 +749,7 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
             ∫⁻ x in {x : FiniteMeasure ℝ | (x : Measure ℝ) (Set.Ioi q_hi) = 0},
               Hx (x + weightedAtom q) q ∂trialPhysicalMeasure
         ≤ ∫⁻ q in Set.Ioc q_lo q_hi, ENNReal.ofReal q⁻¹ * B_k :=
-          setLIntegral_mono' measurableSet_Ioc (fun q hq => mul_le_mul_left' (hinner_le q hq) _)
+          setLIntegral_mono' measurableSet_Ioc (fun q hq => mul_le_mul' le_rfl (hinner_le q hq))
       _ = (∫⁻ q in Set.Ioc q_lo q_hi, ENNReal.ofReal q⁻¹) * B_k :=
           lintegral_mul_const _ (measurable_id.inv.ennreal_ofReal)
       _ = ENNReal.ofReal (Real.log (q_hi / q_lo)) * B_k := by rw [lintegral_inv_Ioc hq_lo hq_le]
@@ -885,7 +894,7 @@ theorem kind1_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (j rLo rHi : ℕ)
     · rw [if_pos hr]
       have hχ := physicalSourceRadialMask_le_one g j (d + 1) r
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hχ hint_nn) (hW_nn _)
-    · rw [if_neg hr, hmask r hr, zero_mul, zero_mul, zero_mul]
+    · rw [if_neg hr, hmask r hr, zero_mul, zero_mul, zero_mul, zero_mul]
   · rw [if_neg hcap, zero_mul]
     by_cases hr : r ∈ Finset.Icc rLo rHi
     · rw [if_pos hr, one_mul]

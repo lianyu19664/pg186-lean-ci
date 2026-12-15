@@ -93,30 +93,53 @@ private def cap35265PeMainA_5 : List (ℕ × List CBox) := [
 ]
 def cap35265PeMainA : List (ℕ × List CBox) := cap35265PeMainA_0 ++ cap35265PeMainA_1 ++ cap35265PeMainA_2 ++ cap35265PeMainA_3 ++ cap35265PeMainA_4 ++ cap35265PeMainA_5
 
-private lemma cap35265PeMainA_chk_0 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (0 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_1 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (2 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_2 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (4 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_3 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (6 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_4 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (8 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_5 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (10 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_6 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (12 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_7 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (14 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_8 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (16 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_9 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (18 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_10 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (20 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_11 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (22 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_12 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (24 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_13 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (26 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_14 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (28 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_15 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (30 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_16 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (32 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_17 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (34 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_18 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (36 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_19 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (38 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_20 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (40 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_21 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (42 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_22 : (List.range 2).all (fun j => let p := cap35265PeMainA.getD (44 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
-private lemma cap35265PeMainA_chk_23 : (List.range 1).all (fun j => let p := cap35265PeMainA.getD (46 + j) (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2) = true := by decide +kernel
+private lemma cap35265PeMainA_chk_0 : let p := cap35265PeMainA.getD 0 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_1 : let p := cap35265PeMainA.getD 1 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_2 : let p := cap35265PeMainA.getD 2 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_3 : let p := cap35265PeMainA.getD 3 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_4 : let p := cap35265PeMainA.getD 4 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_5 : let p := cap35265PeMainA.getD 5 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_6 : let p := cap35265PeMainA.getD 6 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_7 : let p := cap35265PeMainA.getD 7 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_8 : let p := cap35265PeMainA.getD 8 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_9 : let p := cap35265PeMainA.getD 9 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_10 : let p := cap35265PeMainA.getD 10 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_11 : let p := cap35265PeMainA.getD 11 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_12 : let p := cap35265PeMainA.getD 12 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_13 : let p := cap35265PeMainA.getD 13 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_14 : let p := cap35265PeMainA.getD 14 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_15 : let p := cap35265PeMainA.getD 15 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_16 : let p := cap35265PeMainA.getD 16 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_17 : let p := cap35265PeMainA.getD 17 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_18 : let p := cap35265PeMainA.getD 18 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_19 : let p := cap35265PeMainA.getD 19 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_20 : let p := cap35265PeMainA.getD 20 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_21 : let p := cap35265PeMainA.getD 21 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_22 : let p := cap35265PeMainA.getD 22 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_23 : let p := cap35265PeMainA.getD 23 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_24 : let p := cap35265PeMainA.getD 24 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_25 : let p := cap35265PeMainA.getD 25 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_26 : let p := cap35265PeMainA.getD 26 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_27 : let p := cap35265PeMainA.getD 27 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_28 : let p := cap35265PeMainA.getD 28 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_29 : let p := cap35265PeMainA.getD 29 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_30 : let p := cap35265PeMainA.getD 30 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_31 : let p := cap35265PeMainA.getD 31 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_32 : let p := cap35265PeMainA.getD 32 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_33 : let p := cap35265PeMainA.getD 33 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_34 : let p := cap35265PeMainA.getD 34 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_35 : let p := cap35265PeMainA.getD 35 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_36 : let p := cap35265PeMainA.getD 36 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_37 : let p := cap35265PeMainA.getD 37 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_38 : let p := cap35265PeMainA.getD 38 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_39 : let p := cap35265PeMainA.getD 39 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_40 : let p := cap35265PeMainA.getD 40 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_41 : let p := cap35265PeMainA.getD 41 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_42 : let p := cap35265PeMainA.getD 42 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_43 : let p := cap35265PeMainA.getD 43 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_44 : let p := cap35265PeMainA.getD 44 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_45 : let p := cap35265PeMainA.getD 45 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
+private lemma cap35265PeMainA_chk_46 : let p := cap35265PeMainA.getD 46 (0, []); eqCBoxList (evalCapPeMain10Cached p.1 cap35265TailBlocks) p.2 = true := by decide +kernel
 
 theorem cap35265PeMainA_mem :
     ∀ pair ∈ cap35265PeMainA, pair.1 < 112 ∧ ∀ e < 13,
@@ -133,125 +156,379 @@ theorem cap35265PeMainA_mem :
   have hm112 : pair.1 < 112 := of_decide_eq_true (List.all_eq_true.mp hlt pair hp)
   have heq_c : evalCapPeMain10Cached pair.1 cap35265TailBlocks = pair.2 := by
     rcases List.mem_iff_getElem.mp hp with ⟨k, hk, rfl⟩
-    by_cases h_0_24 : k < 24
-    · by_cases h_0_12 : k < 12
-      · by_cases h_0_6 : k < 6
-        · by_cases h_0_3 : k < 2
-          · have hm := List.all_eq_true.mp cap35265PeMainA_chk_0 (k - 0) (List.mem_range.mpr (by omega))
-            dsimp only at hm
-            rw [show 0 + (k - 0) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact eqCBoxList_eq hm
-          · by_cases h_1_3 : k < 4
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_1 (k - 2) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 2 + (k - 2) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+    by_cases h_0_47 : k < 23
+    ·
+      by_cases h_0_23 : k < 11
+      ·
+        by_cases h_0_11 : k < 5
+        ·
+          by_cases h_0_5 : k < 2
+          ·
+            by_cases h_0_2 : k < 1
+            ·
+              have hm := cap35265PeMainA_chk_0
+              have hk_eq : k = 0 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_2 (k - 4) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 4 + (k - 4) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              have hm := cap35265PeMainA_chk_1
+              have hk_eq : k = 1 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-        · by_cases h_3_6 : k < 8
-          · have hm := List.all_eq_true.mp cap35265PeMainA_chk_3 (k - 6) (List.mem_range.mpr (by omega))
-            dsimp only at hm
-            rw [show 6 + (k - 6) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact eqCBoxList_eq hm
-          · by_cases h_4_6 : k < 10
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_4 (k - 8) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 8 + (k - 8) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+          ·
+            by_cases h_2_5 : k < 3
+            ·
+              have hm := cap35265PeMainA_chk_2
+              have hk_eq : k = 2 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_5 (k - 10) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 10 + (k - 10) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_3_5 : k < 4
+              ·
+                have hm := cap35265PeMainA_chk_3
+                have hk_eq : k = 3 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_4
+                have hk_eq : k = 4 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+        ·
+          by_cases h_5_11 : k < 8
+          ·
+            by_cases h_5_8 : k < 6
+            ·
+              have hm := cap35265PeMainA_chk_5
+              have hk_eq : k = 5 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-      · by_cases h_6_12 : k < 18
-        · by_cases h_6_9 : k < 14
-          · have hm := List.all_eq_true.mp cap35265PeMainA_chk_6 (k - 12) (List.mem_range.mpr (by omega))
-            dsimp only at hm
-            rw [show 12 + (k - 12) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact eqCBoxList_eq hm
-          · by_cases h_7_9 : k < 16
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_7 (k - 14) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 14 + (k - 14) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_6_8 : k < 7
+              ·
+                have hm := cap35265PeMainA_chk_6
+                have hk_eq : k = 6 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_7
+                have hk_eq : k = 7 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+          ·
+            by_cases h_8_11 : k < 9
+            ·
+              have hm := cap35265PeMainA_chk_8
+              have hk_eq : k = 8 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_8 (k - 16) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 16 + (k - 16) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_9_11 : k < 10
+              ·
+                have hm := cap35265PeMainA_chk_9
+                have hk_eq : k = 9 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_10
+                have hk_eq : k = 10 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+      ·
+        by_cases h_11_23 : k < 17
+        ·
+          by_cases h_11_17 : k < 14
+          ·
+            by_cases h_11_14 : k < 12
+            ·
+              have hm := cap35265PeMainA_chk_11
+              have hk_eq : k = 11 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-        · by_cases h_9_12 : k < 20
-          · have hm := List.all_eq_true.mp cap35265PeMainA_chk_9 (k - 18) (List.mem_range.mpr (by omega))
-            dsimp only at hm
-            rw [show 18 + (k - 18) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact eqCBoxList_eq hm
-          · by_cases h_10_12 : k < 22
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_10 (k - 20) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 20 + (k - 20) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_12_14 : k < 13
+              ·
+                have hm := cap35265PeMainA_chk_12
+                have hk_eq : k = 12 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_13
+                have hk_eq : k = 13 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+          ·
+            by_cases h_14_17 : k < 15
+            ·
+              have hm := cap35265PeMainA_chk_14
+              have hk_eq : k = 14 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_11 (k - 22) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 22 + (k - 22) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_15_17 : k < 16
+              ·
+                have hm := cap35265PeMainA_chk_15
+                have hk_eq : k = 15 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_16
+                have hk_eq : k = 16 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+        ·
+          by_cases h_17_23 : k < 20
+          ·
+            by_cases h_17_20 : k < 18
+            ·
+              have hm := cap35265PeMainA_chk_17
+              have hk_eq : k = 17 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-    · by_cases h_12_24 : k < 36
-      · by_cases h_12_18 : k < 30
-        · by_cases h_12_15 : k < 26
-          · have hm := List.all_eq_true.mp cap35265PeMainA_chk_12 (k - 24) (List.mem_range.mpr (by omega))
-            dsimp only at hm
-            rw [show 24 + (k - 24) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact eqCBoxList_eq hm
-          · by_cases h_13_15 : k < 28
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_13 (k - 26) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 26 + (k - 26) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_18_20 : k < 19
+              ·
+                have hm := cap35265PeMainA_chk_18
+                have hk_eq : k = 18 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_19
+                have hk_eq : k = 19 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+          ·
+            by_cases h_20_23 : k < 21
+            ·
+              have hm := cap35265PeMainA_chk_20
+              have hk_eq : k = 20 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_14 (k - 28) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 28 + (k - 28) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_21_23 : k < 22
+              ·
+                have hm := cap35265PeMainA_chk_21
+                have hk_eq : k = 21 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_22
+                have hk_eq : k = 22 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+    ·
+      by_cases h_23_47 : k < 35
+      ·
+        by_cases h_23_35 : k < 29
+        ·
+          by_cases h_23_29 : k < 26
+          ·
+            by_cases h_23_26 : k < 24
+            ·
+              have hm := cap35265PeMainA_chk_23
+              have hk_eq : k = 23 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-        · by_cases h_15_18 : k < 32
-          · have hm := List.all_eq_true.mp cap35265PeMainA_chk_15 (k - 30) (List.mem_range.mpr (by omega))
-            dsimp only at hm
-            rw [show 30 + (k - 30) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact eqCBoxList_eq hm
-          · by_cases h_16_18 : k < 34
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_16 (k - 32) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 32 + (k - 32) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_24_26 : k < 25
+              ·
+                have hm := cap35265PeMainA_chk_24
+                have hk_eq : k = 24 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_25
+                have hk_eq : k = 25 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+          ·
+            by_cases h_26_29 : k < 27
+            ·
+              have hm := cap35265PeMainA_chk_26
+              have hk_eq : k = 26 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_17 (k - 34) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 34 + (k - 34) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_27_29 : k < 28
+              ·
+                have hm := cap35265PeMainA_chk_27
+                have hk_eq : k = 27 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_28
+                have hk_eq : k = 28 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+        ·
+          by_cases h_29_35 : k < 32
+          ·
+            by_cases h_29_32 : k < 30
+            ·
+              have hm := cap35265PeMainA_chk_29
+              have hk_eq : k = 29 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-      · by_cases h_18_24 : k < 42
-        · by_cases h_18_21 : k < 38
-          · have hm := List.all_eq_true.mp cap35265PeMainA_chk_18 (k - 36) (List.mem_range.mpr (by omega))
-            dsimp only at hm
-            rw [show 36 + (k - 36) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact eqCBoxList_eq hm
-          · by_cases h_19_21 : k < 40
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_19 (k - 38) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 38 + (k - 38) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_30_32 : k < 31
+              ·
+                have hm := cap35265PeMainA_chk_30
+                have hk_eq : k = 30 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_31
+                have hk_eq : k = 31 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+          ·
+            by_cases h_32_35 : k < 33
+            ·
+              have hm := cap35265PeMainA_chk_32
+              have hk_eq : k = 32 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_20 (k - 40) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 40 + (k - 40) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_33_35 : k < 34
+              ·
+                have hm := cap35265PeMainA_chk_33
+                have hk_eq : k = 33 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_34
+                have hk_eq : k = 34 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+      ·
+        by_cases h_35_47 : k < 41
+        ·
+          by_cases h_35_41 : k < 38
+          ·
+            by_cases h_35_38 : k < 36
+            ·
+              have hm := cap35265PeMainA_chk_35
+              have hk_eq : k = 35 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-        · by_cases h_21_24 : k < 44
-          · have hm := List.all_eq_true.mp cap35265PeMainA_chk_21 (k - 42) (List.mem_range.mpr (by omega))
-            dsimp only at hm
-            rw [show 42 + (k - 42) = k by omega, List.getD_eq_getElem _ _ hk] at hm
-            exact eqCBoxList_eq hm
-          · by_cases h_22_24 : k < 46
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_22 (k - 44) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 44 + (k - 44) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_36_38 : k < 37
+              ·
+                have hm := cap35265PeMainA_chk_36
+                have hk_eq : k = 36 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_37
+                have hk_eq : k = 37 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+          ·
+            by_cases h_38_41 : k < 39
+            ·
+              have hm := cap35265PeMainA_chk_38
+              have hk_eq : k = 38 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
-            · have hm := List.all_eq_true.mp cap35265PeMainA_chk_23 (k - 46) (List.mem_range.mpr (by omega))
-              dsimp only at hm
-              rw [show 46 + (k - 46) = k by omega, List.getD_eq_getElem _ _ hk] at hm
+            ·
+              by_cases h_39_41 : k < 40
+              ·
+                have hm := cap35265PeMainA_chk_39
+                have hk_eq : k = 39 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_40
+                have hk_eq : k = 40 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+        ·
+          by_cases h_41_47 : k < 44
+          ·
+            by_cases h_41_44 : k < 42
+            ·
+              have hm := cap35265PeMainA_chk_41
+              have hk_eq : k = 41 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
               exact eqCBoxList_eq hm
+            ·
+              by_cases h_42_44 : k < 43
+              ·
+                have hm := cap35265PeMainA_chk_42
+                have hk_eq : k = 42 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_43
+                have hk_eq : k = 43 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+          ·
+            by_cases h_44_47 : k < 45
+            ·
+              have hm := cap35265PeMainA_chk_44
+              have hk_eq : k = 44 := by omega
+              subst hk_eq
+              rw [List.getD_eq_getElem _ _ hk] at hm
+              exact eqCBoxList_eq hm
+            ·
+              by_cases h_45_47 : k < 46
+              ·
+                have hm := cap35265PeMainA_chk_45
+                have hk_eq : k = 45 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
+              ·
+                have hm := cap35265PeMainA_chk_46
+                have hk_eq : k = 46 := by omega
+                subst hk_eq
+                rw [List.getD_eq_getElem _ _ hk] at hm
+                exact eqCBoxList_eq hm
   have heq : evalCapPeMain10Tight pair.1 cap35265TailBlocks = pair.2 :=
     (evalCapPeMain10Cached_eq hm112 cap35265TailBlocks).symm.trans heq_c
   refine ⟨hm112, ?_⟩
