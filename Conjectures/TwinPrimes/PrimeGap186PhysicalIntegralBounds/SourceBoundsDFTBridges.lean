@@ -13,10 +13,11 @@ private lemma discreteConv_comm (f g : ℕ → ℝ) (r : ℕ) :
   refine Finset.sum_nbij (fun j => r - j) ?_ ?_ ?_ ?_
   · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
   · intro j1 hj1 j2 hj2 heq
+    dsimp only at heq
     simp only [Finset.mem_coe, Finset.mem_range] at hj1 hj2; omega
   · intro k hk
     simp only [Finset.mem_coe, Finset.mem_range] at hk
-    exact ⟨r - k, by simp only [Finset.mem_coe, Finset.mem_range]; omega, by omega⟩
+    exact ⟨r - k, by simp only [Finset.mem_coe, Finset.mem_range]; omega, by dsimp only; omega⟩
   · intro j hj
     simp only [Finset.mem_range] at hj
     have hsub : r - (r - j) = j := by omega
@@ -94,7 +95,9 @@ private lemma hasDerivAt_linear_finset_prod_zero {ι : Type*} [DecidableEq ι] (
   | empty => simp [hasDerivAt_const]
   | insert j s hj ih =>
     have hj_d : HasDerivAt (fun ε => a j + ε * b j) (b j) 0 := by
-      convert ((hasDerivAt_id 0).mul_const (b j)).const_add (a j) using 1; ring
+      convert ((hasDerivAt_id (0 : ℝ)).mul_const (b j)).const_add (a j) using 1
+      · ext ε; simp [mul_comm]
+      · ring
     have hmul := hj_d.mul ih
     have heq : (fun ε => ∏ i ∈ insert j s, (a i + ε * b i)) =
         (fun ε => (a j + ε * b j) * ∏ i ∈ s, (a i + ε * b i)) := by
@@ -137,7 +140,9 @@ private lemma hasDerivAt_discreteConvPow (f0 f1 : ℕ → ℝ) :
       exact hasDerivAt_const 0 _
   | d + 1, r => by
       have hf : ∀ j, HasDerivAt (fun ε => f0 j + ε * f1 j) (f1 j) 0 := fun j => by
-        convert ((hasDerivAt_id 0).mul_const (f1 j)).const_add (f0 j) using 1; ring
+        convert ((hasDerivAt_id (0 : ℝ)).mul_const (f1 j)).const_add (f0 j) using 1
+        · ext ε; simp [mul_comm]
+        · ring
       have hg : ∀ k, HasDerivAt (fun ε => discreteConvPow (fun j => f0 j + ε * f1 j) d k)
           ((d : ℝ) * discreteConv f1 (discreteConvPow f0 (d - 1)) k) 0 :=
         fun k => hasDerivAt_discreteConvPow f0 f1 d k
@@ -160,7 +165,7 @@ private lemma hasDerivAt_discreteConvPow (f0 f1 : ℕ → ℝ) :
             rw [discreteConv_const_mul_right,
               discreteConv_assoc, hcomm, ← discreteConv_assoc]
             have hstep : discreteConv f0 (discreteConvPow f0 d') = discreteConvPow f0 (d' + 1) := rfl
-            rw [hstep]
+            rw [Nat.add_sub_cancel, hstep]
             push_cast; ring
       simpa [discreteConvPow, hrhs] using hconv
 
@@ -199,8 +204,8 @@ private lemma hasDerivAt_blockConv (f0 f1 : ℕ → ℝ) :
             (oneMarkedBlockConv d f0 f1 rest) r =
           oneMarkedBlockConv (d + 1) f0 f1 (e :: rest) r := by
         unfold oneMarkedBlockConv
-        rw [if_pos hB, if_pos hrest]
-        simp only [List.length_cons, Nat.add_sub_add_right, Nat.add_sub_cancel]
+        rw [if_pos hB]
+        simp only [hrest, ↓reduceIte, List.length_cons, Nat.add_sub_add_right, Nat.add_sub_cancel]
         rw [discreteConv_add_right, discreteConv_const_mul_right]
         have h1 : ((d - rest.length : ℕ) : ℝ) *
             discreteConv (fun j => f0 j * (trialCellMidpoint j : ℝ) ^ e)
@@ -468,7 +473,11 @@ private lemma outerShellPrefix_one_eq_kernel (y : Fin 39 → ℕ) :
       (∏ l : Fin 39, (trialProfileValue (y l) : ℝ)) * (1 / (10000000000 : ℝ)) *
         ∑ s : Fin 11, trialKernel01 s (∑ l : Fin 39, y l) *
           trialAngularCell (trialAngularSignature s) y := by
-  unfold outerShellPrefix trialKernel01 trialKernel0
+  have hpref : outerShellPrefix 1 y =
+      trialShellMarginal (68225 * (trialMesh : ℝ)) (fun r => r ≤ 89196) y +
+      trialShellMarginal (49152 * (trialMesh : ℝ)) (fun r => 89196 < r ∧ r ≤ 95598) y := rfl
+  rw [hpref]
+  unfold trialKernel01 trialKernel0
   rw [trialShellMarginal_eq_kernel 68225 0 89197 (fun u => u ≤ 89196) (fun u => by omega) y,
     trialShellMarginal_eq_kernel 49152 89197 95599 (fun u => 89196 < u ∧ u ≤ 95598) (fun u => by omega) y,
     ← mul_add, ← Finset.sum_add_distrib]
@@ -480,7 +489,12 @@ private lemma outerShellPrefix_two_eq_kernel (y : Fin 39 → ℕ) :
       (∏ l : Fin 39, (trialProfileValue (y l) : ℝ)) * (1 / (10000000000 : ℝ)) *
         ∑ s : Fin 11, trialKernel012 s (∑ l : Fin 39, y l) *
           trialAngularCell (trialAngularSignature s) y := by
-  unfold outerShellPrefix trialKernel012 trialKernel01 trialKernel0
+  have hpref : outerShellPrefix 2 y =
+      trialShellMarginal (68225 * (trialMesh : ℝ)) (fun r => r ≤ 89196) y +
+      trialShellMarginal (49152 * (trialMesh : ℝ)) (fun r => 89196 < r ∧ r ≤ 95598) y +
+      trialShellMarginal (46580 * (trialMesh : ℝ)) (fun r => 95598 < r ∧ r ≤ 98263) y := rfl
+  rw [hpref]
+  unfold trialKernel012 trialKernel01 trialKernel0
   rw [trialShellMarginal_eq_kernel 68225 0 89197 (fun u => u ≤ 89196) (fun u => by omega) y,
     trialShellMarginal_eq_kernel 49152 89197 95599 (fun u => 89196 < u ∧ u ≤ 95598) (fun u => by omega) y,
     trialShellMarginal_eq_kernel 46580 95599 98264 (fun u => 95598 < u ∧ u ≤ 98263) (fun u => by omega) y,
@@ -621,7 +635,7 @@ private lemma sum_prod_one_special_eq_discreteConv {d : ℕ} (w0 wA : ℕ → �
       have hsum : (∑ l : Fin (d + 1), (idx (σ l)).val) = ∑ l : Fin (d + 1), (idx l).val :=
         Equiv.sum_comp σ (fun l => (idx l).val)
       dsimp only [Function.comp_apply]
-      rw [hsum]
+      simp only [hsum]
       split_ifs
       · refine (Equiv.prod_comp σ (fun l => if l = k2 then wA (idx l).val else w0 (idx l).val)).symm.trans ?_
         refine Finset.prod_congr rfl (fun l _ => ?_)
@@ -826,7 +840,7 @@ theorem threePartition_sum_eq_threePartitionConv {d : ℕ} (hd : 3 ≤ d)
       funext l; simp
     · intro idx _
       dsimp only [Function.comp_apply]
-      rw [Equiv.sum_comp σ (fun l => (idx l).val)]
+      simp only [Equiv.sum_comp σ (fun l => (idx l).val)]
       split_ifs
       · exact (Equiv.prod_comp σ (fun l => F l (idx l).val)).symm
       · rfl
