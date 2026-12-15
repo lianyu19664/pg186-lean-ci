@@ -1,5 +1,7 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialIHCertLoFast
 
+set_option Elab.async false
+
 open scoped BigOperators
 
 namespace PrimeGap186

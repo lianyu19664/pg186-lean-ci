@@ -9,7 +9,7 @@ section TrialJCertShells
 
 /-- Soundness of `finiteGeomTailBox u v sNum sDen` for `u < v ≤ 98264` and `0 < σ ≤ 1/2000`. -/
 lemma mem_finiteGeomTailBox {u v : ℕ} (huv : u < v) (hv : v ≤ 98264)
-    {sNum sDen : ℤ} (hden : 0 < sDen) (hs_pos : 0 < sNum) (hs_le : (sNum : ℝ) / (sDen : ℝ) ≤ 1 / 2000)
+    {sNum sDen : ℤ} (hden : 0 < sDen) (hs_pos : 0 < sNum) (hs_le : (sNum : ℝ) / (sDen : ℝ) ≤ 4 / 10000)
     (hstep_pos : 0 < ((IBox.ofInt 1).sub ((IBox.ofRat (-sNum) sDen).expHalve 0)).lo) :
     let σ : ℝ := (sNum : ℝ) / (sDen : ℝ)
     (finiteGeomTailBox u v sNum sDen).mem
@@ -235,7 +235,7 @@ lemma sum_range_pe_le_compute {C N_tr e : ℕ} (hN2 : N_tr ≤ 98264)
           have heq : (((2 * ((uv.2 - 1 : ℕ) : ℤ) + 1) * 2742997 : ℤ) : ℝ) / ((2 * 258046918656 : ℤ) : ℝ) =
               (trialCellMidpoint (uv.2 - 1) : ℝ) := by unfold trialCellMidpoint trialMesh; push_cast; ring
           rwa [heq] at h1
-        have hfg := mem_finiteGeomTailBox huv hv98 hden hs_pos hs_le hstep_pos
+        have hfg := mem_finiteGeomTailBox huv hv98 hden hs_pos (hs_le.trans (by norm_num)) hstep_pos
         set gval : ℝ := ((trialMesh : ℝ) * (trialProfileValue uv.1 : ℝ) ^ 2 / (cNorm : ℝ)) *
           (Real.exp (-σ * (uv.1 : ℝ)) * (1 - Real.exp (-σ * ((uv.2 - uv.1 : ℕ) : ℝ))) / (1 - Real.exp (-σ)))
         have hgval_nn : 0 ≤ gval := by

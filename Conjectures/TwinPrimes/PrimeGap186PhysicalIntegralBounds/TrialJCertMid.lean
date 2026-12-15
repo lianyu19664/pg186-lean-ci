@@ -84,19 +84,19 @@ lemma le_midBlockErrInt {jc W nt m : ℕ} {m0Hi : ℤ} {S_abs : ℝ}
     simp only [Int.cast_zero, zero_div]; positivity
   have hu_small : |(‖w‖ * (W : ℝ)) / ((2 ^ 13 : ℕ) : ℝ)| ≤ 1 / 1000 := by
     rw [abs_of_nonneg (by positivity)]
-    have hpi : Real.pi ≤ 4 := by
+    have hpi : Real.pi ≤ 315 / 100 := by
       have := IBox.mem_pi.2; simp only [IBox.pi, iScale, Int.cast_ofNat] at this; linarith
     have hre : |w.re| ≤ 7 / 20000 := by dsimp [w]; norm_num
-    have him : |w.im| ≤ 4 / 100 := by
-      dsimp [w]; simp only [Complex.add_im, Complex.neg_im, Complex.ofReal_im, neg_zero, zero_add,
+    have him : |w.im| ≤ 11 / 1000 := by
+      dsimp [w]; simp only [Complex.ofReal_im, neg_zero, zero_add,
         Complex.mul_im, Complex.ofReal_re, Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero]
       rw [abs_of_nonneg (by positivity)]
       have hm' : (m : ℝ) ≤ 440 := by exact_mod_cast hm.le
       unfold jM; nlinarith only [hpi, hm']
-    have hwn : ‖w‖ ≤ 1 / 20 := by
+    have hwn : ‖w‖ ≤ 227 / 20000 := by
       have := Complex.norm_le_abs_re_add_abs_im w; linarith only [this, hre, him]
     have hWr : (W : ℝ) ≤ 350 := by exact_mod_cast hW
-    have hmul : ‖w‖ * (W : ℝ) ≤ (1 / 20 : ℝ) * 350 := mul_le_mul hwn hWr (Nat.cast_nonneg W) (by norm_num)
+    have hmul : ‖w‖ * (W : ℝ) ≤ (227 / 20000 : ℝ) * 350 := mul_le_mul hwn hWr (Nat.cast_nonneg W) (by norm_num)
     norm_num at hmul ⊢; linarith only [hmul]
   have hexpU := IBox.mem_expHalve 13 huNorm_mem hu_small
   have hjc_arg : (IBox.ofRat (-jSigmaNum * (jc : ℤ)) jSigmaDen).mem (w.re * (jc : ℝ)) := by
@@ -142,9 +142,9 @@ theorem mem_evalCommon35P0Box {m : ℕ} (hm1 : 112 ≤ m) (hm2 : m < 440)
       common35_chain
       (by rw [common35_endpoints.2]; omega)
     rw [h1, List.map_map]
-    congr 1
-    refine List.map_congr_left (fun blk _ => Finset.sum_congr rfl (fun j _ => ?_))
-    rw [exp_neg_root_pow_eq]
+    exact congrArg List.sum (List.map_congr_left (fun blk _ => Finset.sum_congr rfl (fun j _ => by
+      dsimp only [Function.comp_apply]
+      rw [exp_neg_root_pow_eq])))
   rw [hsplit]
   have hstep : ∀ idx (hidx : idx < 35),
       let blk := commonJBlocks.getD idx (0, 0, 0, 1)
@@ -256,8 +256,9 @@ theorem norm_shellGenPolyN_mid_le {C N_tr m : ℕ} (hC : 35265 ≤ C) (hN1 : 204
       (∑ j ∈ Finset.Ico 0 20444, (f j : ℂ) * z ^ j) +
       (∑ j ∈ Finset.Ico 20444 N_tr, (f j : ℂ) * z ^ j) := by
     unfold shellGenPolyN
-    simp only [pow_zero, mul_one, Finset.range_eq_Ico]
-    exact (Finset.sum_Ico_consecutive _ (Nat.zero_le 20444) hN1).symm
+    simp only [pow_zero, mul_one]
+    rw [Finset.range_eq_Ico]
+    exact (Finset.sum_Ico_consecutive (fun j => (f j : ℂ) * z ^ j) (Nat.zero_le 20444) hN1).symm
   rw [hsplit]
   have hhead : ‖∑ j ∈ Finset.Ico 0 20444, (f j : ℂ) * z ^ j‖ ≤
       ((p0MidHiInts.getD (m - 112) 0 : ℤ) : ℝ) / (iScale : ℝ) := by
@@ -301,7 +302,7 @@ theorem sum_p0Mid_pow_le {C N_tr : ℕ} (hC : 35265 ≤ C) (hN1 : 20444 ≤ N_tr
     convert h2 using 1; push_cast; ring
   have hfold_mem : (computeMidPowSumBox d).mem
       (∑ m ∈ Finset.Ico 112 440, (((16 * (p0MidHiInts.getD (m - 112) 0 + 19000000000000) : ℤ) : ℝ) / (iScale : ℝ)) ^ d) := by
-    have hlen : p0MidHiInts.length = 328 := by decide
+    have hlen : p0MidHiInts.length = 328 := by decide +kernel
     have haux : ∀ (L : List ℤ) (acc : IBox) (accVal : ℝ), acc.mem accVal →
         (L.foldl (fun a r => let rt := r + 19000000000000; let b : IBox := ⟨16 * rt, 16 * rt⟩; a.add (b.pow d)) acc).mem
         (accVal + (L.map (fun r => (((16 * (r + 19000000000000) : ℤ) : ℝ) / (iScale : ℝ)) ^ d)).sum) := by
@@ -317,17 +318,22 @@ theorem sum_p0Mid_pow_le {C N_tr : ℕ} (hC : 35265 ≤ C) (hN1 : 20444 ≤ N_tr
           simpa only [add_assoc] using hres
     have h1 := haux p0MidHiInts (IBox.ofInt 0) 0 (by simpa using IBox.mem_ofInt 0)
     rw [zero_add] at h1
+    have hlist_range : ∀ (L : List ℤ) (g : ℤ → ℝ),
+        (L.map g).sum = ∑ i ∈ Finset.range L.length, g (L.getD i 0) := by
+      intro L g
+      induction L with
+      | nil => simp
+      | cons x xs ih =>
+          rw [List.map_cons, List.sum_cons, List.length_cons, Finset.sum_range_succ', ih]
+          simp only [List.getD_cons_zero, List.getD_cons_succ, add_comm]
     have hsum_eq : (p0MidHiInts.map (fun r => (((16 * (r + 19000000000000) : ℤ) : ℝ) / (iScale : ℝ)) ^ d)).sum =
         ∑ m ∈ Finset.Ico 112 440, (((16 * (p0MidHiInts.getD (m - 112) 0 + 19000000000000) : ℤ) : ℝ) / (iScale : ℝ)) ^ d := by
-      rw [List.sum_eq_sum_range' (n := 328) (by simp [hlen])]
+      rw [hlist_range, hlen]
       refine Finset.sum_bij (fun i _ => 112 + i) ?_ ?_ ?_ ?_
       · intro i hi; rw [Finset.mem_range] at hi; rw [Finset.mem_Ico]; omega
       · intro i₁ _ i₂ _ h; omega
       · intro m hm; rw [Finset.mem_Ico] at hm; exact ⟨m - 112, Finset.mem_range.mpr (by omega), by omega⟩
-      · intro i hi; rw [Finset.mem_range] at hi
-        have hi' : i < p0MidHiInts.length := by omega
-        simp only [Nat.add_sub_cancel_left, List.getElem?_eq_getElem (by simp [hlen]; omega),
-          Option.getD_some, List.getElem_map, List.getD_eq_getElem _ _ hi']
+      · intro i _; simp only [Nat.add_sub_cancel_left]
     rw [← hsum_eq]; exact h1
   have hhi : (computeMidPowSumBox d).hi ≤ jMidPowSumInts.getD k.val 0 := by
     fin_cases k
@@ -343,7 +349,7 @@ theorem sum_p0Mid_pow_le {C N_tr : ℕ} (hC : 35265 ≤ C) (hN1 : 20444 ≤ N_tr
       ((jMidPowSumInts.getD k.val 0 : ℤ) : ℝ) / (iScale : ℝ) := by
     rw [Finset.mul_sum]
     exact (Finset.sum_le_sum hterm).trans (hfold_mem.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr hhi) iScale_pos.le))
-  rw [div_mul_eq_div_div, le_div_iff₀ (by positivity : (0 : ℝ) < (16 : ℝ) ^ d), mul_comm]
+  rw [mul_comm ((16 : ℝ) ^ d), div_mul_eq_div_div, le_div_iff₀ (by positivity : (0 : ℝ) < (16 : ℝ) ^ d), mul_comm]
   exact hmul_le
 
 /-- Master high-frequency Abel-33 bound for any cap `C > 0` (`f` antitone, `f 0 ≤ jW0Hi`). -/
@@ -367,8 +373,10 @@ theorem jHiSum_le_of_C_tail {N_tr : ℕ} (hN : 0 < N_tr)
   have hCt_nn : 0 ≤ C_t := by
     refine Finset.sum_nonneg (fun s₁ _ => Finset.sum_nonneg (fun s₂ _ => mul_nonneg ?_ ?_))
     · exact (Finset.sum_nonneg (fun r _ => mul_nonneg (abs_nonneg _) (Real.exp_nonneg _))).trans (hR s₁ s₂)
-    · refine List.sum_nonneg (by intro x hx; rw [List.mem_map] at hx; rcases hx with ⟨p, _, rfl⟩
-        exact mul_nonneg (mul_nonneg (abs_nonneg _) (List.prod_nonneg (by intro y hy; rw [List.mem_map] at hy; rcases hy with ⟨e, _, rfl⟩; exact hP_nn e))) (pow_nonneg (hP_nn 0) _))
+    · refine List.sum_nonneg (fun x hx => by
+        rw [List.mem_map] at hx; rcases hx with ⟨p, _, rfl⟩
+        exact mul_nonneg (mul_nonneg (abs_nonneg _) (List.prod_nonneg (fun y hy => by
+          rw [List.mem_map] at hy; rcases hy with ⟨e, _, rfl⟩; exact hP_nn e))) (pow_nonneg (hP_nn 0) _))
   have hterm : ∀ m, ‖jFreqTerm (2 * jH) (7 / 20000) N_tr f W m‖ ≤
       C_t * ‖shellGenPolyN N_tr f 0 (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity (2 * jH) ^ m)‖ ^ 33 :=
     fun m => norm_jFreqTerm_le_of_P0_33 hf_nn W hR hP_nn hP
@@ -437,7 +445,7 @@ private lemma jPeSigpHi_nonneg : jPeSigpHiInts.all (fun x => decide (0 ≤ x)) =
 
 /-- Soundness of `evalCommonBlkRealBox` for `sNum / sDen ∈ {7/20000, 1/12500}` and `idx < 35`. -/
 lemma mem_evalCommonBlkRealBox {idx : ℕ} (hidx : idx < 35) {sNum sDen : ℤ} (hden : 0 < sDen)
-    (hs_pos : 0 < sNum) (hs_le : (sNum : ℝ) / (sDen : ℝ) ≤ 1 / 2000)
+    (hs_pos : 0 < sNum) (hs_le : (sNum : ℝ) / (sDen : ℝ) ≤ 4 / 10000)
     {f : ℕ → ℝ} (hf_nn : ∀ j, 0 ≤ f j)
     (hf : ∀ j < 35265, f j = ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) :
     let blk := commonJBlocks.getD idx (0, 0, 0, 1)
@@ -458,10 +466,10 @@ lemma mem_evalCommonBlkRealBox {idx : ℕ} (hidx : idx < 35) {sNum sDen : ℤ} (
   have hjcW := of_decide_eq_true (List.all_eq_true.mp hall35 blk hmem35)
   have hdist : ∀ j ∈ Finset.Ico blk.1 blk.2.1, |(j : ℝ) - (blk.2.2.1 : ℝ)| ≤ (blk.2.2.2 : ℝ) := by
     intro j hj; rw [Finset.mem_Ico] at hj; rw [abs_le]; constructor
-    · have : blk.2.2.1 ≤ j + blk.2.2.2 := by omega
-      linarith only [Nat.cast_le (α := ℝ).mpr this, Nat.cast_add (α := ℝ) j blk.2.2.2]
-    · have : j ≤ blk.2.2.1 + blk.2.2.2 := by omega
-      linarith only [Nat.cast_le (α := ℝ).mpr this, Nat.cast_add (α := ℝ) blk.2.2.1 blk.2.2.2]
+    · have h1 : (blk.2.2.1 : ℝ) ≤ (j : ℝ) + (blk.2.2.2 : ℝ) := by exact_mod_cast (by omega : blk.2.2.1 ≤ j + blk.2.2.2)
+      linarith only [h1]
+    · have h1 : (j : ℝ) ≤ (blk.2.2.1 : ℝ) + (blk.2.2.2 : ℝ) := by exact_mod_cast (by omega : j ≤ blk.2.2.1 + blk.2.2.2)
+      linarith only [h1]
   have hmoms_full := mem_commonBlockMoms (idx := idx) (Nt := 18) (by omega) hf
   have heq_moms := common35P0Moms_eq idx hidx
   have hlen8 : ((common35P0Moms.getD idx []).take 8).length = 8 := by
@@ -477,7 +485,7 @@ lemma mem_evalCommonBlkRealBox {idx : ℕ} (hidx : idx < 35) {sNum sDen : ℤ} (
     rw [abs_div, abs_mul, abs_neg, abs_of_pos hσ_pos, abs_of_nonneg (Nat.cast_nonneg _),
       abs_of_pos (by norm_num : (0 : ℝ) < ((2 ^ 13 : ℕ) : ℝ))]
     have hjcr : (blk.2.2.1 : ℝ) ≤ 20444 := by exact_mod_cast hjcW.1
-    have hmul : σ * (blk.2.2.1 : ℝ) ≤ (1 / 2000 : ℝ) * 20444 := mul_le_mul hs_le hjcr (Nat.cast_nonneg _) (by norm_num)
+    have hmul : σ * (blk.2.2.1 : ℝ) ≤ (4 / 10000 : ℝ) * 20444 := mul_le_mul hs_le hjcr (Nat.cast_nonneg _) (by norm_num)
     norm_num at hmul ⊢; linarith only [hmul]
   have hexpR := IBox.mem_expHalve 13 hjc_arg hjc_small
   have hexpC : (CBox.ofIBox ((IBox.ofRat (-sNum * (blk.2.2.1 : ℤ)) sDen).expHalve 13)).mem
@@ -496,13 +504,13 @@ lemma mem_evalCommonBlkRealBox {idx : ℕ} (hidx : idx < 35) {sNum sDen : ℤ} (
     rwa [heq] at h1
   have huNorm_mem : (⟨0, (IBox.ofRat (-sNum * (blk.2.2.2 : ℤ)) sDen).absUpper⟩ : IBox).mem (‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ)) := by
     have hwn : ‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ) = |-σ * (blk.2.2.2 : ℝ)| := by
-      rw [norm_neg, Complex.norm_real, Real.norm_of_pos hσ_pos, abs_mul, abs_neg, abs_of_pos hσ_pos, abs_of_nonneg (Nat.cast_nonneg _)]
+      rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg hσ_pos.le, abs_mul, abs_neg, abs_of_pos hσ_pos, abs_of_nonneg (Nat.cast_nonneg _)]
     rw [hwn]
-    exact ⟨by simp [abs_nonneg], IBox.abs_le_absUpper huR_mem⟩
+    exact ⟨by simp, IBox.abs_le_absUpper huR_mem⟩
   have hu_small : |(‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ)) / ((2 ^ 13 : ℕ) : ℝ)| ≤ 1 / 1000 := by
-    rw [abs_of_nonneg (by positivity), norm_neg, Complex.norm_real, Real.norm_of_pos hσ_pos]
+    rw [abs_of_nonneg (by positivity), norm_neg, Complex.norm_real, Real.norm_of_nonneg hσ_pos.le]
     have hWr : (blk.2.2.2 : ℝ) ≤ 350 := by exact_mod_cast hjcW.2
-    have hmul : σ * (blk.2.2.2 : ℝ) ≤ (1 / 2000 : ℝ) * 350 := mul_le_mul hs_le hWr (Nat.cast_nonneg _) (by norm_num)
+    have hmul : σ * (blk.2.2.2 : ℝ) ≤ (4 / 10000 : ℝ) * 350 := mul_le_mul hs_le hWr (Nat.cast_nonneg _) (by norm_num)
     norm_num at hmul ⊢; linarith only [hmul]
   have hexpU := IBox.mem_expHalve 13 huNorm_mem hu_small
   have hm0 := hmoms8 0 (by decide)
@@ -519,11 +527,17 @@ lemma mem_evalCommonBlkRealBox {idx : ℕ} (hidx : idx < 35) {sNum sDen : ℤ} (
   have herr_mem := IBox.mem_mulFast (IBox.mem_mulFast hexpR hSm) (IBox.mem_mulFast (IBox.mem_mulFast (IBox.mem_pow huNorm_mem 8) hfact) hexpU)
   have herr : Real.exp ((-(σ : ℂ)).re * (blk.2.2.1 : ℝ)) * (∑ j ∈ Finset.Ico blk.1 blk.2.1, |f j|) *
       ((‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ)) ^ 8 / (Nat.factorial 8 : ℝ) * Real.exp (‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ))) ≤
-      ((((IBox.ofRat (-sNum * (blk.2.2.1 : ℤ)) sDen).expHalve 13).mulFast ⟨0, (((common35P0Moms.getD idx []).take 8).getD 0 (IBox.ofInt 0)).hi⟩).mulFast
+      (((((IBox.ofRat (-sNum * (blk.2.2.1 : ℤ)) sDen).expHalve 13).mulFast ⟨0, (((common35P0Moms.getD idx []).take 8).getD 0 (IBox.ofInt 0)).hi⟩).mulFast
         (((({ lo := 0, hi := (IBox.ofRat (-sNum * (blk.2.2.2 : ℤ)) sDen).absUpper } : IBox).pow 8).mulFast (IBox.ofRat 1 40320)).mulFast
-          (({ lo := 0, hi := (IBox.ofRat (-sNum * (blk.2.2.2 : ℤ)) sDen).absUpper } : IBox).expHalve 13))).hi : ℝ) / (iScale : ℝ) := by
+          (({ lo := 0, hi := (IBox.ofRat (-sNum * (blk.2.2.2 : ℤ)) sDen).absUpper } : IBox).expHalve 13))).hi : ℤ) : ℝ) / (iScale : ℝ) := by
     have heq_re : (-(σ : ℂ)).re = -σ := by simp
-    rw [heq_re]; convert herr_mem.2 using 1; ring
+    rw [heq_re]
+    have hval : Real.exp (-σ * (blk.2.2.1 : ℝ)) * (∑ j ∈ Finset.Ico blk.1 blk.2.1, |f j|) *
+        ((‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ)) ^ 8 / (Nat.factorial 8 : ℝ) * Real.exp (‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ))) =
+        Real.exp (-σ * (blk.2.2.1 : ℝ)) * (∑ j ∈ Finset.Ico blk.1 blk.2.1, |f j|) *
+        ((‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ)) ^ 8 * (1 / (Nat.factorial 8 : ℝ)) * Real.exp (‖-(σ : ℂ)‖ * (blk.2.2.2 : ℝ))) := by ring
+    rw [hval]
+    exact herr_mem.2
   have hblk := mem_evalExpBlock hbd.2.2.1 hdist f (-(σ : ℂ)) hexpC huC hlen8 hmoms8 herr
   have hre_eq : (∑ j ∈ Finset.Ico blk.1 blk.2.1, (f j : ℂ) * Complex.exp ((-(σ : ℂ)) * (j : ℂ))).re =
       ∑ j ∈ Finset.Ico blk.1 blk.2.1, f j * Real.exp (-σ * (j : ℝ)) := by
@@ -569,8 +583,8 @@ theorem jMidSum_le_of_R_bd {C N_tr : ℕ} (hC : 35265 ≤ C) (hN1 : 20444 ≤ N_
       · simp only [B_e, if_neg he0]
         unfold shellGenPolyN
         refine (norm_sum_le _ _).trans ((Finset.sum_le_sum (fun j _ => ?_)).trans (hP e he))
-        rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, norm_pow, norm_pow]
-        rw [Real.norm_of_nonneg (hf_nn j), Real.norm_of_nonneg (by unfold trialCellMidpoint; push_cast; positivity)]
+        rw [norm_mul, Complex.norm_real, norm_pow]
+        rw [Real.norm_of_nonneg (mul_nonneg (hf_nn j) (pow_nonneg (by unfold trialCellMidpoint; push_cast; positivity) e))]
         have hzn : ‖z‖ = Real.exp (-(7 / 20000 : ℝ)) := by
           dsimp [z]; rw [norm_mul, norm_pow, rootOfUnity_norm, one_pow, mul_one]
           have harg : -((7 / 20000 : ℝ) : ℂ) = ((-(7 / 20000 : ℝ) : ℝ) : ℂ) := by push_cast; rfl
@@ -579,7 +593,7 @@ theorem jMidSum_le_of_R_bd {C N_tr : ℕ} (hC : 35265 ≤ C) (hN1 : 20444 ≤ N_
         have harg2 : (j : ℝ) * -(7 / 20000 : ℝ) = -(7 / 20000 : ℝ) * (j : ℝ) := by ring
         rw [harg2]
     have hB_nn : ∀ e, 0 ≤ B_e e := fun e => by dsimp [B_e]; split_ifs; exact norm_nonneg _; exact hP_nn e
-    have hbound := norm_jFreqTerm_le_of_Pe (M := jM) (N_tr := N_tr) (m := m) (σ := 7 / 20000) hf_nn W hR hB_nn hB
+    have hbound := norm_jFreqTerm_le_of_Pe (M := jM) (N_tr := N_tr) (m := m) (σ := 7 / 20000) f W hR hB_nn hB
     refine hbound.trans (Finset.sum_le_sum (fun s₁ _ => Finset.sum_le_sum (fun s₂ _ => ?_)))
     refine mul_le_mul_of_nonneg_left (le_of_eq ?_) (hR_nn s₁ s₂)
     congr 1
