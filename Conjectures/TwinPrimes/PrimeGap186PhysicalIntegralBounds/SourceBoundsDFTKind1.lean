@@ -610,7 +610,7 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                           if (X i : Measure ℝ) (Set.Ioc r_lo q_hi) ≠ 0 then (1 : ℝ≥0∞) else 0
                       else 0)
                   else 0) := by
-                simp only [hdq0_le, hsum_eq, hcapX, ↓reduceIte]
+                rw [if_pos hdq0_le, if_pos ⟨hsum_eq, hcapX⟩]
                 rw [congrArg W (funext hX'_idx)]
                 calc ENNReal.ofReal (W (fun l => if l = k then trialCellIndex (X l) + dq0 else trialCellIndex (X l)))
                     = ENNReal.ofReal (W (fun l => if l = k then trialCellIndex (X l) + dq0 else trialCellIndex (X l))) * 1 :=
@@ -703,7 +703,7 @@ theorem kind1_subinterval_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi
                     {X : Fin (d + 1) → FiniteMeasure ℝ | ∀ l : Fin (d + 1), trialCellIndex (X l) = (idx l).val} :=
                   ⟨hXcap, hXcell⟩
                 rw [Set.indicator_of_mem hXcell, Set.indicator_of_mem hXinter]
-                simp only [hsumX, hXcap, and_self, ↓reduceIte, hWX]
+                rw [if_pos ⟨hsumX, hXcap⟩, hWX]
                 congr 1
                 refine Finset.sum_congr rfl (fun i _ => ?_)
                 rw [Finset.prod_ite_eq' Finset.univ i]; simp
