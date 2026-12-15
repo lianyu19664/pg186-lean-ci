@@ -301,7 +301,7 @@ lemma ae_unweightedCount_Ioi_nat {a : ℝ} (ha : 0 < a) (ha_cap : a ≤ (trialLa
         ∫⁻ p, ((fun p : FiniteMeasure ℝ × FiniteMeasure ℝ => p.1 + p.2) ⁻¹' Sᶜ).indicator (1 : (FiniteMeasure ℝ × FiniteMeasure ℝ) → ℝ≥0∞) p
           ∂((fragmentLaw a).prod (finitePoissonLaw (logIntensity a (trialLargestCap : ℝ)))) := by
       rw [lintegral_indicator_one (hS_compl.preimage measurable_finiteMeasure_add)]
-    rw [hlint, lintegral_prod _ (measurable_const.indicator (hS_compl.preimage measurable_finiteMeasure_add)).aemeasurable]
+    rw [hlint, lintegral_prod (((fun p : FiniteMeasure ℝ × FiniteMeasure ℝ => p.1 + p.2) ⁻¹' Sᶜ).indicator (1 : (FiniteMeasure ℝ × FiniteMeasure ℝ) → ℝ≥0∞)) (measurable_const.indicator (hS_compl.preimage measurable_finiteMeasure_add)).aemeasurable]
     refine (lintegral_eq_zero_iff (Measurable.lintegral_prod_right'
       (measurable_const.indicator (hS_compl.preimage measurable_finiteMeasure_add)))).mpr ?_
     filter_upwards [fragmentLaw_ae_supported_Ioc ha] with L hL
@@ -349,7 +349,7 @@ lemma ae_unweightedCount_Ioi_nat {a : ℝ} (ha : 0 < a) (ha_cap : a ≤ (trialLa
     exact Set.indicator_of_notMem (show (L, H) ∉ (fun p : FiniteMeasure ℝ × FiniteMeasure ℝ => p.1 + p.2) ⁻¹' Sᶜ from fun h => h hmem) _
   rw [hmap, mul_zero]
 
-private lemma finset_sum_measure_apply {ι : Type*} (s : Finset ι)
+private lemma finset_sum_measure_apply {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (μ : ι → Measure ℝ) (A : Set ℝ) :
     (∑ i ∈ s, μ i) A = ∑ i ∈ s, μ i A := by
   induction s using Finset.induction_on with
