@@ -132,13 +132,7 @@ lemma mem_evalBlockFromBasis_scale {a b jc W Nt : ℕ} (hW : 0 < W)
       have hexp : Complex.exp (w * (jc : ℂ)) * Complex.exp (w * (((j : ℝ) - (jc : ℝ)) : ℂ)) =
           Complex.exp (w * (j : ℂ)) := by
         rw [← Complex.exp_add]; congr 1; push_cast; ring
-      calc (g j : ℂ) * Complex.exp (w * (j : ℂ)) -
-            Complex.exp (w * (jc : ℂ)) * ((g j : ℂ) * ∑ n ∈ Finset.range Nt, (w * (((j : ℝ) - (jc : ℝ)) : ℂ)) ^ n / (Nat.factorial n : ℂ))
-          = Complex.exp (w * (jc : ℂ)) * ((g j : ℂ) * (Complex.exp (w * (((j : ℝ) - (jc : ℝ)) : ℂ)) -
-              ∑ n ∈ Finset.range Nt, (w * (((j : ℝ) - (jc : ℝ)) : ℂ)) ^ n / (Nat.factorial n : ℂ))) := by
-            rw [mul_sub (g j : ℂ), mul_sub (Complex.exp (w * (jc : ℂ))), ← mul_assoc,
-              mul_comm (Complex.exp (w * (jc : ℂ))) (g j : ℂ), mul_assoc, hexp]
-        _ = _ := by ring
+      rw [← hexp]; ring
     rw [hfac, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs,
       Complex.norm_exp, show (w * (jc : ℂ)).re = w.re * (jc : ℝ) by simp [Complex.mul_re]]
     have hsum_bd : ‖∑ j ∈ Finset.Ico a b, (g j : ℂ) *
@@ -206,21 +200,21 @@ lemma mem_evalPBlockDegsAuxTight10 {a b jc m Nt shift : ℕ}
     rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul] at h
     have h1 : Complex.exp (w * (j : ℂ)) =
         Complex.exp ((-((7 / 20000 : ℝ) : ℂ) + (2 * Real.pi * (m : ℝ) / (jM : ℝ) : ℝ) * Complex.I) * (j : ℂ)) := by
-      dsimp [w]; congr 1; push_cast; ring
-    rw [h1, ← h]
+      dsimp [w]; congr 1; push_cast
+    rw [h1, ← h, mul_comm (j : ℂ)]
   have hz : z_jc.mem ((s : ℂ) * Complex.exp (w * (jc : ℂ))) := by
-    have h := mem_cbExpNegRootTight (m := m) hsh hjc
+    have h : z_jc.mem (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc - shift : ℕ) : ℝ) : ℂ)) * rootOfUnity jM ^ (m * jc)) :=
+      mem_cbExpNegRootTight (m := m) hsh hjc
     have hval : (s : ℂ) * Complex.exp (w * (jc : ℂ)) =
         Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc - shift : ℕ) : ℝ) : ℂ)) * rootOfUnity jM ^ (m * jc) := by
-      rw [hw_exp jc]
-      have hsub : ((jc - shift : ℕ) : ℝ) = (jc : ℝ) - (shift : ℝ) := Nat.cast_sub hsh
-      rw [hsub]
-      calc (s : ℂ) * (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (jc : ℂ)) * rootOfUnity jM ^ (m * jc))
-          = (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (shift : ℂ)) * Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (jc : ℂ))) *
-              rootOfUnity jM ^ (m * jc) := by dsimp [s]; rw [Complex.ofReal_exp]; push_cast; ring
-        _ = Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc : ℝ) - (shift : ℝ)) : ℂ)) * rootOfUnity jM ^ (m * jc) := by
-            rw [← Complex.exp_add]; congr 2; push_cast; ring
-    rwa [hval]
+      rw [hw_exp jc, ← mul_assoc]
+      congr 1
+      dsimp only [s]
+      rw [Complex.ofReal_exp, ← Complex.exp_add, Nat.cast_sub hsh]
+      congr 1
+      push_cast; ring
+    rw [hval]
+    exact h
   have hexpNeg : expNeg.mem (s * Real.exp (w.re * (jc : ℝ))) := by
     have h := mem_expNegTightBox (p := 7 * (jc - shift)) (q := 20000) (by decide) (by omega)
     convert h using 1
@@ -432,7 +426,6 @@ lemma mem_psiMatLookup_evalPsiMat10 {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ}
         (evalPairAngularBox Q_boxes ((Q_boxes.getD 0 (CBox.ofIBox (IBox.ofInt 0))).pow 33) s₁ s₂).divNat
           (10 ^ (trialAngularDeg s₁ + trialAngularDeg s₂))))).length := by simp [s₁.2]
   rw [List.getD_eq_getElem _ _ h1, List.getElem_map, List.getElem_finRange]
-  simp only [Fin.eta]
   have h2 : s₂.1 < ((List.finRange 11).map (fun s₂ =>
       (evalPairAngularBox Q_boxes ((Q_boxes.getD 0 (CBox.ofIBox (IBox.ofInt 0))).pow 33) s₁ s₂).divNat
         (10 ^ (trialAngularDeg s₁ + trialAngularDeg s₂)))).length := by simp [s₂.2]
@@ -834,8 +827,8 @@ theorem mem_evalCapPeMain10 {C N_tr m : ℕ} (hm : m < 112) (hN1 : 35265 ≤ N_t
           ∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
             (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) *
           (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ))) : ℂ)) := by
-      exact ⟨by simpa [Complex.mul_re] using IBox.mem_mulFast h2.1 heSh',
-             by simpa [Complex.mul_im] using IBox.mem_mulFast h2.2 heSh'⟩
+      exact ⟨by rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]; exact IBox.mem_mulFast h2.1 heSh',
+             by rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add]; exact IBox.mem_mulFast h2.2 heSh'⟩
     convert hm2 using 1
     have hcancel : (Real.exp ((7 / 20000 : ℝ) * (35265 : ℝ)) : ℂ) *
         (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ))) : ℂ) = 1 := by
@@ -1136,7 +1129,7 @@ lemma sum_Ico_of_blocks {g : ℕ → ℝ} {A0 B0 : ℕ} (blks : List (ℕ × ℕ
             (fun i hi => by
               have := hlink (i + 1) (by simp only [List.length_cons] at hi ⊢; omega)
               simpa using this)
-          simp only [List.map_cons, List.sum_cons, hrest]
+          rw [List.map_cons, List.sum_cons, hrest]
           have hp_le : A0 ≤ p.2 := by rw [← hstart]; exact hle p (List.mem_cons_self ..)
           have hq_le : q.1 ≤ B0 := by
             have haux : ∀ (l : List (ℕ × ℕ)) (x : ℕ), 0 < l.length →
@@ -1259,7 +1252,7 @@ theorem sum_block_re_ge_jFreqTerm {N_tr K A0 B0 : ℕ} (hAB : A0 ≤ B0) (hBN : 
       ∑ m ∈ Finset.range K, (l.map (fun b => termB b m)).sum := by
     intro l; induction l with
     | nil => simp
-    | cons b tl ih => rw [List.map_cons, List.sum_cons, ih, ← Finset.sum_add_distrib]; simp_rw [List.map_cons, List.sum_cons]
+    | cons b tl ih => rw [List.map_cons, List.sum_cons, ih, ← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun m _ => by simp
   rw [hswap blks] at hsum_le
   refine hsum_le.trans_eq (Finset.sum_congr rfl fun m _ => ?_)
   have hre_sum : (blks.map (fun b => termB b m)).sum =

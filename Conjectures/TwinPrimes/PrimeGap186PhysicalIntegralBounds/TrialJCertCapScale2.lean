@@ -631,20 +631,21 @@ lemma mem_evalPBlockDegsAuxTight10_2 {a b jc m Nt shift : ℕ}
     rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul] at h
     have h1 : Complex.exp (w * (j : ℂ)) =
         Complex.exp ((-((7 / 20000 : ℝ) : ℂ) + (2 * Real.pi * (m : ℝ) / (jM : ℝ) : ℝ) * Complex.I) * (j : ℂ)) := by
-      dsimp [w]; congr 1; push_cast; ring
-    rw [h1, ← h]
-    congr 2; ring
+      dsimp [w]; congr 1; push_cast
+    rw [h1, ← h, mul_comm (j : ℂ)]
   have hz : z_jc.mem ((s : ℂ) * Complex.exp (w * (jc : ℂ))) := by
-    have h := mem_cbExpNegRootTight2 m jc shift
-    convert h using 1
-    rw [hw_exp jc]
-    have hsub : ((jc - shift : ℕ) : ℝ) = (jc : ℝ) - (shift : ℝ) := Nat.cast_sub hsh
-    rw [hsub]
-    calc (s : ℂ) * (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (jc : ℂ)) * rootOfUnity jM ^ (m * jc))
-        = (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (shift : ℂ)) * Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (jc : ℂ))) *
-            rootOfUnity jM ^ (m * jc) := by dsimp [s]; rw [Complex.ofReal_exp]; push_cast; ring
-      _ = Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc : ℝ) - (shift : ℝ)) : ℂ)) * rootOfUnity jM ^ (m * jc) := by
-          rw [← Complex.exp_add]; congr 2; push_cast; ring
+    have h : z_jc.mem (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc - shift : ℕ) : ℝ) : ℂ)) * rootOfUnity jM ^ (m * jc)) :=
+      mem_cbExpNegRootTight2 m jc shift
+    have hval : (s : ℂ) * Complex.exp (w * (jc : ℂ)) =
+        Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc - shift : ℕ) : ℝ) : ℂ)) * rootOfUnity jM ^ (m * jc) := by
+      rw [hw_exp jc, ← mul_assoc]
+      congr 1
+      dsimp only [s]
+      rw [Complex.ofReal_exp, ← Complex.exp_add, Nat.cast_sub hsh]
+      congr 1
+      push_cast; ring
+    rw [hval]
+    exact h
   have hexpNeg : expNeg.mem (s * Real.exp (w.re * (jc : ℝ))) := by
     have h := mem_toIBox2 (IBox2.mem_expSplit2 (-(7 * ((jc - shift : ℕ) : ℤ))) (by decide : (0 : ℤ) < 20000))
     convert h using 1
@@ -927,13 +928,17 @@ theorem mem_evalCapPeMain10Tight {N_tr m : ℕ} (hm : m < 140) (hN1 : 35265 ≤ 
         (toIBox2 (IBox2.expSplit2 (-(7 * 35265)) 20000)))).mem
       (∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) := by
-    have hm2 : CBox.mem ⟨_, _⟩
+    have hm2 : (CBox.mk
+        ((evalPBlocksFoldTight10_2 m 24 35265 tailBlocks (List.replicate 13 (CBox.ofIBox (IBox.ofInt 0))))[e].re.mulFast
+          (toIBox2 (IBox2.expSplit2 (-(7 * 35265)) 20000)))
+        ((evalPBlocksFoldTight10_2 m 24 35265 tailBlocks (List.replicate 13 (CBox.ofIBox (IBox.ofInt 0))))[e].im.mulFast
+          (toIBox2 (IBox2.expSplit2 (-(7 * 35265)) 20000)))).mem
         (((Real.exp ((7 / 20000 : ℝ) * (35265 : ℝ)) : ℂ) *
           ∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
             (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) *
           (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ))) : ℂ)) :=
-      ⟨by simpa [Complex.mul_re] using IBox.mem_mulFast h2.1 heSh',
-       by simpa [Complex.mul_im] using IBox.mem_mulFast h2.2 heSh'⟩
+      ⟨by rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]; exact IBox.mem_mulFast h2.1 heSh',
+       by rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add]; exact IBox.mem_mulFast h2.2 heSh'⟩
     convert hm2 using 1
     have hcancel : (Real.exp ((7 / 20000 : ℝ) * (35265 : ℝ)) : ℂ) *
         (Real.exp (-((7 / 20000 : ℝ) * (35265 : ℝ))) : ℂ) = 1 := by
@@ -1000,9 +1005,8 @@ lemma mem_evalPBlockDegsAuxIter2 {a b jc m Nt numDegs : ℕ} (hm : m < 140) (hNt
     rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul] at h
     have h1 : Complex.exp (w * (j : ℂ)) =
         Complex.exp ((-((7 / 20000 : ℝ) : ℂ) + (2 * Real.pi * (m : ℝ) / (jM : ℝ) : ℝ) * Complex.I) * (j : ℂ)) := by
-      dsimp [w]; congr 1; push_cast; ring
-    rw [h1, ← h]
-    congr 2; ring
+      dsimp [w]; congr 1; push_cast
+    rw [h1, ← h, mul_comm (j : ℂ)]
   have hz : z_jc.mem (Complex.exp (w * (jc : ℂ))) := by
     have h := mem_cbExpNegRootTight2 m jc 0
     simp only [Nat.sub_zero] at h
@@ -1216,7 +1220,7 @@ theorem mem_evalCapPeMidFull140 {N_tr m : ℕ} (hm : m < 140) (hN1 : 35265 ≤ N
   unfold evalCapPeMidFull140
   refine ⟨hpt.1, fun e he => ?_⟩
   have h := hpt.2 e he
-  rw [zero_add, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1, Nat.Ico_zero_eq_range] at h
+  rw [zero_add, Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1, Nat.Ico_zero_eq_range] at h
   convert h using 1
   unfold shellGenPolyN genPoly
   refine Finset.sum_congr rfl fun j _ => ?_
