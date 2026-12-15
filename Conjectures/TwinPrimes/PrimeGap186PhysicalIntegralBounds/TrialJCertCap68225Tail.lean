@@ -41,17 +41,17 @@ def cap68225TailSpec : List (ℕ × ℕ × ℕ × ℕ × ℤ × ℤ × List IBox
   (0, 60465, 63265, 61865, 0, 0, cap68225TailMoms_9),
   (0, 63265, 66065, 64665, 0, 0, cap68225TailMoms_10),
   (0, 66065, 68225, 67145, 0, 0, cap68225TailMoms_11),
-  (1, 68225, 71025, 69625, 20319812955806087, 20319812955806093, cap68225TailMoms_12),
-  (1, 71025, 73825, 72425, 59747380730657552, 59747380730657558, cap68225TailMoms_13),
-  (1, 73825, 76625, 75225, 97679202626104564, 97679202626104570, cap68225TailMoms_14),
-  (1, 76625, 79425, 78025, 134224629744407713, 134224629744407718, cap68225TailMoms_15),
-  (1, 79425, 82225, 80825, 169481443202723501, 169481443202723506, cap68225TailMoms_16),
-  (1, 82225, 85025, 83625, 203537430909359410, 203537430909359416, cap68225TailMoms_17),
-  (1, 85025, 87825, 86425, 236471704559582442, 236471704559582447, cap68225TailMoms_18),
-  (1, 87825, 90625, 89225, 268355806576711787, 268355806576711792, cap68225TailMoms_19),
-  (1, 90625, 93425, 92025, 299254645962089103, 299254645962089108, cap68225TailMoms_20),
-  (1, 93425, 96225, 94825, 329227293837737230, 329227293837737235, cap68225TailMoms_21),
-  (1, 96225, 98264, 97244, 354417359034921046, 354417359034921051, cap68225TailMoms_22)
+  (1, 68225, 71025, 69625, 20319812955806074, 20319812955806095, cap68225TailMoms_12),
+  (1, 71025, 73825, 72425, 59747380730657539, 59747380730657558, cap68225TailMoms_13),
+  (1, 73825, 76625, 75225, 97679202626104553, 97679202626104572, cap68225TailMoms_14),
+  (1, 76625, 79425, 78025, 134224629744407702, 134224629744407721, cap68225TailMoms_15),
+  (1, 79425, 82225, 80825, 169481443202723489, 169481443202723507, cap68225TailMoms_16),
+  (1, 82225, 85025, 83625, 203537430909359400, 203537430909359417, cap68225TailMoms_17),
+  (1, 85025, 87825, 86425, 236471704559582434, 236471704559582451, cap68225TailMoms_18),
+  (1, 87825, 90625, 89225, 268355806576711778, 268355806576711796, cap68225TailMoms_19),
+  (1, 90625, 93425, 92025, 299254645962089095, 299254645962089111, cap68225TailMoms_20),
+  (1, 93425, 96225, 94825, 329227293837737222, 329227293837737238, cap68225TailMoms_21),
+  (1, 96225, 98264, 97244, 354417359034921039, 354417359034921054, cap68225TailMoms_22)
 ]
 
 def cap68225TailBlocks : List (ℕ × ℕ × ℕ × List IBox) :=
@@ -88,34 +88,34 @@ theorem cap68225TailBlocks_mem :
       dsimp only at hm
       rw [show 0 + (i - 0) = i by omega, List.getD_eq_getElem _ _ hi] at hm
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-      exact hm
+      exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
     · by_cases h_1_3 : i < 8
       · have hm := List.all_eq_true.mp cap68225Tail_chk_1 (i - 4) (List.mem_range.mpr (by omega))
         dsimp only at hm
         rw [show 4 + (i - 4) = i by omega, List.getD_eq_getElem _ _ hi] at hm
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-        exact hm
+        exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
       · have hm := List.all_eq_true.mp cap68225Tail_chk_2 (i - 8) (List.mem_range.mpr (by omega))
         dsimp only at hm
         rw [show 8 + (i - 8) = i by omega, List.getD_eq_getElem _ _ hi] at hm
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-        exact hm
+        exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
   · by_cases h_3_6 : i < 16
     · have hm := List.all_eq_true.mp cap68225Tail_chk_3 (i - 12) (List.mem_range.mpr (by omega))
       dsimp only at hm
       rw [show 12 + (i - 12) = i by omega, List.getD_eq_getElem _ _ hi] at hm
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-      exact hm
+      exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
     · by_cases h_4_6 : i < 20
       · have hm := List.all_eq_true.mp cap68225Tail_chk_4 (i - 16) (List.mem_range.mpr (by omega))
         dsimp only at hm
         rw [show 16 + (i - 16) = i by omega, List.getD_eq_getElem _ _ hi] at hm
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-        exact hm
+        exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
       · have hm := List.all_eq_true.mp cap68225Tail_chk_5 (i - 20) (List.mem_range.mpr (by omega))
         dsimp only at hm
         rw [show 20 + (i - 20) = i by omega, List.getD_eq_getElem _ _ hi] at hm
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-        exact hm
+        exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
 
 end PrimeGap186PhysicalIntegralBounds

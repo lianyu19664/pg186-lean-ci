@@ -34,24 +34,24 @@ def cap49152TailSpec : List (ℕ × ℕ × ℕ × ℕ × ℤ × ℤ × List IBox
   (0, 40865, 43665, 42265, 0, 0, cap49152TailMoms_2),
   (0, 43665, 46465, 45065, 0, 0, cap49152TailMoms_3),
   (0, 46465, 49152, 47808, 0, 0, cap49152TailMoms_4),
-  (1, 49152, 51952, 50552, 28094862702540668, 28094862702540674, cap49152TailMoms_5),
-  (1, 51952, 54752, 53352, 82003299480781915, 82003299480781921, cap49152TailMoms_6),
-  (1, 54752, 57552, 56152, 133153666265605944, 133153666265605949, cap49152TailMoms_7),
-  (1, 57552, 60352, 58952, 181814497379979108, 181814497379979113, cap49152TailMoms_8),
-  (1, 60352, 63152, 61752, 228216922993310023, 228216922993310028, cap49152TailMoms_9),
-  (1, 63152, 65952, 64552, 272561308684395211, 272561308684395216, cap49152TailMoms_10),
-  (1, 65952, 68752, 67352, 315022484167123584, 315022484167123589, cap49152TailMoms_11),
-  (1, 68752, 71552, 70152, 355753906306992979, 355753906306992983, cap49152TailMoms_12),
-  (1, 71552, 74352, 72952, 394891006904361068, 394891006904361072, cap49152TailMoms_13),
-  (1, 74352, 77152, 75752, 432553909620004649, 432553909620004654, cap49152TailMoms_14),
-  (1, 77152, 79952, 78552, 468849653531830787, 468849653531830792, cap49152TailMoms_15),
-  (1, 79952, 82752, 81352, 503874027075138266, 503874027075138270, cap49152TailMoms_16),
-  (1, 82752, 85552, 84152, 537713091523547065, 537713091523547070, cap49152TailMoms_17),
-  (1, 85552, 88352, 86952, 570444455018161469, 570444455018161473, cap49152TailMoms_18),
-  (1, 88352, 91152, 89752, 602138344608437048, 602138344608437052, cap49152TailMoms_19),
-  (1, 91152, 93952, 92552, 632858513555186367, 632858513555186371, cap49152TailMoms_20),
-  (1, 93952, 96752, 95352, 662663013369952954, 662663013369952958, cap49152TailMoms_21),
-  (1, 96752, 98264, 97508, 685022016165863362, 685022016165863366, cap49152TailMoms_22)
+  (1, 49152, 51952, 50552, 28094862702540654, 28094862702540674, cap49152TailMoms_5),
+  (1, 51952, 54752, 53352, 82003299480781904, 82003299480781923, cap49152TailMoms_6),
+  (1, 54752, 57552, 56152, 133153666265605935, 133153666265605951, cap49152TailMoms_7),
+  (1, 57552, 60352, 58952, 181814497379979099, 181814497379979117, cap49152TailMoms_8),
+  (1, 60352, 63152, 61752, 228216922993310014, 228216922993310031, cap49152TailMoms_9),
+  (1, 63152, 65952, 64552, 272561308684395203, 272561308684395218, cap49152TailMoms_10),
+  (1, 65952, 68752, 67352, 315022484167123575, 315022484167123592, cap49152TailMoms_11),
+  (1, 68752, 71552, 70152, 355753906306992972, 355753906306992987, cap49152TailMoms_12),
+  (1, 71552, 74352, 72952, 394891006904361062, 394891006904361076, cap49152TailMoms_13),
+  (1, 74352, 77152, 75752, 432553909620004642, 432553909620004656, cap49152TailMoms_14),
+  (1, 77152, 79952, 78552, 468849653531830782, 468849653531830797, cap49152TailMoms_15),
+  (1, 79952, 82752, 81352, 503874027075138259, 503874027075138273, cap49152TailMoms_16),
+  (1, 82752, 85552, 84152, 537713091523547060, 537713091523547074, cap49152TailMoms_17),
+  (1, 85552, 88352, 86952, 570444455018161463, 570444455018161476, cap49152TailMoms_18),
+  (1, 88352, 91152, 89752, 602138344608437041, 602138344608437054, cap49152TailMoms_19),
+  (1, 91152, 93952, 92552, 632858513555186360, 632858513555186374, cap49152TailMoms_20),
+  (1, 93952, 96752, 95352, 662663013369952948, 662663013369952960, cap49152TailMoms_21),
+  (1, 96752, 98264, 97508, 685022016165863357, 685022016165863368, cap49152TailMoms_22)
 ]
 
 def cap49152TailBlocks : List (ℕ × ℕ × ℕ × List IBox) :=
@@ -88,34 +88,34 @@ theorem cap49152TailBlocks_mem :
       dsimp only at hm
       rw [show 0 + (i - 0) = i by omega, List.getD_eq_getElem _ _ hi] at hm
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-      exact hm
+      exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
     · by_cases h_1_3 : i < 8
       · have hm := List.all_eq_true.mp cap49152Tail_chk_1 (i - 4) (List.mem_range.mpr (by omega))
         dsimp only at hm
         rw [show 4 + (i - 4) = i by omega, List.getD_eq_getElem _ _ hi] at hm
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-        exact hm
+        exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
       · have hm := List.all_eq_true.mp cap49152Tail_chk_2 (i - 8) (List.mem_range.mpr (by omega))
         dsimp only at hm
         rw [show 8 + (i - 8) = i by omega, List.getD_eq_getElem _ _ hi] at hm
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-        exact hm
+        exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
   · by_cases h_3_6 : i < 16
     · have hm := List.all_eq_true.mp cap49152Tail_chk_3 (i - 12) (List.mem_range.mpr (by omega))
       dsimp only at hm
       rw [show 12 + (i - 12) = i by omega, List.getD_eq_getElem _ _ hi] at hm
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-      exact hm
+      exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
     · by_cases h_4_6 : i < 20
       · have hm := List.all_eq_true.mp cap49152Tail_chk_4 (i - 16) (List.mem_range.mpr (by omega))
         dsimp only at hm
         rw [show 16 + (i - 16) = i by omega, List.getD_eq_getElem _ _ hi] at hm
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-        exact hm
+        exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
       · have hm := List.all_eq_true.mp cap49152Tail_chk_5 (i - 20) (List.mem_range.mpr (by omega))
         dsimp only at hm
         rw [show 20 + (i - 20) = i by omega, List.getD_eq_getElem _ _ hi] at hm
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
-        exact hm
+        exact ⟨hm.1.1.1, hm.1.1.2, hm.1.2, hm.2⟩
 
 end PrimeGap186PhysicalIntegralBounds
