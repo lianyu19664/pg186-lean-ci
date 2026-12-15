@@ -39,8 +39,9 @@ private lemma alias_tri_le :
     (A := 89197) (B_end := 95599) (C := 49152) (by omega) (by omega)
   have ha2 := shellRaw_sub_dft_abs_le (M := 524288) (by omega) (σ := 1 / 4000) (by norm_num)
     (A := 95599) (B_end := 98264) (C := 46580) (by omega) (by omega)
-  have h1 := (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
-  refine h1.trans ?_
+  have h1 : ∀ (a b c : ℝ), |a + b + c| ≤ |a| + |b| + |c| := fun a b c =>
+    (abs_add_le (a + b) c).trans (add_le_add (abs_add_le a b) le_rfl)
+  refine (h1 _ _ _).trans ?_
   have hsum3 := add_le_add (add_le_add ha0 ha1) ha2
   refine hsum3.trans ?_
   have hfac : ∀ (c x y z : ℝ), c * x + c * y + c * z = c * (x + y + z) := fun _ _ _ _ => by ring
@@ -66,6 +67,32 @@ private lemma alias_tri_le :
   rw [← add_mul, ← add_mul, hcons] at hsum_c
   exact hsum_c
 
+private lemma sum_Ico_aliasAllPieces (g : ℕ → ℝ) :
+    ∑ r ∈ Finset.Ico 0 98264, g r = (aliasAllPieces.map (fun pc => ∑ r ∈ Finset.Ico pc.1 pc.2.1, g r)).sum := by
+  simp only [aliasAllPieces, aliasPieces0, aliasPieces1, aliasPieces2,
+    List.cons_append, List.nil_append, List.map_cons, List.map_nil,
+    List.sum_cons, List.sum_nil, add_zero]
+  rw [← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 95599) (by omega : 95599 ≤ 98264),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 89197) (by omega : 89197 ≤ 95599),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 80000) (by omega : 80000 ≤ 89197),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 72000) (by omega : 72000 ≤ 80000),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 64000) (by omega : 64000 ≤ 72000),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 56000) (by omega : 56000 ≤ 64000),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 48000) (by omega : 48000 ≤ 56000),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 40000) (by omega : 40000 ≤ 48000),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 32000) (by omega : 32000 ≤ 40000),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 24000) (by omega : 24000 ≤ 32000),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 16000) (by omega : 16000 ≤ 24000),
+    ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 8000) (by omega : 8000 ≤ 16000)]
+  simp only [add_assoc]
+
+private lemma alias_div_mul (a c : ℕ) :
+    (a : ℝ) / (10 : ℝ) ^ 56 * ((c : ℝ) / 100) = ((a * c : ℕ) : ℝ) / (10 : ℝ) ^ 58 := by
+  rw [Nat.cast_mul, div_mul_div_comm]
+  have h58 : (10 : ℝ) ^ 56 * 100 = (10 : ℝ) ^ 58 := by
+    rw [show (100 : ℝ) = (10 : ℝ) ^ 2 by norm_num, ← pow_add]
+  rw [h58]
+
 private lemma alias_rad_tot_le (s1 s2 : Fin 11) :
     (∑ r ∈ Finset.Ico 0 98264, |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ))) *
       (((40 ^ ((trialAngularList s1).length + (trialAngularList s2).length) *
@@ -76,27 +103,10 @@ private lemma alias_rad_tot_le (s1 s2 : Fin 11) :
             (if (trialAngularList s1).length + (trialAngularList s2).length = 0 then 327 else 191)))).sum : ℝ) /
         (10 : ℝ) ^ 58 := by
   set g : ℕ → ℝ := fun r => |trialRadialVal s1 r * trialRadialVal s2 r| * Real.exp ((1 / 4000 : ℝ) * (r : ℝ))
-  have hsp : ∑ r ∈ Finset.Ico 0 98264, g r = (aliasAllPieces.map (fun pc => ∑ r ∈ Finset.Ico pc.1 pc.2.1, g r)).sum := by
-    simp only [aliasAllPieces, aliasPieces0, aliasPieces1, aliasPieces2,
-      List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.sum_cons, List.sum_nil, add_zero]
-    rw [← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 95599) (by omega : 95599 ≤ 98264),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 89197) (by omega : 89197 ≤ 95599),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 80000) (by omega : 80000 ≤ 89197),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 72000) (by omega : 72000 ≤ 80000),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 64000) (by omega : 64000 ≤ 72000),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 56000) (by omega : 56000 ≤ 64000),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 48000) (by omega : 48000 ≤ 56000),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 40000) (by omega : 40000 ≤ 48000),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 32000) (by omega : 32000 ≤ 40000),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 24000) (by omega : 24000 ≤ 32000),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 16000) (by omega : 16000 ≤ 24000),
-      ← Finset.sum_Ico_consecutive g (by omega : 0 ≤ 8000) (by omega : 8000 ≤ 16000)]
-    simp only [add_assoc]
   have hps_le : ∑ r ∈ Finset.Ico 0 98264, g r ≤
       ((aliasAllPieces.map (fun pc => 4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1)).sum : ℝ) /
         (10 : ℝ) ^ 56 := by
-    rw [hsp]
+    rw [sum_Ico_aliasAllPieces g]
     have hgen : ∀ (L : List (ℕ × ℕ × ℕ × ℕ)), (∀ pc ∈ L, pc ∈ aliasAllPieces) →
         (L.map (fun pc => ∑ r ∈ Finset.Ico pc.1 pc.2.1, g r)).sum ≤
         ((L.map (fun pc => 4001 * pc.2.2.2 * radUbInt s1 pc.2.2.1 * radUbInt s2 pc.2.2.1)).sum : ℝ) /
@@ -119,10 +129,7 @@ private lemma alias_rad_tot_le (s1 s2 : Fin 11) :
     | nil => simp
     | cons pc rest ih => simp [ih, add_mul]
   rw [hmul_list]
-  push_cast
-  have h58 : (10 : ℝ) ^ 58 = (10 : ℝ) ^ 56 * 100 := by
-    rw [show (100 : ℝ) = (10 : ℝ) ^ 2 by norm_num, ← pow_add]
-  rw [h58]; ring
+  exact alias_div_mul _ _
 
 private lemma alias_sum_all_le :
     ∑ s1 : Fin 11, ∑ s2 : Fin 11,

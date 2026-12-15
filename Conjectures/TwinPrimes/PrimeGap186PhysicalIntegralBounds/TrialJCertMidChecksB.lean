@@ -143,7 +143,6 @@ lemma checkP0MidAt_all {m : ℕ} (hm1 : 112 ≤ m) (hm2 : m < 440) : checkP0MidA
   have heq : 112 + 4 * ((m - 112) / 4) + (m - 112) % 4 = m := by omega
   simpa only [heq] using h ((m - 112) / 4) hdiv ((m - 112) % 4) hmod
 
-/-- Certified upper bounds on `∑_{m=112}^{439} (16 * P0_mid_hi(m))^d` for `d = 33..39` (at scale `iScale`). -/
 
 end TrialJCertMidChecksB
 
