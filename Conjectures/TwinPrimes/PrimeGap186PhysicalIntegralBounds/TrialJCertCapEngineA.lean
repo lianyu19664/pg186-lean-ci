@@ -431,10 +431,7 @@ theorem mem_evalCapPeFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 85000 ≤ N_tr)
     unfold shellGenPolyN
     rw [Nat.Ico_zero_eq_range]
     refine Finset.sum_congr rfl (fun j _ => ?_)
-    rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul]
-    congr 1
-    · push_cast; ring
-    · congr 1; congr 1; ring
+    rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, mul_comm (j : ℂ)]
   have htail := mainPTail85000_le (C := C) (N_tr := N_tr) (e := e) (m := m) hN1 hN2 he hf_nn hf_le
   have hdiff : ‖shellGenPolyN N_tr (fun j => 8 * f j) e (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ m) -
       (∑ j ∈ Finset.Ico 0 85000, (((8 * f j : ℝ) * (trialCellMidpoint j : ℝ) ^ e : ℝ) : ℂ) *
@@ -537,9 +534,6 @@ lemma IBox.mem_expTaylor20 {x : IBox} {r : ℝ} (hx : x.mem r) (hr0 : 0 ≤ r) (
     rw [Finset.sum_range_succ', add_comm]
     simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_mul, Nat.sub_self]
     congr 1
-    refine Finset.sum_congr rfl fun j _ => ?_
-    have : 20 - 19 + j = j + 1 := by omega
-    rw [this]
   rw [hpart] at hsum
   have hrem := Real.exp_bound (show |r| ≤ 1 by rw [abs_of_nonneg hr0]; exact hr1) (show 0 < 20 by decide)
   have hnn : ∑ k ∈ Finset.range 20, r ^ k / (Nat.factorial k : ℝ) ≤ Real.exp r :=
@@ -582,7 +576,7 @@ theorem IBox.mem_log_of_expTaylor20 {x : ℝ} (hx : 0 < x) {lo hi : ℤ}
 def IBox.sq (a : IBox) : IBox := a.mulFast a
 
 lemma IBox.mem_sq {a : IBox} {x : ℝ} (ha : a.mem x) : a.sq.mem (x ^ 2) := by
-  unfold IBox.sq; rw [sq]; exact IBox.mem_mulFast ha ha
+  unfold IBox.sq; rw [pow_two]; exact IBox.mem_mulFast ha ha
 
 /-- Tight enclosure of `Real.exp (-(p : ℝ) / (q : ℝ))` for `0 ≤ p ≤ 32 * q` via
 `((expTaylor20 (p / (32 * q)))⁻¹)^32` (5 squarings). -/
@@ -614,7 +608,7 @@ lemma mem_expNegTightBox {p q : ℕ} (hq : 0 < q) (hpq : p ≤ 32 * q) :
         intro hk acc term ha ht htle
         simp only [IBox.expTaylor20.go]
         have hmlo : 0 ≤ (term.mulFast (IBox.ofRat (p : ℤ) (32 * (q : ℤ)))).lo := by
-          unfold IBox.mulFast; dsimp only
+          rw [IBox.mulFast_eq]; unfold IBox.mul; dsimp only
           have h0 : 0 ≤ term.lo * (IBox.ofRat (p : ℤ) (32 * (q : ℤ))).lo := mul_nonneg ht hrat_lo
           have h1 : 0 ≤ term.lo * (IBox.ofRat (p : ℤ) (32 * (q : ℤ))).hi := mul_nonneg ht (hrat_lo.trans hrat_le)
           have h2 : 0 ≤ term.hi * (IBox.ofRat (p : ℤ) (32 * (q : ℤ))).lo := mul_nonneg (ht.trans htle) hrat_lo
