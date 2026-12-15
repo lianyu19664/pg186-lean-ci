@@ -346,6 +346,343 @@ private lemma one_sub_log_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu
       exact div_le_div₀ (pow_nonneg hr0 (P + 2)) hnum (mul_pos hP2_pos h1r) hden
 
 
+private def pTailScale8 : IBox :=
+  IBox.ofRat (8 * 2742997 * 10000000000000000) (258046918656 * 212181325411832)
+
+private lemma pTailScale8_mem : pTailScale8.mem (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) := by
+  have h1 := IBox.mem_ofRat (8 * 2742997 * 10000000000000000) (by decide : (0 : ℤ) < 258046918656 * 212181325411832)
+  have heq : ((8 * 2742997 * 10000000000000000 : ℤ) : ℝ) / ((258046918656 * 212181325411832 : ℤ) : ℝ) =
+      8 * ((trialMesh : ℝ) / (cNorm : ℝ)) := by unfold trialMesh cNorm; push_cast; ring
+  rwa [heq] at h1
+
+private lemma pTailB2_of {jc : ℕ}
+    (hA2 : 0 < ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).lo)
+    (homr2 : 0 < ((IBox.ofInt 1).sub (((IBox.ofRat ((1400 : ℤ) * 2742997) 258046918656).mulFast (IBox.ofRat 907 5)).mulFast
+      ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).invPos)).lo) :
+    ((907 / 5 : ℝ) * ((1400 : ℝ) * (trialMesh : ℝ))) < 1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ) := by
+  have hA2_r : (0 : ℝ) < 1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ) := by unfold trialCellMidpoint trialMesh; positivity
+  have htc : (IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mem (trialCellMidpoint jc : ℝ) := by
+    have h1 := IBox.mem_ofRat ((2 * (jc : ℤ) + 1) * 2742997) (by decide : (0 : ℤ) < 2 * 258046918656)
+    have heq : (((2 * (jc : ℤ) + 1) * 2742997 : ℤ) : ℝ) / ((2 * 258046918656 : ℤ) : ℝ) = (trialCellMidpoint jc : ℝ) := by
+      unfold trialCellMidpoint trialMesh; push_cast; ring
+    rwa [heq] at h1
+  have hwh : (IBox.ofRat ((1400 : ℤ) * 2742997) 258046918656).mem ((1400 : ℝ) * (trialMesh : ℝ)) := by
+    have h1 := IBox.mem_ofRat ((1400 : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
+    have heq : (((1400 : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (1400 : ℝ) * (trialMesh : ℝ) := by
+      unfold trialMesh; push_cast; ring
+    rwa [heq] at h1
+  have h907 : (IBox.ofRat 907 5).mem (907 / 5 : ℝ) := by simpa using IBox.mem_ofRat 907 (by decide : (0 : ℤ) < 5)
+  have hA2m : ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).mem
+      (1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ)) := by
+    have h := IBox.mem_add (by simpa using IBox.mem_ofInt 1) (IBox.mem_mulFast htc h907); convert h using 1; ring
+  have hB2m : ((IBox.ofRat ((1400 : ℤ) * 2742997) 258046918656).mulFast (IBox.ofRat 907 5)).mem
+      ((907 / 5 : ℝ) * ((1400 : ℝ) * (trialMesh : ℝ))) := by
+    have h := IBox.mem_mulFast hwh h907; convert h using 1; ring
+  have hom := IBox.mem_sub (by simpa using IBox.mem_ofInt 1) (IBox.mem_mulFast hB2m (IBox.mem_invPos hA2m hA2))
+  have hpos : (0 : ℝ) < (((IBox.ofInt 1).sub (((IBox.ofRat ((1400 : ℤ) * 2742997) 258046918656).mulFast (IBox.ofRat 907 5)).mulFast
+      ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).invPos)).lo : ℝ) / (iScale : ℝ) :=
+    div_pos (Int.cast_pos.mpr homr2) iScale_pos
+  have hsub_pos : 0 < 1 - ((907 / 5 : ℝ) * ((1400 : ℝ) * (trialMesh : ℝ))) / (1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ)) := by
+    convert lt_of_lt_of_le hpos hom.1 using 1; ring
+  exact (div_lt_one hA2_r).mp (sub_pos.mp hsub_pos)
+
+private lemma pTailDist_of {a b jc : ℕ} (hjlo : jc ≤ a + 1400) (hjhi : b ≤ jc + 1401) :
+    ∀ j ∈ Finset.Ico a b, |(j : ℝ) - (jc : ℝ)| ≤ (1400 : ℝ) := by
+  intro j hj; rw [Finset.mem_Ico] at hj; rw [abs_le]
+  have h1 : (a : ℝ) ≤ (j : ℝ) := Nat.cast_le.mpr hj.1
+  have h2 : (j : ℝ) + 1 ≤ (b : ℝ) := by exact_mod_cast (by omega : j + 1 ≤ b)
+  have h3 : (jc : ℝ) ≤ (a : ℝ) + 1400 := by exact_mod_cast hjlo
+  have h4 : (b : ℝ) ≤ (jc : ℝ) + 1401 := by exact_mod_cast hjhi
+  constructor <;> linarith
+
+private lemma mem_pTailBlock_mode0 {C mode a b jc : ℕ} {logLo logHi : ℤ} {target : List IBox}
+    (hok : checkPTailBlock C mode a b jc logLo logHi target = true)
+    (hm0 : mode = 0)
+    {f : ℕ → ℝ}
+    (hf0 : mode = 0 → ∀ j ∈ Finset.Ico a b, f j = ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) :
+    a ≤ b ∧ jc ≤ 98264 ∧ jc ≤ a + 1400 ∧ b ≤ jc + 1401 ∧ target.length = 36 ∧
+    ∀ r < 36, (target.getD r (IBox.ofInt 0)).mem
+      (∑ j ∈ Finset.Ico a b, (8 * f j) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ r) := by
+  unfold checkPTailBlock at hok
+  simp only [hm0, beq_self_eq_true, ↓reduceIte, Bool.and_eq_true] at hok
+  rcases hok with ⟨⟨hgeom_b, _⟩, hcmp⟩
+  rcases of_decide_eq_true hgeom_b with ⟨hab, _, hjc98, hjlo, hjhi, htlen, hA1, hA2, hD1, hD2, hD1sq, hD2sq, homr2⟩
+  refine ⟨le_of_lt hab, hjc98, hjlo, hjhi, htlen, fun r hr => ?_⟩
+  have hB2_lt := pTailB2_of hA2 homr2
+  have herr_mem := IBox.mem_mulFast pTailScale8_mem (mem_profSqPolyErrBox jc 1400 15 hA1 hA2 hD1 hD2 hD1sq hD2sq)
+  have herr_nn : (0 : ℤ) ≤ (pTailScale8.mulFast (profSqPolyErrBox jc 1400 15)).hi := by
+    have hpnn : 0 ≤ profSqPolyErr jc 1400 15 :=
+      (abs_nonneg _).trans (trialProfileValue_sq_poly_approx (by decide) hB2_lt (j := jc) (by simp))
+    have h2 := (mul_nonneg (by have := trialMesh_pos; have := cNorm_pos; positivity) hpnn).trans herr_mem.2
+    rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
+  have hrm := mem_subBlockRawMoms (jc_sub := jc) (W_sub := 1400) (jc_sup := jc) (f := f) (le_of_lt hab) (by decide) (pTailDist_of hjlo hjhi)
+    (PolyMem.scale (by simpa using IBox.mem_ofInt 8) (mem_normWeightLtCPolyBox jc 1400 15 hA1 hA2))
+    herr_nn (fun j hj => by
+      have hpsq := trialProfileValue_sq_poly_approx (D := 15) (by decide) hB2_lt (pTailDist_of hjlo hjhi j hj)
+      have hfeq : 8 * f j - evalPoly (polyScale 8 (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc 1400 15)))
+            (((j : ℝ) - (jc : ℝ)) / 1400) =
+          (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) *
+            ((trialProfileValue j : ℝ) ^ 2 - evalPoly (profSqPoly jc 1400 15) (((j : ℝ) - (jc : ℝ)) / 1400)) := by
+        rw [hf0 hm0 j hj, evalPoly_polyScale, evalPoly_polyScale]; ring
+      simp only [Nat.cast_ofNat]
+      rw [hfeq, abs_mul, abs_of_pos (by have := trialMesh_pos; have := cNorm_pos; positivity)]
+      exact (mul_le_mul_of_nonneg_left hpsq (by have := trialMesh_pos; have := cNorm_pos; positivity)).trans herr_mem.2) r hr
+  have hok_r := of_decide_eq_true (List.all_eq_true.mp hcmp r (List.mem_range.mpr hr))
+  exact ⟨(div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.1) iScale_pos.le).trans hrm.1,
+    hrm.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.2) iScale_pos.le)⟩
+
+private lemma mem_pTailBlock_mode1 {C mode a b jc : ℕ} {logLo logHi : ℤ} {target : List IBox}
+    (hC : 35265 ≤ C) (hok : checkPTailBlock C mode a b jc logLo logHi target = true)
+    (hm0 : mode ≠ 0) (hm1 : mode = 1)
+    {f : ℕ → ℝ}
+    (hf1 : mode = 1 → ∀ j ∈ Finset.Ico a b, f j = rhoBar C j * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) :
+    a ≤ b ∧ jc ≤ 98264 ∧ jc ≤ a + 1400 ∧ b ≤ jc + 1401 ∧ target.length = 36 ∧
+    ∀ r < 36, (target.getD r (IBox.ofInt 0)).mem
+      (∑ j ∈ Finset.Ico a b, (8 * f j) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ r) := by
+  unfold checkPTailBlock at hok
+  have hm0b : (mode == 0) = false := beq_false_of_ne hm0
+  have hm1b : (mode == 1) = true := beq_iff_eq.mpr hm1
+  simp only [hm0b, hm1b, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at hok
+  rcases hok with ⟨⟨hgeom_b, hmid_b⟩, hcmp⟩
+  rcases of_decide_eq_true hgeom_b with ⟨hab, _, hjc98, hjlo, hjhi, htlen, hA1, hA2, hD1, hD2, hD1sq, hD2sq, homr2⟩
+  rcases of_decide_eq_true hmid_b with ⟨haC, hb2C, hajc, hWa, hApos, hrden_a, hllo_nn, hllo_le, hlhi_sm, heLo_le, heHi_ge⟩
+  refine ⟨le_of_lt hab, hjc98, hjlo, hjhi, htlen, fun r hr => ?_⟩
+  have hB2_lt := pTailB2_of hA2 homr2
+  have hC_pos : 0 < C := by omega
+  have ha_pos : 0 < a := by omega
+  have hAr_pos : (0 : ℝ) < ((jc : ℝ) + 1 / 2) / (C : ℝ) := by positivity
+  have hA_mem : (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))).mem (((jc : ℝ) + 1 / 2) / (C : ℝ)) := by
+    have hm := IBox.mem_ofRat (2 * (jc : ℤ) + 1) (by positivity : (0 : ℤ) < 2 * (C : ℤ))
+    convert hm using 1; push_cast; field_simp
+  have hB_mem : (IBox.ofRat (1400 : ℤ) (C : ℤ)).mem ((1400 : ℝ) / (C : ℝ)) := by
+    have hm := IBox.mem_ofRat (1400 : ℤ) (by positivity : (0 : ℤ) < (C : ℤ))
+    convert hm using 1
+  have hlogA_mem : (⟨logLo, logHi⟩ : IBox).mem (Real.log (((jc : ℝ) + 1 / 2) / (C : ℝ))) := by
+    refine IBox.mem_log_of_expTaylor20 hAr_pos hllo_nn (hllo_le.trans hlhi_sm) (hllo_nn.trans hllo_le) hlhi_sm ?_ ?_
+    · have h1 : (((⟨logLo, logLo⟩ : IBox).expTaylor20).hi : ℝ) * (2 * (C : ℝ)) ≤ (2 * (jc : ℝ) + 1) * (iScale : ℝ) := by exact_mod_cast heLo_le
+      have hC2 : (0 : ℝ) < 2 * (C : ℝ) := by positivity
+      rw [div_le_iff₀ iScale_pos]
+      have h2 : (2 * (jc : ℝ) + 1) / (2 * (C : ℝ)) = ((jc : ℝ) + 1 / 2) / (C : ℝ) := by field_simp
+      rw [← h2, div_mul_eq_mul_div, le_div_iff₀ hC2]; linarith
+    · have h1 : (2 * (jc : ℝ) + 1) * (iScale : ℝ) ≤ (((⟨logHi, logHi⟩ : IBox).expTaylor20).lo : ℝ) * (2 * (C : ℝ)) := by exact_mod_cast heHi_ge
+      have hC2 : (0 : ℝ) < 2 * (C : ℝ) := by positivity
+      rw [le_div_iff₀ iScale_pos]
+      have h2 : (2 * (jc : ℝ) + 1) / (2 * (C : ℝ)) = ((jc : ℝ) + 1 / 2) / (C : ℝ) := by field_simp
+      rw [← h2, div_mul_eq_mul_div, div_le_iff₀ hC2]; linarith
+  have hpRho0_pm := PolyMem_oneSubLogCoeffsBox hA_mem hB_mem hlogA_mem hApos 15
+  have hem_mem : (IBox.ofRat 1 (6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1))).mem
+      (1 / (6 * (2 * (jc : ℝ) + 1) ^ 2)) := by
+    have hm := IBox.mem_ofRat 1 (by positivity : (0 : ℤ) < 6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1))
+    convert hm using 1; push_cast; ring
+  let pRhoReal := match oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15 with
+    | [] => [] | c0 :: cs => (c0 + 1 / (6 * (2 * (jc : ℝ) + 1) ^ 2)) :: cs
+  have hpRho_pm : PolyMem
+      (match oneSubLogCoeffsBox (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))) (IBox.ofRat 1400 (C : ℤ)) ⟨logLo, logHi⟩ 15 with
+        | [] => [] | c0 :: cs => (c0.add (IBox.ofRat 1 (6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1)))) :: cs)
+      pRhoReal := by
+    cases hbox : oneSubLogCoeffsBox (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))) (IBox.ofRat 1400 (C : ℤ)) ⟨logLo, logHi⟩ 15 with
+    | nil => simp [oneSubLogCoeffsBox] at hbox
+    | cons b0 bs =>
+      cases hrl : oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15 with
+      | nil => simp [oneSubLogCoeffs] at hrl
+      | cons r0 rs =>
+        dsimp [pRhoReal]; rw [hrl]
+        rw [hbox, hrl] at hpRho0_pm
+        exact ⟨IBox.mem_add hpRho0_pm.1 hem_mem, hpRho0_pm.2⟩
+  have hpProf_pm := PolyMem.scale (by simpa using IBox.mem_ofInt 8) (mem_normWeightLtCPolyBox jc 1400 15 hA1 hA2)
+  have herrProf_mem := IBox.mem_mulFast pTailScale8_mem (mem_profSqPolyErrBox jc 1400 15 hA1 hA2 hD1 hD2 hD1sq hD2sq)
+  have herrProf_nn : (0 : ℤ) ≤ (pTailScale8.mulFast (profSqPolyErrBox jc 1400 15)).hi := by
+    have hpnn : 0 ≤ profSqPolyErr jc 1400 15 :=
+      (abs_nonneg _).trans (trialProfileValue_sq_poly_approx (by decide) hB2_lt (j := jc) (by simp))
+    have h2 := (mul_nonneg (by have := trialMesh_pos; have := cNorm_pos; positivity) hpnn).trans herrProf_mem.2
+    rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
+  have herrRho_mem := mem_rhoMidErrBoxEM ha_pos (by decide : 0 < 15) hrden_a
+  have hW_lt_a : (1400 : ℝ) < (a : ℝ) + 1 / 2 := by
+    have : (1400 : ℝ) < (a : ℝ) := Nat.cast_lt.mpr hWa; linarith
+  have hW_lt_jc : (1400 : ℝ) < (jc : ℝ) + 1 / 2 := by
+    have : (a : ℝ) ≤ (jc : ℝ) := Nat.cast_le.mpr hajc; linarith
+  have hmono_r : (1400 : ℝ) / ((jc : ℝ) + 1 / 2) ≤ (1400 : ℝ) / ((a : ℝ) + 1 / 2) :=
+    div_le_div_of_nonneg_left (by norm_num) (by positivity) (by have : (a : ℝ) ≤ (jc : ℝ) := Nat.cast_le.mpr hajc; linarith)
+  have hr_a_lt1 : (1400 : ℝ) / ((a : ℝ) + 1 / 2) < 1 := (div_lt_one (by positivity)).mpr hW_lt_a
+  have herrRho_le : ∀ j ∈ Finset.Ico a b,
+      |rhoBar C j - evalPoly pRhoReal (((j : ℝ) - (jc : ℝ)) / 1400)| ≤ ((rhoMidErrBoxEM a 1400 15).hi : ℝ) / (iScale : ℝ) := by
+    intro j hj
+    have hpeq : evalPoly pRhoReal (((j : ℝ) - (jc : ℝ)) / 1400) =
+        evalPoly (oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15) (((j : ℝ) - (jc : ℝ)) / 1400) +
+          1 / (6 * (2 * (jc : ℝ) + 1) ^ 2) := by
+      dsimp [pRhoReal]
+      cases hrl : oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15 with
+      | nil => simp [oneSubLogCoeffs] at hrl
+      | cons r0 rs => simp [evalPoly]; ring
+    rw [hpeq]
+    have ha10 : 10 ≤ a := by omega
+    have hem := rhoBar_one_two_em_bound hC_pos (by decide : 0 < 1400) haC hb2C ha10 hajc hj (pTailDist_of hjlo hjhi j hj)
+    have hB_lt_A : |(1400 : ℝ) / (C : ℝ)| < ((jc : ℝ) + 1 / 2) / (C : ℝ) := by
+      rw [abs_of_pos (by positivity)]; exact div_lt_div_of_pos_right hW_lt_jc (by positivity)
+    have hu1 : |((j : ℝ) - (jc : ℝ)) / 1400| ≤ 1 := by
+      rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1400), div_le_one (by norm_num)]; exact pTailDist_of hjlo hjhi j hj
+    have hlog := one_sub_log_AB_bound hAr_pos hB_lt_A hu1 (by decide : 1 ≤ 15)
+    rw [abs_of_pos (by positivity : (0 : ℝ) < (1400 : ℝ) / (C : ℝ)),
+      ← evalPoly_oneSubLogCoeffs _ _ _ (by decide : 1 ≤ 15)] at hlog
+    have harg : ((jc : ℝ) + 1 / 2) / (C : ℝ) + (1400 : ℝ) / (C : ℝ) * (((j : ℝ) - (jc : ℝ)) / 1400) =
+        ((j : ℝ) + 1 / 2) / (C : ℝ) := by field_simp; ring
+    have hrat : ((1400 : ℝ) / (C : ℝ)) / (((jc : ℝ) + 1 / 2) / (C : ℝ)) = (1400 : ℝ) / ((jc : ℝ) + 1 / 2) := by
+      field_simp
+    rw [harg, hrat] at hlog
+    have h2 : ((1400 : ℝ) / ((jc : ℝ) + 1 / 2)) ^ 15 / ((15 : ℝ) * (1 - (1400 : ℝ) / ((jc : ℝ) + 1 / 2))) ≤
+        ((1400 : ℝ) / ((a : ℝ) + 1 / 2)) ^ 15 / ((15 : ℝ) * (1 - (1400 : ℝ) / ((a : ℝ) + 1 / 2))) := by
+      refine div_le_div₀ (by positivity) (pow_le_pow_left₀ (by positivity) hmono_r 15) (by nlinarith) (by nlinarith)
+    have htri : rhoBar C j - (evalPoly (oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15)
+          (((j : ℝ) - (jc : ℝ)) / 1400) + 1 / (6 * (2 * (jc : ℝ) + 1) ^ 2)) =
+        (rhoBar C j - (1 - Real.log (((j : ℝ) + 1 / 2) / (C : ℝ)) + 1 / (6 * (2 * (jc : ℝ) + 1) ^ 2))) +
+        ((1 - Real.log (((j : ℝ) + 1 / 2) / (C : ℝ))) -
+          evalPoly (oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15) (((j : ℝ) - (jc : ℝ)) / 1400)) := by ring
+    rw [htri]
+    exact ((abs_add_le _ _).trans (add_le_add hem (hlog.trans h2))).trans herrRho_mem.2
+  have herrRho_nn : (0 : ℤ) ≤ (rhoMidErrBoxEM a 1400 15).hi := by
+    have h2 := (abs_nonneg _).trans (herrRho_le a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩))
+    rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
+  have hprod_res := fun j (hj : j ∈ Finset.Ico a b) =>
+    mem_polyProdTruncBox hpRho_pm hpProf_pm herrRho_nn herrProf_nn
+      (by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1400), div_le_one (by norm_num)]; exact pTailDist_of hjlo hjhi j hj)
+      (herrRho_le j hj)
+      (show |8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) - _| ≤ _ by
+        have hpsq := trialProfileValue_sq_poly_approx (D := 15) (by decide) hB2_lt (pTailDist_of hjlo hjhi j hj)
+        have hfeq : (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) -
+              evalPoly (polyScale 8 (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc 1400 15)))
+                (((j : ℝ) - (jc : ℝ)) / 1400) =
+            (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) *
+              ((trialProfileValue j : ℝ) ^ 2 - evalPoly (profSqPoly jc 1400 15) (((j : ℝ) - (jc : ℝ)) / 1400)) := by
+          rw [evalPoly_polyScale, evalPoly_polyScale]; ring
+        rw [hfeq, abs_mul, abs_of_pos (by have := trialMesh_pos; have := cNorm_pos; positivity)]
+        exact (mul_le_mul_of_nonneg_left hpsq (by have := trialMesh_pos; have := cNorm_pos; positivity)).trans herrProf_mem.2)
+      15
+  have hprod_pm := (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).1
+  have hprod_err_nn : (0 : ℤ) ≤ (polyProdTruncBox
+        (match oneSubLogCoeffsBox (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))) (IBox.ofRat 1400 (C : ℤ)) ⟨logLo, logHi⟩ 15 with
+          | [] => [] | c0 :: cs => (c0.add (IBox.ofRat 1 (6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1)))) :: cs)
+        (polyScaleBox (IBox.ofInt 8) (normWeightLtCPolyBox jc 1400 15))
+        (rhoMidErrBoxEM a 1400 15).hi (pTailScale8.mulFast (profSqPolyErrBox jc 1400 15)).hi 15).2 := by
+    have h2 := (abs_nonneg _).trans (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).2
+    rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
+  have hrm := mem_subBlockRawMoms (jc_sub := jc) (W_sub := 1400) (jc_sup := jc) (f := f) (le_of_lt hab) (by decide) (pTailDist_of hjlo hjhi) hprod_pm hprod_err_nn
+    (fun j hj => by
+      have h := (hprod_res j hj).2
+      have hfeq : 8 * f j = rhoBar C j * (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) := by
+        rw [hf1 hm1 j hj]; ring
+      rwa [← hfeq] at h) r hr
+  have hok_r := of_decide_eq_true (List.all_eq_true.mp hcmp r (List.mem_range.mpr hr))
+  exact ⟨(div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.1) iScale_pos.le).trans hrm.1,
+    hrm.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.2) iScale_pos.le)⟩
+
+private lemma mem_pTailBlock_mode2 {C mode a b jc : ℕ} {logLo logHi : ℤ} {target : List IBox}
+    (hC : 35265 ≤ C) (hok : checkPTailBlock C mode a b jc logLo logHi target = true)
+    (hm0 : mode ≠ 0) (hm1 : mode ≠ 1)
+    {f : ℕ → ℝ}
+    (hf2 : mode ≠ 0 → mode ≠ 1 → ∀ j ∈ Finset.Ico a b, f j = rhoBarLo C j * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) :
+    a ≤ b ∧ jc ≤ 98264 ∧ jc ≤ a + 1400 ∧ b ≤ jc + 1401 ∧ target.length = 36 ∧
+    ∀ r < 36, (target.getD r (IBox.ofInt 0)).mem
+      (∑ j ∈ Finset.Ico a b, (8 * f j) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ r) := by
+  unfold checkPTailBlock at hok
+  have hm0b : (mode == 0) = false := beq_false_of_ne hm0
+  have hm1b : (mode == 1) = false := beq_false_of_ne hm1
+  simp only [hm0b, hm1b, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at hok
+  rcases hok with ⟨⟨hgeom_b, hhi_b⟩, hcmp⟩
+  rcases of_decide_eq_true hgeom_b with ⟨hab, _, hjc98, hjlo, hjhi, htlen, hA1, hA2, hD1, hD2, hD1sq, hD2sq, homr2⟩
+  rcases of_decide_eq_true hhi_b with ⟨ha2C, hWjc, hApos, hrden, hb_le_e, hllo_nn, hllo_le, hlhi_sm, heLo_le, heHi_ge⟩
+  refine ⟨le_of_lt hab, hjc98, hjlo, hjhi, htlen, fun r hr => ?_⟩
+  have hB2_lt := pTailB2_of hA2 homr2
+  have hC_pos : 0 < C := by omega
+  have hAr_pos : (0 : ℝ) < ((jc : ℝ) + 1) / (C : ℝ) := by positivity
+  have hA_mem : (IBox.ofRat ((jc : ℤ) + 1) (C : ℤ)).mem (((jc : ℝ) + 1) / (C : ℝ)) := by
+    have hm := IBox.mem_ofRat ((jc : ℤ) + 1) (by positivity : (0 : ℤ) < (C : ℤ))
+    convert hm using 1; push_cast; rfl
+  have hB_mem : (IBox.ofRat (1400 : ℤ) (C : ℤ)).mem ((1400 : ℝ) / (C : ℝ)) := by
+    have hm := IBox.mem_ofRat (1400 : ℤ) (by positivity : (0 : ℤ) < (C : ℤ))
+    convert hm using 1
+  have hlogA_mem : (⟨logLo, logHi⟩ : IBox).mem (Real.log (((jc : ℝ) + 1) / (C : ℝ))) := by
+    refine IBox.mem_log_of_expTaylor20 hAr_pos hllo_nn (hllo_le.trans hlhi_sm) (hllo_nn.trans hllo_le) hlhi_sm ?_ ?_
+    · have h1 : (((⟨logLo, logLo⟩ : IBox).expTaylor20).hi : ℝ) * (C : ℝ) ≤ ((jc : ℝ) + 1) * (iScale : ℝ) := by exact_mod_cast heLo_le
+      rw [div_le_iff₀ iScale_pos, div_mul_eq_mul_div, le_div_iff₀ (by positivity : (0 : ℝ) < (C : ℝ))]; linarith
+    · have h1 : ((jc : ℝ) + 1) * (iScale : ℝ) ≤ (((⟨logHi, logHi⟩ : IBox).expTaylor20).lo : ℝ) * (C : ℝ) := by exact_mod_cast heHi_ge
+      rw [le_div_iff₀ iScale_pos, div_mul_eq_mul_div, div_le_iff₀ (by positivity : (0 : ℝ) < (C : ℝ))]; linarith
+  have hlog_le : Real.log ((b : ℝ) / (C : ℝ)) ≤ 1 := by
+    have he1 := IBox.mem_expTaylor20 (by simpa using IBox.mem_ofInt 1) (by norm_num) (by norm_num)
+    have h1 : (b : ℝ) * (iScale : ℝ) ≤ (((IBox.ofInt 1).expTaylor20).lo : ℝ) * (C : ℝ) := by exact_mod_cast hb_le_e
+    have hbc : (b : ℝ) / (C : ℝ) ≤ Real.exp 1 := by
+      calc (b : ℝ) / (C : ℝ) ≤ (((IBox.ofInt 1).expTaylor20).lo : ℝ) / (iScale : ℝ) := by
+            rw [div_le_div_iff₀ (by positivity) iScale_pos]; linarith
+        _ ≤ Real.exp 1 := he1.1
+    have hbp : (0 : ℝ) < (b : ℝ) / (C : ℝ) := by
+      have : 0 < b := by omega
+      positivity
+    calc Real.log ((b : ℝ) / (C : ℝ)) ≤ Real.log (Real.exp 1) := Real.log_le_log hbp hbc
+      _ = 1 := Real.log_exp 1
+  have hpRho_pm := PolyMem_oneSubLogCoeffsBox hA_mem hB_mem hlogA_mem hApos 15
+  have hpProf_pm := PolyMem.scale (by simpa using IBox.mem_ofInt 8) (mem_normWeightLtCPolyBox jc 1400 15 hA1 hA2)
+  have herrProf_mem := IBox.mem_mulFast pTailScale8_mem (mem_profSqPolyErrBox jc 1400 15 hA1 hA2 hD1 hD2 hD1sq hD2sq)
+  have herrProf_nn : (0 : ℤ) ≤ (pTailScale8.mulFast (profSqPolyErrBox jc 1400 15)).hi := by
+    have hpnn : 0 ≤ profSqPolyErr jc 1400 15 :=
+      (abs_nonneg _).trans (trialProfileValue_sq_poly_approx (by decide) hB2_lt (j := jc) (by simp))
+    have h2 := (mul_nonneg (by have := trialMesh_pos; have := cNorm_pos; positivity) hpnn).trans herrProf_mem.2
+    rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
+  have hr_mem : (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).mem ((1400 : ℝ) / ((jc : ℝ) + 1)) := by
+    have hm := IBox.mem_ofRat (1400 : ℤ) (by positivity : (0 : ℤ) < (jc : ℤ) + 1)
+    convert hm using 1; push_cast; rfl
+  have hrden_mem : ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).mem
+      ((15 : ℝ) * (1 - (1400 : ℝ) / ((jc : ℝ) + 1))) :=
+    IBox.mem_mulFast (by simpa using IBox.mem_ofInt 15) (IBox.mem_sub (by simpa using IBox.mem_ofInt 1) hr_mem)
+  have herrRho_mem : (((IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).pow 15).mulFast
+        ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).invPos).mem
+      (((1400 : ℝ) / ((jc : ℝ) + 1)) ^ 15 / ((15 : ℝ) * (1 - (1400 : ℝ) / ((jc : ℝ) + 1)))) := by
+    rw [div_eq_mul_inv]
+    exact IBox.mem_mulFast (IBox.mem_pow hr_mem 15) (IBox.mem_invPos hrden_mem hrden)
+  have hW_lt_jc1 : (1400 : ℝ) < (jc : ℝ) + 1 := by exact_mod_cast hWjc
+  have herrRho_le : ∀ j ∈ Finset.Ico a b,
+      |rhoBarLo C j - evalPoly (oneSubLogCoeffs (((jc : ℝ) + 1) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15)
+        (((j : ℝ) - (jc : ℝ)) / 1400)| ≤
+      ((((IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).pow 15).mulFast
+        ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).invPos).hi : ℝ) / (iScale : ℝ) :=
+    fun j hj => (rhoBarLo_ge_2C_poly_approx hC_pos (by decide) (by decide) ha2C hlog_le hW_lt_jc1 hj
+      (pTailDist_of hjlo hjhi j hj)).trans herrRho_mem.2
+  have herrRho_nn : (0 : ℤ) ≤ (((IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).pow 15).mulFast
+        ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).invPos).hi := by
+    have h2 := (abs_nonneg _).trans (herrRho_le a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩))
+    rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
+  have hprod_res := fun j (hj : j ∈ Finset.Ico a b) =>
+    mem_polyProdTruncBox hpRho_pm hpProf_pm herrRho_nn herrProf_nn
+      (by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1400), div_le_one (by norm_num)]; exact pTailDist_of hjlo hjhi j hj)
+      (herrRho_le j hj)
+      (show |8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) - _| ≤ _ by
+        have hpsq := trialProfileValue_sq_poly_approx (D := 15) (by decide) hB2_lt (pTailDist_of hjlo hjhi j hj)
+        have hfeq : (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) -
+              evalPoly (polyScale 8 (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc 1400 15)))
+                (((j : ℝ) - (jc : ℝ)) / 1400) =
+            (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) *
+              ((trialProfileValue j : ℝ) ^ 2 - evalPoly (profSqPoly jc 1400 15) (((j : ℝ) - (jc : ℝ)) / 1400)) := by
+          rw [evalPoly_polyScale, evalPoly_polyScale]; ring
+        rw [hfeq, abs_mul, abs_of_pos (by have := trialMesh_pos; have := cNorm_pos; positivity)]
+        exact (mul_le_mul_of_nonneg_left hpsq (by have := trialMesh_pos; have := cNorm_pos; positivity)).trans herrProf_mem.2)
+      15
+  have hprod_pm := (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).1
+  have hprod_err_nn : (0 : ℤ) ≤ (polyProdTruncBox (oneSubLogCoeffsBox (IBox.ofRat ((jc : ℤ) + 1) (C : ℤ))
+        (IBox.ofRat (1400 : ℤ) (C : ℤ)) ⟨logLo, logHi⟩ 15)
+        (polyScaleBox (IBox.ofInt 8) (normWeightLtCPolyBox jc 1400 15))
+        (((IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).pow 15).mulFast
+          ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).invPos).hi
+        (pTailScale8.mulFast (profSqPolyErrBox jc 1400 15)).hi 15).2 := by
+    have h2 := (abs_nonneg _).trans (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).2
+    rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
+  have hrm := mem_subBlockRawMoms (jc_sub := jc) (W_sub := 1400) (jc_sup := jc) (f := f) (le_of_lt hab) (by decide) (pTailDist_of hjlo hjhi) hprod_pm hprod_err_nn
+    (fun j hj => by
+      have h := (hprod_res j hj).2
+      have hfeq : 8 * f j = rhoBarLo C j * (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) := by
+        rw [hf2 hm0 hm1 j hj]; ring
+      rwa [← hfeq] at h) r hr
+  have hok_r := of_decide_eq_true (List.all_eq_true.mp hcmp r (List.mem_range.mpr hr))
+  exact ⟨(div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.1) iScale_pos.le).trans hrm.1,
+    hrm.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.2) iScale_pos.le)⟩
+
 theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {target : List IBox}
     (hC : 35265 ≤ C) (hok : checkPTailBlock C mode a b jc logLo logHi target = true)
     {f : ℕ → ℝ}
@@ -355,310 +692,11 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
     a ≤ b ∧ jc ≤ 98264 ∧ jc ≤ a + 1400 ∧ b ≤ jc + 1401 ∧ target.length = 36 ∧
     ∀ r < 36, (target.getD r (IBox.ofInt 0)).mem
       (∑ j ∈ Finset.Ico a b, (8 * f j) * (((j : ℝ) - (jc : ℝ)) / 1400) ^ r) := by
-  unfold checkPTailBlock at hok
-  set scale8 := IBox.ofRat (8 * 2742997 * 10000000000000000) (258046918656 * 212181325411832)
-  have hsc8 : scale8.mem (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) := by
-    have h1 := IBox.mem_ofRat (8 * 2742997 * 10000000000000000) (by decide : (0 : ℤ) < 258046918656 * 212181325411832)
-    have heq : ((8 * 2742997 * 10000000000000000 : ℤ) : ℝ) / ((258046918656 * 212181325411832 : ℤ) : ℝ) =
-        8 * ((trialMesh : ℝ) / (cNorm : ℝ)) := by unfold trialMesh cNorm; push_cast; ring
-    rwa [heq] at h1
-  have hB2_of : ∀ (hA2 : 0 < ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).lo)
-      (homr2 : 0 < ((IBox.ofInt 1).sub (((IBox.ofRat ((1400 : ℤ) * 2742997) 258046918656).mulFast (IBox.ofRat 907 5)).mulFast
-        ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).invPos)).lo),
-      ((907 / 5 : ℝ) * ((1400 : ℝ) * (trialMesh : ℝ))) < 1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ) := by
-    intro hA2 homr2
-    have hA2_r : (0 : ℝ) < 1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ) := by unfold trialCellMidpoint trialMesh; positivity
-    have htc : (IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mem (trialCellMidpoint jc : ℝ) := by
-      have h1 := IBox.mem_ofRat ((2 * (jc : ℤ) + 1) * 2742997) (by decide : (0 : ℤ) < 2 * 258046918656)
-      have heq : (((2 * (jc : ℤ) + 1) * 2742997 : ℤ) : ℝ) / ((2 * 258046918656 : ℤ) : ℝ) = (trialCellMidpoint jc : ℝ) := by
-        unfold trialCellMidpoint trialMesh; push_cast; ring
-      rwa [heq] at h1
-    have hwh : (IBox.ofRat ((1400 : ℤ) * 2742997) 258046918656).mem ((1400 : ℝ) * (trialMesh : ℝ)) := by
-      have h1 := IBox.mem_ofRat ((1400 : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
-      have heq : (((1400 : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (1400 : ℝ) * (trialMesh : ℝ) := by
-        unfold trialMesh; push_cast; ring
-      rwa [heq] at h1
-    have h907 : (IBox.ofRat 907 5).mem (907 / 5 : ℝ) := by simpa using IBox.mem_ofRat 907 (by decide : (0 : ℤ) < 5)
-    have hA2m : ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).mem
-        (1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ)) := by
-      have h := IBox.mem_add (by simpa using IBox.mem_ofInt 1) (IBox.mem_mulFast htc h907); convert h using 1; ring
-    have hB2m : ((IBox.ofRat ((1400 : ℤ) * 2742997) 258046918656).mulFast (IBox.ofRat 907 5)).mem
-        ((907 / 5 : ℝ) * ((1400 : ℝ) * (trialMesh : ℝ))) := by
-      have h := IBox.mem_mulFast hwh h907; convert h using 1; ring
-    have hom := IBox.mem_sub (by simpa using IBox.mem_ofInt 1) (IBox.mem_mulFast hB2m (IBox.mem_invPos hA2m hA2))
-    have hpos : (0 : ℝ) < (((IBox.ofInt 1).sub (((IBox.ofRat ((1400 : ℤ) * 2742997) 258046918656).mulFast (IBox.ofRat 907 5)).mulFast
-        ((IBox.ofInt 1).add ((IBox.ofRat ((2 * (jc : ℤ) + 1) * 2742997) (2 * 258046918656)).mulFast (IBox.ofRat 907 5))).invPos)).lo : ℝ) / (iScale : ℝ) :=
-      div_pos (Int.cast_pos.mpr homr2) iScale_pos
-    have hsub_pos : 0 < 1 - ((907 / 5 : ℝ) * ((1400 : ℝ) * (trialMesh : ℝ))) / (1 + (907 / 5 : ℝ) * (trialCellMidpoint jc : ℝ)) := by
-      convert lt_of_lt_of_le hpos hom.1 using 1; ring
-    exact (div_lt_one hA2_r).mp (sub_pos.mp hsub_pos)
-  have hdist_of : ∀ (hjlo : jc ≤ a + 1400) (hjhi : b ≤ jc + 1401),
-      ∀ j ∈ Finset.Ico a b, |(j : ℝ) - (jc : ℝ)| ≤ (1400 : ℝ) := by
-    intro hjlo hjhi j hj; rw [Finset.mem_Ico] at hj; rw [abs_le]
-    have h1 : (a : ℝ) ≤ (j : ℝ) := Nat.cast_le.mpr hj.1
-    have h2 : (j : ℝ) + 1 ≤ (b : ℝ) := by exact_mod_cast (by omega : j + 1 ≤ b)
-    have h3 : (jc : ℝ) ≤ (a : ℝ) + 1400 := by exact_mod_cast hjlo
-    have h4 : (b : ℝ) ≤ (jc : ℝ) + 1401 := by exact_mod_cast hjhi
-    constructor <;> linarith
   by_cases hm0 : mode = 0
-  · simp only [hm0, beq_self_eq_true, ↓reduceIte, Bool.and_eq_true] at hok
-    rcases hok with ⟨⟨hgeom_b, _⟩, hcmp⟩
-    rcases of_decide_eq_true hgeom_b with ⟨hab, _, hjc98, hjlo, hjhi, htlen, hA1, hA2, hD1, hD2, hD1sq, hD2sq, homr2⟩
-    refine ⟨le_of_lt hab, hjc98, hjlo, hjhi, htlen, fun r hr => ?_⟩
-    have hB2_lt := hB2_of hA2 homr2
-    have herr_mem := IBox.mem_mulFast hsc8 (mem_profSqPolyErrBox jc 1400 15 hA1 hA2 hD1 hD2 hD1sq hD2sq)
-    have herr_nn : (0 : ℤ) ≤ (scale8.mulFast (profSqPolyErrBox jc 1400 15)).hi := by
-      have hpnn : 0 ≤ profSqPolyErr jc 1400 15 :=
-        (abs_nonneg _).trans (trialProfileValue_sq_poly_approx (by decide) hB2_lt (j := jc) (by simp))
-      have h2 := (mul_nonneg (by have := trialMesh_pos; have := cNorm_pos; positivity) hpnn).trans herr_mem.2
-      rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
-    have hrm := mem_subBlockRawMoms (jc_sub := jc) (W_sub := 1400) (jc_sup := jc) (f := f) (le_of_lt hab) (by decide) (hdist_of hjlo hjhi)
-      (PolyMem.scale (by simpa using IBox.mem_ofInt 8) (mem_normWeightLtCPolyBox jc 1400 15 hA1 hA2))
-      herr_nn (fun j hj => by
-        have hpsq := trialProfileValue_sq_poly_approx (D := 15) (by decide) hB2_lt (hdist_of hjlo hjhi j hj)
-        have hfeq : 8 * f j - evalPoly (polyScale 8 (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc 1400 15)))
-              (((j : ℝ) - (jc : ℝ)) / 1400) =
-            (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) *
-              ((trialProfileValue j : ℝ) ^ 2 - evalPoly (profSqPoly jc 1400 15) (((j : ℝ) - (jc : ℝ)) / 1400)) := by
-          rw [hf0 hm0 j hj, evalPoly_polyScale, evalPoly_polyScale]; ring
-        simp only [Nat.cast_ofNat]
-        rw [hfeq, abs_mul, abs_of_pos (by have := trialMesh_pos; have := cNorm_pos; positivity)]
-        exact (mul_le_mul_of_nonneg_left hpsq (by have := trialMesh_pos; have := cNorm_pos; positivity)).trans herr_mem.2) r hr
-    have hok_r := of_decide_eq_true (List.all_eq_true.mp hcmp r (List.mem_range.mpr hr))
-    exact ⟨(div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.1) iScale_pos.le).trans hrm.1,
-      hrm.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.2) iScale_pos.le)⟩
-  · have hm0b : (mode == 0) = false := beq_false_of_ne hm0
-    by_cases hm1 : mode = 1
-    · have hm1b : (mode == 1) = true := beq_iff_eq.mpr hm1
-      simp only [hm0b, hm1b, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at hok
-      rcases hok with ⟨⟨hgeom_b, hmid_b⟩, hcmp⟩
-      rcases of_decide_eq_true hgeom_b with ⟨hab, _, hjc98, hjlo, hjhi, htlen, hA1, hA2, hD1, hD2, hD1sq, hD2sq, homr2⟩
-      rcases of_decide_eq_true hmid_b with ⟨haC, hb2C, hajc, hWa, hApos, hrden_a, hllo_nn, hllo_le, hlhi_sm, heLo_le, heHi_ge⟩
-      refine ⟨le_of_lt hab, hjc98, hjlo, hjhi, htlen, fun r hr => ?_⟩
-      have hB2_lt := hB2_of hA2 homr2
-      have hC_pos : 0 < C := by omega
-      have ha_pos : 0 < a := by omega
-      have hAr_pos : (0 : ℝ) < ((jc : ℝ) + 1 / 2) / (C : ℝ) := by positivity
-      have hA_mem : (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))).mem (((jc : ℝ) + 1 / 2) / (C : ℝ)) := by
-        have hm := IBox.mem_ofRat (2 * (jc : ℤ) + 1) (by positivity : (0 : ℤ) < 2 * (C : ℤ))
-        convert hm using 1; push_cast; field_simp
-      have hB_mem : (IBox.ofRat (1400 : ℤ) (C : ℤ)).mem ((1400 : ℝ) / (C : ℝ)) := by
-        have hm := IBox.mem_ofRat (1400 : ℤ) (by positivity : (0 : ℤ) < (C : ℤ))
-        convert hm using 1
-      have hlogA_mem : (⟨logLo, logHi⟩ : IBox).mem (Real.log (((jc : ℝ) + 1 / 2) / (C : ℝ))) := by
-        refine IBox.mem_log_of_expTaylor20 hAr_pos hllo_nn (hllo_le.trans hlhi_sm) (hllo_nn.trans hllo_le) hlhi_sm ?_ ?_
-        · have h1 : (((⟨logLo, logLo⟩ : IBox).expTaylor20).hi : ℝ) * (2 * (C : ℝ)) ≤ (2 * (jc : ℝ) + 1) * (iScale : ℝ) := by exact_mod_cast heLo_le
-          have hC2 : (0 : ℝ) < 2 * (C : ℝ) := by positivity
-          rw [div_le_iff₀ iScale_pos]
-          have h2 : (2 * (jc : ℝ) + 1) / (2 * (C : ℝ)) = ((jc : ℝ) + 1 / 2) / (C : ℝ) := by field_simp
-          rw [← h2, div_mul_eq_mul_div, le_div_iff₀ hC2]; linarith
-        · have h1 : (2 * (jc : ℝ) + 1) * (iScale : ℝ) ≤ (((⟨logHi, logHi⟩ : IBox).expTaylor20).lo : ℝ) * (2 * (C : ℝ)) := by exact_mod_cast heHi_ge
-          have hC2 : (0 : ℝ) < 2 * (C : ℝ) := by positivity
-          rw [le_div_iff₀ iScale_pos]
-          have h2 : (2 * (jc : ℝ) + 1) / (2 * (C : ℝ)) = ((jc : ℝ) + 1 / 2) / (C : ℝ) := by field_simp
-          rw [← h2, div_mul_eq_mul_div, div_le_iff₀ hC2]; linarith
-      have hpRho0_pm := PolyMem_oneSubLogCoeffsBox hA_mem hB_mem hlogA_mem hApos 15
-      have hem_mem : (IBox.ofRat 1 (6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1))).mem
-          (1 / (6 * (2 * (jc : ℝ) + 1) ^ 2)) := by
-        have hm := IBox.mem_ofRat 1 (by positivity : (0 : ℤ) < 6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1))
-        convert hm using 1; push_cast; ring
-      let pRhoReal := match oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15 with
-        | [] => [] | c0 :: cs => (c0 + 1 / (6 * (2 * (jc : ℝ) + 1) ^ 2)) :: cs
-      have hpRho_pm : PolyMem
-          (match oneSubLogCoeffsBox (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))) (IBox.ofRat 1400 (C : ℤ)) ⟨logLo, logHi⟩ 15 with
-            | [] => [] | c0 :: cs => (c0.add (IBox.ofRat 1 (6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1)))) :: cs)
-          pRhoReal := by
-        cases hbox : oneSubLogCoeffsBox (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))) (IBox.ofRat 1400 (C : ℤ)) ⟨logLo, logHi⟩ 15 with
-        | nil => simp [oneSubLogCoeffsBox] at hbox
-        | cons b0 bs =>
-          cases hrl : oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15 with
-          | nil => simp [oneSubLogCoeffs] at hrl
-          | cons r0 rs =>
-            dsimp [pRhoReal]; rw [hrl]
-            rw [hbox, hrl] at hpRho0_pm
-            exact ⟨IBox.mem_add hpRho0_pm.1 hem_mem, hpRho0_pm.2⟩
-      have hpProf_pm := PolyMem.scale (by simpa using IBox.mem_ofInt 8) (mem_normWeightLtCPolyBox jc 1400 15 hA1 hA2)
-      have herrProf_mem := IBox.mem_mulFast hsc8 (mem_profSqPolyErrBox jc 1400 15 hA1 hA2 hD1 hD2 hD1sq hD2sq)
-      have herrProf_nn : (0 : ℤ) ≤ (scale8.mulFast (profSqPolyErrBox jc 1400 15)).hi := by
-        have hpnn : 0 ≤ profSqPolyErr jc 1400 15 :=
-          (abs_nonneg _).trans (trialProfileValue_sq_poly_approx (by decide) hB2_lt (j := jc) (by simp))
-        have h2 := (mul_nonneg (by have := trialMesh_pos; have := cNorm_pos; positivity) hpnn).trans herrProf_mem.2
-        rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
-      have herrRho_mem := mem_rhoMidErrBoxEM ha_pos (by decide : 0 < 15) hrden_a
-      have hW_lt_a : (1400 : ℝ) < (a : ℝ) + 1 / 2 := by
-        have : (1400 : ℝ) < (a : ℝ) := Nat.cast_lt.mpr hWa; linarith
-      have hW_lt_jc : (1400 : ℝ) < (jc : ℝ) + 1 / 2 := by
-        have : (a : ℝ) ≤ (jc : ℝ) := Nat.cast_le.mpr hajc; linarith
-      have hmono_r : (1400 : ℝ) / ((jc : ℝ) + 1 / 2) ≤ (1400 : ℝ) / ((a : ℝ) + 1 / 2) :=
-        div_le_div_of_nonneg_left (by norm_num) (by positivity) (by have : (a : ℝ) ≤ (jc : ℝ) := Nat.cast_le.mpr hajc; linarith)
-      have hr_a_lt1 : (1400 : ℝ) / ((a : ℝ) + 1 / 2) < 1 := (div_lt_one (by positivity)).mpr hW_lt_a
-      have herrRho_le : ∀ j ∈ Finset.Ico a b,
-          |rhoBar C j - evalPoly pRhoReal (((j : ℝ) - (jc : ℝ)) / 1400)| ≤ ((rhoMidErrBoxEM a 1400 15).hi : ℝ) / (iScale : ℝ) := by
-        intro j hj
-        have hpeq : evalPoly pRhoReal (((j : ℝ) - (jc : ℝ)) / 1400) =
-            evalPoly (oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15) (((j : ℝ) - (jc : ℝ)) / 1400) +
-              1 / (6 * (2 * (jc : ℝ) + 1) ^ 2) := by
-          dsimp [pRhoReal]
-          cases hrl : oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15 with
-          | nil => simp [oneSubLogCoeffs] at hrl
-          | cons r0 rs => simp [evalPoly]; ring
-        rw [hpeq]
-        have ha10 : 10 ≤ a := by omega
-        have hem := rhoBar_one_two_em_bound hC_pos (by decide : 0 < 1400) haC hb2C ha10 hajc hj (hdist_of hjlo hjhi j hj)
-        have hB_lt_A : |(1400 : ℝ) / (C : ℝ)| < ((jc : ℝ) + 1 / 2) / (C : ℝ) := by
-          rw [abs_of_pos (by positivity)]; exact div_lt_div_of_pos_right hW_lt_jc (by positivity)
-        have hu1 : |((j : ℝ) - (jc : ℝ)) / 1400| ≤ 1 := by
-          rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1400), div_le_one (by norm_num)]; exact hdist_of hjlo hjhi j hj
-        have hlog := one_sub_log_AB_bound hAr_pos hB_lt_A hu1 (by decide : 1 ≤ 15)
-        rw [abs_of_pos (by positivity : (0 : ℝ) < (1400 : ℝ) / (C : ℝ)),
-          ← evalPoly_oneSubLogCoeffs _ _ _ (by decide : 1 ≤ 15)] at hlog
-        have harg : ((jc : ℝ) + 1 / 2) / (C : ℝ) + (1400 : ℝ) / (C : ℝ) * (((j : ℝ) - (jc : ℝ)) / 1400) =
-            ((j : ℝ) + 1 / 2) / (C : ℝ) := by field_simp; ring
-        have hrat : ((1400 : ℝ) / (C : ℝ)) / (((jc : ℝ) + 1 / 2) / (C : ℝ)) = (1400 : ℝ) / ((jc : ℝ) + 1 / 2) := by
-          field_simp
-        rw [harg, hrat] at hlog
-        have h2 : ((1400 : ℝ) / ((jc : ℝ) + 1 / 2)) ^ 15 / ((15 : ℝ) * (1 - (1400 : ℝ) / ((jc : ℝ) + 1 / 2))) ≤
-            ((1400 : ℝ) / ((a : ℝ) + 1 / 2)) ^ 15 / ((15 : ℝ) * (1 - (1400 : ℝ) / ((a : ℝ) + 1 / 2))) := by
-          refine div_le_div₀ (by positivity) (pow_le_pow_left₀ (by positivity) hmono_r 15) (by nlinarith) (by nlinarith)
-        have htri : rhoBar C j - (evalPoly (oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15)
-              (((j : ℝ) - (jc : ℝ)) / 1400) + 1 / (6 * (2 * (jc : ℝ) + 1) ^ 2)) =
-            (rhoBar C j - (1 - Real.log (((j : ℝ) + 1 / 2) / (C : ℝ)) + 1 / (6 * (2 * (jc : ℝ) + 1) ^ 2))) +
-            ((1 - Real.log (((j : ℝ) + 1 / 2) / (C : ℝ))) -
-              evalPoly (oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15) (((j : ℝ) - (jc : ℝ)) / 1400)) := by ring
-        rw [htri]
-        exact ((abs_add_le _ _).trans (add_le_add hem (hlog.trans h2))).trans herrRho_mem.2
-      have herrRho_nn : (0 : ℤ) ≤ (rhoMidErrBoxEM a 1400 15).hi := by
-        have h2 := (abs_nonneg _).trans (herrRho_le a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩))
-        rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
-      have hprod_res := fun j (hj : j ∈ Finset.Ico a b) =>
-        mem_polyProdTruncBox hpRho_pm hpProf_pm herrRho_nn herrProf_nn
-          (by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1400), div_le_one (by norm_num)]; exact hdist_of hjlo hjhi j hj)
-          (herrRho_le j hj)
-          (show |8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) - _| ≤ _ by
-            have hpsq := trialProfileValue_sq_poly_approx (D := 15) (by decide) hB2_lt (hdist_of hjlo hjhi j hj)
-            have hfeq : (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) -
-                  evalPoly (polyScale 8 (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc 1400 15)))
-                    (((j : ℝ) - (jc : ℝ)) / 1400) =
-                (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) *
-                  ((trialProfileValue j : ℝ) ^ 2 - evalPoly (profSqPoly jc 1400 15) (((j : ℝ) - (jc : ℝ)) / 1400)) := by
-              rw [evalPoly_polyScale, evalPoly_polyScale]; ring
-            rw [hfeq, abs_mul, abs_of_pos (by have := trialMesh_pos; have := cNorm_pos; positivity)]
-            exact (mul_le_mul_of_nonneg_left hpsq (by have := trialMesh_pos; have := cNorm_pos; positivity)).trans herrProf_mem.2)
-          15
-      have hprod_pm := (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).1
-      have hprod_err_nn : (0 : ℤ) ≤ (polyProdTruncBox
-            (match oneSubLogCoeffsBox (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))) (IBox.ofRat 1400 (C : ℤ)) ⟨logLo, logHi⟩ 15 with
-              | [] => [] | c0 :: cs => (c0.add (IBox.ofRat 1 (6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1)))) :: cs)
-            (polyScaleBox (IBox.ofInt 8) (normWeightLtCPolyBox jc 1400 15))
-            (rhoMidErrBoxEM a 1400 15).hi (scale8.mulFast (profSqPolyErrBox jc 1400 15)).hi 15).2 := by
-        have h2 := (abs_nonneg _).trans (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).2
-        rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
-      have hrm := mem_subBlockRawMoms (jc_sub := jc) (W_sub := 1400) (jc_sup := jc) (f := f) (le_of_lt hab) (by decide) (hdist_of hjlo hjhi) hprod_pm hprod_err_nn
-        (fun j hj => by
-          have h := (hprod_res j hj).2
-          have hfeq : 8 * f j = rhoBar C j * (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) := by
-            rw [hf1 hm1 j hj]; ring
-          rwa [← hfeq] at h) r hr
-      have hok_r := of_decide_eq_true (List.all_eq_true.mp hcmp r (List.mem_range.mpr hr))
-      exact ⟨(div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.1) iScale_pos.le).trans hrm.1,
-        hrm.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.2) iScale_pos.le)⟩
-    · have hm1b : (mode == 1) = false := beq_false_of_ne hm1
-      simp only [hm0b, hm1b, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at hok
-      rcases hok with ⟨⟨hgeom_b, hhi_b⟩, hcmp⟩
-      rcases of_decide_eq_true hgeom_b with ⟨hab, _, hjc98, hjlo, hjhi, htlen, hA1, hA2, hD1, hD2, hD1sq, hD2sq, homr2⟩
-      rcases of_decide_eq_true hhi_b with ⟨ha2C, hWjc, hApos, hrden, hb_le_e, hllo_nn, hllo_le, hlhi_sm, heLo_le, heHi_ge⟩
-      refine ⟨le_of_lt hab, hjc98, hjlo, hjhi, htlen, fun r hr => ?_⟩
-      have hB2_lt := hB2_of hA2 homr2
-      have hC_pos : 0 < C := by omega
-      have hAr_pos : (0 : ℝ) < ((jc : ℝ) + 1) / (C : ℝ) := by positivity
-      have hA_mem : (IBox.ofRat ((jc : ℤ) + 1) (C : ℤ)).mem (((jc : ℝ) + 1) / (C : ℝ)) := by
-        have hm := IBox.mem_ofRat ((jc : ℤ) + 1) (by positivity : (0 : ℤ) < (C : ℤ))
-        convert hm using 1; push_cast; rfl
-      have hB_mem : (IBox.ofRat (1400 : ℤ) (C : ℤ)).mem ((1400 : ℝ) / (C : ℝ)) := by
-        have hm := IBox.mem_ofRat (1400 : ℤ) (by positivity : (0 : ℤ) < (C : ℤ))
-        convert hm using 1
-      have hlogA_mem : (⟨logLo, logHi⟩ : IBox).mem (Real.log (((jc : ℝ) + 1) / (C : ℝ))) := by
-        refine IBox.mem_log_of_expTaylor20 hAr_pos hllo_nn (hllo_le.trans hlhi_sm) (hllo_nn.trans hllo_le) hlhi_sm ?_ ?_
-        · have h1 : (((⟨logLo, logLo⟩ : IBox).expTaylor20).hi : ℝ) * (C : ℝ) ≤ ((jc : ℝ) + 1) * (iScale : ℝ) := by exact_mod_cast heLo_le
-          rw [div_le_iff₀ iScale_pos, div_mul_eq_mul_div, le_div_iff₀ (by positivity : (0 : ℝ) < (C : ℝ))]; linarith
-        · have h1 : ((jc : ℝ) + 1) * (iScale : ℝ) ≤ (((⟨logHi, logHi⟩ : IBox).expTaylor20).lo : ℝ) * (C : ℝ) := by exact_mod_cast heHi_ge
-          rw [le_div_iff₀ iScale_pos, div_mul_eq_mul_div, div_le_iff₀ (by positivity : (0 : ℝ) < (C : ℝ))]; linarith
-      have hlog_le : Real.log ((b : ℝ) / (C : ℝ)) ≤ 1 := by
-        have he1 := IBox.mem_expTaylor20 (by simpa using IBox.mem_ofInt 1) (by norm_num) (by norm_num)
-        have h1 : (b : ℝ) * (iScale : ℝ) ≤ (((IBox.ofInt 1).expTaylor20).lo : ℝ) * (C : ℝ) := by exact_mod_cast hb_le_e
-        have hbc : (b : ℝ) / (C : ℝ) ≤ Real.exp 1 := by
-          calc (b : ℝ) / (C : ℝ) ≤ (((IBox.ofInt 1).expTaylor20).lo : ℝ) / (iScale : ℝ) := by
-                rw [div_le_div_iff₀ (by positivity) iScale_pos]; linarith
-            _ ≤ Real.exp 1 := he1.1
-        have hbp : (0 : ℝ) < (b : ℝ) / (C : ℝ) := by
-          have : 0 < b := by omega
-          positivity
-        calc Real.log ((b : ℝ) / (C : ℝ)) ≤ Real.log (Real.exp 1) := Real.log_le_log hbp hbc
-          _ = 1 := Real.log_exp 1
-      have hpRho_pm := PolyMem_oneSubLogCoeffsBox hA_mem hB_mem hlogA_mem hApos 15
-      have hpProf_pm := PolyMem.scale (by simpa using IBox.mem_ofInt 8) (mem_normWeightLtCPolyBox jc 1400 15 hA1 hA2)
-      have herrProf_mem := IBox.mem_mulFast hsc8 (mem_profSqPolyErrBox jc 1400 15 hA1 hA2 hD1 hD2 hD1sq hD2sq)
-      have herrProf_nn : (0 : ℤ) ≤ (scale8.mulFast (profSqPolyErrBox jc 1400 15)).hi := by
-        have hpnn : 0 ≤ profSqPolyErr jc 1400 15 :=
-          (abs_nonneg _).trans (trialProfileValue_sq_poly_approx (by decide) hB2_lt (j := jc) (by simp))
-        have h2 := (mul_nonneg (by have := trialMesh_pos; have := cNorm_pos; positivity) hpnn).trans herrProf_mem.2
-        rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
-      have hr_mem : (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).mem ((1400 : ℝ) / ((jc : ℝ) + 1)) := by
-        have hm := IBox.mem_ofRat (1400 : ℤ) (by positivity : (0 : ℤ) < (jc : ℤ) + 1)
-        convert hm using 1; push_cast; rfl
-      have hrden_mem : ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).mem
-          ((15 : ℝ) * (1 - (1400 : ℝ) / ((jc : ℝ) + 1))) :=
-        IBox.mem_mulFast (by simpa using IBox.mem_ofInt 15) (IBox.mem_sub (by simpa using IBox.mem_ofInt 1) hr_mem)
-      have herrRho_mem : (((IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).pow 15).mulFast
-            ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).invPos).mem
-          (((1400 : ℝ) / ((jc : ℝ) + 1)) ^ 15 / ((15 : ℝ) * (1 - (1400 : ℝ) / ((jc : ℝ) + 1)))) := by
-        rw [div_eq_mul_inv]
-        exact IBox.mem_mulFast (IBox.mem_pow hr_mem 15) (IBox.mem_invPos hrden_mem hrden)
-      have hW_lt_jc1 : (1400 : ℝ) < (jc : ℝ) + 1 := by exact_mod_cast hWjc
-      have herrRho_le : ∀ j ∈ Finset.Ico a b,
-          |rhoBarLo C j - evalPoly (oneSubLogCoeffs (((jc : ℝ) + 1) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15)
-            (((j : ℝ) - (jc : ℝ)) / 1400)| ≤
-          ((((IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).pow 15).mulFast
-            ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).invPos).hi : ℝ) / (iScale : ℝ) :=
-        fun j hj => (rhoBarLo_ge_2C_poly_approx hC_pos (by decide) (by decide) ha2C hlog_le hW_lt_jc1 hj
-          (hdist_of hjlo hjhi j hj)).trans herrRho_mem.2
-      have herrRho_nn : (0 : ℤ) ≤ (((IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).pow 15).mulFast
-            ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).invPos).hi := by
-        have h2 := (abs_nonneg _).trans (herrRho_le a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩))
-        rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
-      have hprod_res := fun j (hj : j ∈ Finset.Ico a b) =>
-        mem_polyProdTruncBox hpRho_pm hpProf_pm herrRho_nn herrProf_nn
-          (by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1400), div_le_one (by norm_num)]; exact hdist_of hjlo hjhi j hj)
-          (herrRho_le j hj)
-          (show |8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) - _| ≤ _ by
-            have hpsq := trialProfileValue_sq_poly_approx (D := 15) (by decide) hB2_lt (hdist_of hjlo hjhi j hj)
-            have hfeq : (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) -
-                  evalPoly (polyScale 8 (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc 1400 15)))
-                    (((j : ℝ) - (jc : ℝ)) / 1400) =
-                (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) *
-                  ((trialProfileValue j : ℝ) ^ 2 - evalPoly (profSqPoly jc 1400 15) (((j : ℝ) - (jc : ℝ)) / 1400)) := by
-              rw [evalPoly_polyScale, evalPoly_polyScale]; ring
-            rw [hfeq, abs_mul, abs_of_pos (by have := trialMesh_pos; have := cNorm_pos; positivity)]
-            exact (mul_le_mul_of_nonneg_left hpsq (by have := trialMesh_pos; have := cNorm_pos; positivity)).trans herrProf_mem.2)
-          15
-      have hprod_pm := (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).1
-      have hprod_err_nn : (0 : ℤ) ≤ (polyProdTruncBox (oneSubLogCoeffsBox (IBox.ofRat ((jc : ℤ) + 1) (C : ℤ))
-            (IBox.ofRat (1400 : ℤ) (C : ℤ)) ⟨logLo, logHi⟩ 15)
-            (polyScaleBox (IBox.ofInt 8) (normWeightLtCPolyBox jc 1400 15))
-            (((IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)).pow 15).mulFast
-              ((IBox.ofInt 15).mulFast ((IBox.ofInt 1).sub (IBox.ofRat (1400 : ℤ) ((jc : ℤ) + 1)))).invPos).hi
-            (scale8.mulFast (profSqPolyErrBox jc 1400 15)).hi 15).2 := by
-        have h2 := (abs_nonneg _).trans (hprod_res a (Finset.mem_Ico.mpr ⟨le_rfl, hab⟩)).2
-        rw [le_div_iff₀ iScale_pos, zero_mul] at h2; exact_mod_cast h2
-      have hrm := mem_subBlockRawMoms (jc_sub := jc) (W_sub := 1400) (jc_sup := jc) (f := f) (le_of_lt hab) (by decide) (hdist_of hjlo hjhi) hprod_pm hprod_err_nn
-        (fun j hj => by
-          have h := (hprod_res j hj).2
-          have hfeq : 8 * f j = rhoBarLo C j * (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) := by
-            rw [hf2 hm0 hm1 j hj]; ring
-          rwa [← hfeq] at h) r hr
-      have hok_r := of_decide_eq_true (List.all_eq_true.mp hcmp r (List.mem_range.mpr hr))
-      exact ⟨(div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.1) iScale_pos.le).trans hrm.1,
-        hrm.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr hok_r.2) iScale_pos.le)⟩
+  · exact mem_pTailBlock_mode0 hok hm0 hf0
+  · by_cases hm1 : mode = 1
+    · exact mem_pTailBlock_mode1 hC hok hm0 hm1 hf1
+    · exact mem_pTailBlock_mode2 hC hok hm0 hm1 hf2
 
 /-! ### Mid1, Mid2, Hi, and Alias `IBox` evaluators -/
 
@@ -1002,7 +1040,7 @@ theorem mem_evalMid2BoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s�
       intro L c g; induction L with
       | nil => simp
       | cons a t ih => simp [ih, mul_add]
-    rw [hmap]; field_simp [show (jH : ℝ) ≠ 0 by unfold jH; norm_num]; ring
+    rw [hmap]; field_simp [show (jH : ℝ) ≠ 0 by unfold jH; norm_num]
   rw [heq]
   exact hfull.2
 
