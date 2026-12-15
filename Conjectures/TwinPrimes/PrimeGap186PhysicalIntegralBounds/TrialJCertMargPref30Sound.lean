@@ -128,7 +128,7 @@ private lemma evalPoly_sub_take_eq (u : ℝ) : ∀ (D : ℕ) (ps : List ℝ),
   | d + 1, a :: as => by
       simp only [List.take_succ_cons, List.drop_succ_cons, evalPoly, pow_succ']
       have h1 := evalPoly_sub_take_eq u d as
-      linarith [h1]
+      linear_combination u * h1
 
 lemma PolyMem30.abs_evalPoly_sub_take_le {psB : List IBox30} {ps : List ℝ} (hp : PolyMem30 psB ps)
     (D : ℕ) {u : ℝ} (hu : |u| ≤ 1) :
@@ -354,7 +354,7 @@ private lemma evalPoly_map_subRat : ∀ (p q : List ℚ) (x : ℝ),
       | nil => simp [polySubRat, evalPoly]
       | cons b qs ih =>
           simp only [polySubRat, List.map_cons, List.map_nil, evalPoly, Rat.cast_neg] at ih ⊢
-          linarith
+          rw [ih]; ring
   | a :: p, [], x => by simp [polySubRat, evalPoly]
   | a :: p, b :: q, x => by
       simp only [polySubRat, List.map_cons, evalPoly, Rat.cast_sub]
@@ -366,7 +366,7 @@ private lemma evalPoly_map_scaleRat (c : ℚ) : ∀ (p : List ℚ) (x : ℝ),
   | [], x => by simp [polyScaleRat, evalPoly]
   | a :: p, x => by
       change evalPoly ((c * a : ℚ) :: (polyScaleRat c p).map (Rat.cast : ℚ → ℝ)) x = _
-      simp only [evalPoly, Rat.cast_mul]
+      simp only [List.map_cons, evalPoly, Rat.cast_mul]
       rw [evalPoly_map_scaleRat c p x]; ring
 
 private lemma evalPoly_map_mulRat : ∀ (p q : List ℚ) (x : ℝ),
@@ -410,7 +410,7 @@ theorem sum_range_pow_eq_faulhaber26 {k : ℕ} (hk : k < 26) (m : ℕ) :
       have h0 : ∃ tl, faulhaberRat k = 0 :: tl := by
         unfold faulhaberRat
         rw [List.range_eq_range', List.range'_succ, List.map_cons]
-        exact ⟨_, by simp only [beq_self_eq_true, ↓reduceIte]⟩
+        refine ⟨_, ?_⟩; simp only [beq_self_eq_true, ↓reduceIte]
       rcases h0 with ⟨tl, htl⟩
       rw [htl]; simp [evalPoly]
   | succ m ih =>
@@ -501,14 +501,15 @@ lemma evalPoly_faulhaberScaledReal {k W : ℕ} (hW : 0 < W) (m : ℝ) :
       have hpow : (W : ℝ) ^ (k + 1 - i.val) * (W : ℝ) ^ i.val = (W : ℝ) ^ k * (W : ℝ) := by
         rw [← pow_add, Nat.add_comm, hexp, pow_succ]
       rw [div_pow]
+      push_cast
       set num : ℝ := ((Nat.choose (k + 1) (k + 1 - i.val) : ℕ) : ℝ) *
         ((bernoulliRatTable.getD (k + 1 - i.val) (0, 1)).1 : ℝ)
       set den : ℝ := ((k + 1 : ℕ) : ℝ) *
         ((bernoulliRatTable.getD (k + 1 - i.val) (0, 1)).2 : ℝ)
-      calc ((W : ℝ) * (num / (den * (W : ℝ) ^ (k + 1 - i.val)))) * (m ^ i.val / (W : ℝ) ^ i.val)
+      calc (W : ℝ) * (num / (den * (W : ℝ) ^ (k + 1 - i.val)) * (m ^ i.val / (W : ℝ) ^ i.val))
           = (num / den) * m ^ i.val * ((W : ℝ) / ((W : ℝ) ^ (k + 1 - i.val) * (W : ℝ) ^ i.val)) := by ring
         _ = (num / den) * m ^ i.val * ((W : ℝ) / ((W : ℝ) ^ k * (W : ℝ))) := by rw [hpow]
-        _ = (num / den) * m ^ i.val / (W : ℝ) ^ k := by field_simp [hWr]
+        _ = 1 / (W : ℝ) ^ k * (num / den * m ^ i.val) := by field_simp [hWr]
 
 private lemma bernoulliRatTable_den_pos :
     (List.range 27).all (fun r => decide (0 < (bernoulliRatTable.getD r (0, 1)).2)) = true := by
@@ -800,7 +801,7 @@ lemma rhoBar_one_two_em4_bound {C j : ℕ} (hC : 0 < C) (hjC : C ≤ j) (hj2C : 
     have heq' : x ^ 4 / 20 - ((j : ℝ) + 1) * R1 + (j : ℝ) * R2 =
         x ^ 4 / 20 + (-((j : ℝ) + 1) * R1 + (j : ℝ) * R2) := by ring
     rw [heq']
-    exact (abs_add_le _ _).trans (add_le_add_right (le_of_eq (abs_of_nonneg (by positivity))) _)
+    exact (abs_add_le _ _).trans (add_le_add_right (le_of_eq (abs_of_nonneg (by positivity : (0 : ℝ) ≤ x ^ 4 / 20))) _)
   linarith [htri, hrem, h5_le, pow_pos hx_pos 4]
 
 /-! ### `IBox30` Coefficient and Error Enclosures -/
@@ -968,12 +969,12 @@ lemma mem_midPowPoly30 (N₀ W q : ℕ) :
         exact ih _ _ (hacc.mul hlin)
   have h1 : PolyMem30 [IBox30.ofInt 1] [1] :=
     PolyMem30.cons (by simpa using IBox30.mem_ofInt 1) PolyMem30.nil
-  have hpow : ∀ n : ℕ, midPowPoly N₀ W n =
+  have hpow : ∀ n : ℕ, midPowPolyReal N₀ W n =
       Nat.iterate (fun p => polyMul p [(trialCellMidpoint N₀ : ℝ), (W : ℝ) * (trialMesh : ℝ)]) n [1] := by
     intro n; induction n with
     | zero => rfl
     | succ n ih =>
-        unfold midPowPoly at ih ⊢
+        unfold midPowPolyReal at ih ⊢
         rw [Function.iterate_succ_apply']
         exact congrArg (fun p => polyMul p _) ih
   rw [hpow q]
@@ -1153,7 +1154,8 @@ lemma mem_margLtCBlockPoly30 {C_sh N₀ W q : ℕ} (hC : N₀ + W ≤ C_sh)
       positivity
     have hle := hval_nn.trans herr_mem.2
     have : (0 : ℝ) ≤ ((margLtCBlockPoly30 N₀ W q).2 : ℝ) := by
-      by_contra hlt; push_neg at hlt; have := div_neg_of_neg_of_pos hlt hs; linarith
+      unfold margLtCBlockPoly30
+      by_contra hlt; push Not at hlt; have := div_neg_of_neg_of_pos hlt hs; linarith
     exact_mod_cast this
   refine ⟨csR, hcs_mem, hcs_len, herr_nn, fun t ht => ?_⟩
   rw [Finset.mem_range] at ht
@@ -1173,11 +1175,14 @@ lemma mem_margLtCBlockPoly30 {C_sh N₀ W q : ℕ} (hC : N₀ + W ≤ C_sh)
     unfold margWeight; rw [hrho]; ring
   have hmid_eq : evalPoly (midPowPolyReal N₀ W q) u = (trialCellMidpoint (N₀ + t) : ℝ) ^ q :=
     evalPoly_midPowPolyReal hW t
+  have hmid_nn : (0 : ℝ) ≤ (trialCellMidpoint (N₀ + t) : ℝ) := by
+    unfold trialCellMidpoint; push_cast; exact mul_nonneg (by positivity) trialMesh_pos.le
   have hmid_le : (trialCellMidpoint (N₀ + t) : ℝ) ^ q ≤ (trialCellMidpoint (N₀ + W) : ℝ) ^ q := by
-    apply pow_le_pow_left₀ (by unfold trialCellMidpoint trialMesh; positivity)
-    unfold trialCellMidpoint
+    apply pow_le_pow_left₀ hmid_nn
+    unfold trialCellMidpoint; push_cast
     have hle : ((N₀ + t : ℕ) : ℝ) ≤ ((N₀ + W : ℕ) : ℝ) := by exact_mod_cast (by omega : N₀ + t ≤ N₀ + W)
-    nlinarith [trialMesh_pos]
+    push_cast at hle
+    exact mul_le_mul_of_nonneg_right (by linarith) trialMesh_pos.le
   have htr := hfull.abs_evalPoly_sub_take_le 26 hu
   have hsplit : margWeight C_sh (N₀ + t) * (trialCellMidpoint (N₀ + t) : ℝ) ^ q - evalPoly csR u =
       ((trialMesh : ℝ) * ((trialProfileValue (N₀ + t) : ℝ) - evalPoly pProfR u)) *
@@ -1189,19 +1194,20 @@ lemma mem_margLtCBlockPoly30 {C_sh N₀ W q : ℕ} (hC : N₀ + W ≤ C_sh)
       (trialCellMidpoint (N₀ + t) : ℝ) ^ q| ≤
       ((eProf : ℝ) / (iScale30 : ℝ)) * (trialCellMidpoint (N₀ + W) : ℝ) ^ q := by
     rw [abs_mul, abs_mul, abs_of_pos trialMesh_pos,
-      abs_of_nonneg (pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) q)]
+      abs_of_nonneg (pow_nonneg hmid_nn q)]
     have h1a : (trialMesh : ℝ) * |(trialProfileValue (N₀ + t) : ℝ) - evalPoly pProfR u| ≤
         (eProf : ℝ) / (iScale30 : ℝ) :=
       (mul_le_mul_of_nonneg_left hprof trialMesh_pos.le).trans heProf_mem.2
-    exact mul_le_mul h1a hmid_le (pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) q)
+    exact mul_le_mul h1a hmid_le (pow_nonneg hmid_nn q)
       (div_nonneg (by exact_mod_cast heProf_nn) hs.le)
   have htot : |margWeight C_sh (N₀ + t) * (trialCellMidpoint (N₀ + t) : ℝ) ^ q - evalPoly csR u| ≤
       ((eProf : ℝ) / (iScale30 : ℝ)) * (trialCellMidpoint (N₀ + W) : ℝ) ^ q +
         (truncHi : ℝ) / (iScale30 : ℝ) := by
     rw [hsplit]; exact (abs_add_le _ _).trans (add_le_add h1 htr)
   have hfin : (W : ℝ) * |margWeight C_sh (N₀ + t) * (trialCellMidpoint (N₀ + t) : ℝ) ^ q - evalPoly csR u| ≤
-      ((margLtCBlockPoly30 N₀ W q).2 : ℝ) / (iScale30 : ℝ) :=
-    (mul_le_mul_of_nonneg_left htot hWr.le).trans herr_mem.2
+      ((margLtCBlockPoly30 N₀ W q).2 : ℝ) / (iScale30 : ℝ) := by
+    unfold margLtCBlockPoly30
+    exact (mul_le_mul_of_nonneg_left htot hWr.le).trans herr_mem.2
   rw [le_div_iff₀ (mul_pos hWr hs)]
   have hfin2 := (le_div_iff₀ hs).mp hfin
   linarith
@@ -1273,7 +1279,7 @@ lemma mem_margMidBlockPoly30 {C_sh N₀ W q : ℕ} {logA : IBox30}
     convert h1 using 1; dsimp [Ar]; push_cast; ring
   have hBr_mem : (IBox30.ofRat (W : ℤ) (C_sh : ℤ)).mem Br := by
     have h1 := IBox30.mem_ofRat (W : ℤ) (by omega : (0 : ℤ) < (C_sh : ℤ))
-    convert h1 using 1; dsimp [Br]; push_cast; rfl
+    convert h1 using 1; dsimp [Br]; push_cast
   have hpRho0 : PolyMem30
       (oneSubLogCoeffs30 (IBox30.ofRat (2 * (N₀ : ℤ) + 1) (2 * (C_sh : ℤ)))
         (IBox30.ofRat (W : ℤ) (C_sh : ℤ)) logA 26)
@@ -1377,7 +1383,7 @@ lemma mem_margMidBlockPoly30 {C_sh N₀ W q : ℕ} {logA : IBox30}
     have hm_le : 1 / (15 * (2 * ((N₀ + t : ℕ) : ℝ) + 1) ^ 4) ≤ 1 / (15 * mr ^ 4) := by
       apply div_le_div_of_nonneg_left zero_le_one (by positivity)
       have hle : mr ≤ 2 * ((N₀ + t : ℕ) : ℝ) + 1 := by dsimp [mr]; push_cast; linarith [Nat.cast_nonneg (α := ℝ) t]
-      nlinarith [pow_le_pow_left₀ hmr_pos.le hle 4]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hmr_pos.le hle 4) (by norm_num)
     have hlog_err : |(1 - Real.log ((((N₀ + t : ℕ) : ℝ) + 1 / 2) / (C_sh : ℝ))) -
         evalPoly (oneSubLogCoeffs Ar Br 26) u| ≤ r0 ^ 26 / (26 * (1 - r0)) := by
       have harg : (((N₀ + t : ℕ) : ℝ) + 1 / 2) / (C_sh : ℝ) = Ar * (1 + r0 * u) := by
@@ -1388,13 +1394,13 @@ lemma mem_margMidBlockPoly30 {C_sh N₀ W q : ℕ} {logA : IBox30}
       have hr0u_lt1 : |r0 * u| < 1 := lt_of_le_of_lt hr0u_abs hr0_lt1
       have hlog_split : Real.log ((((N₀ + t : ℕ) : ℝ) + 1 / 2) / (C_sh : ℝ)) =
           Real.log Ar + Real.log (1 + r0 * u) := by
-        rw [harg, Real.log_mul hAr_pos.ne' (by linarith [(abs_le.mp hr0u_lt1.le).1])]
+        rw [harg, Real.log_mul hAr_pos.ne' (by linarith [(abs_lt.mp hr0u_lt1).1])]
       have htay := log_one_add_sub_taylor_abs_le hr0u_lt1 24
-      have hBrAr : Br / Ar = r0 := by dsimp [Br, Ar, r0, mr]; field_simp [hCr.ne', hmr_pos.ne']; ring
+      have hBrAr : Br / Ar = r0 := by dsimp [Br, Ar, r0, mr]; field_simp [hCr.ne', hmr_pos.ne']
       have hpoly_eq : evalPoly (oneSubLogCoeffs Ar Br 26) u =
           1 - Real.log Ar - ∑ k ∈ Finset.range 25, (-1 : ℝ) ^ k * (r0 * u) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) := by
         rw [evalPoly_oneSubLogCoeffs Ar Br u (by decide), hBrAr]
-        have hshift : ∑ k ∈ Finset.Ico 1 26, ((-1 : ℝ) ^ k * r0 ^ k / (k : ℝ)) * u ^ k =
+        have hshift : ∑ k ∈ Finset.Ico (1 : ℕ) 26, ((-1 : ℝ) ^ k * r0 ^ k / (k : ℝ)) * u ^ k =
             -(∑ k ∈ Finset.range 25, (-1 : ℝ) ^ k * (r0 * u) ^ (k + 1) / ((k + 1 : ℕ) : ℝ)) := by
           rw [← Finset.sum_neg_distrib]
           refine Finset.sum_bij (fun k _ => k - 1) ?_ ?_ ?_ ?_
@@ -1432,7 +1438,12 @@ lemma mem_margMidBlockPoly30 {C_sh N₀ W q : ℕ} {logA : IBox30}
           evalPoly (oneSubLogCoeffs Ar Br 26) u) +
         (1 / 6 : ℝ) * (1 / (2 * ((N₀ + t : ℕ) : ℝ) + 1) ^ 2 -
           evalPoly (invLinSqCoeffs mr (2 * (W : ℝ)) 26) u) := by
-      dsimp [pRhoR]; rw [evalPoly_polyAdd, evalPoly_polyScale]; ring
+      dsimp [pRhoR]; rw [evalPoly_polyAdd, evalPoly_polyScale]
+      have hdiv6 : (1 : ℝ) / (6 * (2 * ((N₀ + t : ℕ) : ℝ) + 1) ^ 2) =
+          (1 / 6 : ℝ) * (1 / (2 * ((N₀ + t : ℕ) : ℝ) + 1) ^ 2) := by
+        have hne : (2 * ((N₀ + t : ℕ) : ℝ) + 1) ≠ 0 := by positivity
+        field_simp [hne]
+      rw [hdiv6]; ring
     rw [hsplit_rho]
     have htri1 := abs_add_le
       ((rhoBar C_sh (N₀ + t) - (1 - Real.log ((((N₀ + t : ℕ) : ℝ) + 1 / 2) / (C_sh : ℝ)) +
@@ -1683,7 +1694,8 @@ lemma mem_shellTailEnds30 (shId i : ℕ) (hsh : shId < 3)
       rw [hinit, if_pos rfl]
       have hlast : (margPrefCommonBlocks.getD 43 (0, 0)).2 = 46580 := by decide
       have hm := mem_mpCommonEnds30 hC46 44 le_rfl q hq
-      simpa [hlast] using hm
+      simp only [show (44 = 0) = False by decide, ↓reduceIte, show 44 - 1 = 43 by rfl] at hm
+      rwa [hlast] at hm
   | succ i ih =>
       intro q hq
       have hilt : i < (if shId == 0 then 13 else if shId == 1 then 15 else 14) := by omega
@@ -1697,8 +1709,11 @@ lemma mem_shellTailEnds30 (shId i : ℕ) (hsh : shId < 3)
       unfold checkMpTail30Step at hstep
       dsimp only at hstep
       by_cases hleC : blk.2.1 ≤ C_sh
-      · dsimp only [blk, C_sh] at hleC
-        simp only [hleC, ↓reduceIte] at hstep hside
+      · have hleC_step : ((shellTailBlocks30 shId).getD i (0, 0, 0, 0)).2.1 ≤
+            (if shId == 0 then 68225 else if shId == 1 then 49152 else 46580) := hleC
+        have hleC_side : blk.2.1 ≤ (if shId == 0 then 68225 else if shId == 1 then 49152 else 46580) := hleC
+        simp only [hleC_step, ↓reduceIte] at hstep
+        simp only [hleC_side, ↓reduceIte] at hside
         rw [Bool.and_eq_true] at hstep
         have hlt := mem_margLtCBlockPoly30 (C_sh := C_sh) (N₀ := blk.1) (W := blk.2.1 - blk.1) (q := q)
           (by omega) hside.2
@@ -1713,8 +1728,11 @@ lemma mem_shellTailEnds30 (shId i : ℕ) (hsh : shId < 3)
           · exact (div_le_div_of_nonneg_right (by exact_mod_cast hqchk.1) hs.le).trans hsm.1
           · exact hsm.2.trans (div_le_div_of_nonneg_right (by exact_mod_cast hqchk.2) hs.le)
         simpa [blk] using hsub
-      · dsimp only [blk, C_sh] at hleC
-        simp only [hleC, ↓reduceIte] at hstep hside
+      · have hleC_step : ¬ ((shellTailBlocks30 shId).getD i (0, 0, 0, 0)).2.1 ≤
+            (if shId == 0 then 68225 else if shId == 1 then 49152 else 46580) := hleC
+        have hleC_side : ¬ blk.2.1 ≤ (if shId == 0 then 68225 else if shId == 1 then 49152 else 46580) := hleC
+        simp only [hleC_step, ↓reduceIte] at hstep
+        simp only [hleC_side, ↓reduceIte] at hside
         rw [Bool.and_eq_true, Bool.and_eq_true] at hstep
         have hlogOk := of_decide_eq_true hstep.1.2
         rcases hlogOk with ⟨_, hlo0, hlohi, hhi1, heLo, heHi⟩
