@@ -482,8 +482,7 @@ private lemma outerShellPrefix_one_eq_kernel (y : Fin 39 → ℕ) :
   rw [hpref]
   unfold trialKernel01 trialKernel0
   rw [h1, h2, ← mul_add, ← Finset.sum_add_distrib]
-  congr 1
-  refine Finset.sum_congr rfl (fun s _ => by ring)
+  exact congrArg _ (Finset.sum_congr rfl (fun s _ => by ring))
 
 private lemma outerShellPrefix_two_eq_kernel (y : Fin 39 → ℕ) :
     outerShellPrefix 2 y =
@@ -501,8 +500,7 @@ private lemma outerShellPrefix_two_eq_kernel (y : Fin 39 → ℕ) :
   rw [hpref]
   unfold trialKernel012 trialKernel01 trialKernel0
   rw [h1, h2, h3, ← mul_add, ← mul_add, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-  congr 1
-  refine Finset.sum_congr rfl (fun s _ => by ring)
+  exact congrArg _ (Finset.sum_congr rfl (fun s _ => by ring))
 
 /-- Direct `InnerMass` / `OuterFace1` (`outerShellPrefix 2 ^ 2`) expansion into `oneMarkedBlockConv`
 for any 1-marked 39-coordinate weights `f0, f1`. -/
@@ -645,7 +643,9 @@ private lemma sum_prod_one_special_eq_discreteConv {d : ℕ} (w0 wA : ℕ → �
           constructor
           · intro h; have := congrArg σ h; simpa [σ] using this
           · intro h; subst h; simp [σ]
-        by_cases h : l = k2 <;> simp [h, hiff]
+        by_cases h : l = k2
+        · simp [h, hiff.mpr h]
+        · simp [h, mt hiff.mp h]
       · rfl
   have hsum_eq : (∑ idx : Fin (d + 1) → Fin (r + 1),
       if (∑ l : Fin (d + 1), (idx l).val) = r then
