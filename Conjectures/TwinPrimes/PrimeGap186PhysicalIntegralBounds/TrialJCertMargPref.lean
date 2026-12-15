@@ -690,7 +690,7 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
         have hsb := mem_prefixStepEndBox hab (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
           hprev htot_pm (List.length_take_le 11 _)
           (div_nonneg htot2_r iScale_pos.le)
-          (fun t ht => (htot_pt t ht).2)
+          (fun t ht => (htot_pt t (Finset.mem_range.mp ht)).2)
           herr_mul.2
         have hq_ok := of_decide_eq_true (List.all_eq_true.mp hall_q q (List.mem_range.mpr hq))
         have hsub : ((ends.getD (m + 1) []).getD q (IBox.ofInt 0)).mem (margPref C_sh q b) :=
