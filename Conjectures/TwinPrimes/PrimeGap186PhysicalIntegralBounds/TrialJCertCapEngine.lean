@@ -343,7 +343,7 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
     have hrm := mem_subBlockRawMoms (jc_sub := jc) (W_sub := 1400) (jc_sup := jc) (f := f) (le_of_lt hab) (by decide) (hdist_of hjlo hjhi)
       (PolyMem.scale (by simpa using IBox.mem_ofInt 8) (mem_normWeightLtCPolyBox jc 1400 15 hA1 hA2))
       herr_nn (fun j hj => by
-        have hpsq := trialProfileValue_sq_poly_approx (by decide) hB2_lt (hdist_of hjlo hjhi j hj)
+        have hpsq := trialProfileValue_sq_poly_approx (D := 15) (by decide) hB2_lt (hdist_of hjlo hjhi j hj)
         have hfeq : 8 * f j - evalPoly (polyScale 8 (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc 1400 15)))
               (((j : ℝ) - (jc : ℝ)) / 1400) =
             (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) *
@@ -368,7 +368,7 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
       have hAr_pos : (0 : ℝ) < ((jc : ℝ) + 1 / 2) / (C : ℝ) := by positivity
       have hA_mem : (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))).mem (((jc : ℝ) + 1 / 2) / (C : ℝ)) := by
         have hm := IBox.mem_ofRat (2 * (jc : ℤ) + 1) (by positivity : (0 : ℤ) < 2 * (C : ℤ))
-        convert hm using 1; push_cast; field_simp; ring
+        convert hm using 1; push_cast; field_simp
       have hB_mem : (IBox.ofRat (1400 : ℤ) (C : ℤ)).mem ((1400 : ℝ) / (C : ℝ)) := by
         have hm := IBox.mem_ofRat (1400 : ℤ) (by positivity : (0 : ℤ) < (C : ℤ))
         convert hm using 1
@@ -377,12 +377,12 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
         · have h1 : (((⟨logLo, logLo⟩ : IBox).expTaylor20).hi : ℝ) * (2 * (C : ℝ)) ≤ (2 * (jc : ℝ) + 1) * (iScale : ℝ) := by exact_mod_cast heLo_le
           have hC2 : (0 : ℝ) < 2 * (C : ℝ) := by positivity
           rw [div_le_iff₀ iScale_pos]
-          have h2 : (2 * (jc : ℝ) + 1) / (2 * (C : ℝ)) = ((jc : ℝ) + 1 / 2) / (C : ℝ) := by field_simp; ring
+          have h2 : (2 * (jc : ℝ) + 1) / (2 * (C : ℝ)) = ((jc : ℝ) + 1 / 2) / (C : ℝ) := by field_simp
           rw [← h2, div_mul_eq_mul_div, le_div_iff₀ hC2]; linarith
         · have h1 : (2 * (jc : ℝ) + 1) * (iScale : ℝ) ≤ (((⟨logHi, logHi⟩ : IBox).expTaylor20).lo : ℝ) * (2 * (C : ℝ)) := by exact_mod_cast heHi_ge
           have hC2 : (0 : ℝ) < 2 * (C : ℝ) := by positivity
           rw [le_div_iff₀ iScale_pos]
-          have h2 : (2 * (jc : ℝ) + 1) / (2 * (C : ℝ)) = ((jc : ℝ) + 1 / 2) / (C : ℝ) := by field_simp; ring
+          have h2 : (2 * (jc : ℝ) + 1) / (2 * (C : ℝ)) = ((jc : ℝ) + 1 / 2) / (C : ℝ) := by field_simp
           rw [← h2, div_mul_eq_mul_div, div_le_iff₀ hC2]; linarith
       have hpRho0_pm := PolyMem_oneSubLogCoeffsBox hA_mem hB_mem hlogA_mem hApos 15
       have hem_mem : (IBox.ofRat 1 (6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1))).mem
@@ -396,21 +396,14 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
             | [] => [] | c0 :: cs => (c0.add (IBox.ofRat 1 (6 * (2 * (jc : ℤ) + 1) * (2 * (jc : ℤ) + 1)))) :: cs)
           pRhoReal := by
         cases hbox : oneSubLogCoeffsBox (IBox.ofRat (2 * (jc : ℤ) + 1) (2 * (C : ℤ))) (IBox.ofRat 1400 (C : ℤ)) ⟨logLo, logHi⟩ 15 with
-        | nil =>
-          have hlen := hpRho0_pm.1; rw [hbox] at hlen; simp [oneSubLogCoeffs] at hlen
+        | nil => simp [oneSubLogCoeffsBox] at hbox
         | cons b0 bs =>
           cases hrl : oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15 with
           | nil => simp [oneSubLogCoeffs] at hrl
           | cons r0 rs =>
             dsimp [pRhoReal]; rw [hrl]
-            refine ⟨by have := hpRho0_pm.1; rw [hbox, hrl] at this; simpa using this, fun i hi => ?_⟩
-            cases i with
-            | zero =>
-              have h0 := hpRho0_pm.2 0 (by rw [hbox]; simp)
-              rw [hbox, hrl] at h0; exact IBox.mem_add h0 hem_mem
-            | succ k =>
-              have hk := hpRho0_pm.2 (k + 1) (by rw [hbox]; simpa using hi)
-              rw [hbox, hrl] at hk; exact hk
+            rw [hbox, hrl] at hpRho0_pm
+            exact ⟨IBox.mem_add hpRho0_pm.1 hem_mem, hpRho0_pm.2⟩
       have hpProf_pm := PolyMem.scale (by simpa using IBox.mem_ofInt 8) (mem_normWeightLtCPolyBox jc 1400 15 hA1 hA2)
       have herrProf_mem := IBox.mem_mulFast hsc8 (mem_profSqPolyErrBox jc 1400 15 hA1 hA2 hD1 hD2 hD1sq hD2sq)
       have herrProf_nn : (0 : ℤ) ≤ (scale8.mulFast (profSqPolyErrBox jc 1400 15)).hi := by
@@ -435,7 +428,7 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
           dsimp [pRhoReal]
           cases hrl : oneSubLogCoeffs (((jc : ℝ) + 1 / 2) / (C : ℝ)) ((1400 : ℝ) / (C : ℝ)) 15 with
           | nil => simp [oneSubLogCoeffs] at hrl
-          | cons r0 rs => simp [evalPoly_cons]; ring
+          | cons r0 rs => simp [evalPoly]; ring
         rw [hpeq]
         have ha10 : 10 ≤ a := by omega
         have hem := rhoBar_one_two_em_bound hC_pos (by decide : 0 < 1400) haC hb2C ha10 hajc hj (hdist_of hjlo hjhi j hj)
@@ -443,7 +436,7 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
           rw [abs_of_pos (by positivity)]; exact div_lt_div_of_pos_right hW_lt_jc (by positivity)
         have hu1 : |((j : ℝ) - (jc : ℝ)) / 1400| ≤ 1 := by
           rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1400), div_le_one (by norm_num)]; exact hdist_of hjlo hjhi j hj
-        have hlog := one_sub_log_taylor_bound hAr_pos hB_lt_A hu1 (by decide : 1 ≤ 15)
+        have hlog := one_sub_log_AB_bound hAr_pos hB_lt_A hu1 (by decide : 1 ≤ 15)
         rw [abs_of_pos (by positivity : (0 : ℝ) < (1400 : ℝ) / (C : ℝ)),
           ← evalPoly_oneSubLogCoeffs _ _ _ (by decide : 1 ≤ 15)] at hlog
         have harg : ((jc : ℝ) + 1 / 2) / (C : ℝ) + (1400 : ℝ) / (C : ℝ) * (((j : ℝ) - (jc : ℝ)) / 1400) =
@@ -469,7 +462,7 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
           (by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1400), div_le_one (by norm_num)]; exact hdist_of hjlo hjhi j hj)
           (herrRho_le j hj)
           (show |8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) - _| ≤ _ by
-            have hpsq := trialProfileValue_sq_poly_approx (by decide) hB2_lt (hdist_of hjlo hjhi j hj)
+            have hpsq := trialProfileValue_sq_poly_approx (D := 15) (by decide) hB2_lt (hdist_of hjlo hjhi j hj)
             have hfeq : (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) -
                   evalPoly (polyScale 8 (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc 1400 15)))
                     (((j : ℝ) - (jc : ℝ)) / 1400) =
@@ -565,7 +558,7 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
           (by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1400), div_le_one (by norm_num)]; exact hdist_of hjlo hjhi j hj)
           (herrRho_le j hj)
           (show |8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2) - _| ≤ _ by
-            have hpsq := trialProfileValue_sq_poly_approx (by decide) hB2_lt (hdist_of hjlo hjhi j hj)
+            have hpsq := trialProfileValue_sq_poly_approx (D := 15) (by decide) hB2_lt (hdist_of hjlo hjhi j hj)
             have hfeq : (8 * (((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2)) -
                   evalPoly (polyScale 8 (polyScale ((trialMesh : ℝ) / (cNorm : ℝ)) (profSqPoly jc 1400 15)))
                     (((j : ℝ) - (jc : ℝ)) / 1400) =
@@ -859,12 +852,13 @@ theorem mem_evalMid2BoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s�
     fun _ => ⟨le_rfl, le_rfl⟩
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
     ⟨by simp only [Int.cast_zero, zero_div]; exact div_nonneg ((by exact_mod_cast (hr_nn s₁ s₂) : (0 : ℝ) ≤ _)) iScale_pos.le, le_rfl⟩
-  have hang : ∀ s₁ s₂ : Fin 11,
-      ((pairTuples39 s₁ s₂).foldl (fun a p =>
-        let prodB := p.2.foldl (fun q e => q.mulFast ⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
-        let midV := jMidPowSumInts.getD (6 - p.2.length) 0
-        let midScaled := (⟨midV, midV⟩ : IBox).mulFast ((IBox.ofRat (10 ^ 32) ((jH : ℤ) * 16 ^ 33)).mulFast ((IBox.ofRat 1 16).pow (6 - p.2.length)))
-        a.add (prodB.mulFast midScaled)) (IBox.ofInt 0)).mem
+  let angBox : Fin 11 → Fin 11 → IBox := fun s₁ s₂ =>
+    (pairTuples39 s₁ s₂).foldl (fun a p =>
+      let prodB := p.2.foldl (fun q e => q.mulFast ⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
+      let midV := jMidPowSumInts.getD (6 - p.2.length) 0
+      let midScaled := (⟨midV, midV⟩ : IBox).mulFast ((IBox.ofRat (10 ^ 32) ((jH : ℤ) * 16 ^ 33)).mulFast ((IBox.ofRat 1 16).pow (6 - p.2.length)))
+      a.add (prodB.mulFast midScaled)) (IBox.ofInt 0)
+  have hang : ∀ s₁ s₂ : Fin 11, (angBox s₁ s₂).mem
       (((pairTuples39 s₁ s₂).map (fun p =>
         ((10 : ℝ) ^ 32 / (jH : ℝ)) *
           ((p.1 : ℝ) * (p.2.map (fun e => ((jPeM0HiInts.getD e 0 : ℤ) : ℝ) / (iScale : ℝ))).prod *
@@ -892,7 +886,7 @@ theorem mem_evalMid2BoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s�
   have houter : ∀ (L : List (Fin 11)) (init : IBox) (x0 : ℝ), init.mem x0 →
       (L.foldl (fun acc₁ s₁ =>
         (List.finRange 11).foldl (fun acc₂ s₂ =>
-          acc₂.add ((IBox.mk 0 (rBd32 s₁ s₂)).mulFast _)) acc₁) init).mem
+          acc₂.add ((IBox.mk 0 (rBd32 s₁ s₂)).mulFast (angBox s₁ s₂))) acc₁) init).mem
         (x0 + (L.map (fun s₁ => ∑ s₂ : Fin 11, ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) *
           ((pairTuples39 s₁ s₂).map (fun p =>
             ((10 : ℝ) ^ 32 / (jH : ℝ)) *
@@ -905,7 +899,7 @@ theorem mem_evalMid2BoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s�
         intro init x0 h0
         simp only [List.foldl_cons, List.map_cons, List.sum_cons]
         have h1 := foldl_ibox_add_mem (List.finRange 11)
-          (fun s₂ => (IBox.mk 0 (rBd32 a s₂)).mulFast _)
+          (fun s₂ => (IBox.mk 0 (rBd32 a s₂)).mulFast (angBox a s₂))
           (fun s₂ => ((rBd32 a s₂ : ℝ) / (iScale : ℝ)) * _)
           (fun s₂ _ => IBox.mem_mulFast (hr_mem a s₂) (hang a s₂)) init x0 h0
         rw [sum_finRange_11_real] at h1
@@ -993,10 +987,11 @@ theorem mem_evalHiBoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s₁
     convert h1 using 1; push_cast; rfl
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
     ⟨by simp only [Int.cast_zero, zero_div]; exact div_nonneg ((by exact_mod_cast (hr_nn s₁ s₂) : (0 : ℝ) ≤ _)) iScale_pos.le, le_rfl⟩
-  have hang : ∀ s₁ s₂ : Fin 11,
-      ((pairTuples39 s₁ s₂).foldl (fun a p =>
-        let prodB := p.2.foldl (fun q e => q.mulFast ⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
-        a.add (prodB.mulFast ((⟨jPeM0HiInts.getD 0 0, jPeM0HiInts.getD 0 0⟩ : IBox).pow (6 - p.2.length)))) (IBox.ofInt 0)).mem
+  let angBox : Fin 11 → Fin 11 → IBox := fun s₁ s₂ =>
+    (pairTuples39 s₁ s₂).foldl (fun a p =>
+      let prodB := p.2.foldl (fun q e => q.mulFast ⟨jPeM0HiInts.getD e 0, jPeM0HiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
+      a.add (prodB.mulFast ((⟨jPeM0HiInts.getD 0 0, jPeM0HiInts.getD 0 0⟩ : IBox).pow (6 - p.2.length)))) (IBox.ofInt 0)
+  have hang : ∀ s₁ s₂ : Fin 11, (angBox s₁ s₂).mem
       (((pairTuples39 s₁ s₂).map (fun p => (p.1 : ℝ) * (p.2.map Pm0).prod * (Pm0 0) ^ (6 - p.2.length))).sum) := by
     intro s₁ s₂
     have h0 := foldl_ibox_add_mem (pairTuples39 s₁ s₂) _ _ (fun p _ => by
@@ -1008,7 +1003,7 @@ theorem mem_evalHiBoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s₁
   have houter : ∀ (L : List (Fin 11)) (init : IBox) (x0 : ℝ), init.mem x0 →
       (L.foldl (fun acc₁ s₁ =>
         (List.finRange 11).foldl (fun acc₂ s₂ =>
-          acc₂.add ((IBox.mk 0 (rBd32 s₁ s₂)).mulFast _)) acc₁) init).mem
+          acc₂.add ((IBox.mk 0 (rBd32 s₁ s₂)).mulFast (angBox s₁ s₂))) acc₁) init).mem
         (x0 + (L.map (fun s₁ => ∑ s₂ : Fin 11, ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) *
           ((pairTuples39 s₁ s₂).map (fun p => (p.1 : ℝ) * (p.2.map Pm0).prod * (Pm0 0) ^ (6 - p.2.length))).sum)).sum) := by
     intro L; induction L with
@@ -1017,7 +1012,7 @@ theorem mem_evalHiBoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s₁
         intro init x0 h0
         simp only [List.foldl_cons, List.map_cons, List.sum_cons]
         have h1 := foldl_ibox_add_mem (List.finRange 11)
-          (fun s₂ => (IBox.mk 0 (rBd32 a s₂)).mulFast _)
+          (fun s₂ => (IBox.mk 0 (rBd32 a s₂)).mulFast (angBox a s₂))
           (fun s₂ => ((rBd32 a s₂ : ℝ) / (iScale : ℝ)) * _)
           (fun s₂ _ => IBox.mem_mulFast (hr_mem a s₂) (hang a s₂)) init x0 h0
         rw [sum_finRange_11_real] at h1
@@ -1073,11 +1068,12 @@ theorem mem_evalAliasBoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s
     convert h1 using 1; push_cast; norm_num
   have hr_mem : ∀ s₁ s₂, (IBox.mk 0 (rBd32 s₁ s₂)).mem ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) := fun s₁ s₂ =>
     ⟨by simp only [Int.cast_zero, zero_div]; exact div_nonneg ((by exact_mod_cast (hr_nn s₁ s₂) : (0 : ℝ) ≤ _)) iScale_pos.le, le_rfl⟩
-  have hang : ∀ s₁ s₂ : Fin 11,
-      ((pairTuples39 s₁ s₂).foldl (fun a p =>
-        let prodB := p.2.foldl (fun q e => q.mulFast ⟨2 * jPeSigpHiInts.getD e 0, 2 * jPeSigpHiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
-        a.add ((prodB.mulFast ((⟨2 * jPeSigpHiInts.getD 0 0, 2 * jPeSigpHiInts.getD 0 0⟩ : IBox).pow (6 - p.2.length))).mulFast
-          ((⟨2 * jPeSigpHiInts.getD 0 0, 2 * jPeSigpHiInts.getD 0 0⟩ : IBox).pow 33))) (IBox.ofInt 0)).mem
+  let angBox : Fin 11 → Fin 11 → IBox := fun s₁ s₂ =>
+    (pairTuples39 s₁ s₂).foldl (fun a p =>
+      let prodB := p.2.foldl (fun q e => q.mulFast ⟨2 * jPeSigpHiInts.getD e 0, 2 * jPeSigpHiInts.getD e 0⟩) (IBox.ofInt (p.1 : ℤ))
+      a.add ((prodB.mulFast ((⟨2 * jPeSigpHiInts.getD 0 0, 2 * jPeSigpHiInts.getD 0 0⟩ : IBox).pow (6 - p.2.length))).mulFast
+        ((⟨2 * jPeSigpHiInts.getD 0 0, 2 * jPeSigpHiInts.getD 0 0⟩ : IBox).pow 33))) (IBox.ofInt 0)
+  have hang : ∀ s₁ s₂ : Fin 11, (angBox s₁ s₂).mem
       (((pairTuples39 s₁ s₂).map (fun p => (p.1 : ℝ) * (p.2.map Ps2).prod * (Ps2 0) ^ (39 - p.2.length))).sum) := by
     intro s₁ s₂
     have h0 := foldl_ibox_add_mem (pairTuples39 s₁ s₂) _ (fun p => (p.1 : ℝ) * (p.2.map Ps2).prod * (Ps2 0) ^ (39 - p.2.length)) (fun p hp => by
@@ -1092,7 +1088,7 @@ theorem mem_evalAliasBoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s
   have houter : ∀ (L : List (Fin 11)) (init : IBox) (x0 : ℝ), init.mem x0 →
       (L.foldl (fun acc₁ s₁ =>
         (List.finRange 11).foldl (fun acc₂ s₂ =>
-          acc₂.add ((IBox.mk 0 (rBd32 s₁ s₂)).mulFast _)) acc₁) init).mem
+          acc₂.add ((IBox.mk 0 (rBd32 s₁ s₂)).mulFast (angBox s₁ s₂))) acc₁) init).mem
         (x0 + (L.map (fun s₁ => ∑ s₂ : Fin 11, ((rBd32 s₁ s₂ : ℝ) / (iScale : ℝ)) *
           ((pairTuples39 s₁ s₂).map (fun p => (p.1 : ℝ) * (p.2.map Ps2).prod * (Ps2 0) ^ (39 - p.2.length))).sum)).sum) := by
     intro L; induction L with
@@ -1101,7 +1097,7 @@ theorem mem_evalAliasBoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s
         intro init x0 h0
         simp only [List.foldl_cons, List.map_cons, List.sum_cons]
         have h1 := foldl_ibox_add_mem (List.finRange 11)
-          (fun s₂ => (IBox.mk 0 (rBd32 a s₂)).mulFast _)
+          (fun s₂ => (IBox.mk 0 (rBd32 a s₂)).mulFast (angBox a s₂))
           (fun s₂ => ((rBd32 a s₂ : ℝ) / (iScale : ℝ)) * _)
           (fun s₂ _ => IBox.mem_mulFast (hr_mem a s₂) (hang a s₂)) init x0 h0
         rw [sum_finRange_11_real] at h1
