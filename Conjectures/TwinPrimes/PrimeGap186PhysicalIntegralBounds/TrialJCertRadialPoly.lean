@@ -462,7 +462,7 @@ private lemma evalPoly_shellKernelPolyReal30 {rc W : ℕ} (hW : 0 < W) (s : Fin 
         constructor
         · change evalPoly (polyAdd ((List.range k).foldl step ([], [1])).1
             (polyMul ((List.range k).foldl step ([], [1])).2 _)) x = _
-          rw [evalPoly_polyAdd, evalPoly_polyMul, ih.1, ih.2, hq_eval k, Finset.sum_range_succ]
+          rw [evalPoly_polyAdd, evalPoly_polyMul, ih.1, ih.2, hq_eval k, ← Finset.sum_range_succ]
         · change evalPoly (polyMul ((List.range k).foldl step ([], [1])).2 _) x = _
           rw [evalPoly_polyMul, ih.2, hu_eval, pow_succ]
   exact (houter 7).1
