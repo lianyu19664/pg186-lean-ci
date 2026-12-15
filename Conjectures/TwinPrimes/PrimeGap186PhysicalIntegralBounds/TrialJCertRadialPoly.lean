@@ -82,7 +82,7 @@ private lemma margPref_sub_93160_le {q N : ℕ} (hq : q < 13) (hN : 93160 ≤ N)
     refine Finset.sum_nonneg (fun j _ => mul_nonneg (margWeight_nonneg 46580 j) (pow_nonneg ?_ q))
     unfold trialCellMidpoint; push_cast; exact mul_nonneg (by positivity) trialMesh_pos.le
   rw [abs_of_nonneg hnn]
-  have hmesh : (trialMesh : ℝ) ≤ 11 / 1000000 := by
+  have hmesh : (trialMesh : ℝ) ≤ 1065 / 100000000 := by
     unfold trialMesh; push_cast; norm_num
   have hterm : ∀ j ∈ Finset.Ico 93160 N,
       margWeight 46580 j * (trialCellMidpoint j : ℝ) ^ q ≤ (22 / 1000000 : ℝ) := by
@@ -105,18 +105,18 @@ private lemma margPref_sub_93160_le {q N : ℕ} (hq : q < 13) (hN : 93160 ≤ N)
       rw [hp]; exact trialProfile_nonneg hmid_nn
     have hmw : margWeight 46580 j ≤ (11 / 1000000 : ℝ) := by
       unfold margWeight
-      have h1 : (trialMesh : ℝ) * rhoBar 46580 j ≤ (11 / 1000000 : ℝ) * 1 :=
+      have h1 : (trialMesh : ℝ) * rhoBar 46580 j ≤ (1065 / 100000000 : ℝ) * 1 :=
         mul_le_mul hmesh (rhoBar_le_one 46580 j) (rhoBar_nonneg 46580 j) (by norm_num)
       have h2 : (trialMesh : ℝ) * rhoBar 46580 j * (trialProfileValue j : ℝ) ≤
-          ((11 / 1000000 : ℝ) * 1) * 1 :=
+          ((1065 / 100000000 : ℝ) * 1) * 1 :=
         mul_le_mul h1 hprof_le hprof_nn (by norm_num)
       linarith
     have hmid_le : (trialCellMidpoint j : ℝ) ≤ 21 / 20 := by
       unfold trialCellMidpoint; push_cast
       have hjr : (j : ℝ) ≤ 98263 := by exact_mod_cast (by omega : j ≤ 98263)
-      have h1 : ((j : ℝ) + 1 / 2) * (trialMesh : ℝ) ≤ (98263 + 1 / 2) * (11 / 1000000 : ℝ) :=
+      have h1 : ((j : ℝ) + 1 / 2) * (trialMesh : ℝ) ≤ (98263 + 1 / 2) * (1065 / 100000000 : ℝ) :=
         mul_le_mul (by linarith) hmesh trialMesh_pos.le (by norm_num)
-      have h2 : (98263 + 1 / 2 : ℝ) * (11 / 1000000 : ℝ) ≤ 21 / 20 := by norm_num
+      have h2 : (98263 + 1 / 2 : ℝ) * (1065 / 100000000 : ℝ) ≤ 21 / 20 := by norm_num
       linarith
     have hpow : (trialCellMidpoint j : ℝ) ^ q ≤ 2 := by
       have hp1 : (trialCellMidpoint j : ℝ) ^ q ≤ (21 / 20 : ℝ) ^ q :=
@@ -437,7 +437,7 @@ private lemma evalPoly_shellKernelPolyReal30 {rc W : ℕ} (hW : 0 < W) (s : Fin 
           dsimp only
           by_cases hc : shellKernelCoeff s a n = 0
           · have hcb : (shellKernelCoeff s a n == 0) = true := beq_iff_eq.mpr hc
-            simp only [hcb, ↓reduceIte, hc, Int.cast_zero, zero_div, zero_mul, add_zero]
+            simp only [hc, Int.cast_zero, zero_div, zero_mul, add_zero]
             exact ih
           · have hcb : (shellKernelCoeff s a n == 0) = false := beq_false_of_ne hc
             simp only [hcb, Bool.false_eq_true, ↓reduceIte]
@@ -459,7 +459,6 @@ private lemma evalPoly_shellKernelPolyReal30 {rc W : ℕ} (hW : 0 < W) (s : Fin 
     | zero => simp [evalPoly]
     | succ k ih =>
         simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-        dsimp only
         constructor
         · rw [evalPoly_polyAdd, evalPoly_polyMul, ih.1, ih.2, hq_eval k, Finset.sum_range_succ]
         · rw [evalPoly_polyMul, ih.2, hu_eval, pow_succ]
@@ -469,6 +468,15 @@ private lemma evalPoly_shellKernelPolyReal30 {rc W : ℕ} (hW : 0 < W) (s : Fin 
 uniform sup bounds for `trialShellKernel (shellCapOfId shId) A_sh B_sh s r / 10^10` on `r ∈ [a, b)`.
 All internal polynomial arithmetic runs in 30-digit `IBox30` before converting the final `L`
 coefficients to 18-digit `IBox`. -/
+/-- Error accumulator for `shellPolyTruncBox` (factored out to avoid kernel WHNF unrolling). -/
+def shellKernelErrAcc (s : Fin 11) (bm : IBox30) (errQ : ℕ → ℤ) : IBox30 :=
+  (List.range 7).foldl (fun acc k =>
+    let inner := (List.range 13).foldl (fun acc2 q =>
+      let c := shellKernelCoeff s k q
+      let cAbs : ℤ := if c < 0 then -c else c
+      acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errQ q)))) (IBox30.ofInt 0)
+    acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)
+
 def shellPolyTruncBox (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
     (Fin 11 → List IBox) × (Fin 11 → ℤ) × (Fin 11 → ℤ) :=
   let mpB := fun q => mpRadialEval30 shId tagB idxB B_sh rc W_r q
@@ -480,13 +488,7 @@ def shellPolyTruncBox (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
   let bm : IBox30 := ⟨0, intMaxFast uA.absHi uB.absHi⟩
   let rawPoly := fun s => shellKernelPolyBox30 s rc W_r diffPolys
   let errS30 := fun s =>
-    let acc := (List.range 7).foldl (fun acc k =>
-      let inner := (List.range 13).foldl (fun acc2 q =>
-        let c := shellKernelCoeff s k q
-        let cAbs : ℤ := if c < 0 then -c else c
-        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errQ q)))) (IBox30.ofInt 0)
-      acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)
-    acc.hi + p30TruncErrHi (rawPoly s) L
+    (shellKernelErrAcc s bm errQ).hi + p30TruncErrHi (rawPoly s) L
   let pBoxes := fun s =>
     let p := rawPoly s
     ((p.take L).map IBox30.toIBox) ++ List.replicate (L - p.length) (IBox.ofInt 0)
@@ -517,15 +519,11 @@ private lemma list_range_map_sum_eq (n : ℕ) (f : ℕ → ℝ) :
 
 private lemma shellKernelErrAcc_mem (s : Fin 11) (bm : IBox30) (errQ : ℕ → ℤ)
     (herrQ_nn : ∀ q < 13, 0 ≤ errQ q) {u : ℝ} (hu : bm.mem u) :
-    ((List.range 7).foldl (fun acc k =>
-      let inner := (List.range 13).foldl (fun acc2 q =>
-        let c := shellKernelCoeff s k q
-        let cAbs : ℤ := if c < 0 then -c else c
-        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errQ q)))) (IBox30.ofInt 0)
-      acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)).mem
+    (shellKernelErrAcc s bm errQ).mem
       (∑ k ∈ Finset.range 7, u ^ k *
         ∑ q ∈ Finset.range 13, (|((shellKernelCoeff s k q : ℝ))| / 10000000000) *
           ((errQ q : ℝ) / (iScale30 : ℝ))) := by
+  unfold shellKernelErrAcc
   have hs30 : (0 : ℝ) < (iScale30 : ℝ) := by exact_mod_cast iScale30_pos
   have houter := foldl_ibox30_add_mem (List.range 7)
     (fun k =>
@@ -702,12 +700,7 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
         | nil => intro bB aR bR ha hb; cases aR with | nil => exact hb | cons _ _ => exact False.elim ha
         | cons x xs ih => intro bB aR bR ha hb; cases aR with | nil => exact False.elim ha | cons y ys => exact ⟨ha.1, ih ha.2 hb⟩
       exact happ h1 h2
-    have hacc_nn : 0 ≤ ((List.range 7).foldl (fun acc k =>
-        let inner := (List.range 13).foldl (fun acc2 q =>
-          let c := shellKernelCoeff s k q
-          let cAbs : ℤ := if c < 0 then -c else c
-          acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errQ q)))) (IBox30.ofInt 0)
-        acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)).hi := by
+    have hacc_nn : 0 ≤ (shellKernelErrAcc s bm errQ).hi := by
       have h0mem : bm.mem 0 := by
         constructor
         · simp [bm]
@@ -727,15 +720,10 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
           (Finset.sum_nonneg (fun q hq => mul_nonneg (div_nonneg (abs_nonneg _) (by norm_num))
             (div_nonneg (by exact_mod_cast (herrQ_nn q (Finset.mem_range.mp hq))) hs30.le))))
       have hle := hnn.trans houter.2
-      have : (0 : ℝ) ≤ (((List.range 7).foldl _ (IBox30.ofInt 0)).hi : ℝ) := by
+      have : (0 : ℝ) ≤ ((shellKernelErrAcc s bm errQ).hi : ℝ) := by
         by_contra hlt; push_neg at hlt; have := div_neg_of_neg_of_pos hlt hs30; linarith
       exact_mod_cast this
-    have herr30_nn : 0 ≤ ((List.range 7).foldl (fun acc k =>
-        let inner := (List.range 13).foldl (fun acc2 q =>
-          let c := shellKernelCoeff s k q
-          let cAbs : ℤ := if c < 0 then -c else c
-          acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errQ q)))) (IBox30.ofInt 0)
-        acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)).hi +
+    have herr30_nn : 0 ≤ (shellKernelErrAcc s bm errQ).hi +
         p30TruncErrHi (shellKernelPolyBox30 s rc W_r (fun q =>
           p30Sub (mpRadialEval30 shId tagB idxB B_sh rc W_r q).1
             (mpRadialEval30 shId tagA idxA A_sh rc W_r q).1)) L :=
@@ -778,7 +766,8 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
             ((margPref (shellCapOfId shId) q (B_sh - r) - margPref (shellCapOfId shId) q (A_sh - r)) -
               evalPoly (mpDiffR q) (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)))) := by
         rw [mul_div_assoc, Finset.sum_div, ← mul_sub, ← Finset.sum_sub_distrib]
-        congr 1; refine Finset.sum_congr rfl fun q _ => ?_; ring
+        congr 1; refine Finset.sum_congr rfl fun q _ => ?_
+        rw [mul_div_right_comm, ← mul_sub]
       rw [hrew, abs_mul, abs_pow]
       refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg (abs_nonneg _) k)
       refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun q hq => ?_)
@@ -800,12 +789,7 @@ theorem mem_shellPolyTruncBox {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L :
       simpa [sub_add_sub_cancel] using this
     have hle30 : |trialShellKernel (shellCapOfId shId) A_sh B_sh s r / 10000000000 -
         evalPoly ((shellKernelPolyReal30 s rc W_r mpDiffR).take L) (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))| ≤
-        ((((List.range 7).foldl (fun acc k =>
-          let inner := (List.range 13).foldl (fun acc2 q =>
-            let c := shellKernelCoeff s k q
-            let cAbs : ℤ := if c < 0 then -c else c
-            acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errQ q)))) (IBox30.ofInt 0)
-          acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)).hi +
+        (((shellKernelErrAcc s bm errQ).hi +
           p30TruncErrHi (shellKernelPolyBox30 s rc W_r (fun q =>
             p30Sub (mpRadialEval30 shId tagB idxB B_sh rc W_r q).1
               (mpRadialEval30 shId tagA idxA A_sh rc W_r q).1)) L : ℤ) : ℝ) / (iScale30 : ℝ) := by
