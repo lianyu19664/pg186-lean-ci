@@ -708,10 +708,7 @@ lemma mem_evalPBlockDegsAuxTight10_2 {a b jc m Nt shift : ℕ}
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [add_zero]; congr 1; exact hw_exp j
       rw [hhead_eq] at hhead
-      have hlen_step : (stepLinearMoms cBox dBox ms).length = ms.length - 1 := by
-        cases ms with
-        | nil => rfl
-        | cons _ tl => simp [stepLinearMoms]
+      have hlen_step := length_stepLinearMoms cBox dBox ms
       have hstep_m := mem_stepLinearMoms hc_m hd_m (fun k hk => by
         rw [← List.getD_eq_getElem _ (IBox.ofInt 0) hk]; exact hms k hk)
       have hnext_hms : ∀ k < (stepLinearMoms cBox dBox ms).length,
@@ -1081,10 +1078,7 @@ lemma mem_evalPBlockDegsAuxIter2 {a b jc m Nt numDegs : ℕ} (hm : m < 140) (hNt
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [add_zero]; congr 1; exact hw_exp j
       rw [hhead_eq] at hhead
-      have hlen_step : (stepLinearMoms cBox dBox ms).length = ms.length - 1 := by
-        cases ms with
-        | nil => rfl
-        | cons _ tl => simp [stepLinearMoms]
+      have hlen_step := length_stepLinearMoms cBox dBox ms
       have hstep_m := mem_stepLinearMoms hc_m hd_m (fun k hk => by
         rw [← List.getD_eq_getElem _ (IBox.ofInt 0) hk]; exact hms k hk)
       have hnext_hms : ∀ k < (stepLinearMoms cBox dBox ms).length,
