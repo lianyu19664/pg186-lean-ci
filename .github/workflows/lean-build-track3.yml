@@ -1,0 +1,118 @@
+name: Lean Build Track 3 (SourceBounds)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-track3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore elan & Mathlib SquashFS cache
+        id: mathlib-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/mathlib-sqsh
+          key: mathlib-sqsh-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      - name: Mount SquashFS environment (cache hit)
+        if: steps.mathlib-cache.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "$HOME/.elan" .lake/packages \
+            /tmp/mnt/elan_ro /tmp/mnt/elan_up /tmp/mnt/elan_wk \
+            /tmp/mnt/pkg_ro  /tmp/mnt/pkg_up  /tmp/mnt/pkg_wk
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/elan.sqsh /tmp/mnt/elan_ro
+          sudo mount -t overlay overlay \
+            -o lowerdir=/tmp/mnt/elan_ro,upperdir=/tmp/mnt/elan_up,workdir=/tmp/mnt/elan_wk \
+            "$HOME/.elan"
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/packages.sqsh /tmp/mnt/pkg_ro
+          sudo mount -t overlay overlay \
+            -o lowerdir=/tmp/mnt/pkg_ro,upperdir=/tmp/mnt/pkg_up,workdir=/tmp/mnt/pkg_wk \
+            .lake/packages
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Restore Track 3 Lake build cache
+        id: track3-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-track3-v1-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          restore-keys: |
+            lake-build-track3-v1-inner2-
+            lake-build-track3-v1-engine-
+            lake-build-track3-v1-
+            lake-build-trialj-v1-common-
+            lake-build-final-v4-
+
+      - name: Build Track 3 Engine & Bridges
+        run: |
+          (
+            while true; do
+              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+              if [ "$avail" -lt 1500000 ]; then
+                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
+                pkill -9 lean || true
+              fi
+              sleep 2
+            done
+          ) &
+          WD_PID=$!
+          trap "kill $WD_PID 2>/dev/null || true" EXIT
+
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          for mod in \
+            SourceBoundsDFTReduction SourceBoundsDFTEngine SourceBoundsDFTWindows \
+            SourceBoundsDFTMoments SourceBoundsDFTKind1 SourceBoundsDFTBridges \
+            SourceBoundsCertInnerBase2 SourceBoundsVolterra SourceBoundsVolterraCert \
+            SourceBoundsVolterraEval SourceBoundsVolterraPiece SourceBoundsDFTQuad \
+            SourceBoundsVolterraODE SourceBoundsKind12 SourceBoundsInner2Rad \
+            SourceBoundsInner2Gen SourceBoundsInner2Volterra SourceBoundsInner2Kind12 \
+            SourceBoundsInner2Bridge SourceBoundsInner2VolterraCheck SourceBoundsInner2MomCert \
+            SourceBoundsInner2ScaledCert SourceBoundsInner2UnitMoms SourceBoundsInner2VolterraIBox \
+            SourceBoundsInner2CellPoly SourceBoundsInner2JetSum SourceBoundsInner2DensityCheckers \
+            SourceBoundsInner2J56Bridge SourceBoundsInner2VolterraBridge; do
+            echo "=== Building $mod ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
+          done
+
+      - name: Save checkpoint Track 3 cache (after Engine)
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .lake/build
+          key: lake-build-track3-v1-engine-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+
+      - name: Build Track 3 Inner2 R0..R6 & All
+        run: |
+          (
+            while true; do
+              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+              if [ "$avail" -lt 1500000 ]; then
+                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
+                pkill -9 lean || true
+              fi
+              sleep 2
+            done
+          ) &
+          WD_PID=$!
+          trap "kill $WD_PID 2>/dev/null || true" EXIT
+
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          for mod in \
+            SourceBoundsCertInner2R0 SourceBoundsCertInner2R1 SourceBoundsCertInner2R2 \
+            SourceBoundsCertInner2R3 SourceBoundsCertInner2R4 SourceBoundsCertInner2R5 \
+            SourceBoundsCertInner2R6 SourceBoundsCertInner2All; do
+            echo "=== Building $mod ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
+          done
+
+      - name: Save checkpoint Track 3 cache (after Inner2)
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .lake/build
+          key: lake-build-track3-v1-inner2-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
