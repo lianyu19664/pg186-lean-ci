@@ -277,6 +277,14 @@ lemma measurable_kind2Choose (a : ℝ) (m : ℕ) :
     (Measurable.of_discrete (f := fun n : ℕ => Nat.choose n m)).comp (Nat.measurable_floor.comp hreal)
   exact Measurable.of_discrete.comp hnat
 
+private lemma finset_sum_measure_apply {ι : Type*} [DecidableEq ι] (s : Finset ι)
+    (μ : ι → Measure ℝ) (A : Set ℝ) :
+    (∑ i ∈ s, μ i) A = ∑ i ∈ s, μ i A := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s' ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, Measure.add_apply, ih]
+
 /-- Under `trialPhysicalMeasure`, for any `0 < a ≤ trialLargestCap`, the count of atoms above `a`
 is almost everywhere a finite natural number. -/
 lemma ae_unweightedCount_Ioi_nat {a : ℝ} (ha : 0 < a) (ha_cap : a ≤ (trialLargestCap : ℝ)) :
@@ -336,11 +344,12 @@ lemma ae_unweightedCount_Ioi_nat {a : ℝ} (ha : 0 < a) (ha_cap : a ≤ (trialLa
         have hmem : weightedEmpirical n x ∈ S := by
           refine ⟨n, ?_⟩
           rw [unweightedCount_weightedEmpirical (fun i => ha.trans (hx i).1)]
-          simp only [Measure.finset_sum_apply, Measure.dirac_apply' _ measurableSet_Ioi]
+          rw [finset_sum_measure_apply]
+          simp only [Measure.dirac_apply' _ measurableSet_Ioi]
           have hall : ∀ i : Fin n, (Set.Ioi a).indicator (1 : ℝ → ℝ≥0∞) (x i) = 1 := fun i =>
             Set.indicator_of_mem (hx i).1 _
           simp [hall]
-        exact Set.indicator_of_notMem (fun h => h hmem) _
+        exact Set.indicator_of_notMem (show weightedEmpirical n x ∉ Sᶜ from fun h => h hmem) _
       exact ae_iff.mpr hbad
     filter_upwards [hpoiss_ae] with H ⟨n, hn⟩
     have hmem : L + H ∈ S := by
@@ -348,14 +357,6 @@ lemma ae_unweightedCount_Ioi_nat {a : ℝ} (ha : 0 < a) (ha_cap : a ≤ (trialLa
       rw [unweightedCount_add, Measure.add_apply, hL_Ioi, zero_add, hn]
     exact Set.indicator_of_notMem (show (L, H) ∉ (fun p : FiniteMeasure ℝ × FiniteMeasure ℝ => p.1 + p.2) ⁻¹' Sᶜ from fun h => h hmem) _
   rw [hmap, mul_zero]
-
-private lemma finset_sum_measure_apply {ι : Type*} [DecidableEq ι] (s : Finset ι)
-    (μ : ι → Measure ℝ) (A : Set ℝ) :
-    (∑ i ∈ s, μ i) A = ∑ i ∈ s, μ i A := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s' ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, Measure.add_apply, ih]
 
 /-- Exact cell-disintegration upper bound for `kind = 0`: reduces any `d`-dimensional
 `physicalSourceCover g j X * W (fun k => trialCellIndex (X k))` lintegral (with radial mask
