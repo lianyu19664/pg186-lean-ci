@@ -264,7 +264,7 @@ lemma dft_n_sum_eq_genPoly (M D m : ℕ) (σ : ℝ) (c : ℕ → ℝ) :
     genPoly D c (Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m) := by
   unfold genPoly
   refine Finset.sum_congr rfl (fun n _ => ?_)
-  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul, ← zpow_natCast (rootOfUnity M) n,
+  rw [mul_pow, ← Complex.exp_nat_mul, ← pow_mul,
     ← zpow_natCast (rootOfUnity M ^ (n : ℤ)) m, ← zpow_mul]
   have h1 : (-(σ : ℂ)) * (n : ℂ) = (n : ℂ) * (-(σ : ℂ)) := by ring
   have h2 : ((n : ℤ) * (m : ℤ)) = ((m * n : ℕ) : ℤ) := by push_cast; ring
@@ -331,7 +331,7 @@ private lemma abs_le_max_abs_of_mem {x : ℝ} {a : IBox2} (ha : a.mem x) :
       exact_mod_cast h2
     exact ha.2.trans h2R
   rw [abs_le]
-  exact ⟨by linarith, hhi⟩
+  exact ⟨by rwa [← neg_div], hhi⟩
 
 /-- `‖z‖ ≤ b.l1Bound / iScale2` whenever `b.mem z`. -/
 lemma CBox2.norm_le_l1Bound {z : ℂ} {b : CBox2} (hb : b.mem z) :
@@ -342,8 +342,7 @@ lemma CBox2.norm_le_l1Bound {z : ℂ} {b : CBox2} (hb : b.mem z) :
     abs_le_max_abs_of_mem hb.2
   have hnorm : ‖z‖ ≤ |z.re| + |z.im| := Complex.norm_le_abs_re_add_abs_im z
   unfold CBox2.l1Bound
-  push_cast
-  rw [add_div]
+  rw [Int.cast_add, add_div]
   linarith
 
 /-- Product of `CBox2` values indexed by a list of exponents. -/
@@ -499,7 +498,7 @@ theorem mem_evalThreePartition2 {d N : ℕ} {w0 w1 w2 w3 : ℕ → ℝ} {z : ℂ
     have heq : (((d * (d - 1) * (d - 2) / 6 : ℕ) : ℤ) : ℂ) *
         ((genPoly N w1 z) ^ 3 * (genPoly N w0 z) ^ (d - 3)) =
         ((d * (d - 1) * (d - 2) / 6 : ℕ) : ℂ) * (genPoly N w1 z) ^ 3 *
-          (genPoly N w0 z) ^ (d - 3) := by push_cast; ring
+          (genPoly N w0 z) ^ (d - 3) := by rw [Int.cast_natCast]; ring
     rwa [heq] at h
   exact CBox2.mem_add (CBox2.mem_add ht1 ht2) ht3
 
@@ -684,14 +683,14 @@ theorem checkSourceDFTUpper2_sound {H K m_hi D r1 r2 target : ℕ}
   have hlo : (F 0).re + 2 * ∑ m ∈ Finset.Ico 1 K, (F m).re ≤
       (dftLowReUpper2 f0 fRest : ℝ) / (iScale2 : ℝ) := by
     have h0le : (F 0).re ≤ (f0.re.hi : ℝ) / (iScale2 : ℝ) := hf0.1.2
-    have hrest := list_sum_re_le_foldl hlenRest hfRest
+    have hrest := list_sum_re_le_foldl (F := F) hlenRest hfRest
     unfold dftLowReUpper2
     push_cast
     rw [add_div, mul_div_assoc]
     linarith
   have hmid : 2 * ∑ m ∈ Finset.Ico K m_hi, ‖F m‖ ≤
       (dftMidNormUpper2 fMid : ℝ) / (iScale2 : ℝ) := by
-    have hm := list_sum_norm_le_foldl hKm hlenMid hfMid
+    have hm := list_sum_norm_le_foldl (F := F) hKm hlenMid hfMid
     unfold dftMidNormUpper2
     push_cast
     rw [mul_div_assoc]
@@ -708,7 +707,6 @@ theorem checkSourceDFTUpper2_sound {H K m_hi D r1 r2 target : ℕ}
           2 * (H : ℤ) * aliasScaled : ℤ) : ℝ) / (((2 * H : ℕ) : ℝ) * (iScale2 : ℝ)) := by
     push_cast
     field_simp [h2Hpos.ne', hscPos.ne']
-    ring
   have hfinal :
       ((dftLowReUpper2 f0 fRest + dftMidNormUpper2 fMid + hiScaled +
           2 * (H : ℤ) * aliasScaled : ℤ) : ℝ) / (((2 * H : ℕ) : ℝ) * (iScale2 : ℝ)) ≤
