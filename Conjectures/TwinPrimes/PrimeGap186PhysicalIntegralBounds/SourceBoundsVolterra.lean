@@ -60,7 +60,11 @@ lemma measurable_kind0DensityTerm (a c θ : ℝ) (n : ℕ) :
 lemma measurable_kind0DensityENN (a c θ : ℝ) :
     Measurable (kind0DensityENN a c θ) := by
   unfold kind0DensityENN
-  exact Measurable.ennreal_tsum (fun n => measurable_kind0DensityTerm a c θ n)
+  have h : (fun x => ∑' n : ℕ, kind0DensityTerm a c θ n x) =
+      fun x => ⨆ s : Finset ℕ, ∑ n ∈ s, kind0DensityTerm a c θ n x := by
+    funext x; exact ENNReal.tsum_eq_iSup_sum
+  rw [h]
+  exact Measurable.iSup (fun s => Finset.measurable_sum s (fun n _ => measurable_kind0DensityTerm a c θ n))
 
 lemma measurable_kind0Density (a c θ : ℝ) :
     Measurable (kind0Density a c θ) :=
@@ -139,11 +143,11 @@ private lemma kind0DensityTerm_le {a c θ : ℝ} (ha : 0 < a) (hac : a ≤ c) (n
       _ = ENNReal.ofReal ((M * ((c - a) / a)) ^ n) := by
           rw [← ENNReal.ofReal_pow hca_nn, ← ENNReal.ofReal_mul (pow_nonneg hM_nn n), ← mul_pow]
   calc ((Nat.factorial n : ℝ≥0∞))⁻¹ * _
-      ≤ ((Nat.factorial n : ℝ≥0∞))⁻¹ * ENNReal.ofReal ((M * ((c - a) / a)) ^ n) :=
-        mul_le_mul_of_nonneg_left hint_le (zero_le _)
+      ≤ ((Nat.factorial n : ℝ≥0∞))⁻¹ * ENNReal.ofReal ((M * ((c - a) / a)) ^ n) := by
+        gcongr
     _ = ENNReal.ofReal ((M * ((c - a) / a)) ^ n / (Nat.factorial n : ℝ)) := by
         have hfac_pos : (0 : ℝ) < (Nat.factorial n : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos n)
-        rw [ENNReal.ofReal_div_of_pos hfac_pos, ENNReal.ofReal_natCast, div_eq_inv_mul]
+        rw [ENNReal.ofReal_div_of_pos hfac_pos, ENNReal.ofReal_natCast, div_eq_mul_inv, mul_comm]
 
 lemma kind0DensityENN_le_bound {a c θ : ℝ} (ha : 0 < a) (hac : a ≤ c) (x : ℝ) :
     kind0DensityENN a c θ x ≤
@@ -419,7 +423,7 @@ private lemma scaled_dickman_mul_eq_lintegral {a y : ℝ} (ha : 0 < a) :
     rw [lintegral_eq_zero_iff hmeas]
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with z hz
     have hzd : z / a ≤ 0 := div_nonpos_of_nonpos_of_nonneg (hz.2.trans hy) ha.le
-    rw [dickmanRho_of_nonpos hzd, ENNReal.ofReal_zero]
+    rw [dickmanRho_of_nonpos hzd, ENNReal.ofReal_zero]; rfl
   · push Not at hy
     have hdiv_pos : 0 < y / a := div_pos hy ha
     have hd := dickmanRho_mul_eq_integral hdiv_pos
@@ -514,7 +518,17 @@ theorem kind0DensityENN_volterra {a c θ x : ℝ} (ha : 0 < a) (hac : a ≤ c) (
         Finset.measurable_prod Finset.univ (fun k _ =>
           Real.continuous_exp.measurable.comp (measurable_const.mul (measurable_pi_apply k)))
       exact (((measurable_pi_apply i).mul h2).mul h3).ennreal_ofReal
-    rw [lintegral_add_left hmeas1, lintegral_finset_sum _ (fun i _ => hmeas2 i), mul_add]
+    have hfin : ∫⁻ u : Fin n → ℝ, ∑ i : Fin n,
+          ENNReal.ofReal (u i * dickmanRho ((x - ∑ k : Fin n, u k) / a) * ∏ k : Fin n, Real.exp (θ * u k)) ∂μn =
+        ∑ i : Fin n, ∫⁻ u : Fin n → ℝ,
+          ENNReal.ofReal (u i * dickmanRho ((x - ∑ k : Fin n, u k) / a) * ∏ k : Fin n, Real.exp (θ * u k)) ∂μn := by
+      classical
+      induction (Finset.univ : Finset (Fin n)) using Finset.induction_on with
+      | empty => simp
+      | insert a s ha ih =>
+        simp only [Finset.sum_insert ha]
+        rw [lintegral_add_left (hmeas2 a), ih]
+    rw [lintegral_add_left hmeas1, hfin, mul_add]
     congr 1
     · -- Part A: Dickman integral identity + Tonelli
       have hpartA : ∀ u : Fin n → ℝ,
@@ -659,13 +673,13 @@ theorem kind0DensityENN_volterra {a c θ x : ℝ} (ha : 0 < a) (hac : a ≤ c) (
   rw [ENNReal.tsum_add]
   congr 1
   · rw [← lintegral_tsum (fun n => (measurable_kind0DensityTerm a c θ n).aemeasurable)]
-  · rw [tsum_eq_zero_add ENNReal.summable]
+  · rw [Summable.tsum_eq_zero_add ENNReal.summable]
     simp only [B, zero_add]
-    rw [← lintegral_tsum (fun m =>
+    rw [← lintegral_tsum (f := fun m v => ENNReal.ofReal (Real.exp (θ * v)) * kind0DensityTerm a c θ m (x - v)) (fun m =>
       ((Real.continuous_exp.measurable.comp (measurable_const.mul measurable_id)).ennreal_ofReal.mul
         ((measurable_kind0DensityTerm a c θ m).comp (measurable_const.sub measurable_id))).aemeasurable)]
     refine setLIntegral_congr_fun measurableSet_Ioc (fun v _ => ?_)
-    rw [ENNReal.mul_tsum]
+    rw [← ENNReal.tsum_mul_left]
 
 /-- Exact real-valued Volterra integral equation for `kind0Density`. -/
 theorem kind0Density_volterra {a c θ x : ℝ} (ha : 0 < a) (hac : a ≤ c) (hx : 0 < x) :
@@ -1040,7 +1054,11 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
           (((Measure.measurable_coe measurableSet_Ioc).comp measurable_subtype_coe).ennreal_toReal)))).ennreal_ofReal)
     exact hcnt.mul hexp
   rw [lintegral_map hf_meas hadd_meas]
-  rw [lintegral_prod _ (hf_meas.comp hadd_meas).aemeasurable]
+  rw [lintegral_prod (f := fun p : FiniteMeasure ℝ × FiniteMeasure ℝ =>
+    ({X : FiniteMeasure ℝ | (X.mass : ℝ) ∈ I}).indicator
+      (fun X => (unweightedCount X) (Set.Ioc a b) *
+        ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))) (p.1 + p.2))
+    (hf_meas.comp hadd_meas).aemeasurable]
   have hlow_ae : ∀ᵐ X_low ∂(fragmentLaw a), (X_low : Measure ℝ) (Set.Ioi a) = 0 ∧
       (X_low : Measure ℝ) (Set.Iic 0) = 0 := by
     filter_upwards [fragmentLaw_ae_supported_Ioc ha] with X_low hsupp

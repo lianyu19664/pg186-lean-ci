@@ -74,7 +74,7 @@ jobs:
             TrialJCertCapCommonPe0 TrialJCertCapCommonPe1 TrialJCertCapCommonPe2 TrialJCertCapCommonPe3 \
             TrialJCertCapCommonPe; do
             echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
 
       - name: Save checkpoint TrialJ cache (after CommonPe)
@@ -108,7 +108,7 @@ jobs:
             TrialJCertCap44976Tail TrialJCertCap44976PeA TrialJCertCap44976PeB TrialJCertCap44976 \
             TrialJCertCapsB; do
             echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
 
       - name: Save checkpoint TrialJ cache (after CapsB)
@@ -142,7 +142,7 @@ jobs:
             TrialJCertCapsA \
             TrialJBounds; do
             echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
 
       - name: Save final TrialJ Lake build cache

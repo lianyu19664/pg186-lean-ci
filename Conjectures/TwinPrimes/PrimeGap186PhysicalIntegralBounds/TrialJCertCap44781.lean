@@ -62,17 +62,13 @@ private def cap44781L1Fold (xs : List Cap44781RBlk) : List (List ℤ) :=
 private lemma cap44781MatGet_add (A B : List (List ℤ)) (s₁ s₂ : Fin 11) :
     cap44781MatGet (cap44781MatAdd A B) s₁ s₂ = cap44781MatGet A s₁ s₂ + cap44781MatGet B s₁ s₂ := by
   unfold cap44781MatGet cap44781MatAdd
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rfl
+  simp [List.getD_eq_getElem]
 
 private lemma cap44781MatGet_blkL1Mat (blk : Cap44781RBlk) (s₁ s₂ : Fin 11) :
     cap44781MatGet (cap44781BlkL1Mat blk) s₁ s₂ = cdivNat (cap44781BlkL1 blk s₁ s₂) 1000000000000 := by
   unfold cap44781MatGet cap44781BlkL1Mat cap44781BlkL1
   dsimp only
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rfl
+  simp [List.getD_eq_getElem]
 
 private lemma cap44781MatGet_foldl (xs : List Cap44781RBlk) (init : List (List ℤ)) (s₁ s₂ : Fin 11) :
     cap44781MatGet (xs.foldl (fun acc b => cap44781MatAdd acc (cap44781BlkL1Mat b)) init) s₁ s₂ =

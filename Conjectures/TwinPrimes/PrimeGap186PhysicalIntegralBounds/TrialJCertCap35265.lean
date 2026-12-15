@@ -72,17 +72,13 @@ private def cap35265L1Fold (xs : List Cap35265RBlk) : List (List ℤ) :=
 private lemma cap35265MatGet_add (A B : List (List ℤ)) (s₁ s₂ : Fin 11) :
     cap35265MatGet (cap35265MatAdd A B) s₁ s₂ = cap35265MatGet A s₁ s₂ + cap35265MatGet B s₁ s₂ := by
   unfold cap35265MatGet cap35265MatAdd
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rfl
+  simp [List.getD_eq_getElem]
 
 private lemma cap35265MatGet_blkL1Mat (blk : Cap35265RBlk) (s₁ s₂ : Fin 11) :
     cap35265MatGet (cap35265BlkL1Mat blk) s₁ s₂ = cdivNat (cap35265BlkL1 blk s₁ s₂) 1000000000000 := by
   unfold cap35265MatGet cap35265BlkL1Mat cap35265BlkL1
   dsimp only
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rfl
+  simp [List.getD_eq_getElem]
 
 private lemma cap35265MatGet_foldl (xs : List Cap35265RBlk) (init : List (List ℤ)) (s₁ s₂ : Fin 11) :
     cap35265MatGet (xs.foldl (fun acc b => cap35265MatAdd acc (cap35265BlkL1Mat b)) init) s₁ s₂ =
