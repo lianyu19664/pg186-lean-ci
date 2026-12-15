@@ -43,6 +43,41 @@ lemma physicalSourceRadialMask_upper_le (g : Fin 6) (j d r : ℕ)
   · simp only [hk, ↓reduceIte] at hm
     exact hcase _ _ hm
 
+
+/-- Any `r` in the support of `physicalSourceRadialMask g j d` satisfies the group cap `rmax`. -/
+lemma physicalSourceRadialMask_le_rmax (g : Fin 6) (j d r : ℕ)
+    (hm : physicalSourceRadialMask g j d r ≠ 0) :
+    r ≤ (if g.val < 2 then 98263 else if g.val < 4 then 89524 else 89914) := by
+  unfold physicalSourceRadialMask at hm
+  dsimp only at hm
+  have hcase : ∀ (c : ℚ),
+      (if j < physicalSourceRowCount g ∧
+          r ≤ (if g.val < 2 then 98263 else if g.val < 4 then 89524 else 89914) ∧
+          (⌊c / trialMesh⌋ : ℤ) - (d : ℤ) + 1 ≤ (r : ℤ) ∧
+          (r : ℤ) ≤ (⌊(physicalSourceGroup g).upperRadius / trialMesh⌋ : ℤ)
+        then (1 : ℝ) else 0) ≠ 0 →
+      r ≤ (if g.val < 2 then 98263 else if g.val < 4 then 89524 else 89914) := by
+    intro c hne
+    by_contra hgt
+    have hnot : ¬ (j < physicalSourceRowCount g ∧
+        r ≤ (if g.val < 2 then 98263 else if g.val < 4 then 89524 else 89914) ∧
+        (⌊c / trialMesh⌋ : ℤ) - (d : ℤ) + 1 ≤ (r : ℤ) ∧
+        (r : ℤ) ≤ (⌊(physicalSourceGroup g).upperRadius / trialMesh⌋ : ℤ)) :=
+      fun hcond => hgt hcond.2.1
+    exact hne (ite_eq_right_of_eq_false _ _ (eq_false hnot))
+  by_cases hk : physicalSourceComponentKind g j = 0
+  · simp only [hk, ↓reduceIte] at hm
+    cases hclip : physicalSourceLowClipping g (physicalSourceComponentEndpoints g j).2 with
+    | none =>
+      rw [hclip] at hm
+      exact absurd rfl hm
+    | some c =>
+      rw [hclip] at hm
+      dsimp only at hm
+      exact hcase c hm
+  · simp only [hk, ↓reduceIte] at hm
+    exact hcase _ hm
+
 private lemma omegaPrefix_zero_win (ν : Fin 2) : physicalSourceOmegaPrefix ν 0 = 0 := rfl
 
 private lemma omegaPrefix_succ_win (ν : Fin 2) (t : ℕ) :
@@ -63,13 +98,6 @@ lemma group0_upperRadius_floor :
     physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
     physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
 
-lemma group1_upperRadius_floor :
-    (⌊(physicalSourceGroup 1).upperRadius / trialMesh⌋ : ℤ) = 98263 := by
-  rw [Int.floor_eq_iff]
-  norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ_win, omegaPrefix_zero_win,
-    physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
-    physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
-
 lemma group2_upperRadius_floor :
     (⌊(physicalSourceGroup 2).upperRadius / trialMesh⌋ : ℤ) = 87233 := by
   rw [Int.floor_eq_iff]
@@ -77,22 +105,8 @@ lemma group2_upperRadius_floor :
     physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
     physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
 
-lemma group3_upperRadius_floor :
-    (⌊(physicalSourceGroup 3).upperRadius / trialMesh⌋ : ℤ) = 89524 := by
-  rw [Int.floor_eq_iff]
-  norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ_win, omegaPrefix_zero_win,
-    physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
-    physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
-
 lemma group4_upperRadius_floor :
     (⌊(physicalSourceGroup 4).upperRadius / trialMesh⌋ : ℤ) = 87288 := by
-  rw [Int.floor_eq_iff]
-  norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ_win, omegaPrefix_zero_win,
-    physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
-    physicalSourceInnerRadius, physicalSourceOuterRadius, physicalSourceAdvance, trialMesh]
-
-lemma group5_upperRadius_floor :
-    (⌊(physicalSourceGroup 5).upperRadius / trialMesh⌋ : ℤ) = 89914 := by
   rw [Int.floor_eq_iff]
   norm_num [physicalSourceGroup, physicalSourceRow, omegaPrefix_succ_win, omegaPrefix_zero_win,
     physicalSourceAffine, physicalSourceOrder, physicalSourceRho,
@@ -112,9 +126,9 @@ theorem outer0_radialMask_support (j r : ℕ) (hm : physicalSourceRadialMask 0 j
 theorem outer1_radialMask_support (j r : ℕ) (hm : physicalSourceRadialMask 1 j 40 r ≠ 0) :
     r ∈ Finset.Icc 95599 98263 := by
   have hlo := physicalSourceRadialMask_lower_le 1 j 40 r hm
-  have hhi := physicalSourceRadialMask_upper_le 1 j 40 r hm
+  have hhi := physicalSourceRadialMask_le_rmax 1 j 40 r hm
+  dsimp only at hhi
   rw [group1_lowerRadius_floor] at hlo
-  rw [group1_upperRadius_floor] at hhi
   rw [Finset.mem_Icc]
   omega
 
@@ -132,9 +146,9 @@ theorem inner2_radialMask_support (j r : ℕ) (hm : physicalSourceRadialMask 2 j
 theorem inner3_radialMask_support (j r : ℕ) (hm : physicalSourceRadialMask 3 j 39 r ≠ 0) :
     r ∈ Finset.Icc 87195 89524 := by
   have hlo := physicalSourceRadialMask_lower_le 3 j 39 r hm
-  have hhi := physicalSourceRadialMask_upper_le 3 j 39 r hm
+  have hhi := physicalSourceRadialMask_le_rmax 3 j 39 r hm
+  dsimp only at hhi
   rw [group3_lowerRadius_floor] at hlo
-  rw [group3_upperRadius_floor] at hhi
   rw [Finset.mem_Icc]
   omega
 
@@ -152,9 +166,9 @@ theorem inner4_radialMask_support (j r : ℕ) (hm : physicalSourceRadialMask 4 j
 theorem inner5_radialMask_support (j r : ℕ) (hm : physicalSourceRadialMask 5 j 39 r ≠ 0) :
     r ∈ Finset.Icc 87250 89914 := by
   have hlo := physicalSourceRadialMask_lower_le 5 j 39 r hm
-  have hhi := physicalSourceRadialMask_upper_le 5 j 39 r hm
+  have hhi := physicalSourceRadialMask_le_rmax 5 j 39 r hm
+  dsimp only at hhi
   rw [group5_lowerRadius_floor] at hlo
-  rw [group5_upperRadius_floor] at hhi
   rw [Finset.mem_Icc]
   omega
 
@@ -276,7 +290,7 @@ theorem mem_evalRadialWindowQ2 {K m rLo rHi W Nt : ℕ}
       have hR : (r : ℝ) - (jc : ℝ) ≤ (W : ℝ) := by exact_mod_cast this
       linarith
   have hexp : (CBox2.expPosConjRoot2 K m jc sigmaNum sigmaDen).mem (Complex.exp (w * (jc : ℂ))) := by
-    have h1 := CBox2.mem_expPosConjRoot2 (K := K) (m := m) (jc := jc) hK hden
+    have h1 := CBox2.mem_expPosConjRoot2 (K := K) (m := m) (jc := jc) (sigmaNum := sigmaNum) hK hden
     have heq : (Complex.exp (σ : ℂ) * rootOfUnity (8 * K) ^ (-(m : ℤ))) ^ jc =
         Complex.exp (w * (jc : ℂ)) := by
       rw [mul_pow, ← Complex.exp_nat_mul, ← zpow_natCast (rootOfUnity (8 * K) ^ (-(m : ℤ))),
@@ -287,7 +301,7 @@ theorem mem_evalRadialWindowQ2 {K m rLo rHi W Nt : ℕ}
       ring
     rwa [heq] at h1
   have hstep : (radialWindowStepBox2 K m W sigmaNum sigmaDen).mem (w * (W : ℂ)) := by
-    have h1 := mem_radialWindowStepBox2 (K := K) (m := m) (W := W) hK hden
+    have h1 := mem_radialWindowStepBox2 (K := K) (m := m) (W := W) (sigmaNum := sigmaNum) hK hden
     have heq : (σ : ℂ) * (W : ℂ) -
         (((2 * Real.pi * (m : ℝ) / ((8 * K : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I) * (W : ℂ) =
         w * (W : ℂ) := by
@@ -325,9 +339,10 @@ theorem mem_evalRadialWindowQ2 {K m rLo rHi W Nt : ℕ}
       (‖w * (W : ℂ)‖ ^ Nt / (Nat.factorial Nt : ℝ) * Real.exp ‖w * (W : ℂ)‖) ≤
       (err : ℝ) / (iScale2 : ℝ) := by
     have hwre : w.re = σ := by
-      dsimp only [w]
-      simp [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      change ((σ : ℂ) - ((2 * Real.pi * (m : ℝ) / ((8 * K : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I).re = σ
+      rw [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
         Complex.I_re, Complex.I_im]
+      ring
     have hcard : ∑ _r ∈ Finset.Ico rLo (rLo + L), |(1 : ℝ)| = (L : ℝ) := by
       simp [abs_one, Nat.card_Ico]
     rw [hwre, hcard]
