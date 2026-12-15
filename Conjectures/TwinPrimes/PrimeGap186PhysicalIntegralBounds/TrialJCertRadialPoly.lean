@@ -443,26 +443,28 @@ private lemma evalPoly_shellKernelPolyReal30 {rc W : ℕ} (hW : 0 < W) (s : Fin 
             simp only [hcb, Bool.false_eq_true, ↓reduceIte]
             rw [evalPoly_polyAdd, evalPoly_polyScale, ih]
     exact haux 13
+  let step : List ℝ × List ℝ → ℕ → List ℝ × List ℝ := fun st a =>
+    let qSum := (List.range 13).foldl (fun qAcc q =>
+      let c := shellKernelCoeff s a q
+      if c == 0 then qAcc
+      else polyAdd qAcc (polyScale ((c : ℝ) / 10000000000) (mpR q))) []
+    (polyAdd st.1 (polyMul st.2 qSum), polyMul st.2 [radialU rc - (trialMesh : ℝ) / 2, (W : ℝ) * (trialMesh : ℝ)])
   have houter : ∀ k : ℕ,
-      let st := (List.range k).foldl (fun st a =>
-        let qSum := (List.range 13).foldl (fun qAcc q =>
-          let c := shellKernelCoeff s a q
-          if c == 0 then qAcc
-          else polyAdd qAcc (polyScale ((c : ℝ) / 10000000000) (mpR q))) []
-        (polyAdd st.1 (polyMul st.2 qSum), polyMul st.2 [radialU rc - (trialMesh : ℝ) / 2, (W : ℝ) * (trialMesh : ℝ)]))
-        ([], [1])
-      evalPoly st.1 x = ∑ a ∈ Finset.range k, (radialU r - (trialMesh : ℝ) / 2) ^ a *
-        ∑ q ∈ Finset.range 13, ((shellKernelCoeff s a q : ℝ) / 10000000000) * evalPoly (mpR q) x ∧
-      evalPoly st.2 x = (radialU r - (trialMesh : ℝ) / 2) ^ k := by
+      evalPoly ((List.range k).foldl step ([], [1])).1 x =
+        ∑ a ∈ Finset.range k, (radialU r - (trialMesh : ℝ) / 2) ^ a *
+          ∑ q ∈ Finset.range 13, ((shellKernelCoeff s a q : ℝ) / 10000000000) * evalPoly (mpR q) x ∧
+      evalPoly ((List.range k).foldl step ([], [1])).2 x = (radialU r - (trialMesh : ℝ) / 2) ^ k := by
     intro k
     induction k with
     | zero => simp [evalPoly]
     | succ k ih =>
-        simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-        dsimp at ih ⊢
+        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
         constructor
-        · rw [evalPoly_polyAdd, evalPoly_polyMul, ih.1, ih.2, hq_eval k, Finset.sum_range_succ]
-        · rw [evalPoly_polyMul, ih.2, hu_eval, pow_succ]
+        · change evalPoly (polyAdd ((List.range k).foldl step ([], [1])).1
+            (polyMul ((List.range k).foldl step ([], [1])).2 _)) x = _
+          rw [evalPoly_polyAdd, evalPoly_polyMul, ih.1, ih.2, hq_eval k, Finset.sum_range_succ]
+        · change evalPoly (polyMul ((List.range k).foldl step ([], [1])).2 _) x = _
+          rw [evalPoly_polyMul, ih.2, hu_eval, pow_succ]
   exact (houter 7).1
 
 /-- Error accumulator for `shellPolyTruncBox` (factored out to avoid kernel WHNF unrolling). -/
