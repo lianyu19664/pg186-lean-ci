@@ -486,9 +486,9 @@ private lemma mem_evalPBlockWithZ {C a b jc m : ℕ}
     hm0
   exact ⟨hres.1, fun e he => by simpa only [zero_add] using hres.2 e he⟩
 
-private def blocksContig'' : ℕ → ℕ → List (ℕ × ℕ) → Bool
+private def blocksContig' : ℕ → ℕ → List (ℕ × ℕ) → Bool
   | cur, B, [] => decide (cur = B)
-  | cur, B, (a, b) :: rest => decide (a = cur ∧ a ≤ b) && blocksContig'' b B rest
+  | cur, B, (a, b) :: rest => decide (a = cur ∧ a ≤ b) && blocksContig' b B rest
 
 private lemma mem_evalPBlocksFast {C m : ℕ} {basis : List CBox2} (hblen : basis.length = 26)
     (hbasis : ∀ n (hn : n < 26),
@@ -915,13 +915,13 @@ theorem mem_evalAllShellsFast (m : ℕ) :
     (by omega) (by omega) (by omega) (shiftedDots2_length basisQ 13 unitMoms_3181)
     (fun s hs => by
       have hm := mem_shiftedDots2 hbQ_len hbQ 13 0 unitMoms_3181
-        (fun p => ∑ r ∈ Finset.Ico (86016 : ℕ) 89197, (((r : ℝ) - (87606 : ℝ)) / (2048 : ℝ)) ^ p)
+        (fun p => ∑ r ∈ Finset.Ico (86016 : ℕ) 89197, (((r : ℝ) - ((87606 : ℕ) : ℝ)) / (2048 : ℝ)) ^ p)
         (by rw [mem_unitMoms_3181.1])
         (fun p hp => by
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
             sum_Ico_eq_sum_range_shift (W := 2048) (by omega) (by omega) p]
-          exact mem_unitMoms_3181.2 p hp)
+          simpa using mem_unitMoms_3181.2 p hp)
       simpa only [zero_add] using hm s hs)
   have hQ0 := addCBoxLists_getD hQ0Pre.1 hQ0Tail.1 hQ0Pre.2 hQ0Tail.2
   have hQ0' : ∀ k < 13, ((addCBoxLists _ _).getD k (CBox2.ofIBox (IBox2.ofInt 0))).mem
@@ -935,13 +935,13 @@ theorem mem_evalAllShellsFast (m : ℕ) :
     (by omega) (by omega) (by omega) (shiftedDots2_length basisQ 13 unitMoms_2306)
     (fun s hs => by
       have hm := mem_shiftedDots2 hbQ_len hbQ 13 0 unitMoms_2306
-        (fun p => ∑ r ∈ Finset.Ico (93293 : ℕ) 95599, (((r : ℝ) - (94446 : ℝ)) / (2048 : ℝ)) ^ p)
+        (fun p => ∑ r ∈ Finset.Ico (93293 : ℕ) 95599, (((r : ℝ) - ((94446 : ℕ) : ℝ)) / (2048 : ℝ)) ^ p)
         (by rw [mem_unitMoms_2306.1])
         (fun p hp => by
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
             sum_Ico_eq_sum_range_shift (W := 2048) (by omega) (by omega) p]
-          exact mem_unitMoms_2306.2 p hp)
+          simpa using mem_unitMoms_2306.2 p hp)
       simpa only [zero_add] using hm s hs)
   have hQ1 := addCBoxLists_getD hQ1Pre.1 hQ1Tail.1 hQ1Pre.2 hQ1Tail.2
   have hQ1' : ∀ k < 13, ((addCBoxLists _ _).getD k (CBox2.ofIBox (IBox2.ofInt 0))).mem
@@ -952,13 +952,13 @@ theorem mem_evalAllShellsFast (m : ℕ) :
     (by omega) (by omega) (by omega) (shiftedDots2_length basisQ 13 unitMoms_2665)
     (fun s hs => by
       have hm := mem_shiftedDots2 hbQ_len hbQ 13 0 unitMoms_2665
-        (fun p => ∑ r ∈ Finset.Ico (95599 : ℕ) 98264, (((r : ℝ) - (96931 : ℝ)) / (2048 : ℝ)) ^ p)
+        (fun p => ∑ r ∈ Finset.Ico (95599 : ℕ) 98264, (((r : ℝ) - ((96931 : ℕ) : ℝ)) / (2048 : ℝ)) ^ p)
         (by rw [mem_unitMoms_2665.1])
         (fun p hp => by
           simp only [zero_add]
           rw [show (2048 : ℝ) = ((2048 : ℕ) : ℝ) by norm_num,
             sum_Ico_eq_sum_range_shift (W := 2048) (by omega) (by omega) p]
-          exact mem_unitMoms_2665.2 p hp)
+          simpa using mem_unitMoms_2665.2 p hp)
       simpa only [zero_add] using hm s hs)
   have hs0 := mem_evalRescaledTable2 (M := 524288) (σ := 1 / 4000) (A := 0) (B_end := 89197) (C := 68225) (m := m)
     (fun k hk => by rw [← sum_Q_eq_scaled_radialDFTWeight]; exact hQ0' k hk)
