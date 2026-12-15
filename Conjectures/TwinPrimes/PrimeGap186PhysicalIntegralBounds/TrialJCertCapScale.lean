@@ -123,8 +123,8 @@ lemma mem_evalBlockFromBasis_scale {a b jc W Nt : ℕ} (hW : 0 < W)
         refine Finset.sum_congr rfl fun n _ => ?_
         push_cast
         have hWne : (W : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hW.ne'
-        rw [mul_pow, div_pow]
-        field_simp [hWne]; ring
+        rw [mul_pow, div_pow, mul_pow]
+        field_simp [hWne]
       rw [hswap, mul_assoc (s : ℂ) (Complex.exp (w * (jc : ℂ))), ← mul_sub, mul_assoc (s : ℂ)]
       congr 1
       rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -136,7 +136,8 @@ lemma mem_evalBlockFromBasis_scale {a b jc W Nt : ℕ} (hW : 0 < W)
             Complex.exp (w * (jc : ℂ)) * ((g j : ℂ) * ∑ n ∈ Finset.range Nt, (w * (((j : ℝ) - (jc : ℝ)) : ℂ)) ^ n / (Nat.factorial n : ℂ))
           = Complex.exp (w * (jc : ℂ)) * ((g j : ℂ) * (Complex.exp (w * (((j : ℝ) - (jc : ℝ)) : ℂ)) -
               ∑ n ∈ Finset.range Nt, (w * (((j : ℝ) - (jc : ℝ)) : ℂ)) ^ n / (Nat.factorial n : ℂ))) := by
-            rw [mul_sub, ← mul_assoc, mul_comm (Complex.exp (w * (jc : ℂ))) (g j : ℂ), mul_assoc, hexp]
+            rw [mul_sub (g j : ℂ), mul_sub (Complex.exp (w * (jc : ℂ))), ← mul_assoc,
+              mul_comm (Complex.exp (w * (jc : ℂ))) (g j : ℂ), mul_assoc, hexp]
         _ = _ := by ring
     rw [hfac, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs,
       Complex.norm_exp, show (w * (jc : ℂ)).re = w.re * (jc : ℝ) by simp [Complex.mul_re]]
@@ -207,18 +208,19 @@ lemma mem_evalPBlockDegsAuxTight10 {a b jc m Nt shift : ℕ}
         Complex.exp ((-((7 / 20000 : ℝ) : ℂ) + (2 * Real.pi * (m : ℝ) / (jM : ℝ) : ℝ) * Complex.I) * (j : ℂ)) := by
       dsimp [w]; congr 1; push_cast; ring
     rw [h1, ← h]
-    congr 2; ring
   have hz : z_jc.mem ((s : ℂ) * Complex.exp (w * (jc : ℂ))) := by
     have h := mem_cbExpNegRootTight (m := m) hsh hjc
-    convert h using 1
-    rw [hw_exp jc]
-    have hsub : ((jc - shift : ℕ) : ℝ) = (jc : ℝ) - (shift : ℝ) := Nat.cast_sub hsh
-    rw [hsub]
-    calc (s : ℂ) * (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (jc : ℂ)) * rootOfUnity jM ^ (m * jc))
-        = (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (shift : ℂ)) * Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (jc : ℂ))) *
-            rootOfUnity jM ^ (m * jc) := by dsimp [s]; rw [Complex.ofReal_exp]; push_cast; ring
-      _ = Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc : ℝ) - (shift : ℝ)) : ℂ)) * rootOfUnity jM ^ (m * jc) := by
-          rw [← Complex.exp_add]; congr 2; push_cast; ring
+    have hval : (s : ℂ) * Complex.exp (w * (jc : ℂ)) =
+        Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc - shift : ℕ) : ℝ) : ℂ)) * rootOfUnity jM ^ (m * jc) := by
+      rw [hw_exp jc]
+      have hsub : ((jc - shift : ℕ) : ℝ) = (jc : ℝ) - (shift : ℝ) := Nat.cast_sub hsh
+      rw [hsub]
+      calc (s : ℂ) * (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (jc : ℂ)) * rootOfUnity jM ^ (m * jc))
+          = (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (shift : ℂ)) * Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (jc : ℂ))) *
+              rootOfUnity jM ^ (m * jc) := by dsimp [s]; rw [Complex.ofReal_exp]; push_cast; ring
+        _ = Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (((jc : ℝ) - (shift : ℝ)) : ℂ)) * rootOfUnity jM ^ (m * jc) := by
+            rw [← Complex.exp_add]; congr 2; push_cast; ring
+    rwa [hval]
   have hexpNeg : expNeg.mem (s * Real.exp (w.re * (jc : ℝ))) := by
     have h := mem_expNegTightBox (p := 7 * (jc - shift)) (q := 20000) (by decide) (by omega)
     convert h using 1
@@ -435,7 +437,6 @@ lemma mem_psiMatLookup_evalPsiMat10 {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ}
       (evalPairAngularBox Q_boxes ((Q_boxes.getD 0 (CBox.ofIBox (IBox.ofInt 0))).pow 33) s₁ s₂).divNat
         (10 ^ (trialAngularDeg s₁ + trialAngularDeg s₂)))).length := by simp [s₂.2]
   rw [List.getD_eq_getElem _ _ h2, List.getElem_map, List.getElem_finRange]
-  simp only [Fin.eta]
   convert hdiv using 1
   have hne : ((10 ^ (trialAngularDeg s₁ + trialAngularDeg s₂) : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by positivity)
   have hcast : (((10 : ℝ) ^ (trialAngularDeg s₁ + trialAngularDeg s₂) : ℝ) : ℂ) =
@@ -688,16 +689,23 @@ theorem mem_evalPBlocksFoldTight10 {m Nt shift A B : ℕ} (hm : m < 112) (hNt : 
     cases tl with
     | nil =>
       have hhd_b : hd.2.1 = B := by simpa using hend
-      refine ⟨by simpa [List.foldl_cons, List.foldl_nil] using hzip_len, fun e he => ?_⟩
-      simpa [List.foldl_cons, List.foldl_nil, hhd_a, hhd_b] using hzip_mem e he
+      refine ⟨by simpa only [List.foldl_cons, List.foldl_nil] using hzip_len, fun e he => ?_⟩
+      have hm := hzip_mem e he
+      rw [hhd_a, hhd_b] at hm
+      simpa only [List.foldl_cons, List.foldl_nil] using hm
     | cons hd2 tl2 =>
       have hlink0 : hd.2.1 = hd2.1 := by simpa using hlink 0 (by simp)
-      have hrec := ih (A := hd2.1) (by simp) (by simp) (by simpa using hend)
-        (fun i hi => by simpa using hlink (i + 1) (by simp; omega))
+      have hend' : ((hd2 :: tl2).getD ((hd2 :: tl2).length - 1) (0, 0, 0, [])).2.1 = B := by
+        simpa only [List.length_cons, Nat.add_sub_cancel, List.getD_cons_succ] using hend
+      have hlink' : ∀ i, i + 1 < (hd2 :: tl2).length →
+          ((hd2 :: tl2).getD i (0, 0, 0, [])).2.1 = ((hd2 :: tl2).getD (i + 1) (0, 0, 0, [])).1 := fun i hi => by
+        have := hlink (i + 1) (by simp only [List.length_cons] at hi ⊢; omega)
+        simpa only [List.getD_cons_succ] using this
+      have hrec := ih (A := hd2.1) (by simp) (by simp) hend' hlink'
         (fun b hb => hblks b (List.mem_cons_of_mem _ hb)) hzip_len hzip_mem
-      refine ⟨by simpa [List.foldl_cons] using hrec.1, fun e he => ?_⟩
+      refine ⟨by simpa only [List.foldl_cons] using hrec.1, fun e he => ?_⟩
       have hr := hrec.2 e he
-      have hA_le_mid : A ≤ hd2.1 := by omega
+      have hA_le_mid : A ≤ hd2.1 := by rw [← hhd_a, ← hlink0]; exact hhd.1
       have hmid_le_B : hd2.1 ≤ B := by
         have hstep_le : ∀ (l : List (ℕ × ℕ × ℕ × List IBox)) (X : ℕ), 0 < l.length →
             (l.getD 0 (0, 0, 0, [])).1 = X → (l.getD (l.length - 1) (0, 0, 0, [])).2.1 = B →
@@ -710,15 +718,20 @@ theorem mem_evalPBlocksFoldTight10 {m Nt shift A B : ℕ} (hm : m < 112) (hNt : 
             have ha1 : a1.1 = X := by simpa using hs1
             have hab1 : a1.1 ≤ a1.2.1 := hb1 a1 (List.mem_cons_self ..)
             cases rest with
-            | nil => have : a1.2.1 = B := by simpa using he1; omega
+            | nil =>
+              have ha1b : a1.2.1 = B := by simpa using he1
+              omega
             | cons a2 r2 =>
               have hlk : a1.2.1 = a2.1 := by simpa using hl1 0 (by simp)
-              have htail := ihr a2.1 (by simp) (by simp) (by simpa using he1)
-                (fun i hi => by simpa using hl1 (i + 1) (by simp; omega))
+              have he1' : ((a2 :: r2).getD ((a2 :: r2).length - 1) (0, 0, 0, [])).2.1 = B := by
+                simpa only [List.length_cons, Nat.add_sub_cancel, List.getD_cons_succ] using he1
+              have htail := ihr a2.1 (by simp) (by simp) he1'
+                (fun i hi => by
+                  have := hl1 (i + 1) (by simp only [List.length_cons] at hi ⊢; omega)
+                  simpa only [List.getD_cons_succ] using this)
                 (fun b hb => hb1 b (List.mem_cons_of_mem _ hb))
               omega
-        exact hstep_le (hd2 :: tl2) hd2.1 (by simp) (by simp) (by simpa using hend)
-          (fun i hi => by simpa using hlink (i + 1) (by simp; omega))
+        exact hstep_le (hd2 :: tl2) hd2.1 (by simp) (by simp) hend' hlink'
           (fun b hb => (hblks b (List.mem_cons_of_mem _ hb)).1)
       have hsum : initV e + (Real.exp ((7 / 20000 : ℝ) * (shift : ℝ)) : ℂ) *
           (∑ j ∈ Finset.Ico hd.1 hd.2.1, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
@@ -730,7 +743,8 @@ theorem mem_evalPBlocksFoldTight10 {m Nt shift A B : ℕ} (hm : m < 112) (hNt : 
           (∑ j ∈ Finset.Ico A B, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
             (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) := by
         rw [add_assoc, ← mul_add, hhd_a, hlink0, Finset.sum_Ico_consecutive _ hA_le_mid hmid_le_B]
-      simpa [List.foldl_cons, hsum] using hr
+      rw [hsum] at hr
+      simpa only [List.foldl_cons] using hr
 
 private lemma pCommonBlocks15_chain_scale :
     0 < pCommonBlocks15.length ∧
@@ -813,7 +827,9 @@ theorem mem_evalCapPeMain10 {C N_tr m : ℕ} (hm : m < 112) (hN1 : 35265 ≤ N_t
       ((evalPBlocksFoldTight10 m 24 35265 tailBlocks (List.replicate 13 (CBox.ofIBox (IBox.ofInt 0))))[e].im.mulFast (expNegTightBox (7 * 35265) 20000))).mem
       (∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
         (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) := by
-    have hm2 : CBox.mem ⟨_, _⟩
+    have hm2 : (CBox.mk
+        ((evalPBlocksFoldTight10 m 24 35265 tailBlocks (List.replicate 13 (CBox.ofIBox (IBox.ofInt 0))))[e].re.mulFast (expNegTightBox (7 * 35265) 20000))
+        ((evalPBlocksFoldTight10 m 24 35265 tailBlocks (List.replicate 13 (CBox.ofIBox (IBox.ofInt 0))))[e].im.mulFast (expNegTightBox (7 * 35265) 20000))).mem
         (((Real.exp ((7 / 20000 : ℝ) * (35265 : ℝ)) : ℂ) *
           ∑ j ∈ Finset.Ico 35265 N_tr, (((8 * f j : ℝ) * (10 * (trialCellMidpoint j : ℝ)) ^ e : ℝ) : ℂ) *
             (Complex.exp (-((7 / 20000 : ℝ) : ℂ) * (j : ℂ)) * rootOfUnity jM ^ (m * j))) *
@@ -877,7 +893,7 @@ theorem mem_evalCapPeMidFull {C N_tr m : ℕ} (hm : m < 112) (hN1 : 35265 ≤ N_
   unfold evalCapPeMidFull
   refine ⟨hpt.1, fun e he => ?_⟩
   have h := hpt.2 e he
-  rw [zero_add, ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1, Nat.Ico_zero_eq_range] at h
+  rw [zero_add, Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 35265) hN1, Nat.Ico_zero_eq_range] at h
   convert h using 1
   unfold shellGenPolyN genPoly
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -1154,8 +1170,9 @@ lemma sum_Ico_of_blocks {g : ℕ → ℝ} {A0 B0 : ℕ} (blks : List (ℕ × ℕ
             have hend' : ((q :: rest).getD ((q :: rest).length - 1) (0, 0)).2 = B0 := by
               simpa only [List.length_cons, Nat.add_sub_cancel, List.getD_cons_succ] using hend
             rwa [hend'] at hq_end
+          have hp2_le : p.2 ≤ B0 := h01.symm ▸ hq_le
           rw [hstart, ← h01]
-          exact Finset.sum_Ico_consecutive g hp_le (by omega)
+          exact Finset.sum_Ico_consecutive g hp_le hp2_le
 
 /-- Complex version of `sum_Ico_of_blocks`. -/
 lemma sum_Ico_of_blocks_complex {g : ℕ → ℂ} {A0 B0 : ℕ} (blks : List (ℕ × ℕ))
@@ -1242,7 +1259,7 @@ theorem sum_block_re_ge_jFreqTerm {N_tr K A0 B0 : ℕ} (hAB : A0 ≤ B0) (hBN : 
       ∑ m ∈ Finset.range K, (l.map (fun b => termB b m)).sum := by
     intro l; induction l with
     | nil => simp
-    | cons b tl ih => rw [List.map_cons, List.sum_cons, ih, ← Finset.sum_add_distrib]; simp only [List.map_cons, List.sum_cons]
+    | cons b tl ih => rw [List.map_cons, List.sum_cons, ih, ← Finset.sum_add_distrib]; simp_rw [List.map_cons, List.sum_cons]
   rw [hswap blks] at hsum_le
   refine hsum_le.trans_eq (Finset.sum_congr rfl fun m _ => ?_)
   have hre_sum : (blks.map (fun b => termB b m)).sum =
