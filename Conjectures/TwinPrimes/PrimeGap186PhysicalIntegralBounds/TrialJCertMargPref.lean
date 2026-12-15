@@ -301,7 +301,7 @@ theorem mem_margPrefCommonEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh) (k : ℕ) (hk 
         exact_mod_cast h2
       have hebox_mem := IBox.mem_add
         (IBox.mem_mulFast (IBox.mem_mulFast htm_mem hperr_mem) (IBox.mem_pow hmid_mem q))
-        (⟨by simp [div_nonneg (Int.cast_nonneg.mpr htrunc_nn) iScale_pos.le], le_rfl⟩ :
+        (⟨by simp [div_nonneg (by exact_mod_cast htrunc_nn) iScale_pos.le], le_rfl⟩ :
           (IBox.mk 0 (polyTruncErrHi _ 11)).mem ((polyTruncErrHi _ 11 : ℝ) / (iScale : ℝ)))
       have herr_mul := IBox.mem_mulFast (by simpa using IBox.mem_ofInt ((b - a : ℕ) : ℤ)) hebox_mem
       have hsb := mem_prefixStepEndBox hab (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
@@ -313,7 +313,7 @@ theorem mem_margPrefCommonEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh) (k : ℕ) (hk 
           have hm_nn : 0 ≤ (trialCellMidpoint (a + (b - a)) : ℝ) ^ q :=
             pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) q
           exact add_nonneg (mul_nonneg (mul_nonneg trialMesh_pos.le hp_nn) hm_nn)
-            (div_nonneg (Int.cast_nonneg.mpr htrunc_nn) iScale_pos.le))
+            (div_nonneg (by exact_mod_cast htrunc_nn) iScale_pos.le))
         (fun t ht => margIntegrandLtC_approx hW_pos (by omega : a + (b - a) ≤ C_sh) hB2_lt hA1 hA2 ht)
         herr_mul.2
       have hq_ok := of_decide_eq_true (List.all_eq_true.mp hall_q q (List.mem_range.mpr hq))
@@ -524,7 +524,7 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
           exact_mod_cast h2
         have hebox_mem := IBox.mem_add
           (IBox.mem_mulFast (IBox.mem_mulFast htm_mem hperr_mem) (IBox.mem_pow hmid_mem q))
-          (⟨by simp [div_nonneg (Int.cast_nonneg.mpr htrunc_nn) iScale_pos.le], le_rfl⟩ :
+          (⟨by simp [div_nonneg (by exact_mod_cast htrunc_nn) iScale_pos.le], le_rfl⟩ :
             (IBox.mk 0 (polyTruncErrHi _ 11)).mem ((polyTruncErrHi _ 11 : ℝ) / (iScale : ℝ)))
         have herr_mul := IBox.mem_mulFast (by simpa using IBox.mem_ofInt ((b - a : ℕ) : ℤ)) hebox_mem
         have hsb := mem_prefixStepEndBox hab (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
@@ -535,7 +535,7 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
             have hm_nn : 0 ≤ (trialCellMidpoint (a + (b - a)) : ℝ) ^ q :=
               pow_nonneg (by unfold trialCellMidpoint trialMesh; positivity) q
             exact add_nonneg (mul_nonneg (mul_nonneg trialMesh_pos.le hp_nn) hm_nn)
-              (div_nonneg (Int.cast_nonneg.mpr htrunc_nn) iScale_pos.le))
+              (div_nonneg (by exact_mod_cast htrunc_nn) iScale_pos.le))
           (fun t ht => margIntegrandLtC_approx hW_pos (by omega : a + (b - a) ≤ C_sh) hB2_lt hA1 hA2 ht)
           herr_mul.2
         have hq_ok := of_decide_eq_true (List.all_eq_true.mp hall_q q (List.mem_range.mpr hq))
@@ -663,11 +663,11 @@ private lemma mem_margPrefTailEnds {C_sh : ℕ} (hC : 46580 ≤ C_sh)
           have h1 := (abs_nonneg _).trans (htot_pt 0 hW_pos).2
           rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
         have herr_mul := IBox.mem_mulFast (by simpa using IBox.mem_ofInt ((b - a : ℕ) : ℤ))
-          (⟨by simp [div_nonneg (Int.cast_nonneg.mpr htot2_nn) iScale_pos.le], le_rfl⟩ :
+          (⟨by simp [div_nonneg (by exact_mod_cast htot2_nn) iScale_pos.le], le_rfl⟩ :
             (IBox.mk 0 totB.2).mem ((totB.2 : ℝ) / (iScale : ℝ)))
         have hsb := mem_prefixStepEndBox hab (fun j => margWeight C_sh j * (trialCellMidpoint j : ℝ) ^ q)
           hprev htot_pm (List.length_take_le 11 _)
-          (div_nonneg (Int.cast_nonneg.mpr htot2_nn) iScale_pos.le)
+          (div_nonneg (by exact_mod_cast htot2_nn) iScale_pos.le)
           (fun t ht => (htot_pt t ht).2)
           herr_mul.2
         have hq_ok := of_decide_eq_true (List.all_eq_true.mp hall_q q (List.mem_range.mpr hq))

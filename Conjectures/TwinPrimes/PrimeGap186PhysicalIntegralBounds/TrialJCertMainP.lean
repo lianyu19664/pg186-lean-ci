@@ -170,7 +170,7 @@ theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr 
         have hrat := IBox.mem_ofRat 119 (by decide : (0 : ℤ) < 4)
         have hsm : |(119 / 4 : ℝ) / ((2 ^ 16 : ℕ) : ℝ)| ≤ 1 / 1000 := by norm_num
         exact IBox.mem_expHalve 16 (by simpa using hrat) hsm
-      have hchk : (8000000000000 : ℤ) * iScale ≤ (IBox.expHalve 16 (IBox.ofRat 119 4)).lo := by decide
+      have hchk : (8000000000000 : ℤ) * iScale ≤ (IBox.expHalve 16 (IBox.ofRat 119 4)).lo := by decide +kernel
       have hle : (8000000000000 : ℝ) ≤ ((IBox.expHalve 16 (IBox.ofRat 119 4)).lo : ℝ) / (iScale : ℝ) := by
         rw [le_div_iff₀ iScale_pos]; exact_mod_cast hchk
       exact hle.trans hbox.1
@@ -195,9 +195,9 @@ theorem mainPTail85000_le {C N_tr e m : ℕ} (hN1 : 85000 ≤ N_tr) (hN2 : N_tr 
     have hp2 : (trialProfileValue 85000 : ℝ) ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
       have hnn : 0 ≤ (trialProfileValue 85000 : ℝ) := by unfold trialProfileValue trialProfile trialCellMidpoint trialMesh; positivity
       nlinarith only [hprof_le, hnn]
-    have htm : (trialMesh : ℝ) / (cNorm : ℝ) ≤ 1 / 200000 := by
+    have htm : (trialMesh : ℝ) / (cNorm : ℝ) ≤ 1 / 199000 := by
       unfold trialMesh cNorm; norm_num
-    have hmul := mul_le_mul htm hp2 (sq_nonneg _) (by norm_num : (0 : ℝ) ≤ 1 / 200000)
+    have hmul := mul_le_mul htm hp2 (sq_nonneg _) (by norm_num : (0 : ℝ) ≤ 1 / 199000)
     linarith only [hmul]
   have hstep : ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue 85000 : ℝ) ^ 2 *
       (Real.exp (-(7 / 20000 : ℝ) * (85000 : ℝ)) / (1 - Real.exp (-(7 / 20000 : ℝ)))) ≤
