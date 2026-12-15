@@ -156,9 +156,7 @@ def cap68225BlkCheck (blk : Cap68225RBlk) : Bool :=
   decide (blk.lo ≤ ev.lo)
 
 def cap68225BlkMetaOk (blk : Cap68225RBlk) : Bool :=
-  decide (blk.a ≤ blk.b) && decide (0 < blk.W) && decide (blk.b ≤ 98264) && decide (blk.W ≤ 1400) &&
-  decide (blk.rc ≤ blk.a + blk.W) && decide (blk.b ≤ blk.rc + blk.W + 1) &&
-  ((decide (blk.mid = 0) && decide (blk.b ≤ 84931)) || (decide (blk.mid = 1) && decide (84931 ≤ blk.a) && decide (blk.b ≤ 85162)) || (decide (blk.mid = 2) && decide (85162 ≤ blk.a) && decide (blk.b ≤ 98264))) && checkMpRadialEval 0 blk.sh0.1 blk.sh0.2.1 0 blk.a blk.b && checkMpRadialEval 0 blk.sh0.2.2.1 blk.sh0.2.2.2 89197 blk.a blk.b
+  decide (blk.a ≤ blk.b) && (decide (0 < blk.W) && (decide (blk.b ≤ 98264) && (decide (blk.W ≤ 1400) && (decide (blk.rc ≤ blk.a + blk.W) && (decide (blk.b ≤ blk.rc + blk.W + 1) && (((decide (blk.mid = 0) && (decide (blk.b ≤ 84931))) || ((decide (blk.mid = 1) && (decide (84931 ≤ blk.a) && (decide (blk.b ≤ 85162)))) || ((decide (blk.mid = 2) && (decide (85162 ≤ blk.a) && (decide (blk.b ≤ 98264))))))) && (checkMpRadialEval 0 blk.sh0.1 blk.sh0.2.1 0 blk.a blk.b && (checkMpRadialEval 0 blk.sh0.2.2.1 blk.sh0.2.2.2 89197 blk.a blk.b))))))))
 
 lemma cap68225RBlks_meta :
     0 < cap68225RBlks.length ∧
