@@ -111,7 +111,7 @@ lemma mem_evalPBlockDegsAux {a b jc m : ℕ} (hm : m < 112) (hjc : jc ≤ 98264)
     rwa [heq] at h1
   have hd_m : dBox.mem ((1400 : ℝ) * (trialMesh : ℝ)) := by
     have h1 := IBox.mem_ofRat (1400 * 2742997) (by decide : (0 : ℤ) < 258046918656)
-    have heq : ((1400 * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = (1400 : ℝ) * (trialMesh : ℝ) := by
+    have heq : ((1400 * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (1400 : ℝ) * (trialMesh : ℝ) := by
       unfold trialMesh; push_cast; ring
     rwa [heq] at h1
   have hmid_eq : ∀ j : ℕ, (trialCellMidpoint jc : ℝ) + ((1400 : ℝ) * (trialMesh : ℝ)) * (((j : ℝ) - (jc : ℝ)) / 1400) =
@@ -893,7 +893,7 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
       rwa [heq] at h1
     have hwh : (IBox.ofRat ((1400 : ℤ) * 2742997) 258046918656).mem ((1400 : ℝ) * (trialMesh : ℝ)) := by
       have h1 := IBox.mem_ofRat ((1400 : ℤ) * 2742997) (by decide : (0 : ℤ) < 258046918656)
-      have heq : (((1400 : ℤ) * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = (1400 : ℝ) * (trialMesh : ℝ) := by
+      have heq : (((1400 : ℤ) * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (1400 : ℝ) * (trialMesh : ℝ) := by
         unfold trialMesh; push_cast; ring
       rwa [heq] at h1
     have h907 : (IBox.ofRat 907 5).mem (907 / 5 : ℝ) := by simpa using IBox.mem_ofRat 907 (by decide : (0 : ℤ) < 5)

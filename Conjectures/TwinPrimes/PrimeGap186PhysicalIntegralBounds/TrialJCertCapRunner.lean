@@ -865,7 +865,7 @@ lemma mem_evalPBlockDegsAuxIter {a b jc m Nt numDegs : ℕ} (hm : m < 112) (hjc 
     rwa [heq] at h1
   have hd_m : dBox.mem ((1400 : ℝ) * (trialMesh : ℝ)) := by
     have h1 := IBox.mem_ofRat (1400 * 2742997) (by decide : (0 : ℤ) < 258046918656)
-    have heq : ((1400 * 2742997 : ℤ) : ℝ) / (258046918656 : ℝ) = (1400 : ℝ) * (trialMesh : ℝ) := by
+    have heq : ((1400 * 2742997 : ℤ) : ℝ) / ((258046918656 : ℤ) : ℝ) = (1400 : ℝ) * (trialMesh : ℝ) := by
       unfold trialMesh; push_cast; ring
     rwa [heq] at h1
   have hmid_eq : ∀ j : ℕ, (trialCellMidpoint jc : ℝ) + ((1400 : ℝ) * (trialMesh : ℝ)) * (((j : ℝ) - (jc : ℝ)) / 1400) =
