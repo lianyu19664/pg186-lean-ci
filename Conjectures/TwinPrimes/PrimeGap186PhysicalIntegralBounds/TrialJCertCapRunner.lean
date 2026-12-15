@@ -148,7 +148,7 @@ theorem mem_evalRBlockPowListBox {a b rc W L Nt P m : ℕ}
         refine div_le_div_of_nonneg_right ?_ (by positivity)
         nlinarith only [hW_r, hm_r]
       have huRe_le : uReR ≤ 7 * 1400 / 20000 := by dsimp [uReR]; linarith only [hW_r]
-      have hjM : (jM : ℝ) = 196528 := by unfold jM; norm_num
+      have hjM : (jM : ℝ) = 196528 := by unfold jM jH; norm_num
       rw [hjM] at huIm_le
       norm_num at huIm_le huRe_le ⊢; linarith only [huIm_le, huRe_le]
     have hexpU_m := IBox.mem_expHalve (k := 13) huHi_m huHi_small
@@ -187,7 +187,9 @@ theorem mem_evalRBlockPowListBox {a b rc W L Nt P m : ℕ}
     exact hprod_le.trans htot_m.2
   have heval := mem_evalBlockFromBasis (a := a) (b := b) (jc := rc) (W := W) (Nt := Nt)
     hW hdist (g := fun r => (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d) (w := w)
-    hexp hbasis.1 hbasis.2 (by simp)
+    hexp hbasis.1 hbasis.2
+    (moms := (List.range Nt).map (fun n => IBox.ofRat ((shiftedPowSums a b rc P).getD (d + n) 0) ((W : ℤ) ^ (d + n))))
+    (by simp)
     (fun n hn => by rw [List.getD_eq_getElem _ _ (by simp [hn])]; exact hmoms n hn) herr
   unfold evalRBlockPowListBox
   dsimp only
@@ -378,9 +380,13 @@ lemma psiMatLookup_evalPsiMat (pe8 : List CBox) (s₁ s₂ : Fin 11) :
       evalPairAngularBox pe8 ((pe8.getD 0 (CBox.ofIBox (IBox.ofInt 0))).pow 33) s₁ s₂ := by
   unfold psiMatLookup evalPsiMat
   dsimp only
-  rw [List.getD_eq_getElem _ _ (by simp [s₁.2]), List.getElem_map, List.getElem_finRange,
-    List.getD_eq_getElem _ _ (by simp [s₂.2]), List.getElem_map, List.getElem_finRange]
-  rfl
+  have houter : ((List.finRange 11).map (fun s₁ =>
+      (List.finRange 11).map (fun s₂ =>
+        evalPairAngularBox pe8 ((pe8.getD 0 (CBox.ofIBox (IBox.ofInt 0))).pow 33) s₁ s₂))).getD s₁.1 [] =
+      (List.finRange 11).map (fun s₂ =>
+        evalPairAngularBox pe8 ((pe8.getD 0 (CBox.ofIBox (IBox.ofInt 0))).pow 33) s₁ s₂) := by
+    rw [List.getD_eq_getElem _ _ (by simp [s₁.2]), List.getElem_map, List.getElem_finRange]
+  rw [houter, List.getD_eq_getElem _ _ (by simp [s₂.2]), List.getElem_map, List.getElem_finRange]
 
 /-! ### Frequency-Chunked Block Evaluators (Sharing `sps` and Memoized `Psi`) -/
 
@@ -887,7 +893,9 @@ lemma mem_evalPBlockDegsAuxIter {a b jc m Nt numDegs : ℕ} (hm : m < 112) (hjc 
             ((‖w‖ * (1400 : ℝ)) ^ Nt / (Nat.factorial Nt : ℝ) * Real.exp (‖w‖ * (1400 : ℝ))) ≤
             ((((jRemBox1400Iter m Nt).mulFast expNeg).mulFast (IBox.mk 0 (ms.getD 0 (IBox.ofInt 0)).absHi)).hi : ℝ) / (iScale : ℝ) := by
           have hmul := mul_le_mul_of_nonneg_left hleB
-            (mul_nonneg (Real.exp_nonneg _) (Finset.sum_nonneg (fun j _ => abs_nonneg _)))
+            (mul_nonneg (Real.exp_nonneg (w.re * (jc : ℝ)))
+              (Finset.sum_nonneg (s := Finset.Ico a b) (fun j _ =>
+                abs_nonneg ((8 * f j) * (trialCellMidpoint j : ℝ) ^ e0))))
           exact (hmul.trans_eq (by ring)).trans herr_mem.2
         have hhead := mem_evalBlockFromBasis (a := a) (b := b) (jc := jc) (W := 1400) (Nt := Nt)
           (by decide) hdist (g := fun j => (8 * f j) * (trialCellMidpoint j : ℝ) ^ e0) (w := w) hz
@@ -1305,7 +1313,7 @@ theorem mem_evalMid1TermBoxMid {C N_tr m : ℕ} (hN2 : N_tr ≤ 98264)
   have hfac_mem : (IBox.ofRat (10 ^ 32) (8 ^ 39)).mem ((10 : ℝ) ^ 32 / (8 : ℝ) ^ 39) := by
     have h1 := IBox.mem_ofRat (10 ^ 32) (by norm_num : (0 : ℤ) < 8 ^ 39)
     have heq : ((10 ^ 32 : ℤ) : ℝ) / ((8 ^ 39 : ℤ) : ℝ) = (10 : ℝ) ^ 32 / (8 : ℝ) ^ 39 := by
-      push_cast; rfl
+      push_cast; norm_num
     rwa [heq] at h1
   have hang_mem : ∀ s₁ s₂ : Fin 11,
       ((pairTuples39 s₁ s₂).foldl (fun a p =>
