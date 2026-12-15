@@ -274,6 +274,78 @@ def checkPTailBlock (C mode a b jc : ℕ) (logLo logHi : ℤ) (target : List IBo
       decide (tb.lo ≤ cb.lo ∧ cb.hi ≤ tb.hi))
 
 /-- Soundness of `checkPTailBlock` for `f = normWeight C` (modes 0 and 1) or `f = normWeightLo C` (modes 0, 1, 2). -/
+private lemma one_sub_log_AB_bound {A B u : ℝ} (hA : 0 < A) (hB : |B| < A) (hu : |u| ≤ 1)
+    {D : ℕ} (hD : 1 ≤ D) :
+    |(1 - Real.log (A + B * u)) -
+      ((1 - Real.log A) + ∑ k ∈ Finset.Ico 1 D, ((-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k)| ≤
+      (|B| / A) ^ D / ((D : ℝ) * (1 - |B| / A)) := by
+  set x : ℝ := (B / A) * u
+  set r : ℝ := |B| / A
+  have hr0 : 0 ≤ r := div_nonneg (abs_nonneg B) hA.le
+  have hr1 : r < 1 := (div_lt_one hA).mpr hB
+  have hx : |x| ≤ r := by
+    dsimp [x, r]; rw [abs_mul, abs_div, abs_of_pos hA]
+    exact (mul_le_mul_of_nonneg_left hu hr0).trans_eq (mul_one _)
+  have hx1 : |x| < 1 := lt_of_le_of_lt hx hr1
+  have h1x : 0 < 1 + x := by linarith only [(abs_le.mp hx).1, hr1]
+  have harg : A + B * u = A * (1 + x) := by dsimp [x]; field_simp [hA.ne']
+  have hlog : Real.log (A + B * u) = Real.log A + Real.log (1 + x) := by
+    rw [harg, Real.log_mul hA.ne' h1x.ne']
+  have hsum : ∑ k ∈ Finset.Ico 1 D, ((-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k =
+      -∑ j ∈ Finset.range (D - 1), (-1 : ℝ) ^ j * x ^ (j + 1) / ((j + 1 : ℕ) : ℝ) := by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_bij (fun k _ => k - 1) ?_ ?_ ?_ ?_
+    · intro k hk; rw [Finset.mem_Ico] at hk; rw [Finset.mem_range]; omega
+    · intro k₁ hk₁ k₂ hk₂ h; rw [Finset.mem_Ico] at hk₁ hk₂; omega
+    · intro j hj; rw [Finset.mem_range] at hj
+      exact ⟨j + 1, Finset.mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
+    · intro k hk; rw [Finset.mem_Ico] at hk
+      have hk1 : k - 1 + 1 = k := by omega
+      rw [hk1]; dsimp [x]
+      have hpow : (-1 : ℝ) ^ k = -((-1 : ℝ) ^ (k - 1)) := by
+        conv_lhs => rw [← hk1, pow_succ]
+        ring
+      rw [hpow, mul_pow]; ring
+  have hdiff : (1 - Real.log (A + B * u)) -
+      ((1 - Real.log A) + ∑ k ∈ Finset.Ico 1 D, ((-1 : ℝ) ^ k * (B / A) ^ k / (k : ℝ)) * u ^ k) =
+      -(Real.log (1 + x) - ∑ j ∈ Finset.range (D - 1), (-1 : ℝ) ^ j * x ^ (j + 1) / ((j + 1 : ℕ) : ℝ)) := by
+    rw [hlog, hsum]; ring
+  rw [hdiff, abs_neg]
+  have h1r : 0 < 1 - r := by linarith only [hr1]
+  cases hD_eq : D - 1 with
+  | zero =>
+      have hD1 : D = 1 := by omega
+      subst hD1
+      simp only [Finset.range_zero, Finset.sum_empty, sub_zero, pow_one, Nat.cast_one, one_mul]
+      rw [abs_le]
+      constructor
+      · have hlog_neg : -Real.log (1 + x) ≤ -x / (1 + x) := by
+          have h := Real.log_le_sub_one_of_pos (div_pos one_pos h1x)
+          rw [Real.log_div one_ne_zero h1x.ne', Real.log_one, zero_sub] at h
+          have heq : 1 / (1 + x) - 1 = -x / (1 + x) := by field_simp [h1x.ne']; ring
+          linarith only [h, heq]
+        have hbd2 : -x / (1 + x) ≤ r / (1 - r) := by
+          rw [div_le_div_iff₀ h1x h1r]
+          have h1 : -x ≤ r := by linarith only [(abs_le.mp hx).1]
+          have h2 : 1 - r ≤ 1 + x := by linarith only [(abs_le.mp hx).1]
+          nlinarith only [h1, h2, hr0, h1r]
+        linarith only [hlog_neg, hbd2]
+      · have hlog_pos : Real.log (1 + x) ≤ x := by linarith only [Real.log_le_sub_one_of_pos h1x]
+        have hxr : x ≤ r := (abs_le.mp hx).2
+        have hrr : r ≤ r / (1 - r) := by rw [le_div_iff₀ h1r]; nlinarith only [hr0, hr1]
+        linarith only [hlog_pos, hxr, hrr]
+  | succ P =>
+      have hD_P : D = P + 2 := by omega
+      have hbd := log_one_add_sub_taylor_abs_le hx1 P
+      rw [hD_P]
+      refine hbd.trans ?_
+      have hnum : |x| ^ (P + 2) ≤ r ^ (P + 2) := pow_le_pow_left₀ (abs_nonneg _) hx (P + 2)
+      have hP2_pos : (0 : ℝ) < ((P + 2 : ℕ) : ℝ) := by positivity
+      have hden : ((P + 2 : ℕ) : ℝ) * (1 - r) ≤ ((P + 2 : ℕ) : ℝ) * (1 - |x|) :=
+        mul_le_mul_of_nonneg_left (by linarith only [hx]) hP2_pos.le
+      exact div_le_div₀ (pow_nonneg hr0 (P + 2)) hnum (mul_pos hP2_pos h1r) hden
+
+
 theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {target : List IBox}
     (hC : 35265 ≤ C) (hok : checkPTailBlock C mode a b jc logLo logHi target = true)
     {f : ℕ → ℝ}
@@ -349,6 +421,7 @@ theorem mem_pTailBlock_of_check {C mode a b jc : ℕ} {logLo logHi : ℤ} {targe
             (8 * ((trialMesh : ℝ) / (cNorm : ℝ))) *
               ((trialProfileValue j : ℝ) ^ 2 - evalPoly (profSqPoly jc 1400 15) (((j : ℝ) - (jc : ℝ)) / 1400)) := by
           rw [hf0 hm0 j hj, evalPoly_polyScale, evalPoly_polyScale]; ring
+        simp only [Nat.cast_ofNat]
         rw [hfeq, abs_mul, abs_of_pos (by have := trialMesh_pos; have := cNorm_pos; positivity)]
         exact (mul_le_mul_of_nonneg_left hpsq (by have := trialMesh_pos; have := cNorm_pos; positivity)).trans herr_mem.2) r hr
     have hok_r := of_decide_eq_true (List.all_eq_true.mp hcmp r (List.mem_range.mpr hr))
@@ -919,8 +992,8 @@ theorem mem_evalMid2BoundBox {rBd32 : Fin 11 → Fin 11 → ℤ} (hr_nn : ∀ s�
             ((p.1 : ℝ) * (p.2.map (fun e => ((jPeM0HiInts.getD e 0 : ℤ) : ℝ) / (iScale : ℝ))).prod *
               (((jMidPowSumInts.getD (6 - p.2.length) 0 : ℤ) : ℝ) /
                 ((16 : ℝ) ^ (39 - p.2.length) * (iScale : ℝ)))))).sum := by
-    have h2H : ((2 * jH : ℕ) : ℝ) = 2 * (jH : ℝ) := by push_cast; rfl
-    rw [h2H, ← mul_assoc, one_div_mul_eq_div, div_mul_eq_mul_div, Finset.mul_sum]
+    have hsimp : (1 / ((2 * jH : ℕ) : ℝ)) * 2 = 1 / (jH : ℝ) := by push_cast; ring
+    rw [← mul_assoc, hsimp, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun s₂ _ => ?_)
