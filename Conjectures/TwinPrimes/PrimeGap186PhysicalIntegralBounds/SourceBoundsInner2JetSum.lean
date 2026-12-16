@@ -273,6 +273,7 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
     have heG : |eG| ≤ M2 * (u ^ 2 * |v| + |u| * v ^ 2) := hE2 u hu v hv
     have hr1 := hR1 u hu; have hr2 := hR2 v hv
     have hs1 := hS1 u hu; have hs2 := hS2 v hv
+    have huv_le1 : |u| * |v| ≤ 1 := mul_le_one₀ hu_abs (abs_nonneg v) hv_abs
     have hF_bd : |F u v| ≤ C1 + 2 * M1 := by
       have hlin : |a00 + a10 * u + a01 * v + a11 * u * v + R1 u + R2 v| ≤ C1 := by
         have h1 := abs_add_le (a00 + a10 * u + a01 * v + a11 * u * v + R1 u) (R2 v)
@@ -280,15 +281,18 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
         have h3 := abs_add_le (a00 + a10 * u + a01 * v) (a11 * u * v)
         have h4 := abs_add_le (a00 + a10 * u) (a01 * v)
         have h5 := abs_add_le a00 (a10 * u)
-        have h10 : |a10 * u| ≤ |a10| := by rw [abs_mul]; nlinarith [abs_nonneg a10]
-        have h01 : |a01 * v| ≤ |a01| := by rw [abs_mul]; nlinarith [abs_nonneg a01]
+        have h10 : |a10 * u| ≤ |a10| := by rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg a10) hu_abs
+        have h01 : |a01 * v| ≤ |a01| := by rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg a01) hv_abs
         have h11 : |a11 * u * v| ≤ |a11| := by
-          rw [abs_mul, abs_mul]; have : |u| * |v| ≤ 1 := by nlinarith [abs_nonneg u, abs_nonneg v]
-          nlinarith [abs_nonneg a11]
-        nlinarith [hr1, hr2, hu2_le1, hv2_le1]
+          rw [abs_mul, abs_mul, mul_assoc]; exact mul_le_of_le_one_right (abs_nonneg a11) huv_le1
+        have hr1' : |R1 u| ≤ M1 := hr1.trans (mul_le_of_le_one_right hM1 hu2_le1)
+        have hr2' : |R2 v| ≤ M1 := hr2.trans (mul_le_of_le_one_right hM1 hv2_le1)
+        dsimp only [C1]; linarith
       have he1 : |eF| ≤ 2 * M1 := by
-        have : u ^ 2 * |v| + |u| * v ^ 2 ≤ 2 := by nlinarith [abs_nonneg u, abs_nonneg v]
-        nlinarith
+        have hw1 : u ^ 2 * |v| ≤ 1 := mul_le_one₀ hu2_le1 (abs_nonneg v) hv_abs
+        have hw2 : |u| * v ^ 2 ≤ 1 := mul_le_one₀ hu_abs (sq_nonneg v) hv2_le1
+        exact heF.trans (by calc M1 * (u ^ 2 * |v| + |u| * v ^ 2) ≤ M1 * 2 := mul_le_mul_of_nonneg_left (by linarith) hM1
+          _ = 2 * M1 := by ring)
       have hsum : F u v = (a00 + a10 * u + a01 * v + a11 * u * v + R1 u + R2 v) + eF := by simp [eF]
       rw [hsum]
       linarith [abs_add_le (a00 + a10 * u + a01 * v + a11 * u * v + R1 u + R2 v) eF]
@@ -298,12 +302,13 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
       have h3 := abs_add_le (b00 + b10 * u + b01 * v) (b11 * u * v)
       have h4 := abs_add_le (b00 + b10 * u) (b01 * v)
       have h5 := abs_add_le b00 (b10 * u)
-      have h10 : |b10 * u| ≤ |b10| := by rw [abs_mul]; nlinarith [abs_nonneg b10]
-      have h01 : |b01 * v| ≤ |b01| := by rw [abs_mul]; nlinarith [abs_nonneg b01]
+      have h10 : |b10 * u| ≤ |b10| := by rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg b10) hu_abs
+      have h01 : |b01 * v| ≤ |b01| := by rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg b01) hv_abs
       have h11 : |b11 * u * v| ≤ |b11| := by
-        rw [abs_mul, abs_mul]; have : |u| * |v| ≤ 1 := by nlinarith [abs_nonneg u, abs_nonneg v]
-        nlinarith [abs_nonneg b11]
-      nlinarith [hs1, hs2, hu2_le1, hv2_le1]
+        rw [abs_mul, abs_mul, mul_assoc]; exact mul_le_of_le_one_right (abs_nonneg b11) huv_le1
+      have hs1' : |S1 u| ≤ M2 := hs1.trans (mul_le_of_le_one_right hM2 hu2_le1)
+      have hs2' : |S2 v| ≤ M2 := hs2.trans (mul_le_of_le_one_right hM2 hv2_le1)
+      dsimp only [C2]; linarith
     set W : ℝ := u ^ 2 * |v| + |u| * v ^ 2
     have hW_nn : 0 ≤ W := by positivity
     have hid : F u v * G u v - (a00 * b00 + (a00 * b10 + a10 * b00) * u +
@@ -554,7 +559,8 @@ lemma isJet3Poly_unique {F : ℝ → ℝ} {c0 c1 c2 c3 d0 d1 d2 d3 : ℝ}
         have hfac : (c1 - d1) * t + (c2 - d2) * t ^ 2 + (c3 - d3) * t ^ 3 =
             t * ((c1 - d1) + (c2 - d2) * t + (c3 - d3) * t ^ 2) := by ring
         rw [hfac, abs_mul, abs_of_pos ht1] at h
-        have ht4 : t ^ 4 ≤ t * t := by nlinarith [sq_nonneg t]
+        have ht2 : t ^ 2 ≤ t := by nlinarith
+        have ht4 : t ^ 4 ≤ t * t := by nlinarith [ht2, sq_nonneg t]
         exact le_of_mul_le_mul_left (by nlinarith [hM1, hM2, ht4]) ht1)
     linarith
   subst h1
@@ -744,21 +750,21 @@ lemma isJet3Poly_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
     let F : (s → Fin 4) → ℝ := fun v => (∏ l : s, w l.1 (v l)) * u ^ (∑ l : s, (v l).val)
     have hs0 : (∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 0), ∏ l : s, w l.1 (v l)) =
         ∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 0), F v :=
-      Finset.sum_congr rfl (fun v hv => by simp [F, (Finset.mem_filter.mp hv).2])
+      Finset.sum_congr rfl (fun v hv => by have h := (Finset.mem_filter.mp hv).2; dsimp only [F]; rw [h]; simp)
     have hs1 : (∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 1), ∏ l : s, w l.1 (v l)) * u =
         ∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 1), F v := by
-      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun v hv => by simp [F, (Finset.mem_filter.mp hv).2])
+      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun v hv => by have h := (Finset.mem_filter.mp hv).2; dsimp only [F]; rw [h]; simp)
     have hs2 : (∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 2), ∏ l : s, w l.1 (v l)) * u ^ 2 =
         ∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 2), F v := by
-      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun v hv => by simp [F, (Finset.mem_filter.mp hv).2])
+      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun v hv => by have h := (Finset.mem_filter.mp hv).2; dsimp only [F]; rw [h])
     have hs3 : (∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 3), ∏ l : s, w l.1 (v l)) * u ^ 3 =
         ∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 3), F v := by
-      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun v hv => by simp [F, (Finset.mem_filter.mp hv).2])
+      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun v hv => by have h := (Finset.mem_filter.mp hv).2; dsimp only [F]; rw [h])
     rw [hs0, hs1, hs2, hs3]
     change ∑ v : s → Fin 4, F v = _
     rw [← Finset.sum_union, ← Finset.sum_union, ← Finset.sum_union, ← Finset.sum_union]
     · refine Finset.sum_congr ?_ (fun _ _ => rfl)
-      ext v; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_filter, true_and]; omega
+      ext v; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_filter, true_and, true_iff]; omega
     all_goals
       rw [Finset.disjoint_left]
       intro v hv1 hv2
@@ -828,7 +834,7 @@ private lemma discreteConv_comm_aux (a b : ℕ → ℝ) (n : ℕ) :
   · intro j1 hj1 j2 hj2 heq; dsimp only at heq; simp only [Finset.mem_coe, Finset.mem_range] at hj1 hj2; omega
   · intro k hk; simp only [Finset.mem_coe, Finset.mem_range] at hk
     exact ⟨n - k, Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega)), by dsimp only; omega⟩
-  · intro j hj; simp only [Finset.mem_range] at hj; dsimp only
+  · intro j hj; simp only [Finset.mem_range] at hj
     have hsub : n - (n - j) = j := by omega
     rw [hsub, mul_comm]
 
@@ -1186,16 +1192,18 @@ theorem seqJet3Block_eq_cellSum (d N : ℕ) (w0 w1 w2 w3 : ℕ → ℝ) (L : Lis
     refine Finset.sum_nbij (fun v l => v ⟨l, Finset.mem_univ l⟩) ?_ ?_ ?_ ?_
     · intro v hv
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
-      rwa [← Finset.sum_attach (Finset.univ : Finset (Fin d)) (fun l => (v ⟨l, Finset.mem_univ l⟩).val)]
+      rw [← hv]
+      exact (Fintype.sum_equiv (Equiv.subtypeUnivEquiv Finset.mem_univ) _ _ (fun _ => rfl)).symm
     · intro v1 _ v2 _ heq
       funext ⟨l, _⟩; exact congrFun heq l
     · intro v hv
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hv
       refine ⟨fun l => v l.1, ?_, rfl⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      rwa [Finset.sum_attach (Finset.univ : Finset (Fin d)) (fun l => (v l).val)]
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
+      rw [← hv]
+      exact Fintype.sum_equiv (Equiv.subtypeUnivEquiv Finset.mem_univ) _ _ (fun _ => rfl)
     · intro v _
-      exact (Finset.prod_attach (Finset.univ : Finset (Fin d)) (fun l => wFun idx l (v ⟨l, Finset.mem_univ l⟩))).symm
+      exact Fintype.prod_equiv (Equiv.subtypeUnivEquiv Finset.mem_univ) _ _ (fun _ => rfl)
   have hLHS : isJet3Poly F
       (∑ idx : Fin d → Fin (r + 1), if (∑ l : Fin d, (idx l).val) = r then
         (∑ v ∈ (Finset.univ : Finset (Fin d → Fin 4)).filter (fun v => ∑ l : Fin d, (v l).val = 0),
@@ -1220,7 +1228,7 @@ theorem seqJet3Block_eq_cellSum (d N : ℕ) (w0 w1 w2 w3 : ℕ → ℝ) (L : Lis
           (fun u => (∏ l : Fin d, (truncSeq N w0 (idx l).val + truncSeq N w1 (idx l).val * u +
             truncSeq N w2 (idx l).val * u ^ 2 + truncSeq N w3 (idx l).val * u ^ 3)) *
             trialAngularCell (L : Multiset ℕ) (fun l => (idx l).val)) := by
-        funext u; simp only [wFun]; ring
+        funext u; simp only [wFun]; exact mul_comm _ _
       rw [hcomm] at hm
       simpa [mul_comm] using hm
     · exact isJet3Poly_zero
@@ -1313,8 +1321,9 @@ lemma inner2Kind1BinSeq_quad_eq (w00 w10 w01 w11 : ℕ → ℝ) (r n : ℕ) :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun idx _ => ?_)
   split_ifs
-  · simp_rw [sq, Finset.sum_mul, Finset.mul_sum]
+  · rw [sq, Finset.sum_mul, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
+    rw [Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun s₂ _ => ?_)
     have hang : trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
         trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val) =
@@ -1376,8 +1385,9 @@ lemma inner2Kind2Seq_quad_eq (w0 w1 w2 w3 : ℕ → ℝ) (r n : ℕ) :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun idx _ => ?_)
   split_ifs
-  · simp_rw [sq, Finset.sum_mul, Finset.mul_sum]
+  · rw [sq, Finset.sum_mul, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
+    rw [Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun s₂ _ => ?_)
     have hang : trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
         trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val) =
