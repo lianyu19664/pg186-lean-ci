@@ -698,16 +698,14 @@ theorem kind0DensityENN_volterra {a c θ x : ℝ} (ha : 0 < a) (hac : a ≤ c) (
       rw [tsum_eq_iSup_sum, tsum_eq_iSup_sum, ENNReal.add_iSup]
       apply le_antisymm
       · refine iSup_le (fun s => ?_)
-        set k := s.sup id + 1
-        have hs : s ⊆ Finset.range k := fun x hx =>
+        set m := s.sup id
+        have hs : s ⊆ Finset.range (m + 1) := fun x hx =>
           Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.le_sup (f := id) hx))
-        calc ∑ i ∈ s, f i ≤ ∑ i ∈ Finset.range k, f i := Finset.sum_le_sum_of_subset hs
-          _ = f 0 + ∑ i ∈ Finset.range (k - 1), f (i + 1) := by
-              cases k with
-              | zero => simp
-              | succ m => rw [Finset.sum_range_succ', add_comm]; simp
+        calc ∑ i ∈ s, f i ≤ ∑ i ∈ Finset.range (m + 1), f i := Finset.sum_le_sum_of_subset hs
+          _ = f 0 + ∑ i ∈ Finset.range m, f (i + 1) := by
+              rw [Finset.sum_range_succ', add_comm]
           _ ≤ ⨆ t : Finset ℕ, (f 0 + ∑ i ∈ t, f (i + 1)) :=
-              le_iSup (fun t : Finset ℕ => f 0 + ∑ i ∈ t, f (i + 1)) (Finset.range (k - 1))
+              le_iSup (fun t : Finset ℕ => f 0 + ∑ i ∈ t, f (i + 1)) (Finset.range m)
       · refine iSup_le (fun t => ?_)
         have hdisj : Disjoint ({0} : Finset ℕ) (t.map ⟨Nat.succ, Nat.succ_injective⟩) := by
           simp
@@ -1301,6 +1299,7 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
       have hwa_mass : ((weightedAtom u).mass : ℝ) = u := by
         change (((weightedAtom u : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal = u
         unfold weightedAtom
+        dsimp only
         rw [FiniteMeasure.toMeasure_smul, smul_apply, ENNReal.smul_def, smul_eq_mul]
         change ((u.toNNReal : ℝ≥0∞) * Measure.dirac u Set.univ).toReal = u
         simp [Real.coe_toNNReal u hu_pos.le]
