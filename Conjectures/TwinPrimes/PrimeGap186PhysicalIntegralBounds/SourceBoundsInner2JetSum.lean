@@ -317,10 +317,16 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
         F u v * eG + eF * (b00 + b10 * u + b01 * v + b11 * u * v + S1 u + S2 v) +
         ((a10 * b11 + a11 * b10) * u ^ 2 * v + (a01 * b11 + a11 * b01) * u * v ^ 2 +
           a11 * b11 * u ^ 2 * v ^ 2) +
-        ((a01 * v + a11 * u * v + R2 v) * S1 u + (b01 * v + b11 * u * v + S2 v) * R1 u) +
+        ((a01 * v + a11 * u * v) * S1 u + (b01 * v + b11 * u * v) * R1 u) +
         ((a10 * u + a11 * u * v + R1 u) * S2 v + (b10 * u + b11 * u * v + S1 u) * R2 v) := by
       simp only [eF, eG, P1, P2]; ring
     rw [hid]
+    have hu_sq_le_abs : u ^ 2 ≤ |u| := by
+      rw [← sq_abs u, sq]; exact mul_le_of_le_one_right (abs_nonneg u) hu_abs
+    have hv_sq_le_abs : v ^ 2 ≤ |v| := by
+      rw [← sq_abs v, sq]; exact mul_le_of_le_one_right (abs_nonneg v) hv_abs
+    have h4W : u ^ 2 * |v| ≤ W := by dsimp only [W]; linarith [mul_nonneg (abs_nonneg u) (sq_nonneg v)]
+    have h5W : |u| * v ^ 2 ≤ W := by dsimp only [W]; linarith [mul_nonneg (sq_nonneg u) (abs_nonneg v)]
     have ht1 : |F u v * eG| ≤ (C1 + 2 * M1) * M2 * W := by
       rw [abs_mul]
       calc |F u v| * |eG| ≤ (C1 + 2 * M1) * (M2 * W) := mul_le_mul hF_bd heG (abs_nonneg _) (by positivity)
@@ -333,43 +339,45 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
     have ht3 : |(a10 * b11 + a11 * b10) * u ^ 2 * v + (a01 * b11 + a11 * b01) * u * v ^ 2 +
         a11 * b11 * u ^ 2 * v ^ 2| ≤
         (|a10| * |b11| + |a11| * |b10| + |a01| * |b11| + |a11| * |b01| + |a11| * |b11|) * W := by
-      have hA : |(a10 * b11 + a11 * b10) * u ^ 2 * v| ≤ (|a10| * |b11| + |a11| * |b10|) * (u ^ 2 * |v|) := by
+      have hA : |(a10 * b11 + a11 * b10) * u ^ 2 * v| ≤ (|a10| * |b11| + |a11| * |b10|) * W := by
         rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg u), mul_assoc]
-        exact mul_le_mul_of_nonneg_right (by simpa [abs_mul] using abs_add_le (a10 * b11) (a11 * b10)) (by positivity)
-      have hB : |(a01 * b11 + a11 * b01) * u * v ^ 2| ≤ (|a01| * |b11| + |a11| * |b01|) * (|u| * v ^ 2) := by
+        exact (mul_le_mul_of_nonneg_right (by simpa [abs_mul] using abs_add_le (a10 * b11) (a11 * b10))
+          (by positivity)).trans (mul_le_mul_of_nonneg_left h4W (by positivity))
+      have hB : |(a01 * b11 + a11 * b01) * u * v ^ 2| ≤ (|a01| * |b11| + |a11| * |b01|) * W := by
         rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg v), mul_assoc]
-        exact mul_le_mul_of_nonneg_right (by simpa [abs_mul] using abs_add_le (a01 * b11) (a11 * b01)) (by positivity)
-      have hC : |a11 * b11 * u ^ 2 * v ^ 2| ≤ |a11| * |b11| * (u ^ 2 * |v|) := by
+        exact (mul_le_mul_of_nonneg_right (by simpa [abs_mul] using abs_add_le (a01 * b11) (a11 * b01))
+          (by positivity)).trans (mul_le_mul_of_nonneg_left h5W (by positivity))
+      have hC : |a11 * b11 * u ^ 2 * v ^ 2| ≤ |a11| * |b11| * W := by
         rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (sq_nonneg u), abs_of_nonneg (sq_nonneg v)]
-        have hv_sq : v ^ 2 ≤ |v| := by rw [← sq_abs v]; nlinarith [abs_nonneg v]
-        nlinarith [abs_nonneg a11, abs_nonneg b11, sq_nonneg u]
+        calc |a11| * |b11| * u ^ 2 * v ^ 2 = |a11| * |b11| * (u ^ 2 * v ^ 2) := by ring
+          _ ≤ |a11| * |b11| * (u ^ 2 * |v|) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hv_sq_le_abs (sq_nonneg u)) (by positivity)
+          _ ≤ |a11| * |b11| * W := mul_le_mul_of_nonneg_left h4W (by positivity)
       have t1 := abs_add_le ((a10 * b11 + a11 * b10) * u ^ 2 * v + (a01 * b11 + a11 * b01) * u * v ^ 2) (a11 * b11 * u ^ 2 * v ^ 2)
       have t2 := abs_add_le ((a10 * b11 + a11 * b10) * u ^ 2 * v) ((a01 * b11 + a11 * b01) * u * v ^ 2)
-      dsimp only [W]
-      nlinarith [abs_nonneg a10, abs_nonneg b10, abs_nonneg a01, abs_nonneg b01, abs_nonneg a11, abs_nonneg b11,
-        mul_nonneg (sq_nonneg u) (abs_nonneg v), mul_nonneg (abs_nonneg u) (sq_nonneg v)]
-    have ht4 : |(a01 * v + a11 * u * v + R2 v) * S1 u + (b01 * v + b11 * u * v + S2 v) * R1 u| ≤
+      linarith
+    have ht4 : |(a01 * v + a11 * u * v) * S1 u + (b01 * v + b11 * u * v) * R1 u| ≤
         ((|a01| + |a11| + M1) * M2 + (|b01| + |b11| + M2) * M1) * (u ^ 2 * |v|) := by
-      have hA : |a01 * v + a11 * u * v + R2 v| ≤ (|a01| + |a11| + M1) * |v| := by
-        have t1 := abs_add_le (a01 * v + a11 * u * v) (R2 v)
+      have hA : |a01 * v + a11 * u * v| ≤ (|a01| + |a11| + M1) * |v| := by
         have t2 := abs_add_le (a01 * v) (a11 * u * v)
         have h1 : |a01 * v| = |a01| * |v| := abs_mul a01 v
-        have h2 : |a11 * u * v| ≤ |a11| * |v| := by rw [abs_mul, abs_mul]; nlinarith [abs_nonneg a11, abs_nonneg v]
-        have h3 : |R2 v| ≤ M1 * |v| := by have : v ^ 2 ≤ |v| := by rw [← sq_abs v]; nlinarith [abs_nonneg v]; nlinarith [hr2]
-        nlinarith
-      have hB : |b01 * v + b11 * u * v + S2 v| ≤ (|b01| + |b11| + M2) * |v| := by
-        have t1 := abs_add_le (b01 * v + b11 * u * v) (S2 v)
+        have h2 : |a11 * u * v| ≤ |a11| * |v| := by
+          rw [abs_mul, abs_mul]; exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right (abs_nonneg a11) hu_abs) (abs_nonneg v)
+        have h3 : 0 ≤ M1 * |v| := mul_nonneg hM1 (abs_nonneg v)
+        linarith
+      have hB : |b01 * v + b11 * u * v| ≤ (|b01| + |b11| + M2) * |v| := by
         have t2 := abs_add_le (b01 * v) (b11 * u * v)
         have h1 : |b01 * v| = |b01| * |v| := abs_mul b01 v
-        have h2 : |b11 * u * v| ≤ |b11| * |v| := by rw [abs_mul, abs_mul]; nlinarith [abs_nonneg b11, abs_nonneg v]
-        have h3 : |S2 v| ≤ M2 * |v| := by have : v ^ 2 ≤ |v| := by rw [← sq_abs v]; nlinarith [abs_nonneg v]; nlinarith [hs2]
-        nlinarith
-      have hAB := abs_add_le ((a01 * v + a11 * u * v + R2 v) * S1 u) ((b01 * v + b11 * u * v + S2 v) * R1 u)
+        have h2 : |b11 * u * v| ≤ |b11| * |v| := by
+          rw [abs_mul, abs_mul]; exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right (abs_nonneg b11) hu_abs) (abs_nonneg v)
+        have h3 : 0 ≤ M2 * |v| := mul_nonneg hM2 (abs_nonneg v)
+        linarith
+      have hAB := abs_add_le ((a01 * v + a11 * u * v) * S1 u) ((b01 * v + b11 * u * v) * R1 u)
       rw [abs_mul, abs_mul] at hAB
-      have pA : |a01 * v + a11 * u * v + R2 v| * |S1 u| ≤ (|a01| + |a11| + M1) * M2 * (u ^ 2 * |v|) := by
+      have pA : |a01 * v + a11 * u * v| * |S1 u| ≤ (|a01| + |a11| + M1) * M2 * (u ^ 2 * |v|) := by
         calc _ ≤ ((|a01| + |a11| + M1) * |v|) * (M2 * u ^ 2) := mul_le_mul hA hs1 (abs_nonneg _) (by positivity)
           _ = _ := by ring
-      have pB : |b01 * v + b11 * u * v + S2 v| * |R1 u| ≤ (|b01| + |b11| + M2) * M1 * (u ^ 2 * |v|) := by
+      have pB : |b01 * v + b11 * u * v| * |R1 u| ≤ (|b01| + |b11| + M2) * M1 * (u ^ 2 * |v|) := by
         calc _ ≤ ((|b01| + |b11| + M2) * |v|) * (M1 * u ^ 2) := mul_le_mul hB hr1 (abs_nonneg _) (by positivity)
           _ = _ := by ring
       linarith
@@ -379,16 +387,18 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
         have t1 := abs_add_le (a10 * u + a11 * u * v) (R1 u)
         have t2 := abs_add_le (a10 * u) (a11 * u * v)
         have h1 : |a10 * u| = |a10| * |u| := abs_mul a10 u
-        have h2 : |a11 * u * v| ≤ |a11| * |u| := by rw [abs_mul, abs_mul]; nlinarith [abs_nonneg a11, abs_nonneg u]
-        have h3 : |R1 u| ≤ M1 * |u| := by have : u ^ 2 ≤ |u| := by rw [← sq_abs u]; nlinarith [abs_nonneg u]; nlinarith [hr1]
-        nlinarith
+        have h2 : |a11 * u * v| ≤ |a11| * |u| := by
+          rw [abs_mul, abs_mul]; exact mul_le_of_le_one_right (by positivity) hv_abs
+        have h3 : |R1 u| ≤ M1 * |u| := hr1.trans (mul_le_mul_of_nonneg_left hu_sq_le_abs hM1)
+        linarith
       have hB : |b10 * u + b11 * u * v + S1 u| ≤ (|b10| + |b11| + M2) * |u| := by
         have t1 := abs_add_le (b10 * u + b11 * u * v) (S1 u)
         have t2 := abs_add_le (b10 * u) (b11 * u * v)
         have h1 : |b10 * u| = |b10| * |u| := abs_mul b10 u
-        have h2 : |b11 * u * v| ≤ |b11| * |u| := by rw [abs_mul, abs_mul]; nlinarith [abs_nonneg b11, abs_nonneg u]
-        have h3 : |S1 u| ≤ M2 * |u| := by have : u ^ 2 ≤ |u| := by rw [← sq_abs u]; nlinarith [abs_nonneg u]; nlinarith [hs1]
-        nlinarith
+        have h2 : |b11 * u * v| ≤ |b11| * |u| := by
+          rw [abs_mul, abs_mul]; exact mul_le_of_le_one_right (by positivity) hv_abs
+        have h3 : |S1 u| ≤ M2 * |u| := hs1.trans (mul_le_mul_of_nonneg_left hu_sq_le_abs hM2)
+        linarith
       have hAB := abs_add_le ((a10 * u + a11 * u * v + R1 u) * S2 v) ((b10 * u + b11 * u * v + S1 u) * R2 v)
       rw [abs_mul, abs_mul] at hAB
       have pA : |a10 * u + a11 * u * v + R1 u| * |S2 v| ≤ (|a10| + |a11| + M1) * M2 * (|u| * v ^ 2) := by
@@ -402,21 +412,19 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
       (F u v * eG + eF * (b00 + b10 * u + b01 * v + b11 * u * v + S1 u + S2 v) +
         ((a10 * b11 + a11 * b10) * u ^ 2 * v + (a01 * b11 + a11 * b01) * u * v ^ 2 +
           a11 * b11 * u ^ 2 * v ^ 2) +
-        ((a01 * v + a11 * u * v + R2 v) * S1 u + (b01 * v + b11 * u * v + S2 v) * R1 u))
+        ((a01 * v + a11 * u * v) * S1 u + (b01 * v + b11 * u * v) * R1 u))
       ((a10 * u + a11 * u * v + R1 u) * S2 v + (b10 * u + b11 * u * v + S1 u) * R2 v)
     have ha2 := abs_add_le
       (F u v * eG + eF * (b00 + b10 * u + b01 * v + b11 * u * v + S1 u + S2 v) +
         ((a10 * b11 + a11 * b10) * u ^ 2 * v + (a01 * b11 + a11 * b01) * u * v ^ 2 +
           a11 * b11 * u ^ 2 * v ^ 2))
-      ((a01 * v + a11 * u * v + R2 v) * S1 u + (b01 * v + b11 * u * v + S2 v) * R1 u)
+      ((a01 * v + a11 * u * v) * S1 u + (b01 * v + b11 * u * v) * R1 u)
     have ha3 := abs_add_le
       (F u v * eG + eF * (b00 + b10 * u + b01 * v + b11 * u * v + S1 u + S2 v))
       ((a10 * b11 + a11 * b10) * u ^ 2 * v + (a01 * b11 + a11 * b01) * u * v ^ 2 +
         a11 * b11 * u ^ 2 * v ^ 2)
     have ha4 := abs_add_le (F u v * eG) (eF * (b00 + b10 * u + b01 * v + b11 * u * v + S1 u + S2 v))
-    have h4W : u ^ 2 * |v| ≤ W := by dsimp only [W]; linarith [mul_nonneg (abs_nonneg u) (sq_nonneg v)]
-    have h5W : |u| * v ^ 2 ≤ W := by dsimp only [W]; linarith [mul_nonneg (sq_nonneg u) (abs_nonneg v)]
-    have h4' : |(a01 * v + a11 * u * v + R2 v) * S1 u + (b01 * v + b11 * u * v + S2 v) * R1 u| ≤
+    have h4' : |(a01 * v + a11 * u * v) * S1 u + (b01 * v + b11 * u * v) * R1 u| ≤
         ((|a01| + |a11| + M1) * M2 + (|b01| + |b11| + M2) * M1) * W :=
       ht4.trans (mul_le_mul_of_nonneg_left h4W (by positivity))
     have h5' : |(a10 * u + a11 * u * v + R1 u) * S2 v + (b10 * u + b11 * u * v + S1 u) * R2 v| ≤
@@ -427,8 +435,20 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
         ((|a01| + |a11| + M1) * M2 + (|b01| + |b11| + M2) * M1) +
         ((|a10| + |a11| + M1) * M2 + (|b10| + |b11| + M2) * M1) ≤ M := by
       dsimp only [M]
-      nlinarith [abs_nonneg a10, abs_nonneg b10, abs_nonneg a01, abs_nonneg b01, hC1_nn, hC2_nn, hM1, hM2]
-    nlinarith
+      have hp1 : 0 ≤ |a10| * |b10| + |a01| * |b01| + C1 * M2 + C2 * M1 + M1 * M2 + (C2 + 2 * M2) * M1 - C2 * M1 := by
+        have : 0 ≤ |a10| * |b10| + |a01| * |b01| + C1 * M2 + C2 * M1 + M1 * M2 + 2 * M2 * M1 := by positivity
+        linarith
+      linarith
+    have htot : |F u v * eG + eF * (b00 + b10 * u + b01 * v + b11 * u * v + S1 u + S2 v) +
+        ((a10 * b11 + a11 * b10) * u ^ 2 * v + (a01 * b11 + a11 * b01) * u * v ^ 2 +
+          a11 * b11 * u ^ 2 * v ^ 2) +
+        ((a01 * v + a11 * u * v) * S1 u + (b01 * v + b11 * u * v) * R1 u) +
+        ((a10 * u + a11 * u * v + R1 u) * S2 v + (b10 * u + b11 * u * v + S1 u) * R2 v)| ≤
+        ((C1 + 2 * M1) * M2 + C2 * M1 +
+          (|a10| * |b11| + |a11| * |b10| + |a01| * |b11| + |a11| * |b01| + |a11| * |b11|) +
+          ((|a01| + |a11| + M1) * M2 + (|b01| + |b11| + M2) * M1) +
+          ((|a10| + |a11| + M1) * M2 + (|b10| + |b11| + M2) * M1)) * W := by linarith
+    exact htot.trans (mul_le_mul_of_nonneg_right hsum_le hW_nn)
 
 lemma isJet11Poly_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (a00 a10 a01 a11 : ι → ℝ) :
@@ -1321,9 +1341,14 @@ lemma inner2Kind1BinSeq_quad_eq (w00 w10 w01 w11 : ℕ → ℝ) (r n : ℕ) :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun idx _ => ?_)
   split_ifs
-  · rw [sq, Finset.sum_mul, Finset.sum_mul]
+  · have hsq : ∀ (g : Fin 11 → ℝ) (W : ℝ),
+        (∑ s : Fin 11, g s) ^ 2 * W = ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, g s₁ * g s₂ * W := by
+      intro g W
+      rw [sq, Finset.sum_mul, Finset.sum_mul]
+      refine Finset.sum_congr rfl (fun s₁ _ => ?_)
+      rw [Finset.mul_sum, Finset.sum_mul]
+    rw [hsq]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
-    rw [Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun s₂ _ => ?_)
     have hang : trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
         trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val) =
@@ -1385,9 +1410,14 @@ lemma inner2Kind2Seq_quad_eq (w0 w1 w2 w3 : ℕ → ℝ) (r n : ℕ) :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun idx _ => ?_)
   split_ifs
-  · rw [sq, Finset.sum_mul, Finset.sum_mul]
+  · have hsq : ∀ (g : Fin 11 → ℝ) (W : ℝ),
+        (∑ s : Fin 11, g s) ^ 2 * W = ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, g s₁ * g s₂ * W := by
+      intro g W
+      rw [sq, Finset.sum_mul, Finset.sum_mul]
+      refine Finset.sum_congr rfl (fun s₁ _ => ?_)
+      rw [Finset.mul_sum, Finset.sum_mul]
+    rw [hsq]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
-    rw [Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun s₂ _ => ?_)
     have hang : trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
         trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val) =
