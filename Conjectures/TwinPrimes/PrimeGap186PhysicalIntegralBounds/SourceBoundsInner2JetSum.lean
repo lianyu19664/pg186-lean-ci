@@ -1317,7 +1317,10 @@ lemma inner2Kind1BinSeq_quad_eq (w00 w10 w01 w11 : ℕ → ℝ) (r n : ℕ) :
           else (if l = i then truncSeq 87234 w10 (idx l).val else truncSeq 87234 w00 (idx l).val))
       else 0 := by
   simp_rw [inner2Kind1BinSeq, ← seqJet11Block_eq_cellSum]
-  conv_lhs => simp_rw [Finset.mul_sum]
+  have hmul_idx : ∀ (c : ℝ) (g : (Fin 39 → Fin (n + 1)) → ℝ),
+      c * ∑ idx : Fin 39 → Fin (n + 1), g idx = ∑ idx : Fin 39 → Fin (n + 1), c * g idx :=
+    fun c g => Finset.mul_sum _ _ _
+  simp_rw [hmul_idx]
   have hswap : ∀ s₁ : Fin 11,
       (∑ s₂ : Fin 11, ∑ idx : Fin 39 → Fin (n + 1),
         (trialKernel012 s₁ r / (10000000000 : ℝ)) * (trialKernel012 s₂ r / (10000000000 : ℝ)) *
@@ -1378,7 +1381,10 @@ lemma inner2Kind2Seq_quad_eq (w0 w1 w2 w3 : ℕ → ℝ) (r n : ℕ) :
             | _ => truncSeq 87234 w3 (idx l).val)
       else 0 := by
   simp_rw [inner2Kind2Seq, ← seqJet3Block_eq_cellSum]
-  conv_lhs => simp_rw [Finset.mul_sum]
+  have hmul_idx : ∀ (c : ℝ) (g : (Fin 39 → Fin (n + 1)) → ℝ),
+      c * ∑ idx : Fin 39 → Fin (n + 1), g idx = ∑ idx : Fin 39 → Fin (n + 1), c * g idx :=
+    fun c g => Finset.mul_sum _ _ _
+  simp_rw [hmul_idx]
   have hswap : ∀ s₁ : Fin 11,
       (∑ s₂ : Fin 11, ∑ idx : Fin 39 → Fin (n + 1),
         (trialKernel012 s₁ r / (10000000000 : ℝ)) * (trialKernel012 s₂ r / (10000000000 : ℝ)) *
