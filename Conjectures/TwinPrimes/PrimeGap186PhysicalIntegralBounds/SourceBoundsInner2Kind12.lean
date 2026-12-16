@@ -210,10 +210,10 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
     (hσ_eq : σ = (sigRadNum : ℝ) / (sigRadDen : ℝ))
     {prefBox : IBox2} (hpref : prefBox.mem (1 / (cNorm : ℝ)))
     (S : Fin 11 → Fin 11 → ℕ → ℝ)
-    (hS_bound : ∑ m ∈ Finset.range N_bins,
+    (hS_bound : (∑ m ∈ Finset.range N_bins,
       Real.log (t (m + 1) / t m) *
         ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
-          ∑ r ∈ Finset.Icc 84931 87233,
+          ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             if dq ≤ r then
               ∑ idx : Fin 39 → Fin (r - dq + 1),
                 if (∑ l : Fin 39, (idx l).val) = r - dq then
@@ -227,12 +227,12 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
                               ((physicalSourceGroup 2).order : ℝ)) (idx l).val)
                         else trialCellWeight (t (m + 1)) (idx l).val
                 else 0
-            else 0 ≤
-      (cNorm : ℝ) ^ 40 * ∑ r ∈ Finset.Icc 84931 87233, (1 / (cNorm : ℝ)) *
+            else 0) ≤
+      (cNorm : ℝ) ^ 40 * ∑ r ∈ Finset.Icc (84931 : ℕ) 87233, (1 / (cNorm : ℝ)) *
         ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (trialKernel012 s₁ r / (10000000000 : ℝ)) *
           (trialKernel012 s₂ r / (10000000000 : ℝ)) * S s₁ s₂ r)
-    (hPSD : ∀ r ∈ Finset.Icc 84931 87233, ∀ n < 87234,
+    (hPSD : ∀ r ∈ Finset.Icc (84931 : ℕ) 87233, ∀ n < 87234,
       0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (trialKernel012 s₁ r / (10000000000 : ℝ)) *
         (trialKernel012 s₂ r / (10000000000 : ℝ)) * S s₁ s₂ n)
@@ -248,7 +248,7 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
     {hiScaled : ℤ}
     (hhi : 2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             (((1 / (cNorm : ℝ)) *
               Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
@@ -256,7 +256,7 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) *
           genPoly 87234 (S s₁ s₂) (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             (((1 / (cNorm : ℝ)) *
               Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
@@ -277,7 +277,7 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
       ENNReal.ofReal (physicalSourceCover 2 5 Y *
         outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2) ≤
       ENNReal.ofReal (
-        (if (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc 84931 87233 then (1 : ℝ) else 0) *
+        (if (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc (84931 : ℕ) 87233 then (1 : ℝ) else 0) *
         (∫ q : ℝ in Set.Ioc (t 0) (t N_bins),
           (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
               (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
@@ -290,10 +290,13 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
     unfold physicalSourceCover
     rw [hk1]
     simp only [one_ne_zero, ↓reduceIte, ht0, htN]
-    by_cases hr : (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc 84931 87233
+    by_cases hr : (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc (84931 : ℕ) 87233
     · simp only [hr, ↓reduceIte, one_mul]
       have hmask : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) ≤ 1 := by
-        unfold physicalSourceRadialMask; split_ifs <;> norm_num
+        unfold physicalSourceRadialMask
+        split_ifs
+        · exact le_rfl
+        · exact zero_le_one
       have hint_nn : 0 ≤ ∫ q : ℝ in Set.Ioc ((physicalSourceComponentEndpoints 2 5).1 : ℝ)
           ((physicalSourceComponentEndpoints 2 5).2 : ℝ),
           (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
@@ -301,7 +304,7 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
                 (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
                   ((physicalSourceGroup 2).order : ℝ)) q)
             then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y) :=
-        MeasureTheory.integral_nonneg (fun _ => by split_ifs <;> norm_num)
+        MeasureTheory.integral_nonneg (fun _ => by split_ifs; exact zero_le_one; exact le_rfl)
       calc _ ≤ 1 * (∫ q : ℝ in Set.Ioc ((physicalSourceComponentEndpoints 2 5).1 : ℝ)
             ((physicalSourceComponentEndpoints 2 5).2 : ℝ),
             (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
@@ -341,7 +344,7 @@ theorem certify_inner2_kind2_row (target K_oct K_freq Nt : ℕ)
     (hσ_eq : σ = (sigRadNum : ℝ) / (sigRadDen : ℝ))
     {prefBox : IBox2} (hpref : prefBox.mem (1 / (cNorm : ℝ)))
     (S : Fin 11 → Fin 11 → ℕ → ℝ)
-    (hS_bound : ∑ r ∈ Finset.Icc 84931 87233,
+    (hS_bound : (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
       ∑ idx : Fin 39 → Fin (r + 1),
         if (∑ l : Fin 39, (idx l).val) = r then
           outerShellPrefix 2 (fun l => (idx l).val) ^ 2 *
@@ -349,12 +352,12 @@ theorem certify_inner2_kind2_row (target K_oct K_freq Nt : ℕ)
               ∏ l : Fin 39,
                 kind2Weight (v l).val ((physicalSourceGroup 2).split : ℝ)
                   ((44781 : ℝ) * (trialMesh : ℝ)) (idx l).val
-        else 0 ≤
-      (cNorm : ℝ) ^ 40 * ∑ r ∈ Finset.Icc 84931 87233, (1 / (cNorm : ℝ)) *
+        else 0) ≤
+      (cNorm : ℝ) ^ 40 * ∑ r ∈ Finset.Icc (84931 : ℕ) 87233, (1 / (cNorm : ℝ)) *
         ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (trialKernel012 s₁ r / (10000000000 : ℝ)) *
           (trialKernel012 s₂ r / (10000000000 : ℝ)) * S s₁ s₂ r)
-    (hPSD : ∀ r ∈ Finset.Icc 84931 87233, ∀ n < 87234,
+    (hPSD : ∀ r ∈ Finset.Icc (84931 : ℕ) 87233, ∀ n < 87234,
       0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (trialKernel012 s₁ r / (10000000000 : ℝ)) *
         (trialKernel012 s₂ r / (10000000000 : ℝ)) * S s₁ s₂ n)
@@ -370,7 +373,7 @@ theorem certify_inner2_kind2_row (target K_oct K_freq Nt : ℕ)
     {hiScaled : ℤ}
     (hhi : 2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             (((1 / (cNorm : ℝ)) *
               Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
@@ -378,7 +381,7 @@ theorem certify_inner2_kind2_row (target K_oct K_freq Nt : ℕ)
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) *
           genPoly 87234 (S s₁ s₂) (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             (((1 / (cNorm : ℝ)) *
               Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *

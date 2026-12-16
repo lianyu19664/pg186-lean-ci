@@ -1,32 +1,74 @@
 import re, glob
+
 base = "Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds"
-caps = ["35265", "35419", "44781", "44976", "46580", "49152", "68225"]
+caps_b = ["35265", "35419", "44781", "44976"]
+caps_a = ["46580", "49152", "68225"]
+all_caps = caps_b + caps_a
+
 print("import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast")
-for cap in caps:
+for cap in all_caps:
     print(f"import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap{cap}PeA")
     print(f"import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap{cap}PeB")
+
 print("open PrimeGap186 PrimeGap186PhysicalIntegralBounds")
 print("def maskBoxOf : Nat -> IBox | 0 => maskOneBox | 1 => maskAlphaPlusBox | 2 => maskNegC2Box | 3 => maskC1Box | _ => maskC0Box")
 print("def split8 {α : Type} (xs : List α) : List (List α) := let n := (xs.length + 7) / 8; (List.range 8).map (fun i => (xs.drop (i * n)).take n)")
-print("def runCap (name : String) (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do")
-print("  let chs := split8 ms")
-print("  let mut idx := 0")
-print("  for b in blks do")
-print("    let (a, bb, rc, W, mid, sh0, sh1, sh2, lo) := b")
-print("    let r012 := k012PolyBox sh0.1 sh0.2.1 sh0.2.2.1 sh0.2.2.2 sh1.1 sh1.2.1 sh1.2.2.1 sh1.2.2.2 sh2.1 sh2.2.1 sh2.2.2.1 sh2.2.2.2 a bb rc W 10")
-print("    let los := chs.map (fun ch => (evalBlockMChunk10Fast a bb rc W 10 16 35 (maskBoxOf mid) r012.1 r012.2.1 ch).lo)")
-print('    IO.println s!"CHUNK_BOUNDS {name} {idx} {lo} {los.foldl (· + ·) 0} {los}"')
-print("    idx := idx + 1")
-print("def main : IO Unit := do")
-for cap in caps:
-    src = ""
+
+print("""def runCapB (name : String) (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do
+  let chs := split8 ms
+  let mut idx := 0
+  for b in blks do
+    let (a, bb, rc, W, mid, sh0, sh1, sh2, lo) := b
+    let r012 := k012PolyBox sh0.1 sh0.2.1 sh0.2.2.1 sh0.2.2.2 sh1.1 sh1.2.1 sh1.2.2.1 sh1.2.2.2 sh2.1 sh2.2.1 sh2.2.2.1 sh2.2.2.2 a bb rc W 10
+    let los := chs.map (fun ch => (evalBlockMChunk10Fast a bb rc W 10 16 35 (maskBoxOf mid) r012.1 r012.2.1 ch).lo)
+    IO.println s!"CHUNK_BOUNDS {name} {idx} {lo} {los.foldl (· + ·) 0} {los}"
+    idx := idx + 1
+
+def runCap46580 (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do
+  let chs := split8 ms
+  let mut idx := 0
+  for b in blks do
+    let (a, bb, rc, W, mid, sh0, sh1, sh2, lo) := b
+    let r01 := k01PolyBox sh0.1 sh0.2.1 sh0.2.2.1 sh0.2.2.2 sh1.1 sh1.2.1 sh1.2.2.1 sh1.2.2.2 a bb rc W 11
+    let r012 := k012PolyBox sh0.1 sh0.2.1 sh0.2.2.1 sh0.2.2.2 sh1.1 sh1.2.1 sh1.2.2.1 sh1.2.2.2 sh2.1 sh2.2.1 sh2.2.2.1 sh2.2.2.2 a bb rc W 11
+    let los := chs.map (fun ch => (evalDiffBlockMChunk10Tight a bb rc W 11 20 41 (maskBoxOf mid) r012.1 r01.1 r012.2.1 r01.2.1 ch).lo)
+    IO.println s!"CHUNK_BOUNDS 46580 {idx} {lo} {los.foldl (· + ·) 0} {los}"
+    idx := idx + 1
+
+def runCap49152 (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do
+  let chs := split8 ms
+  let mut idx := 0
+  for b in blks do
+    let (a, bb, rc, W, mid, sh0, sh1, lo) := b
+    let r0 := k0PolyBox sh0.1 sh0.2.1 sh0.2.2.1 sh0.2.2.2 a bb rc W 11
+    let r01 := k01PolyBox sh0.1 sh0.2.1 sh0.2.2.1 sh0.2.2.2 sh1.1 sh1.2.1 sh1.2.2.1 sh1.2.2.2 a bb rc W 11
+    let los := chs.map (fun ch => (evalDiffBlockMChunk10Tight a bb rc W 11 20 41 (maskBoxOf mid) r01.1 r0.1 r01.2.1 r0.2.1 ch).lo)
+    IO.println s!"CHUNK_BOUNDS 49152 {idx} {lo} {los.foldl (· + ·) 0} {los}"
+    idx := idx + 1
+
+def runCap68225 (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do
+  let chs := split8 ms
+  let mut idx := 0
+  for b in blks do
+    let (a, bb, rc, W, mid, sh0, lo) := b
+    let r0 := k0PolyBox sh0.1 sh0.2.1 sh0.2.2.1 sh0.2.2.2 a bb rc W 11
+    let los := chs.map (fun ch => (evalBlockMChunk10Tight a bb rc W 11 28 49 (maskBoxOf mid) r0.1 r0.2.1 ch).lo)
+    IO.println s!"CHUNK_BOUNDS 68225 {idx} {lo} {los.foldl (· + ·) 0} {los}"
+    idx := idx + 1
+
+def main : IO Unit := do""")
+
+def extract_rows(cap):
+    rows = []
     for rf in sorted(glob.glob(f"{base}/TrialJCertCap{cap}RChk*.lean")):
         t = open(rf).read()
-        m = re.search(rf"def cap{cap}RBlks_0 : List Cap{cap}RBlk := \[(.*?)\n\]", t, re.S)
-        if m:
-            src = m.group(1)
-            break
-    rows = re.findall(r"⟨([^⟩]+)⟩", src)
+        for m in re.finditer(rf"def cap{cap}RBlks_\d+ : List Cap{cap}RBlk := \[(.*?)\n\]", t, re.S):
+            rows.extend(re.findall(r"⟨([^⟩]+)⟩", m.group(1)))
     assert len(rows) > 0, f"No rows for {cap}"
-    tup_rows = ", ".join(f"({r})" for r in rows)
-    print(f'  runCap "{cap}" (cap{cap}PeMainA ++ cap{cap}PeMainB) [{tup_rows}]')
+    return ", ".join(f"({r})" for r in rows)
+
+for cap in caps_b:
+    print(f'  runCapB "{cap}" (cap{cap}PeMainA ++ cap{cap}PeMainB) [{extract_rows(cap)}]')
+print(f'  runCap46580 (cap46580PeMainA ++ cap46580PeMainB) [{extract_rows("46580")}]')
+print(f'  runCap49152 (cap49152PeMainA ++ cap49152PeMainB) [{extract_rows("49152")}]')
+print(f'  runCap68225 (cap68225PeMainA ++ cap68225PeMainB) [{extract_rows("68225")}]')
