@@ -41,8 +41,29 @@ lemma evalPiecewise_eq_on_piece {Δ : ℝ} (hΔ : 0 < Δ) (Qs : List (List ℝ))
 
 lemma evalPiecewise_measurable {Δ : ℝ} (hΔ : 0 < Δ) (Qs : List (List ℝ)) :
     Measurable (evalPiecewise Δ Qs) := by
-  have hceil_m : Measurable (fun x : ℝ => Nat.ceil (x / Δ) - 1) :=
-    (measurable_from_top.comp (measurable_id.div_const Δ))
+  have hceil_m : Measurable (fun x : ℝ => Nat.ceil (x / Δ) - 1) := by
+    refine measurable_from_top.comp (measurable_to_countable fun k => ?_)
+    have hpre : (fun x : ℝ => Nat.ceil (x / Δ)) ⁻¹' {k} =
+        if k = 0 then Set.Iic 0 else Set.Ioc (((k - 1 : ℕ) : ℝ) * Δ) ((k : ℝ) * Δ) := by
+      ext x
+      by_cases hk : k = 0
+      · subst hk
+        simp only [Set.mem_preimage, Set.mem_singleton_iff, ↓reduceIte, Set.mem_Iic,
+          Nat.ceil_eq_zero, div_le_iff₀ hΔ, zero_mul]
+      · simp only [Set.mem_preimage, Set.mem_singleton_iff, hk, ↓reduceIte, Set.mem_Ioc]
+        constructor
+        · intro h
+          have h1 : ((k - 1 : ℕ) : ℝ) < x / Δ := Nat.lt_ceil.mp (by omega)
+          have h2 : x / Δ ≤ (k : ℝ) := by rw [← h]; exact Nat.le_ceil _
+          exact ⟨(lt_div_iff₀ hΔ).mp h1, (div_le_iff₀ hΔ).mp h2⟩
+        · rintro ⟨h1, h2⟩
+          have h1' : k - 1 < Nat.ceil (x / Δ) := Nat.lt_ceil.mpr ((lt_div_iff₀ hΔ).mpr h1)
+          have h2' : Nat.ceil (x / Δ) ≤ k := Nat.ceil_le.mpr ((div_le_iff₀ hΔ).mpr h2)
+          omega
+    rw [hpre]
+    split_ifs
+    · exact measurableSet_Iic
+    · exact measurableSet_Ioc
   have hpoly_m : ∀ k : ℕ, Measurable (fun x : ℝ =>
       evalPoly (Qs.getD k []) ((x - ((k : ℝ) + 1 / 2) * Δ) / (Δ / 2))) := by
     intro k
@@ -71,8 +92,8 @@ lemma evalPiecewise_bdd {Δ X : ℝ} (hΔ : 0 < Δ) (Qs : List (List ℝ))
     have hcont : Continuous (fun u : ℝ => |evalPoly cs u|) := by
       have hc : Continuous (fun u : ℝ => evalPoly cs u) := by
         induction cs with
-        | nil => simpa [evalPoly] using continuous_const
-        | cons c r ih => simpa [evalPoly] using continuous_const.add (continuous_id.mul ih)
+        | nil => simp only [evalPoly]; exact continuous_const
+        | cons c r ih => simp only [evalPoly]; exact continuous_const.add (continuous_id.mul ih)
       exact hc.abs
     rcases isCompact_Icc.exists_bound_of_continuousOn hcont.continuousOn with ⟨M, hM⟩
     exact ⟨M, fun u hu => by simpa [Real.norm_eq_abs, abs_abs] using hM u hu⟩
@@ -210,7 +231,7 @@ theorem kind1_bin_cell_weight_le {d : ℕ} (g : Fin 6) (rLo rHi : ℕ)
     · subst hm0
       simp only [↓reduceIte, Nat.add_eq_zero_iff, one_ne_zero, and_false, zero_add]
       split_ifs with h1
-      · have hlt : tLo / h < (dq0 + 1 : ℕ) := Nat.lt_floor_add_one (tLo / h)
+      · have hlt : tLo / h < ((dq0 + 1 : ℕ) : ℝ) := by push_cast; exact Nat.lt_floor_add_one (tLo / h)
         exact ((div_lt_iff₀ hh).mp hlt).le
       · exact ht_le
     · simp only [hm0, ↓reduceIte, Nat.add_eq_zero_iff, one_ne_zero, and_false]
@@ -283,7 +304,7 @@ theorem kind1_bin_cell_weight_le {d : ℕ} (g : Fin 6) (rLo rHi : ℕ)
       | step _ ih => exact ih.trans (hu_mono _)
     exact (this N hm).trans (le_of_eq huN)
   have hstep_le : ∀ m ∈ Finset.range N,
-      Real.log (u (m + 1) / u m) *
+      (Real.log (u (m + 1) / u m) *
         ∑ dq ∈ Finset.Icc ⌊u m / h⌋₊ (⌊u (m + 1) / h⌋₊ + 1),
           ∑ r ∈ Finset.Icc rLo rHi,
             if dq ≤ r then
@@ -299,7 +320,7 @@ theorem kind1_bin_cell_weight_le {d : ℕ} (g : Fin 6) (rLo rHi : ℕ)
                               ((physicalSourceGroup g).order : ℝ)) (idx l).val)
                         else trialCellWeight (u (m + 1)) (idx l).val
                 else 0
-            else 0 ≤
+            else 0) ≤
       (h / tLo) * ∑ dq ∈ (Finset.Icc dq0 (dq1 + 1)).filter (fun dq => dq0 + m ≤ dq ∧ dq ≤ dq0 + m + 2),
         F dq := by
     intro m hm
@@ -318,13 +339,13 @@ theorem kind1_bin_cell_weight_le {d : ℕ} (g : Fin 6) (rLo rHi : ℕ)
           push_cast; linarith
         · have hfl : ((dq0 : ℕ) : ℝ) * h ≤ tLo := (le_div_iff₀ hh).mp (Nat.floor_le (div_nonneg htLo_pos.le hh.le))
           have hdq1_eq : dq1 = dq0 := by omega
-          have hlt : tHi < ((dq1 + 1 : ℕ) : ℝ) * h := (div_lt_iff₀ hh).mp (Nat.lt_floor_add_one (tHi / h))
+          have hlt : tHi < ((dq1 + 1 : ℕ) : ℝ) * h := (div_lt_iff₀ hh).mp (by push_cast; exact Nat.lt_floor_add_one (tHi / h))
           rw [hdq1_eq] at hlt; push_cast at hlt; linarith
       · simp only [hm0, ↓reduceIte, Nat.add_eq_zero_iff, one_ne_zero, and_false, hm_lt]
         split_ifs with h1
         · push_cast; ring_nf; exact le_rfl
         · have hmeq : dq0 + m = dq1 := by omega
-          have hlt : tHi < ((dq1 + 1 : ℕ) : ℝ) * h := (div_lt_iff₀ hh).mp (Nat.lt_floor_add_one (tHi / h))
+          have hlt : tHi < ((dq1 + 1 : ℕ) : ℝ) * h := (div_lt_iff₀ hh).mp (by push_cast; exact Nat.lt_floor_add_one (tHi / h))
           rw [hmeq]; push_cast at hlt; linarith
     have hlog_le : Real.log (u (m + 1) / u m) ≤ h / tLo := by
       have h1 : Real.log (u (m + 1) / u m) ≤ u (m + 1) / u m - 1 :=
@@ -359,8 +380,14 @@ theorem kind1_bin_cell_weight_le {d : ℕ} (g : Fin 6) (rLo rHi : ℕ)
       · refine Finset.sum_le_sum (fun idx _ => ?_)
         split_ifs
         · refine Finset.sum_le_sum (fun k _ => mul_le_mul_of_nonneg_left ?_ (hW_nn _))
-          refine Finset.sum_le_sum (fun i _ => Finset.prod_le_prod (fun l _ => ?_) (fun l _ => ?_))
-          · split_ifs
+          refine Finset.sum_le_sum (fun i _ => ?_)
+          have h_nn : ∀ l : Fin (d + 1), 0 ≤
+              (if l = i then
+                (trialCellWeight (u (m + 1)) (idx l).val -
+                  trialCellWeight ((((physicalSourceGroup g).threshold : ℝ) - u (m + 1)) /
+                    ((physicalSourceGroup g).order : ℝ)) (idx l).val)
+              else trialCellWeight (u (m + 1)) (idx l).val) := by
+            intro l; split_ifs
             · have hr_m_pos : 0 < (((physicalSourceGroup g).threshold : ℝ) - u (m + 1)) /
                   ((physicalSourceGroup g).order : ℝ) :=
                 lt_of_lt_of_le hr_lo_pos (div_le_div_of_nonneg_right (by linarith) hmu_pos.le)
@@ -374,13 +401,42 @@ theorem kind1_bin_cell_weight_le {d : ℕ} (g : Fin 6) (rLo rHi : ℕ)
                 exact h1.trans (hr_lt_q.le.trans (hu_ge_tLo (m + 1)))
               exact sub_nonneg.mpr (trialCellWeight_mono_c hr_m_pos hr_m_le _)
             · exact trialCellWeight_nonneg _ _
-          · split_ifs
+          have h_le : ∀ l : Fin (d + 1),
+              (if l = i then
+                (trialCellWeight (u (m + 1)) (idx l).val -
+                  trialCellWeight ((((physicalSourceGroup g).threshold : ℝ) - u (m + 1)) /
+                    ((physicalSourceGroup g).order : ℝ)) (idx l).val)
+              else trialCellWeight (u (m + 1)) (idx l).val) ≤
+              (if l = i then
+                (trialCellWeight tHi (idx l).val -
+                  trialCellWeight ((((physicalSourceGroup g).threshold : ℝ) - tHi) /
+                    ((physicalSourceGroup g).order : ℝ)) (idx l).val)
+              else trialCellWeight tHi (idx l).val) := by
+            intro l; split_ifs
             · have h1 := trialCellWeight_mono_c hum1_pos hum1_le (idx l).val
               have h2 := trialCellWeight_mono_c hr_lo_pos
                 (div_le_div_of_nonneg_right (by linarith : ((physicalSourceGroup g).threshold : ℝ) - tHi ≤
                   ((physicalSourceGroup g).threshold : ℝ) - u (m + 1)) hmu_pos.le) (idx l).val
               linarith
             · exact trialCellWeight_mono_c hum1_pos hum1_le (idx l).val
+          have hprod : ∀ S : Finset (Fin (d + 1)),
+              (∏ l ∈ S, if l = i then
+                (trialCellWeight (u (m + 1)) (idx l).val -
+                  trialCellWeight ((((physicalSourceGroup g).threshold : ℝ) - u (m + 1)) /
+                    ((physicalSourceGroup g).order : ℝ)) (idx l).val)
+              else trialCellWeight (u (m + 1)) (idx l).val) ≤
+              (∏ l ∈ S, if l = i then
+                (trialCellWeight tHi (idx l).val -
+                  trialCellWeight ((((physicalSourceGroup g).threshold : ℝ) - tHi) /
+                    ((physicalSourceGroup g).order : ℝ)) (idx l).val)
+              else trialCellWeight tHi (idx l).val) := by
+            intro S
+            induction S using Finset.induction_on with
+            | empty => simp
+            | insert a s ha ih =>
+              rw [Finset.prod_insert ha, Finset.prod_insert ha]
+              exact mul_le_mul (h_le a) ih (Finset.prod_nonneg (fun l _ => h_nn l)) ((h_nn a).trans (h_le a))
+          exact hprod Finset.univ
         · exact le_rfl
       · exact le_rfl
     -- Step C: index set `Icc ⌊u m / h⌋₊ (⌊u (m + 1) / h⌋₊ + 1)` is a subset of the filtered set
@@ -522,7 +578,7 @@ theorem kind2Weight_eq_iterated_lintegral {a c : ℝ} (ha : 0 < a) (hac : a ≤ 
         have h2' : (X.mass : ℝ) / (trialMesh : ℝ) < ((n + 1 : ℕ) : ℝ) := (div_lt_iff₀ trialMesh_pos).mpr hhi
         exact le_antisymm (Nat.lt_succ_iff.mp (Nat.floor_lt' (by omega) |>.mpr h2'))
           (Nat.le_floor h1')
-    rw [hset, ← Measure.restrict_restrict (measurableSet_Ico.preimage measurable_finiteMeasure_mass_real),
+    rw [hset, Set.inter_comm, ← Measure.restrict_restrict (measurableSet_Ico.preimage measurable_finiteMeasure_mass_real),
       lintegral_restrict_eq_lintegral_indicator (measurableSet_Ico.preimage measurable_finiteMeasure_mass_real)]
     refine lintegral_congr (fun X => ?_)
     by_cases hX : (X.mass : ℝ) ∈ cell <;> simp [g, hX]
@@ -541,13 +597,14 @@ theorem kind2Weight_eq_iterated_lintegral {a c : ℝ} (ha : 0 < a) (hac : a ≤ 
     rw [← lintegral_map hgs measurable_finiteMeasure_mass_real,
       map_mass_trialPhysicalMeasure_restrict_Ioi_eq_zero hc0 hc,
       lintegral_withDensity_eq_lintegral_mul _
-        ((measurable_dickmanRho.comp (measurable_id.div_const c)).ennreal_ofReal) hgs]
+        ((dickmanRho_measurable.comp (measurable_id.div_const c)).ennreal_ofReal) hgs]
     -- Change of variables `x = y + s` in Lebesgue `lintegral`
     have hchg : ∫⁻ y : ℝ, ENNReal.ofReal (dickmanRho (y / c)) * g (y + s) =
         ∫⁻ x : ℝ, ENNReal.ofReal (dickmanRho ((x - s) / c)) * g x := by
       rw [← lintegral_add_right_eq_self (fun x => ENNReal.ofReal (dickmanRho ((x - s) / c)) * g x) s]
       refine lintegral_congr (fun y => ?_)
       simp only [add_sub_cancel_right]
+    simp only [Pi.mul_apply, gs]
     rw [hchg]
     have hind : (fun x : ℝ => ENNReal.ofReal (dickmanRho ((x - s) / c)) * g x) =
         cell.indicator (fun x : ℝ => ENNReal.ofReal (dickmanRho ((x - s) / c))) := by
