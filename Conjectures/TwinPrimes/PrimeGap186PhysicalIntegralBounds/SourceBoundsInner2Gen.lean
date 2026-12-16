@@ -623,6 +623,19 @@ end Inner2Kind0GMatEngine
 
 section Inner2Kind0RowCertifier
 
+noncomputable def inner2Kind0Pref (j : ℕ) : ℝ :=
+  Real.exp ((physicalSourceTheta 2 j : ℝ) *
+    (((physicalSourceComponentEndpoints 2 j).2 : ℝ) - ((physicalSourceGroup 2).threshold : ℝ))) /
+    (cNorm : ℝ)
+
+noncomputable def inner2Kind0S (j : ℕ) (s₁ s₂ : Fin 11) (r : ℕ) : ℝ :=
+  ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
+    p.1 * oneMarkedBlockConv 39
+      (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
+      (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
+        ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ))
+      p.2 r)).sum
+
 /-- Complete row-level certifier for `innerBaseOrderTwoBounds` `kind = 0` rows (`j = 0..4`):
 reduces directly to `inner2_quad_dft_of_blocks` and `inner2_kind0_lintegral_le_scaled_quad_sum`. -/
 theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
@@ -638,21 +651,12 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
     (hσ_rad : σ + (physicalSourceTheta 2 j : ℝ) * (trialMesh : ℝ) =
       (sigRadNum : ℝ) / (sigRadDen : ℝ))
     {prefBox : IBox2}
-    (hpref : prefBox.mem
-      (Real.exp ((physicalSourceTheta 2 j : ℝ) *
-        (((physicalSourceComponentEndpoints 2 j).2 : ℝ) - ((physicalSourceGroup 2).threshold : ℝ))) /
-        (cNorm : ℝ)))
+    (hpref : prefBox.mem (inner2Kind0Pref j))
     {freqG : List (ℕ × List (List CBox2))}
     (hfreq_ms : freqG.map Prod.fst = List.range K_freq)
     (hG : ∀ entry ∈ freqG, ∀ s₁ s₂ : Fin 11,
       (cmatGet2 entry.2 s₁ s₂).mem
-        (genPoly 87234 (fun r =>
-          ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-            p.1 * oneMarkedBlockConv 39
-              (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
-              (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
-                ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ))
-              p.2 r)).sum)
+        (genPoly 87234 (inner2Kind0S j s₁ s₂)
           (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ entry.1)))
     {blkHi : List ℤ} (hblkHi_len : blkHi.length = 13)
     (hblks : ∀ i (hi : i < 13),
@@ -662,37 +666,21 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
     (hhi : 2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
-            (((Real.exp ((physicalSourceTheta 2 j : ℝ) *
-                (((physicalSourceComponentEndpoints 2 j).2 : ℝ) - ((physicalSourceGroup 2).threshold : ℝ))) /
-                (cNorm : ℝ)) *
+            ((inner2Kind0Pref j *
               Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) *
-          genPoly 87234 (fun r =>
-            ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-              p.1 * oneMarkedBlockConv 39
-                (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
-                (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
-                  ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ))
-                p.2 r)).sum)
+          genPoly 87234 (inner2Kind0S j s₁ s₂)
             (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
-            (((Real.exp ((physicalSourceTheta 2 j : ℝ) *
-                (((physicalSourceComponentEndpoints 2 j).2 : ℝ) - ((physicalSourceGroup 2).threshold : ℝ))) /
-                (cNorm : ℝ)) *
+            ((inner2Kind0Pref j *
               Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ (4 * K_oct)) *
-          genPoly 87234 (fun r =>
-            ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-              p.1 * oneMarkedBlockConv 39
-                (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
-                (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
-                  ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ))
-                p.2 r)).sum)
+          genPoly 87234 (inner2Kind0S j s₁ s₂)
             (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ (4 * K_oct))‖ ≤
         (hiScaled : ℝ) / (iScale2 : ℝ))
     (hfinal :
@@ -716,13 +704,7 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
   have hPSD : ∀ r ∈ Finset.Icc (84931 : ℕ) 87233, ∀ n < 87234,
       0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (trialKernel012 s₁ r / (10000000000 : ℝ)) *
-        (trialKernel012 s₂ r / (10000000000 : ℝ)) *
-          ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-            p.1 * oneMarkedBlockConv 39
-              (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
-              (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
-                ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ))
-              p.2 n)).sum :=
+        (trialKernel012 s₂ r / (10000000000 : ℝ)) * inner2Kind0S j s₁ s₂ n :=
     fun r _ n _ => oneMarked_quad_psd 39 (fun s => trialKernel012 s r / (10000000000 : ℝ))
       (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
       (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
@@ -732,12 +714,9 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
       inner2Kind0RadWt ((physicalSourceComponentEndpoints 2 j).2 : ℝ)
           ((physicalSourceGroup 2).threshold : ℝ) (physicalSourceTheta 2 j : ℝ) r *
         Real.exp (σ * (r : ℝ)) =
-        (Real.exp ((physicalSourceTheta 2 j : ℝ) *
-            (((physicalSourceComponentEndpoints 2 j).2 : ℝ) - ((physicalSourceGroup 2).threshold : ℝ))) /
-          (cNorm : ℝ)) *
-          Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) := by
+        inner2Kind0Pref j * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) := by
     intro r _
-    unfold inner2Kind0RadWt
+    unfold inner2Kind0RadWt inner2Kind0Pref
     rw [div_mul_eq_mul_div, ← Real.exp_add, div_mul_eq_mul_div, ← Real.exp_add]
     congr 2
     rw [← hσ_rad]; ring
@@ -747,18 +726,13 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
         ((physicalSourceGroup 2).threshold : ℝ) (physicalSourceTheta 2 j : ℝ))
     (fun r _ => inner2Kind0RadWt_nonneg _ _ _ r)
     hden hsig_nn (div_nonneg (Real.exp_nonneg _) cNorm_pos.le) hpref hR_eq
-    (fun s₁ s₂ r => ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-      p.1 * oneMarkedBlockConv 39
-        (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
-        (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
-          ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ))
-        p.2 r)).sum)
-    hPSD hfreq_ms hG hblkHi_len hblks hhi hfinal
+    (inner2Kind0S j) hPSD hfreq_ms hG hblkHi_len hblks hhi hfinal
   have hmul := mul_le_mul_of_nonneg_left hdft (pow_nonneg cNorm_pos.le 40)
   have htgt_eq : (cNorm : ℝ) ^ 40 * (((target : ℝ) * 23685317815) / (40 * (10 : ℝ) ^ 42)) =
       sourceTargetBound target := by
     unfold sourceTargetBound; exact mul_comm _ _
-  rwa [htgt_eq] at hmul
+  rw [htgt_eq] at hmul
+  exact hmul
 
 end Inner2Kind0RowCertifier
 
