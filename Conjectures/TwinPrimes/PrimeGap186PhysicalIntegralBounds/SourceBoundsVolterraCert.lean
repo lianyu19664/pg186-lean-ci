@@ -132,9 +132,10 @@ theorem mem_liftMidpointMomentBox2 {a b jc W e p : ℕ} (hW : 0 < W)
     simp_rw [Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl (fun j _ => ?_)
-    rw [trialCellMidpoint_shift hW j, add_comm, add_pow]
+    rw [trialCellMidpoint_shift hW j]
+    rw [add_comm (trialCellMidpoint jc : ℝ), add_pow]
     rw [Finset.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr (by rw [add_comm]) (fun k _ => ?_)
+    refine Finset.sum_congr rfl (fun k _ => ?_)
     rw [mul_pow, pow_add]
     ring
   rw [heq] at h1
@@ -203,7 +204,7 @@ theorem certify_density_poly_block2 {a b jc W P Dp Dd : ℕ}
     intro k hk
     simp only [qPoly, scaleQuarterPoly2, List.getElem_map]
     have hq4 : (IBox2.ofRat 1 4).mem (1 / 4 : ℝ) := by
-      simpa using IBox2.mem_ofRat (p := 1) (q := 4) (by decide)
+      simpa using IBox2.mem_ofRat (num := 1) (den := 4) (by decide)
     have hpm := mem_polyMul2 (p := profSqPoly2 jc W Dp) (q := densPoly)
       (fp := profSqCoeff jc W) (fq := cd) (D1 := Dp + 1) (D2 := Dd)
       (by omega) hDd (profSqPoly2_length jc W Dp) hdens_len
@@ -302,7 +303,7 @@ theorem certify_low_kind0_block2 {a_cut c θ : ℝ} (ha_cut : 0 < a_cut) (hac : 
     intro k hk
     simp only [qPoly, scaleQuarterPoly2, List.getElem_map]
     have hq4 : (IBox2.ofRat 1 4).mem (1 / 4 : ℝ) := by
-      simpa using IBox2.mem_ofRat (p := 1) (q := 4) (by decide)
+      simpa using IBox2.mem_ofRat (num := 1) (den := 4) (by decide)
     exact IBox2.mem_mulFast hq4 (mem_profSqPoly2 jc W Dp k hk)
   have hpt : ∀ j ∈ Finset.Ico a b,
       |(kind0Weight0 a_cut c θ j / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2 -

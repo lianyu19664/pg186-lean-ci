@@ -123,12 +123,29 @@ jobs:
         with:
           pattern: lo-batch-*
           merge-multiple: true
-          path: .
+          path: .lake/build
+
+      - name: Verify downloaded Lo1..12 artifacts
+        run: |
+          ls -la .lake/build/lib/lean/Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/TrialIHCertLo*.olean || true
 
       - name: Build TrialIHCert
         run: |
+          (
+            while true; do
+              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+              if [ "$avail" -lt 1500000 ]; then
+                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
+                pkill -9 lean || true
+              fi
+              sleep 2
+            done
+          ) &
+          WD_PID=$!
+          trap "kill $WD_PID 2>/dev/null || true" EXIT
+
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 lake build "${PREFIX}.TrialIHCert"
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0 lake build "${PREFIX}.TrialIHCert"
 
       - name: Save final Lake build cache (with all Lo1..12 + TrialIHCert)
         if: always()
