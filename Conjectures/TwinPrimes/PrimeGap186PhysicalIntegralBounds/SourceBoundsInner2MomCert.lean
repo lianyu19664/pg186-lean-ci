@@ -32,8 +32,7 @@ lemma cmatGet2_symMat66 (entries : List CBox2) (s₁ s₂ : Fin 11) :
     cmatGet2 (symMat66 entries) s₁ s₂ =
       entries.getD (symIdx66 s₁ s₂) (CBox2.ofIBox (IBox2.ofInt 0)) := by
   unfold cmatGet2 symMat66
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
+  simp [List.getD_eq_getElem]
 
 lemma symIdx66_comm (s₁ s₂ : Fin 11) : symIdx66 s₁ s₂ = symIdx66 s₂ s₁ := by
   unfold symIdx66
@@ -188,6 +187,7 @@ lemma trialCellMidpoint_le_one_of_lt {n : ℕ} (hn : n < 87234) :
     have hnat : (2 * n + 1) * 2742997 ≤ 2 * 2624989 * 98304 := by omega
     exact_mod_cast hnat
   unfold trialCellMidpoint trialMesh
+  push_cast
   have hden : (0 : ℝ) < 2 * 2624989 * 98304 := by norm_num
   have hdiv : ((2 * n + 1 : ℕ) : ℝ) * 2742997 / (2 * 2624989 * 98304) ≤ 1 := by
     rw [div_le_one hden]; exact h1
@@ -198,6 +198,7 @@ lemma trialCellMidpoint_le_one_of_lt {n : ℕ} (hn : n < 87234) :
 
 lemma trialCellMidpoint_nonneg (n : ℕ) : 0 ≤ (trialCellMidpoint n : ℝ) := by
   unfold trialCellMidpoint
+  push_cast
   exact mul_nonneg (by positivity) trialMesh_pos.le
 
 
@@ -207,7 +208,7 @@ private lemma mem_shellStepNormHi2_ge {K_oct m W : ℕ} (hK : 0 < K_oct)
       (((2 * Real.pi * (m : ℝ) / ((8 * K_oct : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I)
     ‖w * (W : ℂ)‖ ≤ ((shellStepNormHi2 K_oct m W sigNum sigDen).hi : ℝ) / (iScale2 : ℝ) := by
   intro w
-  have hstep := mem_shellStepBox2 (K_oct := K_oct) (m := m) (W := W) hK hden
+  have hstep := mem_shellStepBox2 (K_oct := K_oct) (m := m) (W := W) (sigNum := sigNum) hK hden
   have hre : |(w * (W : ℂ)).re| ≤
       ((max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.lo : ℤ)
             (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.hi : ℤ) : ℤ) : ℝ) /
@@ -288,7 +289,7 @@ theorem mem_evalShellBlockGen2 (blk : ShellMomBlk2) {K_oct m Nt : ℕ}
       Complex.exp (w * (j : ℂ)) =
         (Complex.exp (-(((sigNum : ℝ) / (sigDen : ℝ) : ℝ) : ℂ)) * rootOfUnity (8 * K_oct) ^ m) ^ j := by
     intro j
-    rw [mul_pow, ← Complex.exp_nat_mul, rootOfUnity_pow, ← Complex.exp_add]
+    rw [mul_pow, ← Complex.exp_nat_mul, rootOfUnity_pow, ← Complex.exp_nat_mul, ← Complex.exp_add]
     congr 1; simp only [w]; push_cast; ring
   have hexp_jc : (CBox2.expNegRoot2 K_oct m blk.jc sigNum sigDen).mem (Complex.exp (w * (blk.jc : ℂ))) := by
     rw [hexp_pow blk.jc]
@@ -426,16 +427,13 @@ lemma abelTail39_le_of_hi {K_oct K_freq : ℕ} (hK1 : 1 ≤ K_freq)
     2 * prefVal * C_tail * Real.exp (39 * ((sigNum : ℝ) / (sigDen : ℝ)) / 2) *
       ((((8 * K_oct : ℕ) : ℝ) / (6 * (K_freq : ℝ))) ^ 39 * (1 + (K_freq : ℝ) / 38) +
         ((4 * K_oct : ℕ) : ℝ)) ≤ (hiScaled : ℝ) / (iScale2 : ℝ) := by
-  have hm := (mem_abelTail39HiBox2 hK1 hden hpref hct).2
+  have hm := (mem_abelTail39HiBox2 (K_oct := K_oct) (sigNum := sigNum) hK1 hden hpref hct).2
   exact hm.trans (div_le_div_of_nonneg_right (by exact_mod_cast hhi) iScale2_pos.le)
 
 end AbelTail39Check
 
 section Kind1CellRowCertifier
 
-/-- Cell-level `kind = 1` row certifier for `j = 5` (`g = 2`), combining `kind1_bin_cell_weight_le`
-across `N_bins` coarse bins `[t m, t (m + 1)]` (with weight `3 * trialMesh / t m` per `dq`)
-directly into `inner2_quad_dft_of_blocks`. -/
 /-- Bin-sum reduction of the `kind = 1` `lintegral` (`j = 5`, `g = 2`) across `N_bins` coarse bins
 `[t m, t (m + 1)]` with weight `3 * trialMesh / t m` per `dq`. -/
 theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
@@ -456,7 +454,7 @@ theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
     ENNReal.ofReal (∑ m ∈ Finset.range N_bins,
       (3 * (trialMesh : ℝ) / t m) *
         ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
-          ∑ r ∈ Finset.Icc 84931 87233,
+          ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             if dq ≤ r then
               ∑ idx : Fin 39 → Fin (r - dq + 1),
                 if (∑ l : Fin 39, (idx l).val) = r - dq then
@@ -504,7 +502,7 @@ theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
                   (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
                     ((physicalSourceGroup 2).order : ℝ)) q)
               then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y) := by
-      refine setIntegral_Ioc_partition N_bins t ht_mono (fun m _ => ?_)
+      refine setIntegral_Ioc_partition t ht_mono N_bins (fun m _ => ?_)
       refine Integrable.mono' (integrable_const (1 : ℝ)) ?_ ?_
       · exact (Measurable.ite (MeasurableSet.inter
           (measurableSet_eq_fun (by fun_prop) measurable_const)
@@ -545,30 +543,31 @@ theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
     rw [hsum_eq]
     unfold physicalSourceCover
     rw [hk1]
-    simp only [one_ne_zero, ↓reduceIte, ht0, htN]
-    by_cases hr : (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc 84931 87233
+    simp only [one_ne_zero, ↓reduceIte]
+    rw [← ht0, ← htN]
+    set I := ∫ q : ℝ in Set.Ioc (t 0) (t N_bins),
+      (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
+          (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
+            (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
+              ((physicalSourceGroup 2).order : ℝ)) q)
+        then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y)
+    have hint_nn : 0 ≤ I :=
+      MeasureTheory.integral_nonneg (fun _ => by split_ifs; exact zero_le_one; exact le_rfl)
+    by_cases hr : (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc (84931 : ℕ) 87233
     · simp only [hr, ↓reduceIte, one_mul]
-      have hmask : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) ≤ 1 := by
-        unfold physicalSourceRadialMask; split_ifs <;> norm_num
-      have hint_nn : 0 ≤ ∫ q : ℝ in Set.Ioc ((physicalSourceComponentEndpoints 2 5).1 : ℝ)
-          ((physicalSourceComponentEndpoints 2 5).2 : ℝ),
-          (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-              (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-                (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                  ((physicalSourceGroup 2).order : ℝ)) q)
-            then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y) :=
-        MeasureTheory.integral_nonneg (fun _ => by split_ifs <;> norm_num)
-      calc _ ≤ 1 * (∫ q : ℝ in Set.Ioc ((physicalSourceComponentEndpoints 2 5).1 : ℝ)
-            ((physicalSourceComponentEndpoints 2 5).2 : ℝ),
-            (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-                (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-                  (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                    ((physicalSourceGroup 2).order : ℝ)) q)
-              then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y)) *
-            outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2 :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hmask hint_nn) (sq_nonneg _)
-        _ = _ := by rw [one_mul]
-    · simp only [hr, ↓reduceIte, zero_mul, inner2_mask_eq_zero_outside 5 _ hr, le_rfl]
+      split_ifs
+      · have hmask : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) ≤ 1 :=
+          physicalSourceRadialMask_le_one 2 5 39 _
+        have h1 : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) * I ≤ 1 * I :=
+          mul_le_mul_of_nonneg_right hmask hint_nn
+        rw [one_mul] at h1
+        exact mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
+      · rw [zero_mul]
+        exact mul_nonneg hint_nn (sq_nonneg _)
+    · simp only [hr, ↓reduceIte, zero_mul]
+      split_ifs
+      · rw [inner2_mask_eq_zero_outside 5 _ hr, zero_mul, zero_mul]
+      · rw [zero_mul]
   have hlint_sum : ∫⁻ Y : Fin 39 → FiniteMeasure ℝ,
         ENNReal.ofReal (physicalSourceCover 2 5 Y *
           outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2)
@@ -576,7 +575,7 @@ theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
       ∑ m ∈ Finset.range N_bins,
         ENNReal.ofReal ((3 * (trialMesh : ℝ) / t m) *
           ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
-            ∑ r ∈ Finset.Icc 84931 87233,
+            ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
               if dq ≤ r then
                 ∑ idx : Fin 39 → Fin (r - dq + 1),
                   if (∑ l : Fin 39, (idx l).val) = r - dq then
@@ -629,7 +628,7 @@ theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
   have hsum_ofReal : ∑ m ∈ Finset.range N_bins,
         ENNReal.ofReal ((3 * (trialMesh : ℝ) / t m) *
           ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
-            ∑ r ∈ Finset.Icc 84931 87233,
+            ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
               if dq ≤ r then
                 ∑ idx : Fin 39 → Fin (r - dq + 1),
                   if (∑ l : Fin 39, (idx l).val) = r - dq then
@@ -647,7 +646,7 @@ theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
       ENNReal.ofReal (∑ m ∈ Finset.range N_bins,
         (3 * (trialMesh : ℝ) / t m) *
           ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
-            ∑ r ∈ Finset.Icc 84931 87233,
+            ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
               if dq ≤ r then
                 ∑ idx : Fin 39 → Fin (r - dq + 1),
                   if (∑ l : Fin 39, (idx l).val) = r - dq then
@@ -706,10 +705,10 @@ theorem certify_inner2_kind1_cell_row (target K_oct K_freq Nt N_bins : ℕ)
     (hσ_eq : σ = (sigRadNum : ℝ) / (sigRadDen : ℝ))
     {prefBox : IBox2} (hpref : prefBox.mem (1 / (cNorm : ℝ)))
     (S : Fin 11 → Fin 11 → ℕ → ℝ)
-    (hS_bound : ∑ m ∈ Finset.range N_bins,
+    (hS_bound : (∑ m ∈ Finset.range N_bins,
       (3 * (trialMesh : ℝ) / t m) *
         ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
-          ∑ r ∈ Finset.Icc 84931 87233,
+          ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             if dq ≤ r then
               ∑ idx : Fin 39 → Fin (r - dq + 1),
                 if (∑ l : Fin 39, (idx l).val) = r - dq then
@@ -723,8 +722,8 @@ theorem certify_inner2_kind1_cell_row (target K_oct K_freq Nt N_bins : ℕ)
                               ((physicalSourceGroup 2).order : ℝ)) (idx l).val)
                         else trialCellWeight (t (m + 1)) (idx l).val
                 else 0
-            else 0 ≤
-      (cNorm : ℝ) ^ 40 * ∑ r ∈ Finset.Icc 84931 87233, (1 / (cNorm : ℝ)) *
+            else 0) ≤
+      (cNorm : ℝ) ^ 40 * ∑ r ∈ Finset.Icc (84931 : ℕ) 87233, (1 / (cNorm : ℝ)) *
         ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (trialKernel012 s₁ r / (10000000000 : ℝ)) *
           (trialKernel012 s₂ r / (10000000000 : ℝ)) * S s₁ s₂ r)
@@ -744,7 +743,7 @@ theorem certify_inner2_kind1_cell_row (target K_oct K_freq Nt N_bins : ℕ)
     {hiScaled : ℤ}
     (hhi : 2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             (((1 / (cNorm : ℝ)) *
               Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
@@ -752,7 +751,7 @@ theorem certify_inner2_kind1_cell_row (target K_oct K_freq Nt N_bins : ℕ)
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) *
           genPoly 87234 (S s₁ s₂) (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             (((1 / (cNorm : ℝ)) *
               Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
@@ -882,7 +881,7 @@ theorem inner2_quad_dft_of_blocks_scaled {K_oct K_freq Nt D target E_G E_P : ℕ
     {hiScaled : ℤ}
     (hhi : 2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((((10 : ℝ) ^ E_P * prefVal) * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -890,7 +889,7 @@ theorem inner2_quad_dft_of_blocks_scaled {K_oct K_freq Nt D target E_G E_P : ℕ
           genPoly D (fun n => (10 : ℝ) ^ E_G * S s₁ s₂ n)
             (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((((10 : ℝ) ^ E_P * prefVal) * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -902,7 +901,7 @@ theorem inner2_quad_dft_of_blocks_scaled {K_oct K_freq Nt D target E_G E_P : ℕ
       let loBox := prefBox.mulFast ⟨0, max 0 blkHi.sum⟩
       (loBox.hi + hiScaled) * 40 * (10 : ℤ) ^ 22 ≤
         (target : ℤ) * 23685317815 * (8 * (K_oct : ℤ)) * (10 : ℤ) ^ (E_G + E_P)) :
-    ∑ r ∈ Finset.Icc 84931 87233,
+    ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
       R_wt r *
         ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (trialKernel012 s₁ r / (10000000000 : ℝ)) *
@@ -940,12 +939,12 @@ theorem inner2_quad_dft_of_blocks_scaled {K_oct K_freq Nt D target E_G E_P : ℕ
     (fun r hr => by rw [mul_assoc, hR_eq r hr]; ring)
     (fun s₁ s₂ n => (10 : ℝ) ^ E_G * S s₁ s₂ n)
     hPSD' hfreq_ms hG hblkHi_len hblks hhi hfinal'
-  have hlhs_eq : ∑ r ∈ Finset.Icc 84931 87233,
+  have hlhs_eq : ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
         ((10 : ℝ) ^ E_P * R_wt r) *
           ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
             (trialKernel012 s₁ r / (10000000000 : ℝ)) *
             (trialKernel012 s₂ r / (10000000000 : ℝ)) * ((10 : ℝ) ^ E_G * S s₁ s₂ r) =
-      (10 : ℝ) ^ (E_G + E_P) * ∑ r ∈ Finset.Icc 84931 87233,
+      (10 : ℝ) ^ (E_G + E_P) * ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
         R_wt r *
           ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
             (trialKernel012 s₁ r / (10000000000 : ℝ)) *
