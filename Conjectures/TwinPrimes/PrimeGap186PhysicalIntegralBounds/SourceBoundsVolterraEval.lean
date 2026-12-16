@@ -19,8 +19,10 @@ lemma integral_sub_pow_Ioc (x₀ p q : ℝ) (hpq : p ≤ q) (k : ℕ) :
     have h2 : HasDerivAt (fun t : ℝ => (t - x₀) ^ (k + 1)) (((k + 1 : ℕ) : ℝ) * (y - x₀) ^ k * 1) y :=
       h1.pow (k + 1)
     have h3 := h2.div_const ((k + 1 : ℕ) : ℝ)
-    have hne : ((k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
-    simpa [mul_one, mul_div_cancel_left₀ _ hne] using h3
+    have hne : ((k : ℝ) + 1) ≠ 0 := by positivity
+    convert h3 using 1
+    push_cast
+    field_simp [hne]
   have hint : IntervalIntegrable (fun y : ℝ => (y - x₀) ^ k) volume p q :=
     ((continuous_id.sub continuous_const).pow k).intervalIntegrable p q
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
@@ -42,9 +44,9 @@ lemma hasDerivAt_expPolyAntideriv {θ : ℝ} (hθ : θ ≠ 0) (x₀ : ℝ) :
       have h2 : HasDerivAt (fun t : ℝ => Real.exp (-θ * t)) (Real.exp (-θ * y) * (-θ)) y :=
         (Real.hasDerivAt_exp (-θ * y)).comp y h1
       have h3 := (h2.div_const θ).neg
-      have heq : -(Real.exp (-θ * y) * -θ / θ) = Real.exp (-θ * y) * (y - x₀) ^ 0 := by
-        field_simp [hθ]
-      simpa [expPolyAntideriv, heq] using h3
+      have h3' : HasDerivAt (expPolyAntideriv θ x₀ 0) (-(Real.exp (-θ * y) * -θ / θ)) y := h3
+      convert h3' using 1
+      field_simp [hθ]
   | k + 1, y => by
       have h1 : HasDerivAt (fun t : ℝ => -θ * t) (-θ) y := by
         simpa using (hasDerivAt_id y).const_mul (-θ)
@@ -56,13 +58,13 @@ lemma hasDerivAt_expPolyAntideriv {θ : ℝ} (hθ : θ ≠ 0) (x₀ : ℝ) :
       have hprod := ((hexp.mul hpow).div_const θ).neg
       have hih := (hasDerivAt_expPolyAntideriv hθ x₀ k y).const_mul (((k + 1 : ℕ) : ℝ) / θ)
       have hsum := hprod.add hih
-      have heq : -((Real.exp (-θ * y) * -θ * (y - x₀) ^ (k + 1) +
-            Real.exp (-θ * y) * (((k + 1 : ℕ) : ℝ) * (y - x₀) ^ k * 1)) / θ) +
-          ((k + 1 : ℕ) : ℝ) / θ * (Real.exp (-θ * y) * (y - x₀) ^ k) =
-          Real.exp (-θ * y) * (y - x₀) ^ (k + 1) := by
-        field_simp [hθ]
-        ring
-      simpa [expPolyAntideriv, heq] using hsum
+      have hsum' : HasDerivAt (expPolyAntideriv θ x₀ (k + 1))
+          (-((Real.exp (-θ * y) * -θ * (y - x₀) ^ (k + 1) +
+              Real.exp (-θ * y) * (((k + 1 : ℕ) : ℝ) * (y - x₀) ^ k * 1)) / θ) +
+            ((k + 1 : ℕ) : ℝ) / θ * (Real.exp (-θ * y) * (y - x₀) ^ k)) y := hsum
+      convert hsum' using 1
+      field_simp [hθ]
+      ring
 
 /-- Exact closed-form integral of `exp(-θ * y) * (y - x₀)^k` on `Ioc p q` for `θ ≠ 0`. -/
 lemma integral_exp_neg_mul_sub_pow_Ioc {θ : ℝ} (hθ : θ ≠ 0) (x₀ p q : ℝ) (hpq : p ≤ q) (k : ℕ) :
