@@ -1416,7 +1416,8 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
           ((K_rad s₁ r * K_rad s₂ r : ℝ) : ℂ) *
             Complex.exp ((σ_rad : ℂ) * (r : ℂ)) *
             (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ entry.1), hmul_list]
-      simp [List.map_map]
+      rw [List.map_map]
+      exact congrArg List.sum (List.map_congr_left (fun _ _ => rfl))
     -- Swap `freqG` and `inner2RBlks` list sums
     have hlist_swap : ∀ {α β : Type} (xs : List α) (ys : List β) (f : α → β → ℝ),
         (xs.map (fun x => (ys.map (fun y => f x y)).sum)).sum =
