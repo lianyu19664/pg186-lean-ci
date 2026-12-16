@@ -64,20 +64,15 @@ lemma evalHankelBlockBoxFast_eq (a b L : ℕ) (maskBox : IBox)
       ((List.finRange 11).map pBox) ((List.finRange 11).map errK) PsiBox EBox =
     evalHankelBlockBox a b L maskBox pBox errK PsiBox EBox := by
   unfold evalHankelBlockBoxFast evalHankelBlockBox
-  have hp : (fun s : Fin 11 => ((List.finRange 11).map pBox).getD s.1 []) = pBox := by
-    funext s; exact finRange11_map_getD pBox [] s
-  have he : (fun s : Fin 11 => ((List.finRange 11).map errK).getD s.1 0) = errK := by
-    funext s; exact finRange11_map_getD errK 0 s
   dsimp only
   simp only [finRange11_map_getD]
-  congr 1
-  · congr 1
-    refine foldl_congr_mem (List.range L) _ _ (fun acc₁ k₁ _ => ?_) _
-    refine foldl_congr_mem (List.range L) _ _ (fun acc₂ k₂ hk₂ => ?_) _
-    have hk₂' : k₂ < L := List.mem_range.mp hk₂
-    congr 2
-    refine foldl_congr_mem (List.finRange 11) _ _ (fun acc s₁ _ => ?_) _
-    rw [finRange11_map_getD, range_map_getD L _ _ hk₂']
+  refine congrArg (fun m => (CBox.mulIBox maskBox m).widen _) ?_
+  refine foldl_congr_mem (List.range L) _ _ (fun acc₁ k₁ _ => ?_) _
+  refine foldl_congr_mem (List.range L) _ _ (fun acc₂ k₂ hk₂ => ?_) _
+  have hk₂' : k₂ < L := List.mem_range.mp hk₂
+  refine congrArg (fun q => acc₂.add (q.mulFast (EBox.getD (k₁ + k₂) (CBox.ofIBox (IBox.ofInt 0))))) ?_
+  refine foldl_congr_mem (List.finRange 11) _ _ (fun acc s₁ _ => ?_) _
+  rw [finRange11_map_getD, range_map_getD L _ _ hk₂']
 
 /-- Fast equivalent of `evalBlockMChunk10Tight` that materializes `pBox` and `err` once per block
 and uses `evalHankelBlockBoxFast`. -/
