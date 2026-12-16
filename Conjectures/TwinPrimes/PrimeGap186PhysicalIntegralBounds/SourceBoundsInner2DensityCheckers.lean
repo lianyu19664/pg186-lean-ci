@@ -13,7 +13,6 @@ lemma outerShellPrefix_two_eq_kernel' (y : Fin 39 → ℕ) :
         ∑ s : Fin 11, trialKernel012 s (∑ l : Fin 39, y l) *
           trialAngularCell (trialAngularSignature s) y := by
   unfold outerShellPrefix trialKernel012 trialKernel01 trialKernel0
-  dsimp only
   rw [trialShellMarginal_eq_kernel 68225 0 89197 (fun u => u ≤ 89196) (fun u => by omega) y,
     trialShellMarginal_eq_kernel 49152 89197 95599 (fun u => 89196 < u ∧ u ≤ 95598) (fun u => by omega) y,
     trialShellMarginal_eq_kernel 46580 95599 98264 (fun u => 95598 < u ∧ u ≤ 98263) (fun u => by omega) y,
@@ -41,7 +40,7 @@ theorem inner2_kind1_hS_bound (N_bins : ℕ) (t : ℕ → ℝ) :
     let S : Fin 11 → Fin 11 → ℕ → ℝ := fun s₁ s₂ n =>
       ∑ m ∈ Finset.range N_bins, (3 * (trialMesh : ℝ) / t m) *
         inner2Kind1BinSeq (w00 m) (w10 m) (w01 m) (w11 m) s₁ s₂ n
-    ∑ m ∈ Finset.range N_bins,
+    (∑ m ∈ Finset.range N_bins,
       (3 * (trialMesh : ℝ) / t m) *
         ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
           ∑ r ∈ Finset.Icc 84931 87233,
@@ -57,7 +56,7 @@ theorem inner2_kind1_hS_bound (N_bins : ℕ) (t : ℕ → ℝ) :
                             trialCellWeight ((thr - t (m + 1)) / ord) (idx l).val)
                         else trialCellWeight (t (m + 1)) (idx l).val
                 else 0
-            else 0 ≤
+            else 0) ≤
       (cNorm : ℝ) ^ 40 * ∑ r ∈ Finset.Icc 84931 87233, (1 / (cNorm : ℝ)) *
         ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (trialKernel012 s₁ r / (10000000000 : ℝ)) *
@@ -422,13 +421,13 @@ theorem inner2_kind2_hS_bound :
     let w : ℕ → ℕ → ℝ := fun m j =>
       kind2Weight m a c j * (trialProfileValue j : ℝ) ^ 2 / (cNorm : ℝ)
     let S : Fin 11 → Fin 11 → ℕ → ℝ := inner2Kind2Seq (w 0) (w 1) (w 2) (w 3)
-    ∑ r ∈ Finset.Icc 84931 87233,
+    (∑ r ∈ Finset.Icc 84931 87233,
       ∑ idx : Fin 39 → Fin (r + 1),
         if (∑ l : Fin 39, (idx l).val) = r then
           outerShellPrefix 2 (fun l => (idx l).val) ^ 2 *
             ∑ v ∈ (Finset.univ : Finset (Fin 39 → Fin 4)).filter (fun v => ∑ l : Fin 39, (v l).val = 3),
               ∏ l : Fin 39, kind2Weight (v l).val a c (idx l).val
-        else 0 ≤
+        else 0) ≤
       (cNorm : ℝ) ^ 40 * ∑ r ∈ Finset.Icc 84931 87233, (1 / (cNorm : ℝ)) *
         ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (trialKernel012 s₁ r / (10000000000 : ℝ)) *
@@ -513,22 +512,28 @@ private lemma logRat2AnyAux_sound : ∀ (fuel : ℕ) (p q k : ℤ),
     0 < p → 0 < q → p ≤ (2 : ℤ) ^ (fuel + 1) * q → q ≤ (2 : ℤ) ^ fuel * p →
     (logRat2AnyAux fuel p q k).mem (Real.log ((p : ℝ) / (q : ℝ)) + (k : ℝ) * Real.log 2)
   | 0, p, q, k, hp, hq, hhi, hlo => by
-      simp only [pow_zero, one_mul, pow_one] at hhi hlo
+      simp only [pow_zero, one_mul] at hhi hlo
+      have hhi' : p ≤ 2 * q := by simpa using hhi
       unfold logRat2AnyAux
       have hb : (IBox2.logRat2 p q).mem (Real.log ((p : ℝ) / (q : ℝ))) :=
-        IBox2.mem_logRat2 hq hlo hhi
-      split_ifs with hk
-      · subst hk; simpa using hb
-      · have h2 : (IBox2.logRat2 2 1).mem (Real.log 2) := by
+        IBox2.mem_logRat2 hq hlo hhi'
+      by_cases hk : k = 0
+      · subst hk; simp only [↓reduceIte, Int.cast_zero, zero_mul, add_zero]; exact hb
+      · simp only [hk, ↓reduceIte]
+        have h2 : (IBox2.logRat2 2 1).mem (Real.log 2) := by
           simpa using IBox2.mem_logRat2 (p := 2) (q := 1) (by omega) (by omega) (by omega)
         exact IBox2.mem_add hb (IBox2.mem_mulFast (IBox2.mem_ofInt k) h2)
   | fuel + 1, p, q, k, hp, hq, hhi, hlo => by
       unfold logRat2AnyAux
-      split_ifs with h1 h2
-      · have hih := logRat2AnyAux_sound fuel p (2 * q) (k + 1) hp (by omega)
-          (by have : (2 : ℤ) ^ (fuel + 1) * (2 * q) = (2 : ℤ) ^ (fuel + 2) * q := by ring; linarith)
-          (by have h2p : (1 : ℤ) ≤ (2 : ℤ) ^ fuel := by positivity
-              nlinarith)
+      by_cases h1 : p > 2 * q
+      · simp only [h1, ↓reduceIte]
+        have hhi' : p ≤ (2 : ℤ) ^ (fuel + 1) * (2 * q) := by
+          have hpow : (2 : ℤ) ^ (fuel + 1) * (2 * q) = (2 : ℤ) ^ (fuel + 1 + 1) * q := by ring
+          linarith
+        have hlo' : 2 * q ≤ (2 : ℤ) ^ fuel * p := by
+          have h2p : (1 : ℤ) ≤ (2 : ℤ) ^ fuel := one_le_pow₀ (by omega)
+          nlinarith
+        have hih := logRat2AnyAux_sound fuel p (2 * q) (k + 1) hp (by omega) hhi' hlo'
         have heq : Real.log ((p : ℝ) / ((2 * q : ℤ) : ℝ)) + ((k + 1 : ℤ) : ℝ) * Real.log 2 =
             Real.log ((p : ℝ) / (q : ℝ)) + (k : ℝ) * Real.log 2 := by
           have hpR : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp
@@ -537,30 +542,41 @@ private lemma logRat2AnyAux_sound : ∀ (fuel : ℕ) (p q k : ℤ),
           rw [hdiv, Real.log_div (div_pos hpR hqR).ne' (by norm_num : (2 : ℝ) ≠ 0)]
           push_cast; ring
         rwa [heq] at hih
-      · have hih := logRat2AnyAux_sound fuel (2 * p) q (k - 1) (by omega) hq
-          (by have h2p : (1 : ℤ) ≤ (2 : ℤ) ^ (fuel + 1) := by positivity
-              nlinarith)
-          (by have : (2 : ℤ) ^ fuel * (2 * p) = (2 : ℤ) ^ (fuel + 1) * p := by ring; linarith)
-        have heq : Real.log (((2 * p : ℤ) : ℝ) / (q : ℝ)) + ((k - 1 : ℤ) : ℝ) * Real.log 2 =
-            Real.log ((p : ℝ) / (q : ℝ)) + (k : ℝ) * Real.log 2 := by
-          have hpR : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp
-          have hqR : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
-          have hmul : ((2 * p : ℤ) : ℝ) / (q : ℝ) = 2 * ((p : ℝ) / (q : ℝ)) := by push_cast; ring
-          rw [hmul, Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (div_pos hpR hqR).ne']
-          push_cast; ring
-        rwa [heq] at hih
-      · push_neg at h1 h2
-        have hb : (IBox2.logRat2 p q).mem (Real.log ((p : ℝ) / (q : ℝ))) :=
-          IBox2.mem_logRat2 hq h2 h1
-        split_ifs with hk
-        · subst hk; simpa using hb
-        · have h2l : (IBox2.logRat2 2 1).mem (Real.log 2) := by
-            simpa using IBox2.mem_logRat2 (p := 2) (q := 1) (by omega) (by omega) (by omega)
-          exact IBox2.mem_add hb (IBox2.mem_mulFast (IBox2.mem_ofInt k) h2l)
+      · by_cases h2 : p < q
+        · simp only [h1, h2, ↓reduceIte]
+          have hhi' : 2 * p ≤ (2 : ℤ) ^ (fuel + 1) * q := by
+            have h2p : (2 : ℤ) ≤ (2 : ℤ) ^ (fuel + 1) := by
+              calc (2 : ℤ) = (2 : ℤ) ^ 1 := by norm_num
+                _ ≤ (2 : ℤ) ^ (fuel + 1) := pow_le_pow_right₀ (by omega) (by omega)
+            nlinarith
+          have hlo' : q ≤ (2 : ℤ) ^ fuel * (2 * p) := by
+            have hpow : (2 : ℤ) ^ fuel * (2 * p) = (2 : ℤ) ^ (fuel + 1) * p := by ring
+            linarith
+          have hih := logRat2AnyAux_sound fuel (2 * p) q (k - 1) (by omega) hq hhi' hlo'
+          have heq : Real.log (((2 * p : ℤ) : ℝ) / (q : ℝ)) + ((k - 1 : ℤ) : ℝ) * Real.log 2 =
+              Real.log ((p : ℝ) / (q : ℝ)) + (k : ℝ) * Real.log 2 := by
+            have hpR : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp
+            have hqR : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
+            have hmul : ((2 * p : ℤ) : ℝ) / (q : ℝ) = 2 * ((p : ℝ) / (q : ℝ)) := by push_cast; ring
+            rw [hmul, Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (div_pos hpR hqR).ne']
+            push_cast; ring
+          rwa [heq] at hih
+        · simp only [h1, h2, ↓reduceIte]
+          have h1' : p ≤ 2 * q := by omega
+          have h2' : q ≤ p := by omega
+          have hb : (IBox2.logRat2 p q).mem (Real.log ((p : ℝ) / (q : ℝ))) :=
+            IBox2.mem_logRat2 hq h2' h1'
+          by_cases hk : k = 0
+          · subst hk; simp only [↓reduceIte, Int.cast_zero, zero_mul, add_zero]; exact hb
+          · simp only [hk, ↓reduceIte]
+            have h2l : (IBox2.logRat2 2 1).mem (Real.log 2) := by
+              simpa using IBox2.mem_logRat2 (p := 2) (q := 1) (by omega) (by omega) (by omega)
+            exact IBox2.mem_add hb (IBox2.mem_mulFast (IBox2.mem_ofInt k) h2l)
 
 theorem IBox2.mem_logRat2Any {p q : ℤ} (hp : 0 < p) (hq : 0 < q)
     (hhi : p ≤ (2 : ℤ) ^ 65 * q) (hlo : q ≤ (2 : ℤ) ^ 64 * p) :
     (IBox2.logRat2Any p q).mem (Real.log ((p : ℝ) / (q : ℝ))) := by
+  unfold IBox2.logRat2Any
   simpa using logRat2AnyAux_sound 64 p q 0 hp hq hhi hlo
 
 /-- Computable `IBox2` antiderivative `∫_{-1}^u evalPoly cs t dt` (0 at `u = -1`). -/
@@ -570,7 +586,7 @@ def polyIntegTail2 : ℕ → List IBox2 → List IBox2
 
 def polyIntegFromNegOne2_dc (cs : List IBox2) : List IBox2 :=
   let tail := polyIntegTail2 1 cs
-  let valNeg1 := polyEval2 (IBox2.ofInt 0 :: tail) (IBox2.ofInt (-1))
+  let valNeg1 := evalPoly2 (IBox2.ofInt 0 :: tail) (IBox2.ofInt (-1))
   valNeg1.neg :: tail
 
 noncomputable def polyIntegTailR : ℕ → List ℝ → List ℝ
@@ -596,28 +612,31 @@ lemma polyDeriv_polyIntegFromNegOneR (cs : List ℝ) :
 
 lemma evalPoly_polyIntegFromNegOneR_neg_one (cs : List ℝ) :
     evalPoly (polyIntegFromNegOneR cs) (-1) = 0 := by
-  unfold polyIntegFromNegOneR evalPoly
+  unfold polyIntegFromNegOneR
+  simp only [evalPoly]
   ring
 
 lemma mem_polyIntegTail2 : ∀ (k : ℕ) (hk : 0 < k) {csB : List IBox2} {cs : List ℝ},
     PolyMem2 csB cs → PolyMem2 (polyIntegTail2 k csB) (polyIntegTailR k cs)
-  | _, _, _, _, PolyMem2.nil => PolyMem2.nil
-  | k, hk, _, _, PolyMem2.cons h1 h2 => by
+  | _, _, [], [], _ => trivial
+  | _, _, [], _ :: _, h => False.elim h
+  | _, _, _ :: _, [], h => False.elim h
+  | k, hk, _ :: _, _ :: _, ⟨h1, h2⟩ => by
       have hkZ : (0 : ℤ) < (k : ℤ) := by omega
       have hinv : (IBox2.ofRat 1 (k : ℤ)).mem (1 / (k : ℝ)) := by
         simpa using IBox2.mem_ofRat 1 hkZ
       have hm := IBox2.mem_mulFast h1 hinv
       rw [mul_one_div] at hm
-      exact PolyMem2.cons hm (mem_polyIntegTail2 (k + 1) (by omega) h2)
+      exact ⟨hm, mem_polyIntegTail2 (k + 1) (by omega) h2⟩
 
 lemma mem_polyIntegFromNegOne2_dc_dc {csB : List IBox2} {cs : List ℝ} (h : PolyMem2 csB cs) :
     PolyMem2 (polyIntegFromNegOne2_dc csB) (polyIntegFromNegOneR cs) := by
   unfold polyIntegFromNegOne2_dc polyIntegFromNegOneR
   have htail := mem_polyIntegTail2 1 (by omega) h
   have h0 : PolyMem2 (IBox2.ofInt 0 :: polyIntegTail2 1 csB) (0 :: polyIntegTailR 1 cs) :=
-    PolyMem2.cons (by simpa using IBox2.mem_ofInt 0) htail
-  have hev := mem_polyEval2 h0 (by simpa using IBox2.mem_ofInt (-1))
-  exact PolyMem2.cons (IBox2.mem_neg hev) htail
+    ⟨by simpa using IBox2.mem_ofInt 0, htail⟩
+  have hev := evalPoly_mem_evalPoly2 h0 (by simpa using IBox2.mem_ofInt (-1))
+  exact ⟨IBox2.mem_neg hev, htail⟩
 
 /-- Exact affine composition `P(c0 + c1 * u)` as an `IBox2` polynomial via Horner's rule. -/
 def polyComposeAffine2 (cs : List IBox2) (c0 c1 : IBox2) : List IBox2 :=
@@ -680,12 +699,23 @@ noncomputable def invLinearPolyR (xm hw : ℝ) (D : ℕ) : List ℝ :=
 /-- Exact real Taylor series for `log (c0 + hw * u)` up to degree `D`. -/
 noncomputable def logLinearPolyR (c0 hw : ℝ) (D : ℕ) : List ℝ :=
   Real.log c0 :: (List.range D).map (fun i =>
-    let k := i + 1
+    let k : ℕ := i + 1
     ((if k % 2 = 1 then (1 : ℝ) else -1) / (k : ℝ)) * (hw / c0) ^ k)
 
 /-- Exact real Taylor series for `exp (c0 + hw * u)` up to degree `D`. -/
 noncomputable def expLinearPolyR (c0 hw : ℝ) (D : ℕ) : List ℝ :=
   (List.range (D + 1)).map (fun k => Real.exp c0 * (hw ^ k / (Nat.factorial k : ℝ)))
+
+private lemma evalPoly_map_range (n : ℕ) (f : ℕ → ℝ) (x : ℝ) :
+    evalPoly ((List.range n).map f) x = ∑ k ∈ Finset.range n, f k * x ^ k := by
+  rw [evalPoly_eq_sum]
+  have hlen : ((List.range n).map f).length = n := by simp
+  rw [Fin.sum_univ_eq_sum_range (fun k => if h : k < ((List.range n).map f).length then ((List.range n).map f)[k] * x ^ k else 0)]
+  rw [hlen]
+  refine Finset.sum_congr rfl (fun k hk => ?_)
+  have hlt : k < n := Finset.mem_range.mp hk
+  have hlt' : k < ((List.range n).map f).length := by simp [hlt]
+  simp [hlt']
 
 lemma invLinearPolyR_error {xm hw u : ℝ} (hxm : 0 < xm) (hr : |hw| < xm) (hu : |u| ≤ 1) (D : ℕ) :
     |1 / (xm + hw * u) - evalPoly (invLinearPolyR xm hw D) u| ≤
@@ -699,13 +729,9 @@ lemma invLinearPolyR_error {xm hw u : ℝ} (hxm : 0 < xm) (hr : |hw| < xm) (hu :
   have hsum : evalPoly (invLinearPolyR xm hw D) u =
       (1 / xm) * ∑ k ∈ Finset.range (D + 1), r ^ k := by
     unfold invLinearPolyR
-    rw [evalPoly_eq_sum]
-    simp only [List.length_map, List.length_range, List.getD_eq_getElem?_getD, Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun k hk => ?_)
-    have hlt : k < D + 1 := Finset.mem_range.mp hk
-    simp only [List.getElem?_eq_getElem (by simp; omega), List.getElem_map, List.getElem_range,
-      Option.getD_some, r, mul_pow]
-    ring
+    rw [evalPoly_map_range, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    simp only [r, mul_pow]; ring
   have hgeom := geom_sum_mul r (D + 1)
   have hden : xm + hw * u = xm * (1 - r) := by
     have hxm0 : xm ≠ 0 := hxm.ne'
@@ -718,7 +744,7 @@ lemma invLinearPolyR_error {xm hw u : ℝ} (hxm : 0 < xm) (hr : |hw| < xm) (hu :
     have hgs : (∑ k ∈ Finset.range (D + 1), r ^ k) * (1 - r) = 1 - r ^ (D + 1) := by linarith
     field_simp [hxm0, h1r0]
     linarith
-  rw [hdiff, abs_mul, abs_div, abs_of_pos (div_pos one_pos hxm), abs_pow, abs_of_pos h1r_pos]
+  rw [hdiff, abs_mul, abs_div, abs_div, abs_one, abs_of_pos hxm, abs_pow, abs_of_pos h1r_pos]
   have hden_le : 1 - |hw| / xm ≤ 1 - r := by linarith [(abs_le.mp hr_abs).2]
   have hden_pos : 0 < 1 - |hw| / xm := sub_pos.mpr ((div_lt_one hxm).mpr hr)
   calc 1 / xm * (|r| ^ (D + 1) / (1 - r))
@@ -740,20 +766,16 @@ lemma logLinearPolyR_error {c0 hw u : ℝ} (hc0 : 0 < c0) (hr : |hw| < c0) (hu :
   have hsplit : Real.log (c0 + hw * u) = Real.log c0 + Real.log (1 + t) := by
     have heq : c0 + hw * u = c0 * (1 + t) := by
       have hc00 : c0 ≠ 0 := hc0.ne'
-      simp only [t]; field_simp [hc00]; ring
+      simp only [t]; field_simp [hc00]
     rw [heq, Real.log_mul hc0.ne' h1t_pos.ne']
   have hev : evalPoly (logLinearPolyR c0 hw D) u =
       Real.log c0 + ∑ k ∈ Finset.range D,
         ((if (k + 1) % 2 = 1 then (1 : ℝ) else -1) / ((k + 1 : ℕ) : ℝ)) * t ^ (k + 1) := by
     unfold logLinearPolyR evalPoly
     congr 1
-    rw [evalPoly_eq_sum]
-    simp only [List.length_map, List.length_range, List.getD_eq_getElem?_getD, Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun k hk => ?_)
-    have hlt : k < D := Finset.mem_range.mp hk
-    simp only [List.getElem?_eq_getElem (by simp; omega), List.getElem_map, List.getElem_range,
-      Option.getD_some, t, mul_pow, pow_succ]
-    ring
+    rw [evalPoly_map_range, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    simp only [t, mul_pow, pow_succ]; ring
   rw [hsplit, hev, add_sub_add_left_eq_sub]
   have hint_eq : Real.log (1 + t) -
         ∑ k ∈ Finset.range D,
@@ -786,21 +808,22 @@ lemma logLinearPolyR_error {c0 hw u : ℝ} (hc0 : 0 < c0) (hr : |hw| < c0) (hu :
           have hk0 : ((k + 1 : ℕ) : ℝ) ≠ 0 := by positivity
           have hsgn : (if (k + 1) % 2 = 1 then (1 : ℝ) else -1) = (-1 : ℝ) ^ k := by
             rcases Nat.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-            · have : (m + m + 1) % 2 = 1 := by omega
-              simp [this, pow_add, pow_mul]
-            · have : (2 * m + 1 + 1) % 2 = 0 := by omega
-              simp [this, pow_succ, pow_mul]
+            · have h1 : (m + m + 1) % 2 = 1 := by omega
+              rw [if_pos h1, ← two_mul, pow_mul]; norm_num
+            · have h1 : (2 * m + 1 + 1) % 2 = 0 := by omega
+              rw [if_neg (by omega), pow_succ, pow_mul]; norm_num
           convert hd using 1
-          rw [hsgn, neg_eq_neg_one_mul, mul_pow]
+          rw [Nat.add_sub_cancel, hsgn, neg_eq_neg_one_mul, mul_pow]
           field_simp [hk0]
-        simpa using HasDerivAt.sum hterm
+        exact HasDerivAt.fun_sum hterm
       have hsub := hlog.sub hsum_d
       have halg : 1 / (1 + s) - ∑ k ∈ Finset.range D, (-s) ^ k =
           ((-1 : ℝ) ^ D * s ^ D) / (1 + s) := by
         have hgs := geom_sum_mul (-s) D
         have h1s0 : 1 + s ≠ 0 := h1s_pos.ne'
-        have hmul : (∑ k ∈ Finset.range D, (-s) ^ k) * (1 + s) = 1 - (-s) ^ D := by linarith
-        rw [neg_eq_neg_one_mul, mul_pow] at hmul
+        have hmul : (∑ k ∈ Finset.range D, (-s) ^ k) * (1 + s) = 1 - (-1 : ℝ) ^ D * s ^ D := by
+          have hpow : (-s) ^ D = (-1 : ℝ) ^ D * s ^ D := by rw [neg_eq_neg_one_mul, mul_pow]
+          linarith
         field_simp [h1s0]
         linarith
       rwa [halg] at hsub
@@ -837,7 +860,8 @@ lemma logLinearPolyR_error {c0 hw u : ℝ} (hc0 : 0 < c0) (hr : |hw| < c0) (hu :
     rcases le_total 0 t with h0t | ht0
     · have hint1 : IntervalIntegrable (fun s => |s| ^ D / (1 - |hw| / c0)) volume 0 t :=
         ((continuous_abs.pow D).div_const _).intervalIntegrable 0 t
-      have hni := intervalIntegral.norm_integral_le_of_norm_le h0t (Filter.Eventually.of_forall hle) hint1
+      have hni := intervalIntegral.norm_integral_le_of_norm_le h0t
+        (Filter.Eventually.of_forall (fun s hs => hle s (by rw [Set.uIoc_of_le h0t]; exact hs))) hint1
       have heval : ∫ s in (0 : ℝ)..t, |s| ^ D / (1 - |hw| / c0) =
           t ^ (D + 1) / (((D + 1 : ℕ) : ℝ) * (1 - |hw| / c0)) := by
         rw [intervalIntegral.integral_div]
@@ -849,10 +873,9 @@ lemma logLinearPolyR_error {c0 hw u : ℝ} (hc0 : 0 < c0) (hr : |hw| < c0) (hu :
       rw [heval, abs_of_nonneg h0t] at hni ⊢
       exact hni
     · rw [intervalIntegral.integral_symm, abs_neg]
-      have hle' : ∀ s ∈ Set.uIoc t 0,
+      have hle' : ∀ s ∈ Set.Ioc t 0,
           ‖((-1 : ℝ) ^ D * s ^ D) / (1 + s)‖ ≤ (-s) ^ D / (1 - |hw| / c0) := by
         intro s hs
-        rw [Set.uIoc_of_le ht0] at hs
         have h1 := hle s (by rw [Set.uIoc_of_ge ht0]; exact hs)
         rwa [abs_of_nonpos hs.2] at h1
       have hint1 : IntervalIntegrable (fun s => (-s) ^ D / (1 - |hw| / c0)) volume t 0 :=
@@ -876,13 +899,9 @@ lemma expLinearPolyR_error {c0 hw u : ℝ} (hu : |u| ≤ 1) (D : ℕ) :
   have hev : evalPoly (expLinearPolyR c0 hw D) u =
       Real.exp c0 * ∑ k ∈ Finset.range (D + 1), (hw * u) ^ k / (Nat.factorial k : ℝ) := by
     unfold expLinearPolyR
-    rw [evalPoly_eq_sum]
-    simp only [List.length_map, List.length_range, List.getD_eq_getElem?_getD, Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun k hk => ?_)
-    have hlt : k < D + 1 := Finset.mem_range.mp hk
-    simp only [List.getElem?_eq_getElem (by simp; omega), List.getElem_map, List.getElem_range,
-      Option.getD_some, mul_pow]
-    ring
+    rw [evalPoly_map_range, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    simp only [mul_pow]; ring
   rw [Real.exp_add, hev, ← mul_sub, abs_mul, abs_of_pos (Real.exp_pos c0)]
   have hts : |Real.exp (hw * u) - ∑ k ∈ Finset.range (D + 1), (hw * u) ^ k / (Nat.factorial k : ℝ)| ≤
       Real.exp |hw * u| * |hw * u| ^ (D + 1) / (Nat.factorial (D + 1) : ℝ) := by
@@ -896,10 +915,15 @@ lemma expLinearPolyR_error {c0 hw u : ℝ} (hu : |u| ≤ 1) (D : ℕ) :
     have hnorm_le : |∑' i : ℕ, (hw * u) ^ (i + (D + 1)) / (Nat.factorial (i + (D + 1)) : ℝ)| ≤
         ∑' i : ℕ, |hw * u| ^ (i + (D + 1)) / (Nat.factorial (i + (D + 1)) : ℝ) := by
       have hs1 := (summable_nat_add_iff (D + 1)).mpr hs_abs
+      have hnorm_eq : (fun i => ‖(hw * u) ^ (i + (D + 1)) / (Nat.factorial (i + (D + 1)) : ℝ)‖) =
+          (fun i => |hw * u| ^ (i + (D + 1)) / (Nat.factorial (i + (D + 1)) : ℝ)) := by
+        ext i
+        rw [Real.norm_eq_abs, abs_div, abs_pow,
+          abs_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos (i + (D + 1))))]
       have hle := norm_tsum_le_tsum_norm (f := fun i => (hw * u) ^ (i + (D + 1)) / (Nat.factorial (i + (D + 1)) : ℝ))
-        (by convert hs1 using 1; ext i; rw [Real.norm_eq_abs, abs_div, abs_pow, abs_of_pos (by positivity)])
-      convert hle using 1
-      ext i; rw [Real.norm_eq_abs, abs_div, abs_pow, abs_of_pos (by positivity)]
+        (by rw [hnorm_eq]; exact hs1)
+      rw [Real.norm_eq_abs, hnorm_eq] at hle
+      exact hle
     refine hnorm_le.trans ?_
     have hfact_le : ∀ i : ℕ, (Nat.factorial i : ℝ) * (Nat.factorial (D + 1) : ℝ) ≤
         (Nat.factorial (i + (D + 1)) : ℝ) := by
@@ -918,20 +942,21 @@ lemma expLinearPolyR_error {c0 hw u : ℝ} (hu : |u| ≤ 1) (D : ℕ) :
         (|hw * u| ^ (D + 1) / (Nat.factorial (D + 1) : ℝ)) *
           (|hw * u| ^ i / (Nat.factorial i : ℝ)) := by
       intro i
-      rw [pow_add, mul_div_mul_comm]
+      rw [pow_add]
       have hnn : 0 ≤ |hw * u| ^ (D + 1) * |hw * u| ^ i := by positivity
       have hpos : 0 < (Nat.factorial (D + 1) : ℝ) * (Nat.factorial i : ℝ) := by positivity
       calc |hw * u| ^ i * |hw * u| ^ (D + 1) / (Nat.factorial (i + (D + 1)) : ℝ)
           = |hw * u| ^ (D + 1) * |hw * u| ^ i / (Nat.factorial (i + (D + 1)) : ℝ) := by ring
         _ ≤ |hw * u| ^ (D + 1) * |hw * u| ^ i / ((Nat.factorial (D + 1) : ℝ) * (Nat.factorial i : ℝ)) :=
             div_le_div_of_nonneg_left hnn hpos (by linarith [hfact_le i])
+        _ = (|hw * u| ^ (D + 1) / (Nat.factorial (D + 1) : ℝ)) * (|hw * u| ^ i / (Nat.factorial i : ℝ)) := by ring
     have hs1 := (summable_nat_add_iff (D + 1)).mpr hs_abs
     have htsum_le := Summable.tsum_le_tsum hterm_le hs1 (hs_abs.mul_left _)
     rw [tsum_mul_left] at htsum_le
     have hexp_abs : ∑' i : ℕ, |hw * u| ^ i / (Nat.factorial i : ℝ) = Real.exp |hw * u| := by
       rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
     rw [hexp_abs] at htsum_le
-    linarith
+    exact htsum_le.trans_eq (by ring)
   have habs_le : |hw * u| ≤ |hw| := by
     rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hu
   calc Real.exp c0 * |Real.exp (hw * u) - ∑ k ∈ Finset.range (D + 1), (hw * u) ^ k / (Nat.factorial k : ℝ)|
@@ -963,12 +988,13 @@ lemma poly_cell_avg_sub_midpoint_le (P : List ℝ) {xm hw m h : ℝ}
   have hsym_int : ∫ x in (m - h / 2)..(m + h / 2), (evalPoly P ((x - xm) / hw) - evalPoly P u0) =
       ∫ s in (0 : ℝ)..(h / 2),
         (evalPoly P (u0 + s / hw) + evalPoly P (u0 - s / hw) - 2 * evalPoly P u0) := by
+    have hcont_f : Continuous (fun x => evalPoly P ((x - xm) / hw) - evalPoly P u0) :=
+      ((continuous_iff_continuousAt.mpr fun u => (hasDerivAt_evalPoly P u).continuousAt).comp
+        ((continuous_id.sub continuous_const).div_const hw)).sub continuous_const
     have hsplit := intervalIntegral.integral_add_adjacent_intervals (a := m - h / 2) (b := m) (c := m + h / 2)
       (f := fun x => evalPoly P ((x - xm) / hw) - evalPoly P u0)
-      (((continuous_iff_continuousAt.mpr fun u => (hasDerivAt_evalPoly P u).continuousAt).comp
-        ((continuous_id.sub continuous_const).div_const hw)).sub continuous_const |>.intervalIntegrable _ _)
-      (((continuous_iff_continuousAt.mpr fun u => (hasDerivAt_evalPoly P u).continuousAt).comp
-        ((continuous_id.sub continuous_const).div_const hw)).sub continuous_const |>.intervalIntegrable _ _)
+      (hcont_f.intervalIntegrable (μ := volume) _ _)
+      (hcont_f.intervalIntegrable (μ := volume) _ _)
     rw [← hsplit]
     have hR : ∫ x in m..(m + h / 2), (evalPoly P ((x - xm) / hw) - evalPoly P u0) =
         ∫ s in (0 : ℝ)..(h / 2), (evalPoly P (u0 + s / hw) - evalPoly P u0) := by
@@ -994,11 +1020,12 @@ lemma poly_cell_avg_sub_midpoint_le (P : List ℝ) {xm hw m h : ℝ}
         (continuous_const.add (continuous_id.div_const hw))).sub continuous_const).intervalIntegrable _ _
   have hsub_eq : (1 / h) * (∫ x in (m - h / 2)..(m + h / 2), evalPoly P ((x - xm) / hw)) - evalPoly P u0 =
       (1 / h) * (∫ x in (m - h / 2)..(m + h / 2), (evalPoly P ((x - xm) / hw) - evalPoly P u0)) := by
-    rw [intervalIntegral.integral_sub
-      (((continuous_iff_continuousAt.mpr fun u => (hasDerivAt_evalPoly P u).continuousAt).comp
-        ((continuous_id.sub continuous_const).div_const hw)).intervalIntegrable _ _)
-      (continuous_const.intervalIntegrable _ _),
-      intervalIntegral.integral_const, smul_eq_mul]
+    have hc1 : IntervalIntegrable (fun x => evalPoly P ((x - xm) / hw)) volume (m - h / 2) (m + h / 2) :=
+      ((continuous_iff_continuousAt.mpr fun u => (hasDerivAt_evalPoly P u).continuousAt).comp
+        ((continuous_id.sub continuous_const).div_const hw)).intervalIntegrable _ _
+    have hc2 : IntervalIntegrable (fun _ : ℝ => evalPoly P u0) volume (m - h / 2) (m + h / 2) :=
+      continuous_const.intervalIntegrable _ _
+    rw [intervalIntegral.integral_sub hc1 hc2, intervalIntegral.integral_const, smul_eq_mul]
     have hh0 : h ≠ 0 := hh.ne'
     field_simp [hh0]; ring
   rw [hsub_eq, hsym_int, abs_mul, abs_of_pos (div_pos one_pos hh)]
@@ -1019,7 +1046,15 @@ lemma poly_cell_avg_sub_midpoint_le (P : List ℝ) {xm hw m h : ℝ}
           simpa using (((hasDerivAt_id t).div_const hw).const_sub u0)
         have h3 := ((hasDerivAt_evalPoly P _).comp t h1).add ((hasDerivAt_evalPoly P _).comp t h2)
         have h4 := h3.sub_const (2 * evalPoly P u0)
-        convert h4 using 1; ring
+        have hfn : (fun y => evalPoly P (u0 + y / hw) + evalPoly P (u0 - y / hw) - 2 * evalPoly P u0) =
+            (fun x => (((fun t => evalPoly P t) ∘ fun y => u0 + y / hw) +
+              (fun t => evalPoly P t) ∘ fun y => u0 - y / hw) x - 2 * evalPoly P u0) := by
+          ext y; rfl
+        have hdv : (1 / hw) * (evalPoly (polyDeriv P) (u0 + t / hw) - evalPoly (polyDeriv P) (u0 - t / hw)) =
+            evalPoly (polyDeriv P) (u0 + t / hw) * (1 / hw) + evalPoly (polyDeriv P) (u0 - t / hw) * -(1 / hw) := by
+          ring
+        rw [hfn, hdv]
+        exact h4
       have hc : Continuous (fun t => (1 / hw) * (evalPoly (polyDeriv P) (u0 + t / hw) -
           evalPoly (polyDeriv P) (u0 - t / hw))) :=
         continuous_const.mul
@@ -1028,17 +1063,15 @@ lemma poly_cell_avg_sub_midpoint_le (P : List ℝ) {xm hw m h : ℝ}
            ((continuous_iff_continuousAt.mpr fun u => (hasDerivAt_evalPoly _ u).continuousAt).comp
             (continuous_const.sub (continuous_id.div_const hw))))
       have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable 0 s)
-      simpa using h.symm
+      simpa [two_mul] using h.symm
     rw [hftc]
-    have hle : ∀ t ∈ Set.uIoc (0 : ℝ) s,
+    have hle : ∀ t ∈ Set.Ioc (0 : ℝ) s,
         ‖(1 / hw) * (evalPoly (polyDeriv P) (u0 + t / hw) - evalPoly (polyDeriv P) (u0 - t / hw))‖ ≤
           (2 * t / hw ^ 2) * M2 := by
       intro t ht
-      rw [Set.uIoc_of_le hs.1] at ht
       have hup : u0 + t / hw ∈ Set.Icc (-1 : ℝ) 1 := by
         constructor
-        · rw [le_div_iff₀ hhw] at *
-          have : m + t - xm ≥ -hw := by linarith [ht.1, hs.2, hlo]
+        · have : m + t - xm ≥ -hw := by linarith [ht.1, hs.2, hlo]
           simp only [u0]; rw [← add_div, le_div_iff₀ hhw]; linarith
         · simp only [u0]; rw [← add_div, div_le_iff₀ hhw]; linarith [ht.2, hs.2, hhi]
       have hdn : u0 - t / hw ∈ Set.Icc (-1 : ℝ) 1 := by
@@ -1067,7 +1100,6 @@ lemma poly_cell_avg_sub_midpoint_le (P : List ℝ) {xm hw m h : ℝ}
     (((continuous_pow 2).div_const _).mul continuous_const).intervalIntegrable 0 (h / 2)
   have hni_s := intervalIntegral.norm_integral_le_of_norm_le (by linarith : (0 : ℝ) ≤ h / 2)
     (Filter.Eventually.of_forall (fun s hs => by
-      rw [Set.uIoc_of_le (by linarith : (0 : ℝ) ≤ h / 2)] at hs
       simpa [Real.norm_eq_abs] using hpt s ⟨hs.1.le, hs.2⟩)) hint_s
   rw [Real.norm_eq_abs] at hni_s
   have hev_s : ∫ s in (0 : ℝ)..(h / 2), (s ^ 2 / hw ^ 2) * M2 = (h ^ 3 / (24 * hw ^ 2)) * M2 := by
@@ -1084,8 +1116,6 @@ end IBox2ElemTaylorAndFTC
 
 section AbelTVAndShellGenBridges
 
-/-- Summation by parts for `genPoly N g z` when `‖z‖ ≤ 1`:
-`‖genPoly N g z‖ ≤ (|g 0| + ∑_{j=0}^{N-2} |g (j+1) - g j| + |g (N-1)|) / ‖1 - z‖`. -/
 /-- Total-variation upper bound for `g_e j = g j * (trialCellMidpoint j)^e` on `[0, 87234)`. -/
 lemma tv_mul_midpoint_pow_le {g : ℕ → ℝ} (hg_nn : ∀ j < 87234, 0 ≤ g j)
     {M_g : ℝ} (hMg : ∀ j < 87234, g j ≤ M_g) (e : ℕ) :
@@ -1136,8 +1166,9 @@ lemma tv_mul_midpoint_pow_le {g : ℕ → ℝ} (hg_nn : ∀ j < 87234, 0 ≤ g j
 
 /-- Computable `C_tail` upper bound for a single `kind = 1` bin (`j = 5`). -/
 def evalJet11TVBlock2 (d : ℕ) (tv00 tv10 tv01 tv11 : IBox2) : IBox2 :=
-  let j0 : Jet11Box2 := ⟨CBox2.ofIBox tv00, CBox2.ofIBox tv10, CBox2.ofIBox tv01, CBox2.ofIBox tv11⟩
-  (j0.pow d).c11.re
+  let t1 := (IBox2.ofInt (d : ℤ)).mulFast ((tv00.pow (d - 1)).mulFast tv11)
+  let t2 := (IBox2.ofInt ((d * (d - 1) : ℕ) : ℤ)).mulFast ((tv00.pow (d - 2)).mulFast (tv10.mulFast tv01))
+  t1.add t2
 
 def evalInner2Kind1BinTVEntry2 (tv00 tv10 tv01 tv11 : IBox2) (s₁ s₂ : Fin 11) : IBox2 :=
   (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl
@@ -1146,8 +1177,10 @@ def evalInner2Kind1BinTVEntry2 (tv00 tv10 tv01 tv11 : IBox2) (s₁ s₂ : Fin 11
 
 /-- Computable `C_tail` upper bound for `kind = 2` (`j = 6`). -/
 def evalJet3TVBlock2 (d : ℕ) (tv0 tv1 tv2 tv3 : IBox2) : IBox2 :=
-  let j0 : Jet3Box2 := ⟨CBox2.ofIBox tv0, CBox2.ofIBox tv1, CBox2.ofIBox tv2, CBox2.ofIBox tv3⟩
-  (j0.pow d).c3.re
+  let t1 := (IBox2.ofInt (d : ℤ)).mulFast ((tv0.pow (d - 1)).mulFast tv3)
+  let t2 := (IBox2.ofInt ((d * (d - 1) : ℕ) : ℤ)).mulFast ((tv0.pow (d - 2)).mulFast (tv1.mulFast tv2))
+  let t3 := (IBox2.ofInt ((d * (d - 1) * (d - 2) / 6 : ℕ) : ℤ)).mulFast ((tv0.pow (d - 3)).mulFast (tv1.pow 3))
+  (t1.add t2).add t3
 
 def evalInner2Kind2TVEntry2 (tv0 tv1 tv2 tv3 : IBox2) (s₁ s₂ : Fin 11) : IBox2 :=
   (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl
@@ -1161,7 +1194,7 @@ section AbelTVSoundness
 /-- Any valid `IBox2` (`b.lo ≤ b.hi`) encloses its upper endpoint `b.hi / iScale2`. -/
 lemma IBox2.mem_hi_div {b : IBox2} (h : b.lo ≤ b.hi) :
     b.mem ((b.hi : ℝ) / (iScale2 : ℝ)) :=
-  ⟨div_le_div_of_nonneg_right (by exact_mod_cast h) (by positivity), le_rfl⟩
+  ⟨div_le_div_of_nonneg_right (by exact_mod_cast h) iScale2_pos.le, le_rfl⟩
 
 /-- Every term in `expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)`
 has block length `≤ 39` and every exponent `< 13`. -/
@@ -1194,36 +1227,40 @@ lemma exp_neg_mul_rootOfUnity_ne_one {K_oct m : ℕ} (hK : 0 < K_oct)
     · positivity
     · rw [div_lt_iff₀ (by positivity)]
       have hm_le : (m : ℝ) ≤ (4 * K_oct : ℝ) := by exact_mod_cast hm2
+      have hK_pos : (0 : ℝ) < (K_oct : ℝ) := by exact_mod_cast hK
       have h8 : ((8 * K_oct : ℕ) : ℝ) = 2 * (4 * K_oct : ℝ) := by push_cast; ring
-      rw [h8]; nlinarith [Real.pi_pos]
+      rw [h8]; nlinarith [Real.pi_pos, hK_pos]
   have hpos : 0 < 2 * Real.exp (-σ / 2) * Real.sin (Real.pi * (m : ℝ) / ((8 * K_oct : ℕ) : ℝ)) := by
     positivity
   linarith
+
+private lemma foldl_list_sum_mem_ibox2 {α : Type*} (xs : List α) (gB : α → IBox2) (gR : α → ℝ)
+    (hg : ∀ x ∈ xs, (gB x).mem (gR x)) (accB : IBox2) (accR : ℝ) (hacc : accB.mem accR) :
+    (xs.foldl (fun a x => a.add (gB x)) accB).mem (accR + (xs.map gR).sum) := by
+  induction xs generalizing accB accR with
+  | nil => simpa using hacc
+  | cons x rest ih =>
+      simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+      have hstep := ih (fun y hy => hg y (List.mem_cons_of_mem x hy))
+        (accB.add (gB x)) (accR + gR x) (IBox2.mem_add hacc (hg x List.mem_cons_self))
+      have heq : accR + gR x + (rest.map gR).sum = accR + (gR x + (rest.map gR).sum) := by ring
+      rwa [heq] at hstep
+
+private lemma sum_fin_eq_finRange_map_sum {n : ℕ} (g : Fin n → ℝ) :
+    ∑ i : Fin n, g i = ((List.finRange n).map g).sum := by
+  rw [Fin.sum_univ_def]
 
 private lemma foldl_fin11_sum_mem_ibox2 (fB : Fin 11 → Fin 11 → IBox2) (fR : Fin 11 → Fin 11 → ℝ)
     (hf : ∀ s₁ s₂, (fB s₁ s₂).mem (fR s₁ s₂)) :
     ((List.finRange 11).foldl (fun acc1 s₁ =>
       (List.finRange 11).foldl (fun acc2 s₂ => acc2.add (fB s₁ s₂)) acc1)
       (IBox2.ofInt 0)).mem (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, fR s₁ s₂) := by
-  have hfold_list : ∀ {α : Type*} (xs : List α) (gB : α → IBox2) (gR : α → ℝ)
-      (hg : ∀ x ∈ xs, (gB x).mem (gR x)) (accB : IBox2) (accR : ℝ) (hacc : accB.mem accR),
-      (xs.foldl (fun a x => a.add (gB x)) accB).mem (accR + (xs.map gR).sum) := by
-    intro α xs gB gR hg
-    induction xs with
-    | nil => intro accB accR hacc; simpa using hacc
-    | cons x rest ih =>
-        intro accB accR hacc
-        simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-        have hstep := ih (fun y hy => hg y (List.mem_cons_of_mem x hy))
-          (accB.add (gB x)) (accR + gR x) (IBox2.mem_add hacc (hg x List.mem_cons_self))
-        have heq : accR + gR x + (rest.map gR).sum = accR + (gR x + (rest.map gR).sum) := by ring
-        rwa [heq] at hstep
   have hinner : ∀ (s₁ : Fin 11) (accB : IBox2) (accR : ℝ), accB.mem accR →
       ((List.finRange 11).foldl (fun acc2 s₂ => acc2.add (fB s₁ s₂)) accB).mem
         (accR + ∑ s₂ : Fin 11, fR s₁ s₂) := by
     intro s₁ accB accR hacc
-    have h := hfold_list (List.finRange 11) (fB s₁) (fR s₁) (fun s₂ _ => hf s₁ s₂) accB accR hacc
-    rwa [← Fin.sum_univ_def] at h
+    rw [sum_fin_eq_finRange_map_sum]
+    exact foldl_list_sum_mem_ibox2 (List.finRange 11) (fB s₁) (fR s₁) (fun s₂ _ => hf s₁ s₂) accB accR hacc
   have houter : ∀ (xs : List (Fin 11)) (accB : IBox2) (accR : ℝ), accB.mem accR →
       (xs.foldl (fun acc1 s₁ => (List.finRange 11).foldl (fun acc2 s₂ => acc2.add (fB s₁ s₂)) acc1)
         accB).mem (accR + (xs.map (fun s₁ => ∑ s₂ : Fin 11, fR s₁ s₂)).sum) := by
@@ -1239,9 +1276,9 @@ private lemma foldl_fin11_sum_mem_ibox2 (fB : Fin 11 → Fin 11 → IBox2) (fR :
             accR + ((∑ s₂ : Fin 11, fR s₁ s₂) +
             (rest.map (fun s => ∑ s₂ : Fin 11, fR s s₂)).sum) := by ring
         rwa [heq] at hstep
+  rw [sum_fin_eq_finRange_map_sum]
   have h0 := houter (List.finRange 11) (IBox2.ofInt 0) 0 (by simpa using IBox2.mem_ofInt 0)
-  rw [zero_add, ← Fin.sum_univ_def] at h0
-  exact h0
+  simpa only [zero_add] using h0
 
 /-- Computable `C_tail` upper bound for `kind = 1` (single bin, `10^3`-scaled TV boxes). -/
 def evalInner2Kind1BinCTail2 (sigRadNum sigRadDen : ℤ)
@@ -1306,7 +1343,7 @@ theorem inner2_kind2_hhi_of_tv {K_oct K_freq E_G : ℕ}
       (abelTail39HiBox2Scaled K_oct K_freq sigRadNum sigRadDen prefBox cTailBox78).hi ≤ hiScaled) :
     2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -1315,7 +1352,7 @@ theorem inner2_kind2_hhi_of_tv {K_oct K_freq E_G : ℕ}
             inner2Kind2Seq w0 w1 w2 w3 s₁ s₂ n)
             (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -1328,10 +1365,10 @@ theorem inner2_kind2_hhi_of_tv {K_oct K_freq E_G : ℕ}
   set v1 : ℝ := (tv1.hi : ℝ) / (iScale2 : ℝ)
   set v2 : ℝ := (tv2.hi : ℝ) / (iScale2 : ℝ)
   set v3 : ℝ := (tv3.hi : ℝ) / (iScale2 : ℝ)
-  have hv0_nn : 0 ≤ v0 := div_nonneg (by exact_mod_cast htv_ok.1) (by positivity)
-  have hv1_nn : 0 ≤ v1 := div_nonneg (by exact_mod_cast htv_ok.2.2.1) (by positivity)
-  have hv2_nn : 0 ≤ v2 := div_nonneg (by exact_mod_cast htv_ok.2.2.2.2.1) (by positivity)
-  have hv3_nn : 0 ≤ v3 := div_nonneg (by exact_mod_cast htv_ok.2.2.2.2.2.2.1) (by positivity)
+  have hv0_nn : 0 ≤ v0 := div_nonneg (by exact_mod_cast htv_ok.1) iScale2_pos.le
+  have hv1_nn : 0 ≤ v1 := div_nonneg (by exact_mod_cast htv_ok.2.2.1) iScale2_pos.le
+  have hv2_nn : 0 ≤ v2 := div_nonneg (by exact_mod_cast htv_ok.2.2.2.2.1) iScale2_pos.le
+  have hv3_nn : 0 ≤ v3 := div_nonneg (by exact_mod_cast htv_ok.2.2.2.2.2.2.1) iScale2_pos.le
   set blkVal : ℝ := (39 : ℝ) * (v0 ^ 38 * v3) + (1482 : ℝ) * (v0 ^ 37 * (v1 * v2)) +
     (9139 : ℝ) * (v0 ^ 36 * v1 ^ 3)
   have hblk_nn : 0 ≤ blkVal := by positivity
