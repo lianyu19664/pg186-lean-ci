@@ -41,8 +41,8 @@ lemma evalPiecewise_eq_on_piece {Δ : ℝ} (hΔ : 0 < Δ) (Qs : List (List ℝ))
 
 lemma evalPiecewise_measurable {Δ : ℝ} (hΔ : 0 < Δ) (Qs : List (List ℝ)) :
     Measurable (evalPiecewise Δ Qs) := by
-  have hceil_m : Measurable (fun x : ℝ => Nat.ceil (x / Δ) - 1) := by
-    refine measurable_from_top.comp (measurable_to_countable fun k => ?_)
+  have hceil_nat : Measurable (fun x : ℝ => Nat.ceil (x / Δ)) := by
+    refine measurable_to_countable fun k => ?_
     have hpre : (fun x : ℝ => Nat.ceil (x / Δ)) ⁻¹' {k} =
         if k = 0 then Set.Iic 0 else Set.Ioc (((k - 1 : ℕ) : ℝ) * Δ) ((k : ℝ) * Δ) := by
       ext x
@@ -64,13 +64,15 @@ lemma evalPiecewise_measurable {Δ : ℝ} (hΔ : 0 < Δ) (Qs : List (List ℝ)) 
     split_ifs
     · exact measurableSet_Iic
     · exact measurableSet_Ioc
+  have hceil_m : Measurable (fun x : ℝ => Nat.ceil (x / Δ) - 1) :=
+    measurable_from_top.comp hceil_nat
   have hpoly_m : ∀ k : ℕ, Measurable (fun x : ℝ =>
       evalPoly (Qs.getD k []) ((x - ((k : ℝ) + 1 / 2) * Δ) / (Δ / 2))) := by
     intro k
     have hcont : Continuous (fun u : ℝ => evalPoly (Qs.getD k []) u) := by
       induction (Qs.getD k []) with
-      | nil => simpa [evalPoly] using continuous_const
-      | cons c r ih => simpa [evalPoly] using continuous_const.add (continuous_id.mul ih)
+      | nil => simp only [evalPoly]; exact continuous_const
+      | cons c r ih => simp only [evalPoly]; exact continuous_const.add (continuous_id.mul ih)
     exact (hcont.comp ((continuous_id.sub continuous_const).div_const (Δ / 2))).measurable
   have hite : evalPiecewise Δ Qs = fun x => if x ∈ Set.Iic (0 : ℝ) then 0 else
       let m : ℕ := Nat.ceil (x / Δ) - 1
@@ -558,28 +560,30 @@ theorem kind2Weight_eq_iterated_lintegral {a c : ℝ} (ha : 0 < a) (hac : a ≤ 
       ∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0},
         (Nat.choose ⌊(unweightedCount X).real (Set.Ioi a)⌋₊ m : ℝ≥0∞) * g (X.mass : ℝ)
         ∂trialPhysicalMeasure := by
+    have hcell_m : MeasurableSet ((fun X : FiniteMeasure ℝ => (X.mass : ℝ)) ⁻¹' cell) :=
+      measurableSet_Ico.preimage measurable_finiteMeasure_mass_real
     have hset : {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n} =
-        {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0} ∩
-          {X : FiniteMeasure ℝ | (X.mass : ℝ) ∈ cell} := by
+        ((fun X : FiniteMeasure ℝ => (X.mass : ℝ)) ⁻¹' cell) ∩
+          {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0} := by
       ext X
-      simp only [Set.mem_setOf_eq, Set.mem_inter_iff, cell, trialCellIndex]
+      simp only [Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_preimage, cell, trialCellIndex]
       constructor
       · rintro ⟨h1, h2⟩
-        refine ⟨h1, ?_, ?_⟩
+        refine ⟨⟨?_, ?_⟩, h1⟩
         · have := Nat.floor_le (div_nonneg (X.mass : ℝ≥0).coe_nonneg trialMesh_pos.le)
           rw [h2] at this
           exact (le_div_iff₀ trialMesh_pos).mp this
         · have := Nat.lt_floor_add_one ((X.mass : ℝ) / (trialMesh : ℝ))
           rw [h2] at this
           exact (div_lt_iff₀ trialMesh_pos).mp (by push_cast; exact this)
-      · rintro ⟨h1, hlo, hhi⟩
+      · rintro ⟨⟨hlo, hhi⟩, h1⟩
         refine ⟨h1, ?_⟩
         have h1' : (n : ℝ) ≤ (X.mass : ℝ) / (trialMesh : ℝ) := (le_div_iff₀ trialMesh_pos).mpr hlo
         have h2' : (X.mass : ℝ) / (trialMesh : ℝ) < ((n + 1 : ℕ) : ℝ) := (div_lt_iff₀ trialMesh_pos).mpr hhi
         exact le_antisymm (Nat.lt_succ_iff.mp (Nat.floor_lt' (by omega) |>.mpr h2'))
           (Nat.le_floor h1')
-    rw [hset, Set.inter_comm, ← Measure.restrict_restrict (measurableSet_Ico.preimage measurable_finiteMeasure_mass_real),
-      lintegral_restrict_eq_lintegral_indicator (measurableSet_Ico.preimage measurable_finiteMeasure_mass_real)]
+    rw [hset, ← Measure.restrict_restrict hcell_m,
+      lintegral_restrict_eq_lintegral_indicator hcell_m]
     refine lintegral_congr (fun X => ?_)
     by_cases hX : (X.mass : ℝ) ∈ cell <;> simp [g, hX]
   rw [hlhs, trialPhysicalMeasure_split_factorial ha hac hc m g hg]
@@ -594,10 +598,11 @@ theorem kind2Weight_eq_iterated_lintegral {a c : ℝ} (ha : 0 < a) (hac : a ≤ 
         gs (X.mass : ℝ) ∂trialPhysicalMeasure =
       ∫⁻ x in cell, ENNReal.ofReal (dickmanRho ((x - s) / c)) := by
     simp only [neg_zero, zero_mul, Real.exp_zero, ENNReal.ofReal_one, one_mul]
+    have hdens_m : Measurable (fun t : ℝ => ENNReal.ofReal (dickmanRho (t / c))) :=
+      (dickmanRho_measurable.comp (measurable_id.div_const c)).ennreal_ofReal
     rw [← lintegral_map hgs measurable_finiteMeasure_mass_real,
       map_mass_trialPhysicalMeasure_restrict_Ioi_eq_zero hc0 hc,
-      lintegral_withDensity_eq_lintegral_mul _
-        ((dickmanRho_measurable.comp (measurable_id.div_const c)).ennreal_ofReal) hgs]
+      lintegral_withDensity_eq_lintegral_mul _ hdens_m hgs]
     -- Change of variables `x = y + s` in Lebesgue `lintegral`
     have hchg : ∫⁻ y : ℝ, ENNReal.ofReal (dickmanRho (y / c)) * g (y + s) =
         ∫⁻ x : ℝ, ENNReal.ofReal (dickmanRho ((x - s) / c)) * g x := by
