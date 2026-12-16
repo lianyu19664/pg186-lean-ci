@@ -693,8 +693,30 @@ theorem kind0DensityENN_volterra {a c θ x : ℝ} (ha : 0 < a) (hac : a ≤ c) (
   rw [ENNReal.tsum_add]
   congr 1
   · rw [← lintegral_tsum (fun n => (measurable_kind0DensityTerm a c θ n).aemeasurable)]
-  · have hB_split : ∀ f : ℕ → ℝ≥0∞, (∑' n : ℕ, f n) = f 0 + ∑' m : ℕ, f (m + 1) :=
-      fun f => Summable.tsum_eq_zero_add ENNReal.summable
+  · have hB_split : ∀ f : ℕ → ℝ≥0∞, (∑' n : ℕ, f n) = f 0 + ∑' m : ℕ, f (m + 1) := by
+      intro f
+      rw [tsum_eq_iSup_sum, tsum_eq_iSup_sum, ENNReal.add_iSup]
+      apply le_antisymm
+      · refine iSup_le (fun s => ?_)
+        set k := s.sup id + 1
+        have hs : s ⊆ Finset.range k := fun x hx =>
+          Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.le_sup (f := id) hx))
+        calc ∑ i ∈ s, f i ≤ ∑ i ∈ Finset.range k, f i := Finset.sum_le_sum_of_subset hs
+          _ = f 0 + ∑ i ∈ Finset.range (k - 1), f (i + 1) := by
+              cases k with
+              | zero => simp
+              | succ m => rw [Finset.sum_range_succ', add_comm]; simp
+          _ ≤ ⨆ t : Finset ℕ, (f 0 + ∑ i ∈ t, f (i + 1)) :=
+              le_iSup (fun t : Finset ℕ => f 0 + ∑ i ∈ t, f (i + 1)) (Finset.range (k - 1))
+      · refine iSup_le (fun t => ?_)
+        have hdisj : Disjoint ({0} : Finset ℕ) (t.map ⟨Nat.succ, Nat.succ_injective⟩) := by
+          simp
+        calc f 0 + ∑ i ∈ t, f (i + 1)
+            = ∑ i ∈ ({0} : Finset ℕ) ∪ t.map ⟨Nat.succ, Nat.succ_injective⟩, f i := by
+                rw [Finset.sum_union hdisj, Finset.sum_singleton, Finset.sum_map]
+                rfl
+          _ ≤ ⨆ s : Finset ℕ, ∑ i ∈ s, f i :=
+                le_iSup (fun s : Finset ℕ => ∑ i ∈ s, f i) _
     rw [hB_split B]
     have hB0 : B 0 = 0 := rfl
     rw [hB0, zero_add]
@@ -1055,7 +1077,7 @@ private lemma kind0MarkedDensity_integrand_integrableOn {a b c θ : ℝ}
 private lemma kind0MarkedDensity_ofReal_eq {a b c θ : ℝ} (ha : 0 < a) (hac : a ≤ c) (x : ℝ) :
     ∫⁻ u in Set.Ioc a b, ENNReal.ofReal (Real.exp (θ * u) / u) * kind0DensityENN a c θ (x - u) =
       ENNReal.ofReal (kind0MarkedDensity a b c θ x) := by
-  have hint_u := kind0MarkedDensity_integrand_integrableOn (b := b) ha hac x
+  have hint_u := kind0MarkedDensity_integrand_integrableOn (b := b) (θ := θ) ha hac x
   unfold kind0MarkedDensity
   rw [ofReal_integral_eq_lintegral_ofReal hint_u (by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
@@ -1092,7 +1114,7 @@ private lemma integrableOn_kind0MarkedDensity {a b c θ : ℝ} (ha : 0 < a) (hab
   filter_upwards with x
   rw [Real.norm_of_nonneg (kind0MarkedDensity_nonneg ha x)]
   unfold kind0MarkedDensity
-  have hint_u := kind0MarkedDensity_integrand_integrableOn (b := b) ha hac x
+  have hint_u := kind0MarkedDensity_integrand_integrableOn (b := b) (θ := θ) ha hac x
   calc ∫ u in Set.Ioc a b, (Real.exp (θ * u) / u) * kind0Density a c θ (x - u)
       ≤ ∫ _ in Set.Ioc a b, B_u := by
         refine setIntegral_mono_on hint_u (integrableOn_const (by simp)) measurableSet_Ioc (fun u hu => ?_)
@@ -1278,7 +1300,10 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
       filter_upwards [hhi_ae] with X_hi hhi_Iic
       have hwa_mass : ((weightedAtom u).mass : ℝ) = u := by
         change (((weightedAtom u : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal = u
-        simp [weightedAtom, Measure.smul_apply, ENNReal.smul_def, Real.coe_toNNReal u hu_pos.le]
+        unfold weightedAtom
+        rw [FiniteMeasure.toMeasure_smul, smul_apply, ENNReal.smul_def, smul_eq_mul]
+        change ((u.toNNReal : ℝ≥0∞) * Measure.dirac u Set.univ).toReal = u
+        simp [Real.coe_toNNReal u hu_pos.le]
       have hmass_hi : ((X_hi + weightedAtom u).mass : ℝ) = (X_hi.mass : ℝ) + u := by
         have h : ((X_hi + weightedAtom u).mass : ℝ) = (X_hi.mass : ℝ) + ((weightedAtom u).mass : ℝ) := by
           change (((X_hi + weightedAtom u : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal =
