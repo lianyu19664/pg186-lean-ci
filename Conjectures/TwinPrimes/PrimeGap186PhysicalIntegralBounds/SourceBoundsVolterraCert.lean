@@ -134,7 +134,7 @@ theorem mem_liftMidpointMomentBox2 {a b jc W e p : ℕ} (hW : 0 < W)
     refine Finset.sum_congr rfl (fun j _ => ?_)
     rw [trialCellMidpoint_shift hW j, add_comm, add_pow]
     rw [Finset.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl (fun k _ => ?_)
+    refine Finset.sum_congr (by rw [add_comm]) (fun k _ => ?_)
     rw [mul_pow, pow_add]
     ring
   rw [heq] at h1
@@ -180,8 +180,8 @@ theorem certify_density_poly_block2 {a b jc W P Dp Dd : ℕ}
       (momsFromPoly2 (scaleQuarterPoly2 (polyMul2 (profSqPoly2 jc W Dp) densPoly)) pows P errTot)
       boxes = true) :
     boxes.length = P ∧
-    ∀ p (hp : p < P),
-      (boxes[p]'(by omega)).mem
+    ∀ p (hp : p < boxes.length),
+      (boxes[p]'hp).mem
         (∑ j ∈ Finset.Ico a b,
           (w j / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2 *
             (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ p) := by
@@ -201,8 +201,7 @@ theorem certify_density_poly_block2 {a b jc W P Dp Dd : ℕ}
       if i < Dp + 1 ∧ k - i < Dd then profSqCoeff jc W i * cd (k - i) else 0
   have hqPoly_mem : ∀ k (hk : k < D), (qPoly[k]'(by omega)).mem (cProd k) := by
     intro k hk
-    dsimp only [qPoly, scaleQuarterPoly2]
-    rw [List.getElem_map]
+    simp only [qPoly, scaleQuarterPoly2, List.getElem_map]
     have hq4 : (IBox2.ofRat 1 4).mem (1 / 4 : ℝ) := by
       simpa using IBox2.mem_ofRat (p := 1) (q := 4) (by decide)
     have hpm := mem_polyMul2 (p := profSqPoly2 jc W Dp) (q := densPoly)
@@ -218,7 +217,7 @@ theorem certify_density_poly_block2 {a b jc W P Dp Dd : ℕ}
     intro j hj
     set s : ℝ := ((j : ℝ) - (jc : ℝ)) / (W : ℝ)
     have hs : |s| ≤ 1 := by
-      rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+      rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ)), div_le_one (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ))]
       exact hdist j hj
     set A : ℝ := 4 * ((trialMesh : ℝ) / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2
     set PA : ℝ := ∑ k ∈ Finset.range (Dp + 1), profSqCoeff jc W k * s ^ k
@@ -236,8 +235,7 @@ theorem certify_density_poly_block2 {a b jc W P Dp Dd : ℕ}
         have hps := profSq_le_scale j
         exact hps
       have htri : |PA| ≤ |A| + |A - PA| := by
-        have : PA = A - (A - PA) := by ring
-        calc |PA| = |A - (A - PA)| := by rw [this]
+        calc |PA| = |A - (A - PA)| := by congr 1; ring
           _ ≤ |A| + |A - PA| := abs_sub A (A - PA)
       linarith
     have hprod_eq : ∑ k ∈ Finset.range D, cProd k * s ^ k = (1 / 4 : ℝ) * (PA * PB) := by
@@ -251,7 +249,6 @@ theorem certify_density_poly_block2 {a b jc W P Dp Dd : ℕ}
       dsimp only [A, B]
       have hh : (trialMesh : ℝ) ≠ 0 := trialMesh_pos.ne'
       field_simp [hh]
-      ring
     rw [htarget_eq, hprod_eq, ← mul_sub, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 4)]
     refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
     have hsplit : A * B - PA * PB = B * (A - PA) + (B - PB) * PA := by ring
@@ -266,10 +263,11 @@ theorem certify_density_poly_block2 {a b jc W P Dp Dd : ℕ}
   have hmoms := mem_momsFromPoly2 (a := a) (b := b) (jc := jc) (W := W) (P := P) (D := D)
     hW hdist hqPoly_len hpows_len hqPoly_mem hpows hpt herrTot
   have hlen_c : (momsFromPoly2 qPoly pows P errTot).length = P := momsFromPoly2_length qPoly pows P errTot
+  have hsub := checkBoxListSub_sound hchk
   have hlen_b : boxes.length = P := by
-    rw [← checkBoxListSub_length hchk, hlen_c]
+    rw [← hsub.1, hlen_c]
   refine ⟨hlen_b, fun p hp => ?_⟩
-  exact checkBoxListSub_sound hchk hlen_c p hp (hmoms p hp)
+  exact hsub.2 p (by omega) _ (hmoms p (by omega))
 
 /-- Special-case low-cell certifier: on `[a, b)` where `b * trialMesh ≤ a_cut` (so
 `kind0Weight0 a_cut c θ j = trialMesh`), directly certifies `(kind0Weight0 / cNorm) * prof^2`
@@ -292,8 +290,8 @@ theorem certify_low_kind0_block2 {a_cut c θ : ℝ} (ha_cut : 0 < a_cut) (hac : 
       (momsFromPoly2 (scaleQuarterPoly2 (profSqPoly2 jc W Dp)) pows P errTot)
       boxes = true) :
     boxes.length = P ∧
-    ∀ p (hp : p < P),
-      (boxes[p]'(by omega)).mem
+    ∀ p (hp : p < boxes.length),
+      (boxes[p]'hp).mem
         (∑ j ∈ Finset.Ico a b,
           (kind0Weight0 a_cut c θ j / (cNorm : ℝ)) * (trialProfileValue j : ℝ) ^ 2 *
             (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ p) := by
@@ -302,8 +300,7 @@ theorem certify_low_kind0_block2 {a_cut c θ : ℝ} (ha_cut : 0 < a_cut) (hac : 
     rw [scaleQuarterPoly2_length, profSqPoly2_length]
   have hqPoly_mem : ∀ k (hk : k < Dp + 1), (qPoly[k]'(by omega)).mem ((1 / 4 : ℝ) * profSqCoeff jc W k) := by
     intro k hk
-    dsimp only [qPoly, scaleQuarterPoly2]
-    rw [List.getElem_map]
+    simp only [qPoly, scaleQuarterPoly2, List.getElem_map]
     have hq4 : (IBox2.ofRat 1 4).mem (1 / 4 : ℝ) := by
       simpa using IBox2.mem_ofRat (p := 1) (q := 4) (by decide)
     exact IBox2.mem_mulFast hq4 (mem_profSqPoly2 jc W Dp k hk)
@@ -319,7 +316,7 @@ theorem certify_low_kind0_block2 {a_cut c θ : ℝ} (ha_cut : 0 < a_cut) (hac : 
       exact (mul_le_mul_of_nonneg_right h1 trialMesh_pos.le).trans hb_le
     rw [kind0Weight0_eq_mesh_of_le ha_cut hac hc hj_mesh]
     have hs : |((j : ℝ) - (jc : ℝ)) / (W : ℝ)| ≤ 1 := by
-      rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+      rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ)), div_le_one (Nat.cast_pos.mpr hW : (0 : ℝ) < (W : ℝ))]
       exact hdist j hj
     have hsum : ∑ k ∈ Finset.range (Dp + 1),
         ((1 / 4 : ℝ) * profSqCoeff jc W k) * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ k =
@@ -333,10 +330,11 @@ theorem certify_low_kind0_block2 {a_cut c θ : ℝ} (ha_cut : 0 < a_cut) (hac : 
   have hmoms := mem_momsFromPoly2 (a := a) (b := b) (jc := jc) (W := W) (P := P) (D := Dp + 1)
     hW hdist hqPoly_len hpows_len hqPoly_mem hpows hpt herrTot
   have hlen_c : (momsFromPoly2 qPoly pows P errTot).length = P := momsFromPoly2_length qPoly pows P errTot
+  have hsub := checkBoxListSub_sound hchk
   have hlen_b : boxes.length = P := by
-    rw [← checkBoxListSub_length hchk, hlen_c]
+    rw [← hsub.1, hlen_c]
   refine ⟨hlen_b, fun p hp => ?_⟩
-  exact checkBoxListSub_sound hchk hlen_c p hp (hmoms p hp)
+  exact hsub.2 p (by omega) _ (hmoms p (by omega))
 
 end DensityPolyBlockCert
 
@@ -385,11 +383,12 @@ theorem abel_antitone_norm_le {N : ℕ} {a : ℕ → ℝ} {z : ℂ}
         Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos (sub_nonpos.mpr (ha_anti j (Finset.mem_range.mp hj)))]
       ring
     rw [Finset.sum_congr rfl hterm]
-    induction N with
-    | zero => simp
-    | succ k ih =>
-        rw [Finset.sum_range_succ, ih (fun j hj => ha_nn j (by omega)) (fun j hj => ha_anti j (by omega))]
-        ring
+    have htele : ∀ n : ℕ, ∑ j ∈ Finset.range n, (a j - a (j + 1)) = a 0 - a n := by
+      intro n
+      induction n with
+      | zero => simp
+      | succ k ih => rw [Finset.sum_range_succ, ih]; ring
+    exact htele N
   calc _ ≤ _ := htri
     _ = a 0 + a N + (a 0 - a N) := by rw [ha0, haN, hdiff_sum]
     _ = 2 * a 0 := by ring
