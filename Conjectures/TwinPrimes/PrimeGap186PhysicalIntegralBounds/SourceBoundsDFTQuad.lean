@@ -489,7 +489,7 @@ lemma oneMarked_quad_psd (d : ℕ) (c : Fin 11 → ℝ) (f0 f1 : ℕ → ℝ)
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl (fun idx _ => ?_)
     split_ifs
-    · set K := ∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val
+    · generalize (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val) = K
       rw [sq, Finset.sum_mul, Finset.sum_mul]
       refine Finset.sum_congr rfl (fun s₁ _ => ?_)
       rw [Finset.mul_sum, Finset.sum_mul]
