@@ -29,8 +29,14 @@ lemma norm_one_sub_exp_neg_root_ge {M m : ℕ} (hM : 0 < M) (hm : 2 * m ≤ M) {
       (1 - r) ^ 2 + 4 * r * Real.sin (θ / 2) ^ 2 := by
     have hz : Complex.exp (-(σ : ℂ)) * rootOfUnity M ^ m =
         ((r * Real.cos θ : ℝ) : ℂ) + ((r * Real.sin θ : ℝ) : ℂ) * Complex.I := by
-      rw [rootOfUnity_pow, Complex.exp_mul_I, ← Complex.ofReal_neg, ← Complex.ofReal_exp]
-      simp only [r, θ, Complex.ofReal_mul, Complex.ofReal_cos, Complex.ofReal_sin]
+      rw [rootOfUnity_pow]
+      have h1 : Complex.exp (-(σ : ℂ)) = (r : ℂ) := by
+        rw [← Complex.ofReal_neg, ← Complex.ofReal_exp]
+      have h2 : Complex.exp ((m : ℂ) * (2 * ↑Real.pi * Complex.I / (M : ℂ))) =
+          Complex.exp ((θ : ℂ) * Complex.I) := by
+        congr 1; simp only [θ]; push_cast; ring
+      rw [h1, h2, Complex.exp_mul_I]
+      simp only [Complex.ofReal_mul, Complex.ofReal_cos, Complex.ofReal_sin]
       ring
     rw [hz, Complex.sq_norm, Complex.normSq_apply]
     simp only [Complex.sub_re, Complex.add_re, Complex.one_re, Complex.ofReal_re, Complex.mul_re,
@@ -64,22 +70,46 @@ lemma norm_one_sub_exp_neg_root_ge {M m : ℕ} (hM : 0 < M) (hm : 2 * m ≤ M) {
 /-- Elementary concavity bound: `Real.sin x ≥ (3 / Real.pi) * x` on `[0, Real.pi / 6]`. -/
 lemma sin_ge_three_div_pi_mul {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ Real.pi / 6) :
     (3 / Real.pi) * x ≤ Real.sin x := by
+  rcases hx0.eq_or_lt with rfl | hx_pos
+  · simp
   have hpi : 0 < Real.pi := Real.pi_pos
-  have hconc : ConcaveOn ℝ (Set.Icc 0 (Real.pi / 2)) Real.sin := Real.strictConcaveOn_sin_Icc.concaveOn
-  set t : ℝ := x / (Real.pi / 6)
-  have ht0 : 0 ≤ t := div_nonneg hx0 (by positivity)
-  have ht1 : t ≤ 1 := (div_le_one (by positivity)).mpr hx1
-  have h0_mem : (0 : ℝ) ∈ Set.Icc 0 (Real.pi / 2) := ⟨le_rfl, by positivity⟩
-  have h6_mem : Real.pi / 6 ∈ Set.Icc 0 (Real.pi / 2) := ⟨by positivity, by linarith⟩
-  have hcomb := hconc.2 h0_mem h6_mem (show 0 ≤ 1 - t by linarith) ht0 (by ring)
-  have hx_eq : (1 - t) • (0 : ℝ) + t • (Real.pi / 6) = x := by
-    simp only [smul_eq_mul, mul_zero, zero_add, t]
-    field_simp
-  rw [hx_eq, Real.sin_zero, Real.sin_pi_div_six] at hcomb
-  simp only [smul_eq_mul, mul_zero, zero_add] at hcomb
-  have hrhs : t * (1 / 2) = (3 / Real.pi) * x := by
-    simp only [t]; field_simp; ring
-  rwa [hrhs] at hcomb
+  have htsin : ∀ t ∈ Set.Icc (0 : ℝ) (Real.pi / 6), t * Real.cos t ≤ Real.sin t := by
+    have hmono : MonotoneOn (fun t : ℝ => Real.sin t - t * Real.cos t) (Set.Icc 0 (Real.pi / 6)) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+      · exact (Real.continuous_sin.sub (continuous_id.mul Real.continuous_cos)).continuousOn
+      · exact ((Real.differentiable_sin.sub (differentiable_id.mul Real.differentiable_cos)).differentiableOn).mono interior_subset
+      · intro t ht
+        rw [interior_Icc] at ht
+        have hd : HasDerivAt (fun u : ℝ => Real.sin u - u * Real.cos u) (t * Real.sin t) t := by
+          have h1 := (Real.hasDerivAt_sin t).sub ((hasDerivAt_id t).mul (Real.hasDerivAt_cos t))
+          convert h1 using 1; ring
+        rw [hd.deriv]
+        exact mul_nonneg ht.1.le (Real.sin_nonneg_of_nonneg_of_le_pi ht.1.le (by linarith))
+    intro t ht
+    have h0 := hmono ⟨le_rfl, by positivity⟩ ht ht.1
+    simp only [Real.sin_zero, zero_mul, sub_zero] at h0
+    linarith
+  have hanti : AntitoneOn (fun t : ℝ => Real.sin t / t) (Set.Icc x (Real.pi / 6)) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc _ _)
+    · exact Real.continuous_sin.continuousOn.div continuousOn_id (fun t ht => (lt_of_lt_of_le hx_pos ht.1).ne')
+    · intro t ht
+      rw [interior_Icc] at ht
+      exact ((Real.hasDerivAt_sin t).div (hasDerivAt_id t) (lt_trans hx_pos ht.1).ne').differentiableAt.differentiableWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      have ht_pos : 0 < t := lt_trans hx_pos ht.1
+      have hd : HasDerivAt (fun u : ℝ => Real.sin u / u)
+          ((Real.cos t * t - Real.sin t * 1) / t ^ 2) t :=
+        (Real.hasDerivAt_sin t).div (hasDerivAt_id t) ht_pos.ne'
+      rw [hd.deriv]
+      apply div_nonpos_of_nonpos_of_nonneg _ (sq_nonneg t)
+      have hle := htsin t ⟨ht_pos.le, ht.2.le⟩
+      linarith
+  have hcmp := hanti ⟨le_rfl, hx1⟩ ⟨hx1, le_rfl⟩ hx1
+  rw [Real.sin_pi_div_six] at hcmp
+  have hlhs : (1 / 2 : ℝ) / (Real.pi / 6) = 3 / Real.pi := by field_simp; ring
+  rw [hlhs, le_div_iff₀ hx_pos] at hcmp
+  exact hcmp
 
 /-- For `m ≤ (4 * K_oct) / 3`, `2 * sin(π * m / (8 * K_oct)) ≥ 6 * m / (8 * K_oct)`. -/
 lemma two_sin_pi_div_ge_linear {K_oct m : ℕ} (hK : 0 < K_oct) (hm : 3 * m ≤ 4 * K_oct) :
@@ -136,7 +166,7 @@ lemma sum_inv_pow39_le {K M1 : ℕ} (hK : 1 ≤ K) :
           (1 / 38 : ℝ) * (((1 : ℝ) / ((m - 1 : ℕ) : ℝ)) ^ 38 - ((1 : ℝ) / (m : ℝ)) ^ 38) := by
       intro m hm
       rw [Finset.mem_Ico] at hm
-      have hm_pos : (0 : ℝ) < (m : ℝ) := by positivity
+      have hm_pos : (0 : ℝ) < (m : ℝ) := by have : 0 < m := by omega; positivity
       have hm1_pos : (0 : ℝ) < ((m - 1 : ℕ) : ℝ) := by
         have : 1 ≤ m - 1 := by omega
         positivity
@@ -147,7 +177,7 @@ lemma sum_inv_pow39_le {K M1 : ℕ} (hK : 1 ≤ K) :
       -- Even cleaner: `(m / (m - 1))^38 = (1 + 1 / (m - 1))^38 ≥ 1 + 38 / (m - 1)`
       -- Multiply by `1 / m^38`: `1 / (m - 1)^38 ≥ 1 / m^38 + 38 / ((m - 1) * m^38) ≥ 1 / m^38 + 38 / m^39`!
       have hbern : 1 + 38 * (1 / ((m - 1 : ℕ) : ℝ)) ≤ (1 + 1 / ((m - 1 : ℕ) : ℝ)) ^ 38 := by
-        have h := one_add_mul_le_pow (show (-1 : ℝ) ≤ 1 / ((m - 1 : ℕ) : ℝ) by positivity) 38
+        have h := one_add_mul_le_pow (show (-2 : ℝ) ≤ 1 / ((m - 1 : ℕ) : ℝ) by have : (0 : ℝ) ≤ 1 / ((m - 1 : ℕ) : ℝ) := by positivity; linarith) 38
         simpa using h
       have hfrac : 1 + 1 / ((m - 1 : ℕ) : ℝ) = (m : ℝ) / ((m - 1 : ℕ) : ℝ) := by
         field_simp [hm1_pos.ne']; linarith
@@ -244,14 +274,14 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
           ((4 * K_oct : ℕ) : ℝ)) ≤ (hiScaled : ℝ) / (iScale2 : ℝ)) :
     2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) *
           genPoly D (S s₁ s₂) (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -263,7 +293,7 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
   -- Per-frequency norm bound `‖F(m)‖ ≤ prefVal * C_tail / ‖1 - z_m‖^39`
   have hFm_bd : ∀ m, K_freq ≤ m → m ≤ H →
       ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-        (∑ r ∈ Finset.Icc 84931 87233,
+        (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
           ((prefVal * Real.exp (σ_rad * (r : ℝ)) *
             (trialKernel012 s₁ r / (10000000000 : ℝ)) *
             (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -274,19 +304,19 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
     intro m hmK hmH
     set z := Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m
     have hnorm_rad : ∀ s₁ s₂ : Fin 11,
-        ‖∑ r ∈ Finset.Icc 84931 87233,
+        ‖∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
           ((prefVal * Real.exp (σ_rad * (r : ℝ)) *
             (trialKernel012 s₁ r / (10000000000 : ℝ)) *
             (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
             (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m‖ ≤
         prefVal * (((imatGet2 (inner2RadL1Mat sigRadNum sigRadDen) s₁ s₂).hi : ℝ) / (iScale2 : ℝ)) := by
       intro s₁ s₂
-      calc _ ≤ ∑ r ∈ Finset.Icc 84931 87233,
+      calc _ ≤ ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ‖((prefVal * Real.exp (σ_rad * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m‖ := norm_sum_le _ _
-        _ = prefVal * ∑ r ∈ Finset.Icc 84931 87233,
+        _ = prefVal * ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             |trialKernel012 s₁ r / (10000000000 : ℝ)| *
             |trialKernel012 s₂ r / (10000000000 : ℝ)| *
             Real.exp (σ_rad * (r : ℝ)) := by
@@ -298,7 +328,7 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
           ring
         _ ≤ _ := mul_le_mul_of_nonneg_left (inner2RadL1Mat_sound hden hsig_nn s₁ s₂) hpref_nn
     calc _ ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          ‖(∑ r ∈ Finset.Icc 84931 87233,
+          ‖(∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (σ_rad * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -356,7 +386,7 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
           Real.exp (39 * σ / 2) * (((8 * K_oct : ℕ) : ℝ) / 6) ^ 39 * ((1 : ℝ) / (m : ℝ)) ^ 39 := by
         intro m hm
         rw [Finset.mem_Ico] at hm
-        have hm_pos : (0 : ℝ) < (m : ℝ) := by positivity
+        have hm_pos : (0 : ℝ) < (m : ℝ) := by have : 0 < m := by omega; positivity
         have hlin := two_sin_pi_div_ge_linear hK_oct (show 3 * m ≤ 4 * K_oct by omega)
         have hnorm := norm_one_sub_exp_neg_root_ge (M := 8 * K_oct) (m := m) (by omega) (by omega) (σ := σ)
         have hpos : 0 < (6 : ℝ) * (m : ℝ) / ((8 * K_oct : ℕ) : ℝ) := by positivity
@@ -384,11 +414,7 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
           have hmul : (((8 * K_oct : ℕ) : ℝ) / 6) ^ 39 * ((1 : ℝ) / (K_freq : ℝ)) ^ 39 =
               (((8 * K_oct : ℕ) : ℝ) / (6 * (K_freq : ℝ))) ^ 39 := by
             rw [← mul_pow]; congr 1; ring
-          linarith [show Real.exp (39 * σ / 2) * (((8 * K_oct : ℕ) : ℝ) / 6) ^ 39 *
-            (((1 : ℝ) / (K_freq : ℝ)) ^ 39 * (1 + (K_freq : ℝ) / 38)) =
-            Real.exp (39 * σ / 2) *
-              (((((8 * K_oct : ℕ) : ℝ) / 6) ^ 39 * ((1 : ℝ) / (K_freq : ℝ)) ^ 39) *
-                (1 + (K_freq : ℝ) / 38)) by ring, hmul]
+          rw [mul_assoc, ← mul_assoc (((8 * K_oct : ℕ) : ℝ) / 6) ^ 39, hmul]
     have hhi_term : ∀ m, min M1 H ≤ m → m ≤ H →
         1 / ‖(1 : ℂ) - Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m‖ ^ 39 ≤
         Real.exp (39 * σ / 2) := by
@@ -435,9 +461,11 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
         (2 * ∑ m ∈ Finset.Ico K_freq H,
           1 / ‖(1 : ℂ) - Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m‖ ^ 39 +
           1 / ‖(1 : ℂ) - Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ H‖ ^ 39) := by
-      rw [mul_add, ← mul_assoc, mul_comm (prefVal * C_tail) 2, mul_assoc, Finset.mul_sum]
+      rw [mul_add, ← mul_assoc, mul_comm (prefVal * C_tail) 2, mul_assoc]
       congr 1
-      · congr 1; refine Finset.sum_congr rfl (fun m _ => by ring)
+      · congr 1
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl (fun m _ => by ring)
       · ring
     _ ≤ prefVal * C_tail * (2 * Real.exp (39 * σ / 2) *
         ((((8 * K_oct : ℕ) : ℝ) / (6 * (K_freq : ℝ))) ^ 39 * (1 + (K_freq : ℝ) / 38) +
@@ -479,8 +507,8 @@ theorem mem_evalInner2Kind0GMat2 {N : ℕ} {f0 f1 : ℕ → ℝ} {z : ℂ}
         ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
           p.1 * oneMarkedBlockConv 39 (truncSeq N f0) (truncSeq N f1) p.2 r)).sum) z) := by
   unfold cmatGet2 evalInner2Kind0GMat2
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
+  simp only [List.getD_eq_getElem, List.length_map, List.length_finRange, Fin.is_lt,
+    List.getElem_map, List.getElem_finRange]
   unfold evalInner2Kind0GEntry2
   have hf0' : ∀ e, e < f0Boxes.length →
       (f0Boxes.getD e (CBox2.ofIBox (IBox2.ofInt 0))).mem (sourceShellGenPoly N f0 e z) := by
@@ -620,7 +648,7 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
     {hiScaled : ℤ}
     (hhi : 2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             (((Real.exp ((physicalSourceTheta 2 j : ℝ) *
                 (((physicalSourceComponentEndpoints 2 j).2 : ℝ) - ((physicalSourceGroup 2).threshold : ℝ))) /
                 (cNorm : ℝ)) *
@@ -637,7 +665,7 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
                 p.2 r)).sum)
             (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             (((Real.exp ((physicalSourceTheta 2 j : ℝ) *
                 (((physicalSourceComponentEndpoints 2 j).2 : ℝ) - ((physicalSourceGroup 2).threshold : ℝ))) /
                 (cNorm : ℝ)) *
@@ -675,20 +703,20 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
     div_nonneg (mul_nonneg (kind0ScaledWeight0_nonneg _ _ _ _) (sq_nonneg _)) cNorm_pos.le
   have hf1_nn : ∀ n, 0 ≤ f1 n := fun n =>
     div_nonneg (mul_nonneg (kind0ScaledWeight1_nonneg _ _ _ _ _) (sq_nonneg _)) cNorm_pos.le
-  have hPSD : ∀ r ∈ Finset.Icc 84931 87233, ∀ n < 87234,
+  have hPSD : ∀ r ∈ Finset.Icc (84931 : ℕ) 87233, ∀ n < 87234,
       0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (trialKernel012 s₁ r / (10000000000 : ℝ)) *
         (trialKernel012 s₂ r / (10000000000 : ℝ)) *
           ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
             p.1 * oneMarkedBlockConv 39 f0 f1 p.2 n)).sum :=
     fun r _ n _ => oneMarked_quad_psd 39 (fun s => trialKernel012 s r / (10000000000 : ℝ)) f0 f1 hf0_nn hf1_nn n
-  have hR_eq : ∀ r ∈ Finset.Icc 84931 87233,
+  have hR_eq : ∀ r ∈ Finset.Icc (84931 : ℕ) 87233,
       inner2Kind0RadWt b thr θ r * Real.exp (σ * (r : ℝ)) =
         (Real.exp (θ * (b - thr)) / (cNorm : ℝ)) *
           Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) := by
     intro r _
     unfold inner2Kind0RadWt
-    rw [div_mul_eq_mul_div, ← Real.exp_add, ← div_mul_eq_mul_div, ← Real.exp_add]
+    rw [div_mul_eq_mul_div, ← Real.exp_add, div_mul_eq_mul_div, ← Real.exp_add]
     congr 2
     rw [← hσ_rad]; ring
   have hdft := inner2_quad_dft_of_blocks (K_oct := K_oct) (K_freq := K_freq) (Nt := Nt)
