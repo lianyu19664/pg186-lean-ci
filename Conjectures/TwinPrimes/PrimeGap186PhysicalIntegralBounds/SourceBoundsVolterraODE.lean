@@ -208,7 +208,7 @@ theorem sliding_exp_poly_enclosure {α hw I1_p0 eR M_R : ℝ} {M : ℕ}
         rw [abs_of_nonneg hα0] at hexp_b
         exact mul_le_mul hexp_b (hR_bd v hv_Icc) (abs_nonneg _) hδ_nn
       exact (abs_add_le _ _).trans (add_le_add h1 h2)
-    have hbd := intervalIntegral.abs_integral_le_integral_abs hu.1
+    have hbd := intervalIntegral.abs_integral_le_integral_abs (μ := volume) (f := fun v => Real.exp (α * v) * R_fun v - evalPoly expPos v * evalPoly R_poly v) hu.1
     have hconst : ∫ _v in (-1 : ℝ)..u, (Real.exp α * eR + δ_exp * M_R) =
         (u - (-1 : ℝ)) * (Real.exp α * eR + δ_exp * M_R) := by
       rw [intervalIntegral.integral_const, smul_eq_mul]
@@ -243,7 +243,7 @@ theorem sliding_exp_poly_enclosure {α hw I1_p0 eR M_R : ℝ} {M : ℕ}
         rw [abs_of_pos (Real.exp_pos _)] at htri
         exact htri.trans (add_le_add (Real.exp_le_exp.mpr (by nlinarith [hv_Icc.2])) hexp_b)
       exact mul_le_mul hep (hR_bd v hv_Icc) (abs_nonneg _) (by positivity)
-    have hbd := intervalIntegral.abs_integral_le_integral_abs hu.1
+    have hbd := intervalIntegral.abs_integral_le_integral_abs (μ := volume) (f := fun v => evalPoly expPos v * evalPoly R_poly v) hu.1
     have hmono : (∫ v in (-1 : ℝ)..u, |evalPoly expPos v * evalPoly R_poly v|) ≤
         ∫ _v in (-1 : ℝ)..u, ((Real.exp α + δ_exp) * M_R) :=
       intervalIntegral.integral_mono_on hu.1 hint_S.abs intervalIntegrable_const hpt
