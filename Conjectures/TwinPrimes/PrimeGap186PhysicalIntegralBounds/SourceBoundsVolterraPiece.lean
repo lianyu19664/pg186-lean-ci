@@ -338,8 +338,7 @@ lemma kind0ScaledWeight0_eq_integral {a c θ : ℝ} (ha : 0 < a) (hac : a ≤ c)
         Real.exp (θ * (x - (n : ℝ) * (trialMesh : ℝ))) * kind0ScaledDensity a c θ x := by
   unfold kind0ScaledWeight0 kind0ScaledDensity
   rw [kind0Weight0_eq_integral_density ha hac hc n, ← MeasureTheory.integral_const_mul (Real.exp (-θ * ((n : ℝ) * (trialMesh : ℝ)))) (kind0Density a c θ)]
-  congr 1
-  funext x
+  refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
   rw [← mul_assoc, ← Real.exp_add]
   congr 2
   ring
@@ -353,8 +352,7 @@ lemma kind0ScaledWeight1_eq_integral {a b c θ : ℝ} (ha : 0 < a) (hab : a ≤ 
         Real.exp (θ * (x - (n : ℝ) * (trialMesh : ℝ))) * kind0ScaledMarkedDensity a b c θ x := by
   unfold kind0ScaledWeight1 kind0ScaledMarkedDensity
   rw [kind0Weight1_eq_integral_density ha hab hbc hc n, ← MeasureTheory.integral_const_mul (Real.exp (-θ * ((n : ℝ) * (trialMesh : ℝ)))) (kind0MarkedDensity a b c θ)]
-  congr 1
-  funext x
+  refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
   rw [← mul_assoc, ← Real.exp_add]
   congr 2
   ring
