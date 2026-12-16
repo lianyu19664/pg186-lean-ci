@@ -146,7 +146,7 @@ private lemma foldl_combineCMat2_mem (s₁ s₂ : Fin 11) :
           (ts[i]'hi).1.mem (vs[i]'(by simp at hlen; omega)).1 ∧
           (cmatGet2 (ts[i]'hi).2 s₁ s₂).mem ((vs[i]'(by simp at hlen; omega)).2 s₁ s₂) := by
         intro i hi
-        simpa only [List.getElem_cons_succ] using hmem (i + 1) (by simp; omega)
+        exact hmem (i + 1) (Nat.succ_lt_succ hi)
       have hstep := foldl_combineCMat2_mem s₁ s₂ ts vs _ _ (by simp at hlen; exact hlen)
         htail (CBox2.mem_add hacc hterm)
       have heq : accV + ((v.1 : ℝ) : ℂ) * v.2 s₁ s₂ +
