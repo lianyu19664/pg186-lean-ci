@@ -292,11 +292,8 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
     simp only [one_ne_zero, ↓reduceIte, ht0, htN]
     by_cases hr : (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc (84931 : ℕ) 87233
     · simp only [hr, ↓reduceIte, one_mul]
-      have hmask : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) ≤ 1 := by
-        unfold physicalSourceRadialMask
-        split_ifs
-        · exact le_rfl
-        · exact zero_le_one
+      have hmask : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) ≤ 1 :=
+        physicalSourceRadialMask_le_one 2 5 39 _
       have hint_nn : 0 ≤ ∫ q : ℝ in Set.Ioc ((physicalSourceComponentEndpoints 2 5).1 : ℝ)
           ((physicalSourceComponentEndpoints 2 5).2 : ℝ),
           (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
