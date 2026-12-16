@@ -66,11 +66,11 @@ lemma evalHankelBlockBoxFast_eq (a b L : ℕ) (maskBox : IBox)
   unfold evalHankelBlockBoxFast evalHankelBlockBox
   dsimp only
   simp only [finRange11_map_getD]
-  refine congrArg (fun m => (CBox.mulIBox maskBox m).widen _) ?_
+  refine congrArg (fun (m : CBox) => CBox.widen (CBox.mulIBox maskBox m) _) ?_
   refine foldl_congr_mem (List.range L) _ _ (fun acc₁ k₁ _ => ?_) _
   refine foldl_congr_mem (List.range L) _ _ (fun acc₂ k₂ hk₂ => ?_) _
   have hk₂' : k₂ < L := List.mem_range.mp hk₂
-  refine congrArg (fun q => acc₂.add (q.mulFast (EBox.getD (k₁ + k₂) (CBox.ofIBox (IBox.ofInt 0))))) ?_
+  refine congrArg (fun (q : CBox) => acc₂.add (q.mulFast (EBox.getD (k₁ + k₂) (CBox.ofIBox (IBox.ofInt 0))))) ?_
   refine foldl_congr_mem (List.finRange 11) _ _ (fun acc s₁ _ => ?_) _
   rw [finRange11_map_getD, range_map_getD L _ _ hk₂']
 
