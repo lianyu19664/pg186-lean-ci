@@ -507,7 +507,7 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
       omega
     have hmoms_mem := mem_polyMoments2 hP12_mem hP12_len' hS_mem
     have hexp : expJc.mem (Complex.exp (w * (blk.rc : ℂ))) := by
-      have h1 := CBox2.mem_expPosConjRoot2 (K := K_oct) (m := m) (jc := blk.rc) hK hden
+      have h1 := CBox2.mem_expPosConjRoot2 (K := K_oct) (m := m) (jc := blk.rc) (sigmaNum := sigRadNum) hK hden
       have heq : (Complex.exp ((σ : ℂ)) * rootOfUnity (8 * K_oct) ^ (-(m : ℤ))) ^ blk.rc =
           Complex.exp (w * (blk.rc : ℂ)) := by
         rw [mul_pow, ← Complex.exp_nat_mul, ← zpow_natCast, ← zpow_mul, rootOfUnity_zpow,
@@ -517,7 +517,7 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
     have hbasis_mem : ∀ n (hn : n < Nt),
         (basis[n]'(by rw [evalBasis2_length]; exact hn)).mem
           ((w * (blk.W : ℂ)) ^ n / (Nat.factorial n : ℂ)) := by
-      have hstep := mem_radialWindowStepBox2_rad (m := m) (W := blk.W) hK hden
+      have hstep := mem_radialWindowStepBox2_rad (m := m) (W := blk.W) (sigmaNum := sigRadNum) hK hden
       have hmul_eq : w * (blk.W : ℂ) =
           (((sigRadNum : ℝ) / (sigRadDen : ℝ) : ℝ) : ℂ) * (blk.W : ℂ) -
             (((2 * Real.pi * (m : ℝ) / ((8 * K_oct : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I) * (blk.W : ℂ) := by
@@ -899,16 +899,16 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
                     have hg := hGe_hd s₁ s₂
                     have hmul := CBox2.mem_mulFast hq hg
                     have h1 := ihz _ _ (IBox2.mem_add hb hmul.1)
-                    simpa [add_assoc] using h1
+                    simpa only [add_assoc] using h1
                   · have hq := hQ_mem entry.1 s₁ s₂
                     have hg := CBox2.mem_add (hGe_hd s₁ s₂) (hGe_hd s₂ s₁)
                     have hmul := CBox2.mem_mulFast hq hg
                     have h1 := ihz _ _ (IBox2.mem_add hb hmul.1)
-                    simpa [add_assoc] using h1
+                    simpa only [add_assoc] using h1
                   · have h1 := ihz _ _ hb
-                    simpa [zero_add] using h1
+                    simpa only [zero_add] using h1
               have hstep := ihx ys _ _ (hrow ys aB aR ha)
-              simpa [add_assoc] using hstep
+              simpa only [add_assoc] using hstep
           have hfin := hpair_mem (List.finRange 11) (List.finRange 11) (IBox2.ofInt 0) 0 (IBox2.mem_ofInt 0)
           have hsum_eq :
               (0 : ℝ) + ((List.finRange 11).map (fun s₁ => ((List.finRange 11).map (fun s₂ =>
@@ -919,7 +919,7 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
               ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, (Q s₁ s₂ * G_real entry.1 s₁ s₂).re := by
             rw [zero_add]
             have hlist_eq : ∀ f : Fin 11 → ℝ, ((List.finRange 11).map f).sum = ∑ s : Fin 11, f s := by
-              intro f; rw [← Finset.sum_coe_sort_eq_attach]; simp [Fin.sum_univ_def]
+              intro f; rw [Fin.sum_univ_def]; rfl
             simp only [hlist_eq]
             -- Split RHS into `s₁ ≤ s₂` and `s₂ < s₁`, then swap indices on `s₂ < s₁`
             have hsplit_term : ∀ s₁ s₂ : Fin 11,
@@ -956,7 +956,9 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
           rwa [hsum_eq] at hfin
         have hwt_mem : (IBox2.ofInt (if entry.1 = 0 then 1 else 2)).mem
             (if entry.1 = 0 then (1 : ℝ) else 2) := by
-          split_ifs <;> simpa using IBox2.mem_ofInt _
+          split_ifs
+          · simpa [Int.cast_one] using IBox2.mem_ofInt 1
+          · simpa [Int.cast_ofNat] using IBox2.mem_ofInt 2
         have hprod := IBox2.mem_mulFast hinner_fold hwt_mem
         have hstep := ih _ _ (IBox2.mem_add hinit hprod)
           (fun e he => hGe e (List.mem_cons_of_mem _ he))
@@ -965,9 +967,9 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
             initR + (if entry.1 = 0 then (1 : ℝ) else 2) *
               (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, (Q s₁ s₂ * G_real entry.1 s₁ s₂).re) := by ring
         rw [hcomm] at hstep
-        simpa [add_assoc, Complex.re_sum] using hstep
+        simpa only [add_assoc, Complex.re_sum] using hstep
   have h0 := hfold freqG (IBox2.ofInt 0) 0 (IBox2.mem_ofInt 0) hG
-  simpa [zero_add, Complex.re_sum] using h0
+  simpa only [zero_add, Complex.re_sum] using h0
 
 /-- Compute the `11 × 11` `L¹` radial norm matrix across all 13 blocks of `[84931, 87234)`:
 `mat[s₁][s₂]` upper-bounds `∑ r ∈ [84931, 87233], |K_{s₁}(r) * K_{s₂}(r)| * exp(σ_rad * r)`. -/
@@ -1070,9 +1072,12 @@ lemma inner2RadL1Mat_sound {sigRadNum sigRadDen : ℤ} (hden : 0 < sigRadDen) (h
       (g := fun r => |trialKernel012 s₁ r / (10000000000 : ℝ)| *
         |trialKernel012 s₂ r / (10000000000 : ℝ)| * Real.exp (σ * (r : ℝ)))
       (A0 := 84931) (B0 := 87234) (inner2RBlks.map (fun blk => (blk.a, blk.b)))
-      (by decide) (by decide) (by decide) (by decide) (by intro i hi; have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
-         interval_cases i <;> decide)
-    rw [List.map_map] at h; exact h
+      (by decide) (by decide) (by decide) (by decide)
+      (by
+        intro i hi
+        have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
+        interval_cases i <;> decide)
+    simpa only [List.map_map, Function.comp_def] using h
   rw [hsum_part]
   -- Foldl `.hi` sum identity
   have himat_add : ∀ A B : List (List IBox2),
@@ -1202,18 +1207,24 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
     intro m
     simp only [F, h2H]
     refine Finset.sum_congr rfl (fun s₁ _ => Finset.sum_congr rfl (fun s₂ _ => ?_))
-    refine congrArg (· * _) (Finset.sum_congr rfl (fun r hr => ?_))
-    have hre := hR_eq r hr
-    have hexpC : Complex.exp ((σ : ℂ) * (r : ℂ)) = ((Real.exp (σ * (r : ℝ)) : ℝ) : ℂ) := by
-      rw [Complex.ofReal_exp]; congr 1; push_cast; ring
-    rw [hexpC]
-    congr 1
-    have hmulR : R_wt r * K_rad s₁ r * K_rad s₂ r * Real.exp (σ * (r : ℝ)) =
-        prefVal * Real.exp (σ_rad * (r : ℝ)) * K_rad s₁ r * K_rad s₂ r := by
-      calc R_wt r * K_rad s₁ r * K_rad s₂ r * Real.exp (σ * (r : ℝ))
-          = (R_wt r * Real.exp (σ * (r : ℝ))) * K_rad s₁ r * K_rad s₂ r := by ring
-        _ = prefVal * Real.exp (σ_rad * (r : ℝ)) * K_rad s₁ r * K_rad s₂ r := by rw [hre]
-    exact_mod_cast hmulR
+    have hsum : (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
+        ((R_wt r * K_rad s₁ r * K_rad s₂ r : ℝ) : ℂ) *
+          Complex.exp ((σ : ℂ) * (r : ℂ)) * (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) =
+        ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
+          ((prefVal * Real.exp (σ_rad * (r : ℝ)) * K_rad s₁ r * K_rad s₂ r : ℝ) : ℂ) *
+            (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m := by
+      refine Finset.sum_congr rfl (fun r hr => ?_)
+      have hre := hR_eq r hr
+      have hexpC : Complex.exp ((σ : ℂ) * (r : ℂ)) = ((Real.exp (σ * (r : ℝ)) : ℝ) : ℂ) := by
+        rw [Complex.ofReal_exp]; congr 1; push_cast; ring
+      rw [hexpC, ← Complex.ofReal_mul]
+      have hmulR : R_wt r * K_rad s₁ r * K_rad s₂ r * Real.exp (σ * (r : ℝ)) =
+          prefVal * Real.exp (σ_rad * (r : ℝ)) * K_rad s₁ r * K_rad s₂ r := by
+        calc R_wt r * K_rad s₁ r * K_rad s₂ r * Real.exp (σ * (r : ℝ))
+            = (R_wt r * Real.exp (σ * (r : ℝ))) * K_rad s₁ r * K_rad s₂ r := by ring
+          _ = prefVal * Real.exp (σ_rad * (r : ℝ)) * K_rad s₁ r * K_rad s₂ r := by rw [hre]
+      rw [hmulR]
+    rw [hsum]
   simp_rw [hF_eq] at hquad hconj
   -- Fold the `2 * H` sum into `m = 0`, `1 ≤ m < K_freq`, `K_freq ≤ m < H`, and `m = H`
   have hfold_2H : (∑ m ∈ Finset.range (2 * H), F m).re =
@@ -1276,9 +1287,18 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
         simp only [F, G_real, Finset.mul_sum]
         refine Finset.sum_congr rfl (fun s₁ _ => Finset.sum_congr rfl (fun s₂ _ => ?_))
         rw [← mul_assoc, Finset.mul_sum]
-        refine congrArg (· * _) (Finset.sum_congr rfl (fun r _ => ?_))
-        rw [Complex.ofReal_exp]
-        push_cast; ring
+        have hsum : (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
+            ((prefVal * Real.exp (σ_rad * (r : ℝ)) * K_rad s₁ r * K_rad s₂ r : ℝ) : ℂ) *
+              (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) =
+            ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
+              (prefVal : ℂ) * (((K_rad s₁ r * K_rad s₂ r : ℝ) : ℂ) *
+                Complex.exp ((σ_rad : ℂ) * (r : ℂ)) *
+                (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) := by
+          refine Finset.sum_congr rfl (fun r _ => ?_)
+          have hexpC : Complex.exp ((σ_rad : ℂ) * (r : ℂ)) = ((Real.exp (σ_rad * (r : ℝ)) : ℝ) : ℂ) := by
+            rw [Complex.ofReal_exp]; congr 1; push_cast; ring
+          rw [hexpC]; push_cast; ring
+        rw [hsum]
       rw [hC, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
     -- Rewrite `innerSum` using `freqG.map Prod.fst = List.range K_freq`
     have hmap_range : ∀ (f : ℕ → ℝ),
@@ -1371,12 +1391,14 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
             (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ entry.1)
           (A0 := 84931) (B0 := 87234) (inner2RBlks.map (fun blk => (blk.a, blk.b)))
           (by decide) (by decide) (by decide) (by decide)
-          (by intro i hi; have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
-              interval_cases i <;> decide)
-        rw [List.map_map] at h; exact h
+          (by
+            intro i hi
+            have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
+            interval_cases i <;> decide)
+        simpa only [List.map_map, Function.comp_def] using h
       simp_rw [hpart]
       -- Pull `List.sum` out of `Finset.sum`, `* G_real`, `.re`, and `wt *`
-      have hsum_list : ∀ {α : Type*} (xs : List α) (f : α → Fin 11 → Fin 11 → ℂ),
+      have hsum_list : ∀ {α : Type} (xs : List α) (f : α → Fin 11 → Fin 11 → ℂ),
           (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, (xs.map (fun x => f x s₁ s₂)).sum * G_real entry.1 s₁ s₂).re =
           (xs.map (fun x => (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, f x s₁ s₂ * G_real entry.1 s₁ s₂).re)).sum := by
         intro α xs f
