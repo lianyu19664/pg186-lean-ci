@@ -575,10 +575,21 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
       have hcap_le : (physicalSourceAlignedCapIndex 2 r : ℝ) * (trialMesh : ℝ) ≤
           (44781 : ℝ) * (trialMesh : ℝ) :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast (inner2_cap_bounds hr).2) trialMesh_pos.le
-      refine Finset.prod_le_prod (fun l _ => ?_) (fun l _ => ?_)
+      have hprod_le : ∀ (s : Finset (Fin 39)) (f g : Fin 39 → ℝ),
+          (∀ l ∈ s, 0 ≤ f l) → (∀ l ∈ s, f l ≤ g l) → ∏ l ∈ s, f l ≤ ∏ l ∈ s, g l := by
+        intro s f g hf hfg
+        induction s using Finset.induction_on with
+        | empty => simp
+        | insert a s ha_mem ih =>
+          rw [Finset.prod_insert ha_mem, Finset.prod_insert ha_mem]
+          exact mul_le_mul (hfg a (Finset.mem_insert_self a s))
+            (ih (fun l hl => hf l (Finset.mem_insert_of_mem hl)) (fun l hl => hfg l (Finset.mem_insert_of_mem hl)))
+            (Finset.prod_nonneg (fun l hl => hf l (Finset.mem_insert_of_mem hl)))
+            (le_trans (hf a (Finset.mem_insert_self a s)) (hfg a (Finset.mem_insert_self a s)))
+      refine hprod_le Finset.univ _ _ (fun l _ => ?_) (fun l _ => ?_)
       · split_ifs
         · exact kind0Weight1_nonneg _ _ _ _ _
-        · exact kind0Weight0_nonneg _ _ _ _
+        · exact kind0Weight0_nonneg _ _ _ _ _
       · split_ifs
         · exact kind0Weight1_mono_c ha hcap_le (idx l).val
         · exact kind0Weight0_mono_c hcap_le (idx l).val
@@ -613,8 +624,8 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
         rw [innerMass_oneMarked_eq_sum
           (kind0Weight0 a ((44781 : ℝ) * (trialMesh : ℝ)) θ)
           (kind0Weight1 a b ((44781 : ℝ) * (trialMesh : ℝ)) θ) r]
-        have hf0_eq : (fun n => kind0Weight0 a ((44781 : ℝ) * (trialMesh : ℝ)) θ n * (trialProfileValue n : ℝ) ^ 2) =
-            (fun n => Real.exp (θ * (trialMesh : ℝ) * (n : ℝ)) * ((cNorm : ℝ) * inner2NormW0 a θ n)) := by
+        have hf0_eq : (fun (n : ℕ) => kind0Weight0 a ((44781 : ℝ) * (trialMesh : ℝ)) θ n * (trialProfileValue n : ℝ) ^ 2) =
+            (fun (n : ℕ) => Real.exp (θ * (trialMesh : ℝ) * (n : ℝ)) * ((cNorm : ℝ) * inner2NormW0 a θ n)) := by
           funext n
           unfold inner2NormW0 kind0ScaledWeight0
           have hcne : (cNorm : ℝ) ≠ 0 := cNorm_pos.ne'
@@ -622,8 +633,8 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
           rw [← mul_assoc, ← Real.exp_add]
           have h0 : θ * (trialMesh : ℝ) * (n : ℝ) + -θ * ((n : ℝ) * (trialMesh : ℝ)) = 0 := by ring
           rw [h0, Real.exp_zero, one_mul]
-        have hf1_eq : (fun n => kind0Weight1 a b ((44781 : ℝ) * (trialMesh : ℝ)) θ n * (trialProfileValue n : ℝ) ^ 2) =
-            (fun n => Real.exp (θ * (trialMesh : ℝ) * (n : ℝ)) * ((cNorm : ℝ) * inner2NormW1 a b θ n)) := by
+        have hf1_eq : (fun (n : ℕ) => kind0Weight1 a b ((44781 : ℝ) * (trialMesh : ℝ)) θ n * (trialProfileValue n : ℝ) ^ 2) =
+            (fun (n : ℕ) => Real.exp (θ * (trialMesh : ℝ) * (n : ℝ)) * ((cNorm : ℝ) * inner2NormW1 a b θ n)) := by
           funext n
           unfold inner2NormW1 kind0ScaledWeight1
           have hcne : (cNorm : ℝ) ≠ 0 := cNorm_pos.ne'
@@ -723,8 +734,7 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
           unfold inner2Kind0RadWt
           have hcne : (cNorm : ℝ) ≠ 0 := cNorm_pos.ne'
           field_simp [hcne]
-          ring
-        rw [← mul_assoc, hc40, ← hexp_comb]
+        rw [← mul_assoc ((cNorm : ℝ) ^ 40), hc40, ← hexp_comb]
         rw [Finset.mul_sum, Finset.mul_sum]
         refine Finset.sum_congr rfl (fun s₁ _ => ?_)
         rw [Finset.mul_sum, Finset.mul_sum]
