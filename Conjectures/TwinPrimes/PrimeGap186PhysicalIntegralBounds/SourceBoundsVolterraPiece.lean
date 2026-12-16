@@ -1,4 +1,5 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsVolterraEval
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJPolyEngine
 
 open scoped BigOperators ENNReal NNReal
 open Real MeasureTheory Set
@@ -6,6 +7,40 @@ open Real MeasureTheory Set
 namespace PrimeGap186
 
 section CapMonotonicity
+
+private lemma measurableSet_cap_cell (c : ℝ) (n : ℕ) :
+    MeasurableSet {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c) = 0 ∧ trialCellIndex X = n} :=
+  MeasurableSet.inter
+    (measurableSet_eq_fun ((Measure.measurable_coe measurableSet_Ioi).comp measurable_subtype_coe) measurable_const)
+    (measurableSet_eq_fun measurable_trialCellIndex measurable_const)
+
+private lemma unweightedCount_Ioi_le_ennreal {a : ℝ} (ha : 0 < a) (X : FiniteMeasure ℝ) :
+    unweightedCount X (Set.Ioi a) ≤ ENNReal.ofReal a⁻¹ * (X : Measure ℝ) Set.univ := by
+  unfold unweightedCount
+  rw [withDensity_apply _ measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi]
+  have hle : ∀ t ∈ Set.Ioi a ∩ Set.Ioi (0 : ℝ), ENNReal.ofReal t⁻¹ ≤ ENNReal.ofReal a⁻¹ := by
+    intro t ht
+    exact ENNReal.ofReal_le_ofReal (inv_anti₀ ha ht.1.le)
+  calc ∫⁻ t in Set.Ioi a ∩ Set.Ioi (0 : ℝ), ENNReal.ofReal t⁻¹ ∂(X : Measure ℝ)
+      ≤ ∫⁻ _ in Set.Ioi a ∩ Set.Ioi (0 : ℝ), ENNReal.ofReal a⁻¹ ∂(X : Measure ℝ) :=
+        setLIntegral_mono' (measurableSet_Ioi.inter measurableSet_Ioi) hle
+    _ = ENNReal.ofReal a⁻¹ * (X : Measure ℝ) (Set.Ioi a ∩ Set.Ioi (0 : ℝ)) := setLIntegral_const _
+    _ ≤ ENNReal.ofReal a⁻¹ * (X : Measure ℝ) Set.univ :=
+        mul_le_mul_left' (measure_mono (Set.subset_univ _)) _
+
+private lemma unweightedCount_Ioi_le_div {a : ℝ} (ha : 0 < a) (X : FiniteMeasure ℝ) :
+    (unweightedCount X).real (Set.Ioi a) ≤ (X.mass : ℝ) / a := by
+  have hle := unweightedCount_Ioi_le_ennreal ha X
+  have hfin : ENNReal.ofReal a⁻¹ * (X : Measure ℝ) Set.univ ≠ ⊤ :=
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _)
+  have htr : (unweightedCount X (Set.Ioi a)).toReal ≤
+      (ENNReal.ofReal a⁻¹ * (X : Measure ℝ) Set.univ).toReal :=
+    ENNReal.toReal_mono hfin hle
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (inv_nonneg.mpr ha.le)] at htr
+  have hmass : ((X : Measure ℝ) Set.univ).toReal = (X.mass : ℝ) := by
+    rfl
+  rw [hmass] at htr
+  simpa [Measure.real, div_eq_inv_mul] using htr
 
 /-- Monotonicity of `kind0Weight0` in the cap parameter `c`: for `c₁ ≤ c₂`, every measure
 supported on `(-∞, c₁]` is also supported on `(-∞, c₂]`. -/
@@ -17,39 +52,33 @@ lemma kind0Weight0_mono_c {a c₁ c₂ θ : ℝ} (hc₁₂ : c₁ ≤ c₂) (n :
     intro X hX
     refine ⟨?_, hX.2⟩
     have hIoi : Set.Ioi c₂ ⊆ Set.Ioi c₁ := fun t ht => lt_of_le_of_lt hc₁₂ ht
-    exact le_antisymm ((measure_mono hIoi).trans (le_of_eq hX.1)) (zero_le _)
-  have hle : (∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₁) = 0 ∧ trialCellIndex X = n},
-      ENNReal.ofReal (Real.exp (θ * (X : Measure ℝ).real (Set.Ioi a))) ∂trialPhysicalMeasure) ≤
-      (∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n},
-      ENNReal.ofReal (Real.exp (θ * (X : Measure ℝ).real (Set.Ioi a))) ∂trialPhysicalMeasure) :=
-    lintegral_mono_set hsub
+    exact le_antisymm ((measure_mono hIoi).trans (le_of_eq hX.1)) zero_le
+  have hle := lintegral_mono_set (μ := trialPhysicalMeasure)
+    (f := fun X : FiniteMeasure ℝ =>
+      ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))) hsub
   have hfin : (∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n},
-      ENNReal.ofReal (Real.exp (θ * (X : Measure ℝ).real (Set.Ioi a))) ∂trialPhysicalMeasure) ≠ ⊤ := by
+      ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))
+      ∂trialPhysicalMeasure) ≠ ⊤ := by
     have hbd : ∀ X ∈ {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n},
-        ENNReal.ofReal (Real.exp (θ * (X : Measure ℝ).real (Set.Ioi a))) ≤
-          ENNReal.ofReal (Real.exp (max 0 θ * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)))) := by
+        ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)))) ≤
+          ENNReal.ofReal (Real.exp (|θ| * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)))) := by
       intro X hX
       apply ENNReal.ofReal_le_ofReal
       apply Real.exp_le_exp.mpr
-      have hcell : (X : Measure ℝ).real Set.univ ≤ ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) := by
-        have hlt := trialCellIndex_mass_lt X
-        rw [hX.2] at hlt
-        exact hlt.le
-      have hIoi_le : (X : Measure ℝ).real (Set.Ioi a) ≤ (X : Measure ℝ).real Set.univ :=
+      have hcell : (X.mass : ℝ) ≤ ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) :=
+        ((trialCellIndex_eq_iff X n).mp hX.2).2.le
+      have hIoc_nn : 0 ≤ (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a) := ENNReal.toReal_nonneg
+      have hIoc_le : (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a) ≤ (X.mass : ℝ) :=
         measureReal_mono (Set.subset_univ _)
-      have hnn : 0 ≤ (X : Measure ℝ).real (Set.Ioi a) := ENNReal.toReal_nonneg
-      calc θ * (X : Measure ℝ).real (Set.Ioi a)
-          ≤ max 0 θ * (X : Measure ℝ).real (Set.Ioi a) :=
-            mul_le_mul_of_nonneg_right (le_max_right 0 θ) hnn
-        _ ≤ max 0 θ * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) :=
-            mul_le_mul_of_nonneg_left (hIoi_le.trans hcell) (le_max_left 0 θ)
-    have hmono : (∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n},
-        ENNReal.ofReal (Real.exp (θ * (X : Measure ℝ).real (Set.Ioi a))) ∂trialPhysicalMeasure) ≤
-        ∫⁻ _X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n},
-          ENNReal.ofReal (Real.exp (max 0 θ * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)))) ∂trialPhysicalMeasure :=
-      setLIntegral_mono' (MeasurableSet.inter
-        (measurableSet_eq_fun (FiniteMeasure.measurable_coe_apply measurableSet_Ioi) measurable_const)
-        (measurableSet_eq_fun measurable_trialCellIndex measurable_const)) hbd
+      have hdiff_nn : 0 ≤ (X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a) := sub_nonneg.mpr hIoc_le
+      have hdiff_le : (X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a) ≤
+          ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) := by linarith
+      calc θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))
+          ≤ |θ| * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)) :=
+            mul_le_mul_of_nonneg_right (le_abs_self θ) hdiff_nn
+        _ ≤ |θ| * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) :=
+            mul_le_mul_of_nonneg_left hdiff_le (abs_nonneg θ)
+    have hmono := setLIntegral_mono' (measurableSet_cap_cell c₂ n) hbd
     rw [setLIntegral_const] at hmono
     have hμ : trialPhysicalMeasure {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n} < ⊤ :=
       (measure_mono (Set.subset_univ _)).trans_lt (measure_lt_top trialPhysicalMeasure Set.univ)
@@ -65,49 +94,55 @@ lemma kind0Weight1_mono_c {a b c₁ c₂ θ : ℝ} (ha : 0 < a) (hc₁₂ : c₁
     intro X hX
     refine ⟨?_, hX.2⟩
     have hIoi : Set.Ioi c₂ ⊆ Set.Ioi c₁ := fun t ht => lt_of_le_of_lt hc₁₂ ht
-    exact le_antisymm ((measure_mono hIoi).trans (le_of_eq hX.1)) (zero_le _)
+    exact le_antisymm ((measure_mono hIoi).trans (le_of_eq hX.1)) zero_le
   have hle := lintegral_mono_set (μ := trialPhysicalMeasure)
     (f := fun X : FiniteMeasure ℝ =>
-      ENNReal.ofReal ((unweightedCount X).real (Set.Ioc a b) *
-        Real.exp (θ * (X : Measure ℝ).real (Set.Ioi a)))) hsub
+      (unweightedCount X) (Set.Ioc a b) *
+        ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))) hsub
   have hfin : (∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n},
-      ENNReal.ofReal ((unweightedCount X).real (Set.Ioc a b) *
-        Real.exp (θ * (X : Measure ℝ).real (Set.Ioi a))) ∂trialPhysicalMeasure) ≠ ⊤ := by
+      (unweightedCount X) (Set.Ioc a b) *
+        ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))))
+      ∂trialPhysicalMeasure) ≠ ⊤ := by
     have hbd : ∀ X ∈ {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n},
-        ENNReal.ofReal ((unweightedCount X).real (Set.Ioc a b) *
-          Real.exp (θ * (X : Measure ℝ).real (Set.Ioi a))) ≤
-          ENNReal.ofReal ((((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) / a) *
-            Real.exp (max 0 θ * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)))) := by
+        (unweightedCount X) (Set.Ioc a b) *
+          ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)))) ≤
+          ENNReal.ofReal a⁻¹ * ENNReal.ofReal (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) *
+            ENNReal.ofReal (Real.exp (|θ| * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)))) := by
       intro X hX
-      apply ENNReal.ofReal_le_ofReal
-      have hcell : (X : Measure ℝ).real Set.univ ≤ ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) := by
-        have hlt := trialCellIndex_mass_lt X
-        rw [hX.2] at hlt
-        exact hlt.le
-      have hcnt : (unweightedCount X).real (Set.Ioc a b) ≤
-          ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) / a := by
-        have h1 : (unweightedCount X).real (Set.Ioc a b) ≤ (unweightedCount X).real (Set.Ioi a) :=
-          measureReal_mono (fun t ht => ht.1)
-        have h2 := unweightedCount_Ioi_le_div ha X
-        exact (h1.trans h2).trans (div_le_div_of_nonneg_right hcell ha.le)
-      have hexp : Real.exp (θ * (X : Measure ℝ).real (Set.Ioi a)) ≤
-          Real.exp (max 0 θ * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ))) := by
+      have hcell : (X.mass : ℝ) ≤ ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) :=
+        ((trialCellIndex_eq_iff X n).mp hX.2).2.le
+      have hcnt : (unweightedCount X) (Set.Ioc a b) ≤
+          ENNReal.ofReal a⁻¹ * ENNReal.ofReal (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) := by
+        have h1 : (unweightedCount X) (Set.Ioc a b) ≤ (unweightedCount X) (Set.Ioi a) :=
+          measure_mono (fun _ ht => ht.1)
+        have h2 := unweightedCount_Ioi_le_ennreal ha X
+        have h3 : (X : Measure ℝ) Set.univ ≤ ENNReal.ofReal (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) := by
+          rw [← ENNReal.ofReal_toReal (measure_ne_top (X : Measure ℝ) Set.univ)]
+          exact ENNReal.ofReal_le_ofReal hcell
+        exact (h1.trans h2).trans (mul_le_mul_left' h3 _)
+      have hexp : ENNReal.ofReal (Real.exp (θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)))) ≤
+          ENNReal.ofReal (Real.exp (|θ| * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)))) := by
+        apply ENNReal.ofReal_le_ofReal
         apply Real.exp_le_exp.mpr
-        have hIoi_le : (X : Measure ℝ).real (Set.Ioi a) ≤ (X : Measure ℝ).real Set.univ :=
+        have hIoc_le : (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a) ≤ (X.mass : ℝ) :=
           measureReal_mono (Set.subset_univ _)
-        calc θ * (X : Measure ℝ).real (Set.Ioi a)
-            ≤ max 0 θ * (X : Measure ℝ).real (Set.Ioi a) :=
-              mul_le_mul_of_nonneg_right (le_max_right 0 θ) ENNReal.toReal_nonneg
-          _ ≤ max 0 θ * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) :=
-              mul_le_mul_of_nonneg_left (hIoi_le.trans hcell) (le_max_left 0 θ)
-      exact mul_le_mul hcnt hexp (Real.exp_nonneg _) (div_nonneg (by positivity) ha.le)
-    have hmono := setLIntegral_mono' (MeasurableSet.inter
-      (measurableSet_eq_fun (FiniteMeasure.measurable_coe_apply measurableSet_Ioi) measurable_const)
-      (measurableSet_eq_fun measurable_trialCellIndex measurable_const)) hbd
+        have hdiff_nn : 0 ≤ (X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a) := sub_nonneg.mpr hIoc_le
+        have hdiff_le : (X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a) ≤
+            ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) := by linarith [ENNReal.toReal_nonneg (a := (X : Measure ℝ) (Set.Ioc (0 : ℝ) a))]
+        calc θ * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a))
+            ≤ |θ| * ((X.mass : ℝ) - (X : Measure ℝ).real (Set.Ioc (0 : ℝ) a)) :=
+              mul_le_mul_of_nonneg_right (le_abs_self θ) hdiff_nn
+          _ ≤ |θ| * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) :=
+              mul_le_mul_of_nonneg_left hdiff_le (abs_nonneg θ)
+      exact mul_le_mul' hcnt hexp
+    have hmono := setLIntegral_mono' (measurableSet_cap_cell c₂ n) hbd
     rw [setLIntegral_const] at hmono
     have hμ : trialPhysicalMeasure {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n} < ⊤ :=
       (measure_mono (Set.subset_univ _)).trans_lt (measure_lt_top trialPhysicalMeasure Set.univ)
-    exact ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hμ.ne) hmono
+    have hC_ne : ENNReal.ofReal a⁻¹ * ENNReal.ofReal (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) *
+        ENNReal.ofReal (Real.exp (|θ| * (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)))) ≠ ⊤ :=
+      ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top
+    exact ne_top_of_le_ne_top (ENNReal.mul_ne_top hC_ne hμ.ne) hmono
   exact ENNReal.toReal_mono hfin hle
 
 /-- Monotonicity of `kind2Weight` in the cap parameter `c` assuming `0 < a`. -/
@@ -119,7 +154,7 @@ lemma kind2Weight_mono_c {m : ℕ} {a c₁ c₂ : ℝ} (ha : 0 < a) (hc₁₂ : 
     intro X hX
     refine ⟨?_, hX.2⟩
     have hIoi : Set.Ioi c₂ ⊆ Set.Ioi c₁ := fun t ht => lt_of_le_of_lt hc₁₂ ht
-    exact le_antisymm ((measure_mono hIoi).trans (le_of_eq hX.1)) (zero_le _)
+    exact le_antisymm ((measure_mono hIoi).trans (le_of_eq hX.1)) zero_le
   have hle := lintegral_mono_set (μ := trialPhysicalMeasure)
     (f := fun X : FiniteMeasure ℝ => (Nat.choose ⌊(unweightedCount X).real (Set.Ioi a)⌋₊ m : ℝ≥0∞)) hsub
   have hfin : (∫⁻ X in {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n},
@@ -128,17 +163,13 @@ lemma kind2Weight_mono_c {m : ℕ} {a c₁ c₂ : ℝ} (ha : 0 < a) (hc₁₂ : 
     have hbd : ∀ X ∈ {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n},
         (Nat.choose ⌊(unweightedCount X).real (Set.Ioi a)⌋₊ m : ℝ≥0∞) ≤ (Nat.choose K m : ℝ≥0∞) := by
       intro X hX
-      have hcell : (X : Measure ℝ).real Set.univ ≤ ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) := by
-        have hlt := trialCellIndex_mass_lt X
-        rw [hX.2] at hlt
-        exact hlt.le
+      have hcell : (X.mass : ℝ) ≤ ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) :=
+        ((trialCellIndex_eq_iff X n).mp hX.2).2.le
       have hcnt : (unweightedCount X).real (Set.Ioi a) ≤ ((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ) / a :=
         (unweightedCount_Ioi_le_div ha X).trans (div_le_div_of_nonneg_right hcell ha.le)
       have hfl : ⌊(unweightedCount X).real (Set.Ioi a)⌋₊ ≤ K := Nat.floor_mono hcnt
       exact Nat.cast_le.mpr (Nat.choose_le_choose m hfl)
-    have hmono := setLIntegral_mono' (MeasurableSet.inter
-      (measurableSet_eq_fun (FiniteMeasure.measurable_coe_apply measurableSet_Ioi) measurable_const)
-      (measurableSet_eq_fun measurable_trialCellIndex measurable_const)) hbd
+    have hmono := setLIntegral_mono' (measurableSet_cap_cell c₂ n) hbd
     rw [setLIntegral_const] at hmono
     have hμ : trialPhysicalMeasure {X : FiniteMeasure ℝ | (X : Measure ℝ) (Set.Ioi c₂) = 0 ∧ trialCellIndex X = n} < ⊤ :=
       (measure_mono (Set.subset_univ _)).trans_lt (measure_lt_top trialPhysicalMeasure Set.univ)
@@ -234,7 +265,9 @@ theorem kind0Scaled_contraction_enclosure {a c θ dL q ε X : ℝ}
         Real.exp (-dL * x) * |Real.exp (-θ * x) * volterraOp a c θ P x - Real.exp (-θ * x) * P x| := by
       have hexp : Real.exp (-(θ + dL) * x) = Real.exp (-dL * x) * Real.exp (-θ * x) := by
         rw [← Real.exp_add]; congr 1; ring
-      rw [hexp, mul_assoc, ← abs_of_pos (Real.exp_pos (-θ * x)), ← abs_mul, mul_sub]
+      rw [hexp, mul_assoc]
+      congr 1
+      rw [← abs_of_pos (Real.exp_pos (-θ * x)), ← abs_mul, mul_sub]
     rw [hfac, exp_neg_mul_volterraOp_eq_scaled hac Q]
     have hPx : Real.exp (-θ * x) * P x = Q x := by
       dsimp only [P]; rw [← mul_assoc, ← Real.exp_add]
@@ -249,11 +282,11 @@ theorem kind0Scaled_contraction_enclosure {a c θ dL q ε X : ℝ}
   have h1 := hmain x hx
   have hsc : |kind0ScaledDensity a c θ x - Q x| = Real.exp (-θ * x) * |kind0Density a c θ x - P x| := by
     unfold kind0ScaledDensity
-    rw [← abs_of_pos (Real.exp_pos (-θ * x)), ← abs_mul, mul_sub]
-    congr 2
-    dsimp only [P]; rw [← mul_assoc, ← Real.exp_add]
-    have : -θ * x + θ * x = 0 := by ring
-    rw [this, Real.exp_zero, one_mul]
+    have hPx : Real.exp (-θ * x) * P x = Q x := by
+      dsimp only [P]; rw [← mul_assoc, ← Real.exp_add]
+      have : -θ * x + θ * x = 0 := by ring
+      rw [this, Real.exp_zero, one_mul]
+    rw [← hPx, ← mul_sub, abs_mul, abs_of_pos (Real.exp_pos (-θ * x))]
   rw [hsc]
   calc Real.exp (-θ * x) * |kind0Density a c θ x - P x|
       ≤ Real.exp (-θ * x) * ((ε / (1 - q)) * Real.exp ((θ + dL) * x)) :=
@@ -299,7 +332,7 @@ lemma kind0ScaledWeight0_eq_integral {a c θ : ℝ} (ha : 0 < a) (hac : a ≤ c)
         Real.exp (θ * (x - (n : ℝ) * (trialMesh : ℝ))) * kind0ScaledDensity a c θ x := by
   unfold kind0ScaledWeight0 kind0ScaledDensity
   rw [kind0Weight0_eq_integral_density ha hac hc n, ← MeasureTheory.integral_const_mul]
-  refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc (fun x _ => ?_)
+  refine MeasureTheory.setIntegral_congr_fun (measurableSet_Ioc (α := ℝ)) (fun x _ => ?_)
   rw [← mul_assoc, ← Real.exp_add]
   congr 2
   ring
@@ -313,7 +346,7 @@ lemma kind0ScaledWeight1_eq_integral {a b c θ : ℝ} (ha : 0 < a) (hab : a ≤ 
         Real.exp (θ * (x - (n : ℝ) * (trialMesh : ℝ))) * kind0ScaledMarkedDensity a b c θ x := by
   unfold kind0ScaledWeight1 kind0ScaledMarkedDensity
   rw [kind0Weight1_eq_integral_density ha hab hbc hc n, ← MeasureTheory.integral_const_mul]
-  refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc (fun x _ => ?_)
+  refine MeasureTheory.setIntegral_congr_fun (measurableSet_Ioc (α := ℝ)) (fun x _ => ?_)
   rw [← mul_assoc, ← Real.exp_add]
   congr 2
   ring
@@ -349,7 +382,7 @@ lemma discreteConvPow_exp_extract (α : ℝ) (f : ℕ → ℝ) :
   | k + 1, r => by
       simp only [discreteConvPow]
       have hih : discreteConvPow (fun n => Real.exp (α * (n : ℝ)) * f n) k =
-          fun n => Real.exp (α * (n : ℝ)) * discreteConvPow f k n := by
+          fun (n : ℕ) => Real.exp (α * (n : ℝ)) * discreteConvPow f k n := by
         funext n; exact discreteConvPow_exp_extract α f k n
       rw [hih]
       exact discreteConv_exp_extract α f (discreteConvPow f k) r
@@ -367,10 +400,10 @@ lemma blockConv_exp_extract (α : ℝ) (f : ℕ → ℝ) :
   | e :: rest, d + 1, r => by
       unfold blockConv
       have hih : blockConv d (fun n => Real.exp (α * (n : ℝ)) * f n) rest =
-          fun n => Real.exp (α * (n : ℝ)) * blockConv d f rest n := by
+          fun (n : ℕ) => Real.exp (α * (n : ℝ)) * blockConv d f rest n := by
         funext n; exact blockConv_exp_extract α f rest d n
-      have hhead : (fun j => Real.exp (α * (j : ℝ)) * f j * (trialCellMidpoint j : ℝ) ^ e) =
-          (fun j => Real.exp (α * (j : ℝ)) * (f j * (trialCellMidpoint j : ℝ) ^ e)) := by
+      have hhead : (fun (j : ℕ) => Real.exp (α * (j : ℝ)) * f j * (trialCellMidpoint j : ℝ) ^ e) =
+          (fun (j : ℕ) => Real.exp (α * (j : ℝ)) * (f j * (trialCellMidpoint j : ℝ) ^ e)) := by
         funext j; ring
       rw [hih, hhead]
       exact discreteConv_exp_extract α (fun j => f j * (trialCellMidpoint j : ℝ) ^ e)
@@ -387,7 +420,7 @@ lemma oneMarkedBlockConv_exp_extract (α : ℝ) (d : ℕ) (g0 g1 : ℕ → ℝ) 
         (blockConv (d - 1) (fun n => Real.exp (α * (n : ℝ)) * g0 n) B) r =
         Real.exp (α * (r : ℝ)) * discreteConv g1 (blockConv (d - 1) g0 B) r := by
       have hbc : blockConv (d - 1) (fun n => Real.exp (α * (n : ℝ)) * g0 n) B =
-          fun n => Real.exp (α * (n : ℝ)) * blockConv (d - 1) g0 B n := by
+          fun (n : ℕ) => Real.exp (α * (n : ℝ)) * blockConv (d - 1) g0 B n := by
         funext n; exact blockConv_exp_extract α g0 B (d - 1) n
       rw [hbc]
       exact discreteConv_exp_extract α g1 (blockConv (d - 1) g0 B) r
@@ -399,14 +432,12 @@ lemma oneMarkedBlockConv_exp_extract (α : ℝ) (d : ℕ) (g0 g1 : ℕ → ℝ) 
             (blockConv (d - 1) g0 (B.eraseIdx idx.val)) r)).sum := by
       rw [← List.sum_map_mul_left]
       congr 1
-      rw [List.map_map]
       refine List.map_congr_left (fun idx _ => ?_)
-      simp only [Function.comp_def]
       have hbc : blockConv (d - 1) (fun n => Real.exp (α * (n : ℝ)) * g0 n) (B.eraseIdx idx.val) =
-          fun n => Real.exp (α * (n : ℝ)) * blockConv (d - 1) g0 (B.eraseIdx idx.val) n := by
+          fun (n : ℕ) => Real.exp (α * (n : ℝ)) * blockConv (d - 1) g0 (B.eraseIdx idx.val) n := by
         funext n; exact blockConv_exp_extract α g0 (B.eraseIdx idx.val) (d - 1) n
-      have hhead : (fun j => Real.exp (α * (j : ℝ)) * g1 j * (trialCellMidpoint j : ℝ) ^ (B.get idx)) =
-          (fun j => Real.exp (α * (j : ℝ)) * (g1 j * (trialCellMidpoint j : ℝ) ^ (B.get idx))) := by
+      have hhead : (fun (j : ℕ) => Real.exp (α * (j : ℝ)) * g1 j * (trialCellMidpoint j : ℝ) ^ (B.get idx)) =
+          (fun (j : ℕ) => Real.exp (α * (j : ℝ)) * (g1 j * (trialCellMidpoint j : ℝ) ^ (B.get idx))) := by
         funext j; ring
       rw [hbc, hhead]
       exact discreteConv_exp_extract α (fun j => g1 j * (trialCellMidpoint j : ℝ) ^ (B.get idx))
@@ -421,11 +452,11 @@ section PolyIBox2Ops
 
 /-- Indefinite integral of a polynomial `cs` on `[-1, u]` (starting at `u = -1`, so `S(-1) = 0`).
 If `evalPoly cs v = ∑ c_k v^k`, then `evalPoly (polyIntegFromNegOne cs) u = ∫ v in -1..u, evalPoly cs v`. -/
-def polyIntegFromNegOneAux (k : ℕ) : List ℝ → List ℝ
+noncomputable def polyIntegFromNegOneAux (k : ℕ) : List ℝ → List ℝ
   | [] => []
   | c :: rest => (c / ((k + 1 : ℕ) : ℝ)) :: polyIntegFromNegOneAux (k + 1) rest
 
-def polyIntegFromNegOne (cs : List ℝ) : List ℝ :=
+noncomputable def polyIntegFromNegOne (cs : List ℝ) : List ℝ :=
   let tail := polyIntegFromNegOneAux 0 cs
   let c0 := -(evalPoly (0 :: tail) (-1))
   c0 :: tail
@@ -546,9 +577,9 @@ lemma abs_evalPoly_le_polyL1Norm2 {csB : List IBox2} {cs : List ℝ} (h : PolyMe
     |evalPoly cs u| ≤ (polyL1Norm2 csB : ℝ) / (iScale2 : ℝ) := by
   have hfold : ∀ (bs : List IBox2) (xs : List ℝ) (acc : ℤ),
       PolyMem2 bs xs →
-      (bs.foldl (fun a b => a + max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ)) acc : ℝ) / (iScale2 : ℝ) =
+      ((bs.foldl (fun (a : ℤ) b => a + max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ)) acc : ℤ) : ℝ) / (iScale2 : ℝ) =
         (acc : ℝ) / (iScale2 : ℝ) +
-        (bs.foldl (fun a b => a + max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ)) 0 : ℝ) / (iScale2 : ℝ) := by
+        ((bs.foldl (fun (a : ℤ) b => a + max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ)) 0 : ℤ) : ℝ) / (iScale2 : ℝ) := by
     intro bs
     induction bs with
     | nil => intro _ acc _; simp
@@ -602,7 +633,7 @@ lemma abs_evalPoly_le_polyL1Norm2 {csB : List IBox2} {cs : List ℝ} (h : PolyMe
                 (polyL1Norm2 rest : ℝ) / (iScale2 : ℝ) := add_le_add hcb hih
 
 /-- Degree-`M` Taylor polynomial of `exp(α * u)`: `∑_{k=0}^M (α^k / k!) u^k`. -/
-def expTaylorPoly (α : ℝ) (M : ℕ) : List ℝ :=
+noncomputable def expTaylorPoly (α : ℝ) (M : ℕ) : List ℝ :=
   (List.range (M + 1)).map (fun k => α ^ k / (Nat.factorial k : ℝ))
 
 /-- `IBox2` enclosure of `expTaylorPoly α M` given `αB.mem α`. -/
