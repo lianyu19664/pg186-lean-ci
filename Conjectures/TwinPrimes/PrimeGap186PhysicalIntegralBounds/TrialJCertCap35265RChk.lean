@@ -175,11 +175,45 @@ def cap35265RBd32 (s₁ s₂ : Fin 11) : ℤ := (cap35265RBd32List.getD s₁.1 [
 
 lemma cap35265RBd32_nn : ∀ s₁ s₂ : Fin 11, 0 ≤ cap35265RBd32 s₁ s₂ := by decide +kernel
 
-private lemma cap35265L1Fold_ok : (List.finRange 11).all (fun s₁ => (List.finRange 11).all (fun s₂ => decide (cap35265MatGet (cap35265L1Fold cap35265RBlks_0) s₁ s₂ ≤ cap35265RBd32 s₁ s₂))) = true := by decide +kernel
+private def cap35265RowLe : List ℤ → List ℤ → Bool
+  | [], _ => true
+  | a :: as, b :: bs => decide (a ≤ b) && cap35265RowLe as bs
+  | _ :: _, [] => false
+
+private def cap35265MatLe : List (List ℤ) → List (List ℤ) → Bool
+  | [], _ => true
+  | r :: rs, s :: ss => cap35265RowLe r s && cap35265MatLe rs ss
+  | _ :: _, [] => false
+
+private lemma cap35265RowLe_getD : ∀ (r s : List ℤ) (j : ℕ),
+    cap35265RowLe r s = true → 0 ≤ s.getD j 0 → r.getD j 0 ≤ s.getD j 0
+  | [], _, _, _, h0 => by simpa using h0
+  | a :: as, b :: bs, 0, h, _ => by
+      simp only [cap35265RowLe, Bool.and_eq_true, decide_eq_true_eq] at h
+      simpa using h.1
+  | a :: as, b :: bs, j + 1, h, h0 => by
+      simp only [cap35265RowLe, Bool.and_eq_true, decide_eq_true_eq] at h
+      simpa using cap35265RowLe_getD as bs j h.2 (by simpa using h0)
+  | _ :: _, [], _, h, _ => by simp [cap35265RowLe] at h
+
+private lemma cap35265MatLe_get : ∀ (A B : List (List ℤ)) (i j : ℕ),
+    cap35265MatLe A B = true → 0 ≤ (B.getD i []).getD j 0 →
+    (A.getD i []).getD j 0 ≤ (B.getD i []).getD j 0
+  | [], _, _, _, _, h0 => by simpa using h0
+  | r :: rs, s :: ss, 0, j, h, h0 => by
+      simp only [cap35265MatLe, Bool.and_eq_true] at h
+      simpa using cap35265RowLe_getD r s j h.1 (by simpa using h0)
+  | r :: rs, s :: ss, i + 1, j, h, h0 => by
+      simp only [cap35265MatLe, Bool.and_eq_true] at h
+      simpa using cap35265MatLe_get rs ss i j h.2 (by simpa using h0)
+  | _ :: _, [], _, _, h, _ => by simp [cap35265MatLe] at h
+
+private lemma cap35265L1Fold_ok : cap35265MatLe (cap35265L1Fold cap35265RBlks_0) cap35265RBd32List = true := by decide +kernel
 
 lemma cap35265RBd32_sum_ok : ∀ s₁ s₂ : Fin 11, (cap35265RBlks.map (fun b => cdivNat (cap35265BlkL1 b s₁ s₂) 1000000000000)).sum ≤ cap35265RBd32 s₁ s₂ := by
   intro s₁ s₂
-  have hle := of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp cap35265L1Fold_ok s₁ (List.mem_finRange s₁)) s₂ (List.mem_finRange s₂))
+  have hle : cap35265MatGet (cap35265L1Fold cap35265RBlks_0) s₁ s₂ ≤ cap35265RBd32 s₁ s₂ :=
+    cap35265MatLe_get (cap35265L1Fold cap35265RBlks_0) cap35265RBd32List s₁.1 s₂.1 cap35265L1Fold_ok (cap35265RBd32_nn s₁ s₂)
   have hfold := cap35265MatGet_foldl cap35265RBlks_0 [] s₁ s₂
   have h0 : cap35265MatGet [] s₁ s₂ = 0 := by simp [cap35265MatGet]
   change (cap35265RBlks_0.map (fun b => cdivNat (cap35265BlkL1 b s₁ s₂) 1000000000000)).sum ≤ cap35265RBd32 s₁ s₂

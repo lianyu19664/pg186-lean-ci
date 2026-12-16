@@ -143,11 +143,45 @@ def cap44976RBd32 (s₁ s₂ : Fin 11) : ℤ := (cap44976RBd32List.getD s₁.1 [
 
 lemma cap44976RBd32_nn : ∀ s₁ s₂ : Fin 11, 0 ≤ cap44976RBd32 s₁ s₂ := by decide +kernel
 
-private lemma cap44976L1Fold_ok : (List.finRange 11).all (fun s₁ => (List.finRange 11).all (fun s₂ => decide (cap44976MatGet (cap44976L1Fold cap44976RBlks_0) s₁ s₂ ≤ cap44976RBd32 s₁ s₂))) = true := by decide +kernel
+private def cap44976RowLe : List ℤ → List ℤ → Bool
+  | [], _ => true
+  | a :: as, b :: bs => decide (a ≤ b) && cap44976RowLe as bs
+  | _ :: _, [] => false
+
+private def cap44976MatLe : List (List ℤ) → List (List ℤ) → Bool
+  | [], _ => true
+  | r :: rs, s :: ss => cap44976RowLe r s && cap44976MatLe rs ss
+  | _ :: _, [] => false
+
+private lemma cap44976RowLe_getD : ∀ (r s : List ℤ) (j : ℕ),
+    cap44976RowLe r s = true → 0 ≤ s.getD j 0 → r.getD j 0 ≤ s.getD j 0
+  | [], _, _, _, h0 => by simpa using h0
+  | a :: as, b :: bs, 0, h, _ => by
+      simp only [cap44976RowLe, Bool.and_eq_true, decide_eq_true_eq] at h
+      simpa using h.1
+  | a :: as, b :: bs, j + 1, h, h0 => by
+      simp only [cap44976RowLe, Bool.and_eq_true, decide_eq_true_eq] at h
+      simpa using cap44976RowLe_getD as bs j h.2 (by simpa using h0)
+  | _ :: _, [], _, h, _ => by simp [cap44976RowLe] at h
+
+private lemma cap44976MatLe_get : ∀ (A B : List (List ℤ)) (i j : ℕ),
+    cap44976MatLe A B = true → 0 ≤ (B.getD i []).getD j 0 →
+    (A.getD i []).getD j 0 ≤ (B.getD i []).getD j 0
+  | [], _, _, _, _, h0 => by simpa using h0
+  | r :: rs, s :: ss, 0, j, h, h0 => by
+      simp only [cap44976MatLe, Bool.and_eq_true] at h
+      simpa using cap44976RowLe_getD r s j h.1 (by simpa using h0)
+  | r :: rs, s :: ss, i + 1, j, h, h0 => by
+      simp only [cap44976MatLe, Bool.and_eq_true] at h
+      simpa using cap44976MatLe_get rs ss i j h.2 (by simpa using h0)
+  | _ :: _, [], _, _, h, _ => by simp [cap44976MatLe] at h
+
+private lemma cap44976L1Fold_ok : cap44976MatLe (cap44976L1Fold cap44976RBlks_0) cap44976RBd32List = true := by decide +kernel
 
 lemma cap44976RBd32_sum_ok : ∀ s₁ s₂ : Fin 11, (cap44976RBlks.map (fun b => cdivNat (cap44976BlkL1 b s₁ s₂) 1000000000000)).sum ≤ cap44976RBd32 s₁ s₂ := by
   intro s₁ s₂
-  have hle := of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp cap44976L1Fold_ok s₁ (List.mem_finRange s₁)) s₂ (List.mem_finRange s₂))
+  have hle : cap44976MatGet (cap44976L1Fold cap44976RBlks_0) s₁ s₂ ≤ cap44976RBd32 s₁ s₂ :=
+    cap44976MatLe_get (cap44976L1Fold cap44976RBlks_0) cap44976RBd32List s₁.1 s₂.1 cap44976L1Fold_ok (cap44976RBd32_nn s₁ s₂)
   have hfold := cap44976MatGet_foldl cap44976RBlks_0 [] s₁ s₂
   have h0 : cap44976MatGet [] s₁ s₂ = 0 := by simp [cap44976MatGet]
   change (cap44976RBlks_0.map (fun b => cdivNat (cap44976BlkL1 b s₁ s₂) 1000000000000)).sum ≤ cap44976RBd32 s₁ s₂
