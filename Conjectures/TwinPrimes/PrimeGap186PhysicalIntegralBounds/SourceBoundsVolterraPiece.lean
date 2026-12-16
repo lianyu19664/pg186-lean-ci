@@ -338,7 +338,8 @@ lemma kind0ScaledWeight0_eq_integral {a c θ : ℝ} (ha : 0 < a) (hac : a ≤ c)
         Real.exp (θ * (x - (n : ℝ) * (trialMesh : ℝ))) * kind0ScaledDensity a c θ x := by
   unfold kind0ScaledWeight0 kind0ScaledDensity
   rw [kind0Weight0_eq_integral_density ha hac hc n, ← MeasureTheory.integral_const_mul (Real.exp (-θ * ((n : ℝ) * (trialMesh : ℝ)))) (kind0Density a c θ)]
-  refine MeasureTheory.setIntegral_congr_fun (measurableSet_Ioc (α := ℝ)) (fun x _ => ?_)
+  congr 1
+  funext x
   rw [← mul_assoc, ← Real.exp_add]
   congr 2
   ring
@@ -352,7 +353,8 @@ lemma kind0ScaledWeight1_eq_integral {a b c θ : ℝ} (ha : 0 < a) (hab : a ≤ 
         Real.exp (θ * (x - (n : ℝ) * (trialMesh : ℝ))) * kind0ScaledMarkedDensity a b c θ x := by
   unfold kind0ScaledWeight1 kind0ScaledMarkedDensity
   rw [kind0Weight1_eq_integral_density ha hab hbc hc n, ← MeasureTheory.integral_const_mul (Real.exp (-θ * ((n : ℝ) * (trialMesh : ℝ)))) (kind0MarkedDensity a b c θ)]
-  refine MeasureTheory.setIntegral_congr_fun (measurableSet_Ioc (α := ℝ)) (fun x _ => ?_)
+  congr 1
+  funext x
   rw [← mul_assoc, ← Real.exp_add]
   congr 2
   ring
@@ -639,6 +641,9 @@ lemma abs_evalPoly_le_polyL1Norm2 {csB : List IBox2} {cs : List ℝ} (h : PolyMe
             _ = |c| + |evalPoly crest u| := by rw [one_mul]
             _ ≤ (max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ) : ℝ) / (iScale2 : ℝ) +
                 (polyL1Norm2 rest : ℝ) / (iScale2 : ℝ) := add_le_add hcb hih
+            _ = (((max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ) : ℤ) : ℝ) / (iScale2 : ℝ)) +
+                ((rest.foldl (fun (a : ℤ) b => a + max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ)) 0 : ℤ) : ℝ) / (iScale2 : ℝ) := by
+                unfold polyL1Norm2; push_cast; rfl
 
 /-- Degree-`M` Taylor polynomial of `exp(α * u)`: `∑_{k=0}^M (α^k / k!) u^k`. -/
 noncomputable def expTaylorPoly (α : ℝ) (M : ℕ) : List ℝ :=
