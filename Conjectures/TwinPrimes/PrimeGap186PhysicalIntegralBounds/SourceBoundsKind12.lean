@@ -7,6 +7,14 @@ namespace PrimeGap186
 
 section Kind1CellPartition
 
+private lemma kind12_finset_sum_measure_apply {ι : Type*} [DecidableEq ι] (s : Finset ι)
+    (μ : ι → Measure ℝ) (A : Set ℝ) :
+    (∑ i ∈ s, μ i) A = ∑ i ∈ s, μ i A := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s' ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, Measure.add_apply, ih]
+
 private lemma kind12_measurableSet_coord_cap_zero (c : ℝ) :
     MeasurableSet {x : FiniteMeasure ℝ | (x : Measure ℝ) (Set.Ioi c) = 0} :=
   (measurableSet_singleton 0).preimage
@@ -28,7 +36,7 @@ private lemma kind12_ioi_zero_of_count_zero {d : ℕ} (X : Fin d → FiniteMeasu
   rw [physicalSourceCountMeasure_eq_sum] at hN
   have hle : unweightedCount (X l) (Set.Ioi q) ≤
       (∑ i : Fin d, unweightedCount (X i)) (Set.Ioi q) := by
-    rw [Measure.finset_sum_apply _ _ measurableSet_Ioi]
+    rw [kind12_finset_sum_measure_apply]
     exact Finset.single_le_sum (f := fun i => unweightedCount (X i) (Set.Ioi q))
       (fun _ _ => zero_le) (Finset.mem_univ l)
   have hu0 : unweightedCount (X l) (Set.Ioi q) = 0 := le_antisymm (hle.trans hN.le) zero_le
@@ -54,7 +62,7 @@ private lemma kind12_count_Ioc_eq_zero_of_all_ioi_zero {d : ℕ} (X : Fin d → 
     {c a b : ℝ} (hc : 0 < c) (hca : c ≤ a)
     (hzero : ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi c) = 0) :
     physicalSourceCountMeasure X (Set.Ioc a b) = 0 := by
-  rw [physicalSourceCountMeasure_eq_sum, Measure.finset_sum_apply _ _ measurableSet_Ioc]
+  rw [physicalSourceCountMeasure_eq_sum, kind12_finset_sum_measure_apply]
   refine Finset.sum_eq_zero (fun l _ => ?_)
   have hsub : Set.Ioc a b ⊆ Set.Ioi c := fun x hx => lt_of_le_of_lt hca hx.1
   have hsub0 : Set.Ioc a b ∩ Set.Ioi (0 : ℝ) = Set.Ioc a b :=
