@@ -1,4 +1,5 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsDFTQuad
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJKernelEngine
 
 open scoped BigOperators ENNReal NNReal
 open Real MeasureTheory Set
@@ -80,7 +81,7 @@ theorem integral_sliding_exp_ode {a θ p₀ p₁ : ℝ} (ha : 0 < a) (hp : p₀ 
     linarith [hsplit, hshift, hsub_int]
   rw [hdiff_int, mul_add]
   congr 1
-  · rw [← mul_assoc, ← Real.exp_add, ← mul_assoc, ← Real.exp_add]
+  · rw [← mul_assoc, ← Real.exp_add]
     congr 2; ring
   · rw [← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr (fun t _ => ?_)
@@ -137,8 +138,7 @@ lemma integral_piece_affine_sub {xc hw u : ℝ} (hhw : 0 < hw) (f : ℝ → ℝ)
   have hrew : (fun v => f (hw * v + xc)) = (fun v => f (xc + hw * v)) := by
     funext v; congr 1; ring
   rw [hrew] at hcomp
-  rw [← hcomp]
-  field_simp [hhw.ne']
+  rw [hcomp, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hhw.ne', one_mul]
 
 /-- Polynomial Taylor enclosure of `I₁(xc + hw * u)` on `u ∈ [-1, 1]` when `0 < α = θ * hw ≤ 1`,
 given polynomial `R_poly` approximating `Q(xc + hw*v) - exp(-θ*a)*Q(xc + hw*v - a)` to accuracy `eR`,
@@ -180,10 +180,12 @@ theorem sliding_exp_poly_enclosure {α hw I1_p0 eR M_R : ℝ} {M : ℕ}
   have hcont_poly : ∀ cs : List ℝ, Continuous (fun v => evalPoly cs v) := by
     intro cs; induction cs with
     | nil => simpa [evalPoly] using continuous_const
-    | cons c r ih => simpa [evalPoly] using continuous_const.add (continuous_id.mul ih)
+    | cons c r ih =>
+        change Continuous (fun v => c + v * evalPoly r v)
+        exact continuous_const.add (continuous_id.mul ih)
   have hint_S : IntervalIntegrable (fun v => evalPoly expPos v * evalPoly R_poly v) volume (-1) u :=
     ((hcont_poly expPos).mul (hcont_poly R_poly)).intervalIntegrable (-1) u
-  have hdiff_S : |∫ v in (-1 : ℝ)..u, Real.exp (α * v) * R_fun v - evalPoly S_poly u| ≤
+  have hdiff_S : |(∫ v in (-1 : ℝ)..u, Real.exp (α * v) * R_fun v) - evalPoly S_poly u| ≤
       2 * Real.exp α * eR + 2 * δ_exp * M_R := by
     rw [hS_eq, ← intervalIntegral.integral_sub (hR_int u hu) hint_S]
     have hpt : ∀ v ∈ Set.Icc (-1 : ℝ) u,
@@ -236,8 +238,7 @@ theorem sliding_exp_poly_enclosure {α hw I1_p0 eR M_R : ℝ} {M : ℕ}
       rw [abs_of_nonneg hα0] at hexp_b
       have hep : |evalPoly expPos v| ≤ Real.exp α + δ_exp := by
         have htri : |evalPoly expPos v| ≤ |Real.exp (α * v)| + |Real.exp (α * v) - evalPoly expPos v| := by
-          have : evalPoly expPos v = Real.exp (α * v) - (Real.exp (α * v) - evalPoly expPos v) := by ring
-          calc |evalPoly expPos v| = |Real.exp (α * v) - (Real.exp (α * v) - evalPoly expPos v)| := by rw [this]
+          calc |evalPoly expPos v| = |Real.exp (α * v) - (Real.exp (α * v) - evalPoly expPos v)| := by congr 1; ring
             _ ≤ |Real.exp (α * v)| + |Real.exp (α * v) - evalPoly expPos v| := abs_sub _ _
         rw [abs_of_pos (Real.exp_pos _)] at htri
         exact htri.trans (add_le_add (Real.exp_le_exp.mpr (by nlinarith [hv_Icc.2])) hexp_b)
@@ -260,7 +261,7 @@ theorem sliding_exp_poly_enclosure {α hw I1_p0 eR M_R : ℝ} {M : ℕ}
       _ = Real.exp (-α) * |I1_p0| + hw * |evalPoly S_poly u| := by
           rw [abs_mul, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hhw]
       _ ≤ Real.exp (-α) * |I1_p0| + hw * (2 * (Real.exp α + δ_exp) * M_R) :=
-          add_le_add_left (mul_le_mul_of_nonneg_left hS_bd hhw.le) _
+          add_le_add le_rfl (mul_le_mul_of_nonneg_left hS_bd hhw.le)
   -- Step 3: combine outer `exp(-α * u)` vs `evalPoly expNeg u`
   have hI1_eq : evalPoly I1_poly u = evalPoly expNeg u * evalPoly inner_poly u :=
     evalPoly_polyMul expNeg inner_poly u
@@ -268,11 +269,11 @@ theorem sliding_exp_poly_enclosure {α hw I1_p0 eR M_R : ℝ} {M : ℕ}
   have hsplit_out :
       Real.exp (-α * u) * (Real.exp (-α) * I1_p0 + hw * ∫ v in (-1 : ℝ)..u, Real.exp (α * v) * R_fun v) -
         evalPoly expNeg u * evalPoly inner_poly u =
-      Real.exp (-α * u) * (hw * (∫ v in (-1 : ℝ)..u, Real.exp (α * v) * R_fun v - evalPoly S_poly u)) +
+      Real.exp (-α * u) * (hw * ((∫ v in (-1 : ℝ)..u, Real.exp (α * v) * R_fun v) - evalPoly S_poly u)) +
       (Real.exp (-α * u) - evalPoly expNeg u) * evalPoly inner_poly u := by
     rw [hinner_eq]; ring
   rw [hsplit_out]
-  have h1 : |Real.exp (-α * u) * (hw * (∫ v in (-1 : ℝ)..u, Real.exp (α * v) * R_fun v - evalPoly S_poly u))| ≤
+  have h1 : |Real.exp (-α * u) * (hw * ((∫ v in (-1 : ℝ)..u, Real.exp (α * v) * R_fun v) - evalPoly S_poly u))| ≤
       Real.exp α * (hw * (2 * Real.exp α * eR + 2 * δ_exp * M_R)) := by
     rw [abs_mul, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hhw]
     refine mul_le_mul (Real.exp_le_exp.mpr (by nlinarith [hu.1]))
