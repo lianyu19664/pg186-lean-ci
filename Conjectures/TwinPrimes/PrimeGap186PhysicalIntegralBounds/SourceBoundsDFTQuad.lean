@@ -62,7 +62,7 @@ private lemma quad_dft_inner_sum_eq {M D r1 r2 : ℕ} (hM : 0 < M)
         rw [← Complex.exp_add]; congr 1; ring
       have hroot : (rootOfUnity M ^ (-(r : ℤ))) ^ m * (rootOfUnity M ^ (n : ℤ)) ^ m =
           (rootOfUnity M ^ ((n : ℤ) - (r : ℤ))) ^ m := by
-        rw [← mul_pow, ← zpow_add₀ (rootOfUnity_ne_zero M)]
+        rw [← mul_pow, ← zpow_add₀ (show rootOfUnity M ≠ 0 from Complex.exp_ne_zero _)]
         congr 2; ring
       push_cast
       calc (R_wt r : ℂ) * (K s₁ r : ℂ) * (K s₂ r : ℂ) * Complex.exp ((σ : ℂ) * (r : ℂ)) *
@@ -75,32 +75,41 @@ private lemma quad_dft_inner_sum_eq {M D r1 r2 : ℕ} (hM : 0 < M)
             Complex.exp ((σ : ℂ) * ((r : ℂ) - (n : ℂ))) *
             (rootOfUnity M ^ ((n : ℤ) - (r : ℤ))) ^ m := by rw [hexp, hroot]
     simp_rw [hswap1]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun r _ => ?_)
-    trans (∑ s₂ : Fin 11, ∑ s₁ : Fin 11, ∑ n ∈ Finset.range D,
-        (R_wt r : ℂ) * ((K s₁ r * K s₂ r * S s₁ s₂ n : ℝ) : ℂ) *
-          Complex.exp ((σ : ℂ) * ((r : ℂ) - (n : ℂ))) *
-          (rootOfUnity M ^ ((n : ℤ) - (r : ℤ))) ^ m)
-    · exact Finset.sum_comm
-    · rw [Finset.sum_comm]
-      trans (∑ n ∈ Finset.range D, ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+    have hswap_r : ∀ s₁ : Fin 11,
+        (∑ s₂ : Fin 11, ∑ r ∈ Finset.Icc r1 r2, ∑ n ∈ Finset.range D,
           (R_wt r : ℂ) * ((K s₁ r * K s₂ r * S s₁ s₂ n : ℝ) : ℂ) *
             Complex.exp ((σ : ℂ) * ((r : ℂ) - (n : ℂ))) *
-            (rootOfUnity M ^ ((n : ℤ) - (r : ℤ))) ^ m)
-      · refine Finset.sum_congr rfl (fun s₁ _ => ?_)
-        rw [Finset.sum_comm]
-      · refine Finset.sum_congr rfl (fun n _ => ?_)
-        simp only [Complex.ofReal_sum]
-        rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
-        refine Finset.sum_congr rfl (fun s₁ _ => ?_)
-        rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
+            (rootOfUnity M ^ ((n : ℤ) - (r : ℤ))) ^ m) =
+        ∑ r ∈ Finset.Icc r1 r2, ∑ s₂ : Fin 11, ∑ n ∈ Finset.range D,
+          (R_wt r : ℂ) * ((K s₁ r * K s₂ r * S s₁ s₂ n : ℝ) : ℂ) *
+            Complex.exp ((σ : ℂ) * ((r : ℂ) - (n : ℂ))) *
+            (rootOfUnity M ^ ((n : ℤ) - (r : ℤ))) ^ m := fun _ => Finset.sum_comm
+    simp_rw [hswap_r]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun r _ => ?_)
+    have hswap_n : ∀ s₁ : Fin 11,
+        (∑ s₂ : Fin 11, ∑ n ∈ Finset.range D,
+          (R_wt r : ℂ) * ((K s₁ r * K s₂ r * S s₁ s₂ n : ℝ) : ℂ) *
+            Complex.exp ((σ : ℂ) * ((r : ℂ) - (n : ℂ))) *
+            (rootOfUnity M ^ ((n : ℤ) - (r : ℤ))) ^ m) =
+        ∑ n ∈ Finset.range D, ∑ s₂ : Fin 11,
+          (R_wt r : ℂ) * ((K s₁ r * K s₂ r * S s₁ s₂ n : ℝ) : ℂ) *
+            Complex.exp ((σ : ℂ) * ((r : ℂ) - (n : ℂ))) *
+            (rootOfUnity M ^ ((n : ℤ) - (r : ℤ))) ^ m := fun _ => Finset.sum_comm
+    simp_rw [hswap_n]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun n _ => ?_)
+    simp only [Complex.ofReal_sum]
+    rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
+    refine Finset.sum_congr rfl (fun s₁ _ => ?_)
+    rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
   rw [Finset.sum_congr rfl h1]
   rw [Finset.sum_comm]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl (fun r _ => ?_)
   rw [Finset.sum_comm, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun n _ => ?_)
-  rw [← Finset.mul_sum, rootOfUnity_orthogonality hM ((n : ℤ) - (r : ℤ))]
+  rw [← Finset.mul_sum, sum_rootOfUnity_zpow hM ((n : ℤ) - (r : ℤ))]
   split_ifs
   · ring
   · ring
@@ -143,8 +152,7 @@ theorem dft_quad_sum_upper_le {H D r1 r2 : ℕ} (hH : 0 < H)
         Complex.exp ((σ : ℂ) * ((r : ℂ) - (n : ℂ))) =
         ((Real.exp (σ * ((r : ℝ) - (n : ℝ))) : ℝ) : ℂ) := by
       intro r n
-      rw [Complex.ofReal_exp]
-      push_cast; rfl
+      rw [Complex.ofReal_exp]; congr 1; push_cast; rfl
     simp_rw [hcast]
     rw [← Complex.ofReal_natCast, Complex.re_ofReal_mul, Complex.re_sum]
     congr 1
@@ -152,7 +160,9 @@ theorem dft_quad_sum_upper_le {H D r1 r2 : ℕ} (hH : 0 < H)
     rw [Complex.re_ofReal_mul, Complex.re_sum]
     congr 1
     refine Finset.sum_congr rfl (fun n _ => ?_)
-    split_ifs <;> simp [← Complex.ofReal_mul]
+    split_ifs
+    · rw [← Complex.ofReal_mul, Complex.ofReal_re]
+    · simp
   rw [hre, mul_div_cancel_left₀ _ h2Hpos.ne']
   refine Finset.sum_le_sum (fun r hr => ?_)
   refine mul_le_mul_of_nonneg_left ?_ (hR_nn r hr)
@@ -164,7 +174,11 @@ theorem dft_quad_sum_upper_le {H D r1 r2 : ℕ} (hH : 0 < H)
       else 0 := by
     simp
   rw [hsingle]
-  refine Finset.single_le_sum (fun n hn => ?_) hrD
+  refine Finset.single_le_sum (f := fun n =>
+      if ((2 * H : ℕ) : ℤ) ∣ ((n : ℤ) - (r : ℤ)) then
+        Real.exp (σ * ((r : ℝ) - (n : ℝ))) *
+          (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, K s₁ r * K s₂ r * S s₁ s₂ n)
+      else 0) (fun n hn => ?_) hrD
   split_ifs
   · exact mul_nonneg (Real.exp_nonneg _) (hPSD r hr n (Finset.mem_range.mp hn))
   · exact le_rfl
@@ -187,29 +201,13 @@ lemma dft_quad_conj_symm {H D r1 r2 : ℕ} (hH : 0 < H)
   have hroot_neg : ∀ k : ℤ,
       (rootOfUnity (2 * H) ^ k) ^ (2 * H - m) = star ((rootOfUnity (2 * H) ^ k) ^ m) := by
     intro k
-    rw [← zpow_natCast, ← zpow_mul, ← zpow_natCast, ← zpow_mul]
-    rw [rootOfUnity_zpow, rootOfUnity_zpow]
-    rw [Complex.star_def, ← Complex.exp_conj]
-    have hconj : starRingEnd ℂ (2 * Real.pi * Complex.I * ((k * (m : ℤ) : ℤ) : ℂ) / ((2 * H : ℕ) : ℂ)) =
-        -(2 * Real.pi * Complex.I * ((k * (m : ℤ) : ℤ) : ℂ) / ((2 * H : ℕ) : ℂ)) := by
-      simp [map_div₀, map_mul, Complex.conj_ofReal, Complex.conj_I]
-      ring
-    rw [hconj]
-    have hdiff : 2 * Real.pi * Complex.I * ((k * ((2 * H - m : ℕ) : ℤ) : ℤ) : ℂ) / ((2 * H : ℕ) : ℂ) =
-        -(2 * Real.pi * Complex.I * ((k * (m : ℤ) : ℤ) : ℂ) / ((2 * H : ℕ) : ℂ)) +
-        (k : ℂ) * (2 * Real.pi * Complex.I) := by
-      have hsub : ((2 * H - m : ℕ) : ℂ) = ((2 * H : ℕ) : ℂ) - (m : ℂ) := by
-        exact_mod_cast Nat.cast_sub hmle
-      have h2Hne : ((2 * H : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      push_cast [hsub]
-      field_simp [h2Hne]
-      ring
-    rw [hdiff, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+    rw [Complex.star_def]
+    exact rootOfUnity_zpow_conj (by omega : 0 < 2 * H) k hmle
   rw [star_sum]
   refine Finset.sum_congr rfl (fun s₁ _ => ?_)
   rw [star_sum]
   refine Finset.sum_congr rfl (fun s₂ _ => ?_)
-  rw [star_mul, mul_comm]
+  rw [star_mul, mul_comm (star (genPoly _ _ _))]
   congr 1
   · rw [star_sum]
     refine Finset.sum_congr rfl (fun r _ => ?_)
@@ -351,7 +349,7 @@ theorem checkSourceQuadDFT2_sound {H K m_hi D r1 r2 target : ℕ}
     have haux : ∀ (L : List CBox2) (base : ℕ) (acc : ℤ),
         (∀ j (hj : j < L.length), (L[j]'hj).mem (F (base + j))) →
         (acc : ℝ) / (iScale2 : ℝ) + ∑ m ∈ Finset.Ico base (base + L.length), ‖F m‖ ≤
-          ((L.foldl (fun a b => a + b.absUpper) acc : ℤ) : ℝ) / (iScale2 : ℝ) := by
+          ((L.foldl (fun a b => a + b.l1Bound) acc : ℤ) : ℝ) / (iScale2 : ℝ) := by
       intro L
       induction L with
       | nil => intro base acc _; simp
@@ -364,13 +362,13 @@ theorem checkSourceQuadDFT2_sound {H K m_hi D r1 r2 target : ℕ}
             have h := hL (j + 1) (by simp; omega)
             have heq : base + (j + 1) = base + 1 + j := by omega
             simpa [heq] using h
-          have hih := ih (base + 1) (acc + b.absUpper) htl
+          have hih := ih (base + 1) (acc + b.l1Bound) htl
           have hsplit : Finset.Ico base (base + (tl.length + 1)) =
               insert base (Finset.Ico (base + 1) (base + 1 + tl.length)) := by
             ext x; simp only [Finset.mem_Ico, Finset.mem_insert]; omega
           rw [hsplit, Finset.sum_insert (by simp)]
-          have hb_norm : ‖F base‖ ≤ (b.absUpper : ℝ) / (iScale2 : ℝ) := by
-            simpa using CBox2.mem_absUpper h0
+          have hb_norm : ‖F base‖ ≤ (b.l1Bound : ℝ) / (iScale2 : ℝ) := by
+            simpa using CBox2.norm_le_l1Bound h0
           push_cast at hih ⊢
           rw [add_div] at hih
           linarith
@@ -410,12 +408,8 @@ theorem checkSourceQuadDFT2_sound {H K m_hi D r1 r2 target : ℕ}
         ((target : ℝ) * 23685317815 * (2 * (H : ℝ))) * (10 : ℝ) ^ 20 := by ring
     rw [hmul, hrhs]
     exact mul_le_mul_of_nonneg_right hleR (by positivity)
-  have hdiv : (∑ m ∈ Finset.range (2 * H), F m).re / ((2 * H : ℕ) : ℝ) ≤
-      ((dftLowReUpper2 f0 fRest : ℝ) / (iScale2 : ℝ) +
-        (dftMidNormUpper2 fMid : ℝ) / (iScale2 : ℝ) +
-        (hiScaled : ℝ) / (iScale2 : ℝ)) / ((2 * H : ℕ) : ℝ) :=
-    div_le_div_of_nonneg_right h3 h2Hpos.le
-  exact hquad.trans (hdiv.trans (by rw [hcomb]; exact hfinal))
+  rw [one_div_mul_eq_div] at h3
+  exact hquad.trans (h3.trans (by rw [hcomb]; exact hfinal))
 
 
 /-- PSD property of the `11 × 11` `oneMarkedBlockConv` quadratic form at ANY fixed kernel
@@ -446,85 +440,43 @@ lemma oneMarked_quad_psd (d : ℕ) (c : Fin 11 → ℝ) (f0 f1 : ℕ → ℝ)
               (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
           else 0 := by
       intro s₁ s₂
-      -- Expand via `oneMarkedBlockConv_eq_sum` and `expandSignature_correct`
-      have hterm : ∀ B : List ℕ,
-          oneMarkedBlockConv d f0 f1 B n =
-          ∑ idx : Fin d → Fin (n + 1),
-            if (∑ l : Fin d, (idx l).val) = n then
-              orderedBlockMonomial d B (fun l => (idx l).val) *
-                (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
-            else 0 := fun B => oneMarkedBlockConv_eq_sum d f0 f1 B n
-      simp_rw [hterm]
-      have hlist_swap : ∀ (L : List (ℝ × List ℕ)) (g : (ℝ × List ℕ) → (Fin d → Fin (n + 1)) → ℝ),
-          (L.map (fun p => ∑ idx : Fin d → Fin (n + 1), g p idx)).sum =
-            ∑ idx : Fin d → Fin (n + 1), (L.map (fun p => g p idx)).sum := by
-        intro L g
-        induction L with
-        | nil => simp
-        | cons a tl ih => simp only [List.map_cons, List.sum_cons, ih, Finset.sum_add_distrib]
-      have hmul_in : (expandSignature d (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-          p.1 * ∑ idx : Fin d → Fin (n + 1),
-            if (∑ l : Fin d, (idx l).val) = n then
-              orderedBlockMonomial d p.2 (fun l => (idx l).val) *
-                (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
-            else 0) =
-          (expandSignature d (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-          ∑ idx : Fin d → Fin (n + 1),
-            p.1 * (if (∑ l : Fin d, (idx l).val) = n then
-              orderedBlockMonomial d p.2 (fun l => (idx l).val) *
-                (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
-            else 0)) := by
-        refine List.map_congr_left (fun p _ => Finset.mul_sum _ _ _)
-      rw [hmul_in, hlist_swap]
+      rw [← oneMarkedBlockMoment_eq_sum_oneMarkedBlockConv d f0 f1 (trialAngularList s₁ ++ trialAngularList s₂) n]
       refine Finset.sum_congr rfl (fun idx _ => ?_)
-      have hite : ∀ (p : ℝ × List ℕ),
-          p.1 * (if (∑ l : Fin d, (idx l).val) = n then
-            orderedBlockMonomial d p.2 (fun l => (idx l).val) *
-              (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
-          else 0) =
-          if (∑ l : Fin d, (idx l).val) = n then
-            p.1 * (orderedBlockMonomial d p.2 (fun l => (idx l).val) *
-              (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val))
-          else 0 := fun p => by split_ifs <;> ring
-      simp_rw [hite]
       split_ifs
-      · have hexp := expandSignature_correct d (trialAngularList s₁ ++ trialAngularList s₂) (fun l => (idx l).val)
-        have hang : trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
-            trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val) =
-            trialAngularCell ((trialAngularList s₁ ++ trialAngularList s₂ : List ℕ) : Multiset ℕ)
-              (fun l => (idx l).val) := by
+      · have hang : trialAngularCell ((trialAngularList s₁ ++ trialAngularList s₂ : List ℕ) : Multiset ℕ)
+              (fun l => (idx l).val) =
+            trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
+              trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val) := by
           unfold trialAngularCell angularMonomial
           rw [trialAngularSignature_eq_coe s₁, trialAngularSignature_eq_coe s₂,
             ← Multiset.coe_add, Multiset.map_add, Multiset.prod_add]
-        rw [← hang] at hexp
-        have hsum_eq : ((expandSignature d (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-            p.1 * (orderedBlockMonomial d p.2 (fun l => (idx l).val) *
-              (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)))).sum =
-            ((expandSignature d (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-              p.1 * orderedBlockMonomial d p.2 (fun l => (idx l).val))).sum *
-              (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val) := by
-          rw [← List.sum_map_mul_right, List.map_map]
-          refine congrArg List.sum (List.map_congr_left (fun p _ => by simp only [Function.comp_def]; ring))
-        rw [hsum_eq, ← hexp]
-      · simp
+        rw [hang]; ring
+      · rfl
     simp_rw [hinner, Finset.mul_sum]
+    have hsw : ∀ s₁ : Fin 11,
+        (∑ s₂ : Fin 11, ∑ idx : Fin d → Fin (n + 1),
+          c s₁ * c s₂ *
+            (if (∑ l : Fin d, (idx l).val) = n then
+              (trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
+                trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val)) *
+                (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
+            else 0)) =
+        ∑ idx : Fin d → Fin (n + 1), ∑ s₂ : Fin 11,
+          c s₁ * c s₂ *
+            (if (∑ l : Fin d, (idx l).val) = n then
+              (trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
+                trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val)) *
+                (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
+            else 0) := fun _ => Finset.sum_comm
+    simp_rw [hsw]
     rw [Finset.sum_comm]
-    trans (∑ idx : Fin d → Fin (n + 1), ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-        c s₁ * c s₂ *
-          (if (∑ l : Fin d, (idx l).val) = n then
-            (trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
-              trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val)) *
-              (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
-          else 0))
-    · rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun s₁ _ => Finset.sum_comm)
-    · refine Finset.sum_congr rfl (fun idx _ => ?_)
-      split_ifs
-      · rw [sq, Finset.sum_mul, Finset.sum_mul]
-        refine Finset.sum_congr rfl (fun s₁ _ => ?_)
-        rw [Finset.mul_sum, Finset.sum_mul]
-        refine Finset.sum_congr rfl (fun s₂ _ => by ring)
-      · simp
+    refine Finset.sum_congr rfl (fun idx _ => ?_)
+    split_ifs
+    · rw [sq, Finset.sum_mul, Finset.sum_mul]
+      refine Finset.sum_congr rfl (fun s₁ _ => ?_)
+      rw [Finset.mul_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl (fun s₂ _ => by ring)
+    · simp
   rw [heq]
   refine Finset.sum_nonneg (fun idx _ => ?_)
   split_ifs
