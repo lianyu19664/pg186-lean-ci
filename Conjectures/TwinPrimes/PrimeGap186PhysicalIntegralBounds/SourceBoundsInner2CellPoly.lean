@@ -69,10 +69,11 @@ lemma trialCellWeight_shifted_sum_eq_integral {u : ℝ} (hu : 0 < u)
     · intro dq hdq
       simp only [Finset.mem_Icc, Finset.mem_Ico] at hdq ⊢; omega
     · intro d1 hd1 d2 hd2 heq
+      dsimp only at heq
       simp only [Finset.mem_coe, Finset.mem_Icc] at hd1 hd2; omega
     · intro k hk
       simp only [Finset.mem_coe, Finset.mem_Ico] at hk
-      refine ⟨n - k, ?_, by omega⟩
+      refine ⟨n - k, ?_, by dsimp only; omega⟩
       simp only [Finset.mem_coe, Finset.mem_Icc]; omega
     · intro dq _; rfl
   rw [hbij]
@@ -295,11 +296,14 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
       (mem_profSqPoly2 jc W Dp) havg_get
     intro k hk
     have h1 := hpm k (by omega)
-    have heq : ∑ i ∈ Finset.range (k + 1),
-        (if i < Dp + 1 then profSqCoeff jc W i else 0) *
-        (if k - i < avgPolyB.length then avgPoly.getD (k - i) 0 else 0) = c_mul k := by
+    have heq : (∑ i ∈ Finset.range (k + 1),
+        if i < Dp + 1 ∧ k - i < avgPolyB.length then
+          profSqCoeff jc W i * avgPoly.getD (k - i) 0 else 0) = c_mul k := by
       simp only [c_mul, hlen_avg]
-    simpa [heq] using h1
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      by_cases h1' : i < Dp + 1 <;> by_cases h2' : k - i < avgPoly.length <;> simp [h1', h2']
+    rw [heq] at h1
+    exact h1
   have hprod_mem : ∀ k (hk : k < Dtot),
       (prodPolyB[k]'(by rw [hprod_len]; exact hk)).mem (c k) := by
     intro k hk
@@ -349,7 +353,7 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
             dsimp only at hq1 hq2 heq
             ext
             · dsimp only; omega
-            · dsimp only; exact heq.1
+            · dsimp only; exact heq_of_eq heq.1
           · intro p hp
             simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_range] at hp
             refine ⟨⟨p.1 + p.2, p.1⟩, ?_, ?_⟩
@@ -359,7 +363,8 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
             simp only [Finset.mem_filter, Finset.mem_sigma, Finset.mem_range] at hq
             dsimp only
             have hk : q.2 + (q.1 - q.2) = q.1 := by omega
-            rw [← hk, pow_add]; ring
+            have hp : s ^ q.1 = s ^ q.2 * s ^ (q.1 - q.2) := by rw [← pow_add, hk]
+            rw [hp]; ring
       rw [hbi, Finset.sum_product]
     have hsum_c : ∑ k ∈ Finset.range Dtot, c k * s ^ k =
         (scale / 4) * ((∑ i ∈ Finset.range (Dp + 1), profSqCoeff jc W i * s ^ i) *
