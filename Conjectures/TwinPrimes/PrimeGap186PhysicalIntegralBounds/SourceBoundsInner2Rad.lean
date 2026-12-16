@@ -919,7 +919,7 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
               ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, (Q s₁ s₂ * G_real entry.1 s₁ s₂).re := by
             rw [zero_add]
             have hlist_eq : ∀ f : Fin 11 → ℝ, ((List.finRange 11).map f).sum = ∑ s : Fin 11, f s := by
-              intro f; rw [Fin.sum_univ_def]; rfl
+              intro f; rw [Fin.sum_univ_def]
             simp only [hlist_eq]
             -- Split RHS into `s₁ ≤ s₂` and `s₂ < s₁`, then swap indices on `s₂ < s₁`
             have hsplit_term : ∀ s₁ s₂ : Fin 11,
@@ -1077,7 +1077,7 @@ lemma inner2RadL1Mat_sound {sigRadNum sigRadDen : ℤ} (hden : 0 < sigRadDen) (h
         intro i hi
         have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
         interval_cases i <;> decide)
-    simpa only [List.map_map, Function.comp_def] using h
+    rw [List.map_map] at h; exact h.trans (congrArg List.sum (List.map_congr_left (fun _ _ => rfl)))
   rw [hsum_part]
   -- Foldl `.hi` sum identity
   have himat_add : ∀ A B : List (List IBox2),
@@ -1349,8 +1349,8 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
         G_real m s₁ s₂).re)
     change innerSum = _ at hinner_rg
     rw [hinner_rg, hsplit_range, mul_add, ← mul_assoc, mul_comm prefVal 2,
-      mul_assoc, Finset.mul_sum]
-    simp_rw [hFm_pull]
+      mul_assoc]
+    simp_rw [hFm_pull, ← Finset.mul_sum]
   -- Bound `innerSum ≤ blkHi.sum / iScale2` by swapping sum over `freqG` and the 13 blocks
   have hinner_le : innerSum ≤ (blkHi.sum : ℝ) / (iScale2 : ℝ) := by
     have hmeta := inner2RBlks_meta
@@ -1395,7 +1395,7 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
             intro i hi
             have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
             interval_cases i <;> decide)
-        simpa only [List.map_map, Function.comp_def] using h
+        rw [List.map_map] at h; exact h.trans (congrArg List.sum (List.map_congr_left (fun _ _ => rfl)))
       simp_rw [hpart]
       -- Pull `List.sum` out of `Finset.sum`, `* G_real`, `.re`, and `wt *`
       have hsum_list : ∀ {α : Type} (xs : List α) (f : α → Fin 11 → Fin 11 → ℂ),
@@ -1406,11 +1406,16 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
         | nil => simp
         | cons x xs' ih =>
           simp only [List.map_cons, List.sum_cons, add_mul, Finset.sum_add_distrib, Complex.add_re, ih]
+      have hmul_list : ∀ (c : ℝ) (xs : List ℝ), c * xs.sum = (xs.map (c * ·)).sum := by
+        intro c xs
+        induction xs with
+        | nil => simp
+        | cons x xs' ih => simp only [List.sum_cons, List.map_cons, mul_add, ih]
       rw [hsum_list inner2RBlks (fun blk s₁ s₂ =>
         ∑ r ∈ Finset.Ico blk.a blk.b,
           ((K_rad s₁ r * K_rad s₂ r : ℝ) : ℂ) *
             Complex.exp ((σ_rad : ℂ) * (r : ℂ)) *
-            (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ entry.1), List.mul_sum]
+            (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ entry.1), hmul_list]
       simp [List.map_map]
     -- Swap `freqG` and `inner2RBlks` list sums
     have hlist_swap : ∀ {α β : Type} (xs : List α) (ys : List β) (f : α → β → ℝ),
@@ -1492,21 +1497,21 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
       refine congrArg List.sum (List.ext_getElem (by simp [hmeta.1]) (fun i hi _ => ?_))
       have hi13 : i < 13 := by simp [hmeta.1] at hi; exact hi
       simp only [List.getElem_map, List.getElem_range,
-        List.getD_eq_getElem inner2RBlks inner2RadBlkDef (by omega)]
+        List.getD_eq_getElem inner2RBlks inner2RadBlkDef (by rw [hmeta.1]; exact hi13)]
     have hrhs_eq : blkHi.sum = ((List.range 13).map (fun i => blkHi.getD i 0)).sum := by
       refine congrArg List.sum (List.ext_getElem (by simp [hblkHi_len]) (fun i hi _ => ?_))
       have hi13 : i < 13 := by rw [hblkHi_len] at hi; exact hi
       simp only [List.getElem_map, List.getElem_range,
-        List.getD_eq_getElem blkHi 0 (by omega)]
+        List.getD_eq_getElem blkHi 0 (by rw [hblkHi_len]; exact hi13)]
     rw [hlhs_eq, hrhs_eq]
     refine hsum13 _ _ (fun i hi => ?_)
     have hblk_mem_list : inner2RBlks.getD i inner2RadBlkDef ∈ inner2RBlks := by
-      rw [List.getD_eq_getElem inner2RBlks inner2RadBlkDef (by omega)]
+      rw [List.getD_eq_getElem inner2RBlks inner2RadBlkDef (by rw [hmeta.1]; exact hi)]
       exact List.getElem_mem _
     have hbm := mem_evalInner2RadBlockQuad2 (inner2RBlks.getD i inner2RadBlkDef)
       (List.all_eq_true.mp hmeta.2.2.2.2 _ hblk_mem_list) hK_oct hNt hden hsig_nn (G_real := G_real) hG
     have hle_i := hblks i hi
-    rw [List.getD_eq_getElem blkHi 0 (by omega)]
+    rw [List.getD_eq_getElem blkHi 0 (by rw [hblkHi_len]; exact hi)]
     exact hbm.2.trans (div_le_div_of_nonneg_right (by exact_mod_cast hle_i) iScale2_pos.le)
   -- Bound `prefVal * innerSum` via `prefBox.mulFast ⟨0, max 0 blkHi.sum⟩`
   have hlo_bound : (F 0).re + 2 * ∑ m ∈ Finset.Ico 1 K_freq, (F m).re ≤
