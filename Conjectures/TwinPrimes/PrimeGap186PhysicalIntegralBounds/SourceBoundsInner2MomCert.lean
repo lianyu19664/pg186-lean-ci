@@ -205,6 +205,7 @@ lemma trialCellMidpoint_nonneg (n : ℕ) : 0 ≤ (trialCellMidpoint n : ℝ) := 
   exact mul_nonneg (by positivity) trialMesh_pos.le
 
 
+set_option maxHeartbeats 20000 in
 private lemma mem_shellStepNormHi2_ge {K_oct m W : ℕ} (hK : 0 < K_oct)
     {sigNum sigDen : ℤ} (hden : 0 < sigDen) :
     let w : ℂ := -(((sigNum : ℝ) / (sigDen : ℝ) : ℝ) : ℂ) +
@@ -254,6 +255,7 @@ private lemma shellBlockErr2_le_of_mem {zHi expZHi expJc : IBox2} {Nt : ℕ} {l1
   exact hle.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr (le_max_right 0 _)) iScale2_pos.le)
 
 /-- Soundness of `evalShellBlockGen2` on a single `ShellMomBlk2` for all `e < 13`. -/
+set_option maxHeartbeats 20000 in
 theorem mem_evalShellBlockGen2 (blk : ShellMomBlk2) {K_oct m Nt : ℕ}
     (hK : 0 < K_oct) (hW : 0 < blk.W) (hb_lt : blk.b ≤ 87234)
     (hdist : ∀ j ∈ Finset.Ico blk.a blk.b, |(j : ℝ) - (blk.jc : ℝ)| ≤ (blk.W : ℝ))
