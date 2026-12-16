@@ -72,7 +72,7 @@ lemma evalHankelBlockBoxFast_eq (a b L : ℕ) (maskBox : IBox)
   have hk₂' : k₂ < L := List.mem_range.mp hk₂
   refine congrArg (fun (q : CBox) => acc₂.add (q.mulFast (EBox.getD (k₁ + k₂) (CBox.ofIBox (IBox.ofInt 0))))) ?_
   refine foldl_congr_mem (List.finRange 11) _ _ (fun acc s₁ _ => ?_) _
-  rw [finRange11_map_getD, range_map_getD L _ _ hk₂']
+  rw [range_map_getD L _ _ hk₂']
 
 /-- Fast equivalent of `evalBlockMChunk10Tight` that materializes `pBox` and `err` once per block
 and uses `evalHankelBlockBoxFast`. -/
