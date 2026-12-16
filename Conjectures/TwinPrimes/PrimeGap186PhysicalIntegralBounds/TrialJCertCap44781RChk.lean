@@ -101,12 +101,36 @@ lemma cap44781RBlks_meta :
     (cap44781RBlks.map (fun b => b.lo)).sum = 436182552471178603444200715913325593406 := by
   decide +kernel
 
-private lemma cap44781RBlk_chk_0 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (0 + j) cap44781RBlkDef)) = true := by decide +kernel
-private lemma cap44781RBlk_chk_1 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (2 + j) cap44781RBlkDef)) = true := by decide +kernel
-private lemma cap44781RBlk_chk_2 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (4 + j) cap44781RBlkDef)) = true := by decide +kernel
-private lemma cap44781RBlk_chk_3 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (6 + j) cap44781RBlkDef)) = true := by decide +kernel
-private lemma cap44781RBlk_chk_4 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (8 + j) cap44781RBlkDef)) = true := by decide +kernel
-private lemma cap44781RBlk_chk_5 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (10 + j) cap44781RBlkDef)) = true := by decide +kernel
+private lemma cap44781RBlk_chk_0_a : cap44781BlkCheck (cap44781RBlks.getD 0 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_0_b : cap44781BlkCheck (cap44781RBlks.getD 1 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_0 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (0 + j) cap44781RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44781RBlk_chk_0_a, cap44781RBlk_chk_0_b⟩
+private lemma cap44781RBlk_chk_1_a : cap44781BlkCheck (cap44781RBlks.getD 2 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_1_b : cap44781BlkCheck (cap44781RBlks.getD 3 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_1 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (2 + j) cap44781RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44781RBlk_chk_1_a, cap44781RBlk_chk_1_b⟩
+private lemma cap44781RBlk_chk_2_a : cap44781BlkCheck (cap44781RBlks.getD 4 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_2_b : cap44781BlkCheck (cap44781RBlks.getD 5 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_2 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (4 + j) cap44781RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44781RBlk_chk_2_a, cap44781RBlk_chk_2_b⟩
+private lemma cap44781RBlk_chk_3_a : cap44781BlkCheck (cap44781RBlks.getD 6 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_3_b : cap44781BlkCheck (cap44781RBlks.getD 7 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_3 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (6 + j) cap44781RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44781RBlk_chk_3_a, cap44781RBlk_chk_3_b⟩
+private lemma cap44781RBlk_chk_4_a : cap44781BlkCheck (cap44781RBlks.getD 8 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_4_b : cap44781BlkCheck (cap44781RBlks.getD 9 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_4 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (8 + j) cap44781RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44781RBlk_chk_4_a, cap44781RBlk_chk_4_b⟩
+private lemma cap44781RBlk_chk_5_a : cap44781BlkCheck (cap44781RBlks.getD 10 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_5_b : cap44781BlkCheck (cap44781RBlks.getD 11 cap44781RBlkDef) = true := by decide +kernel
+private lemma cap44781RBlk_chk_5 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (10 + j) cap44781RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44781RBlk_chk_5_a, cap44781RBlk_chk_5_b⟩
 
 lemma cap44781RBlks_all_chk : ∀ blk ∈ cap44781RBlks, cap44781BlkCheck blk = true := by
   have hlen : cap44781RBlks.length = 12 := by decide

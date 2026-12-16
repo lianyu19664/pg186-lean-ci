@@ -6,9 +6,21 @@ namespace PrimeGap186PhysicalIntegralBounds
 
 open PrimeGap186 Complex
 
-private lemma cap35265RBlk_chk_8 : (List.range 2).all (fun j => cap35265BlkCheck (cap35265RBlks.getD (16 + j) cap35265RBlkDef)) = true := by decide +kernel
-private lemma cap35265RBlk_chk_9 : (List.range 2).all (fun j => cap35265BlkCheck (cap35265RBlks.getD (18 + j) cap35265RBlkDef)) = true := by decide +kernel
-private lemma cap35265RBlk_chk_10 : (List.range 2).all (fun j => cap35265BlkCheck (cap35265RBlks.getD (20 + j) cap35265RBlkDef)) = true := by decide +kernel
+private lemma cap35265RBlk_chk_8_a : cap35265BlkCheck (cap35265RBlks.getD 16 cap35265RBlkDef) = true := by decide +kernel
+private lemma cap35265RBlk_chk_8_b : cap35265BlkCheck (cap35265RBlks.getD 17 cap35265RBlkDef) = true := by decide +kernel
+private lemma cap35265RBlk_chk_8 : (List.range 2).all (fun j => cap35265BlkCheck (cap35265RBlks.getD (16 + j) cap35265RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap35265RBlk_chk_8_a, cap35265RBlk_chk_8_b⟩
+private lemma cap35265RBlk_chk_9_a : cap35265BlkCheck (cap35265RBlks.getD 18 cap35265RBlkDef) = true := by decide +kernel
+private lemma cap35265RBlk_chk_9_b : cap35265BlkCheck (cap35265RBlks.getD 19 cap35265RBlkDef) = true := by decide +kernel
+private lemma cap35265RBlk_chk_9 : (List.range 2).all (fun j => cap35265BlkCheck (cap35265RBlks.getD (18 + j) cap35265RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap35265RBlk_chk_9_a, cap35265RBlk_chk_9_b⟩
+private lemma cap35265RBlk_chk_10_a : cap35265BlkCheck (cap35265RBlks.getD 20 cap35265RBlkDef) = true := by decide +kernel
+private lemma cap35265RBlk_chk_10_b : cap35265BlkCheck (cap35265RBlks.getD 21 cap35265RBlkDef) = true := by decide +kernel
+private lemma cap35265RBlk_chk_10 : (List.range 2).all (fun j => cap35265BlkCheck (cap35265RBlks.getD (20 + j) cap35265RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap35265RBlk_chk_10_a, cap35265RBlk_chk_10_b⟩
 
 lemma cap35265RBlks_all_chk : ∀ blk ∈ cap35265RBlks, cap35265BlkCheck blk = true := by
   have hlen : cap35265RBlks.length = 22 := by decide

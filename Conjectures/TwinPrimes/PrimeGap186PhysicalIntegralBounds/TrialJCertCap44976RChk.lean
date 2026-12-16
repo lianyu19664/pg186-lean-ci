@@ -100,11 +100,31 @@ lemma cap44976RBlks_meta :
     (cap44976RBlks.map (fun b => b.lo)).sum = 44078338454919668467376299948314700948109 := by
   decide +kernel
 
-private lemma cap44976RBlk_chk_0 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (0 + j) cap44976RBlkDef)) = true := by decide +kernel
-private lemma cap44976RBlk_chk_1 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (2 + j) cap44976RBlkDef)) = true := by decide +kernel
-private lemma cap44976RBlk_chk_2 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (4 + j) cap44976RBlkDef)) = true := by decide +kernel
-private lemma cap44976RBlk_chk_3 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (6 + j) cap44976RBlkDef)) = true := by decide +kernel
-private lemma cap44976RBlk_chk_4 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (8 + j) cap44976RBlkDef)) = true := by decide +kernel
+private lemma cap44976RBlk_chk_0_a : cap44976BlkCheck (cap44976RBlks.getD 0 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_0_b : cap44976BlkCheck (cap44976RBlks.getD 1 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_0 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (0 + j) cap44976RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44976RBlk_chk_0_a, cap44976RBlk_chk_0_b⟩
+private lemma cap44976RBlk_chk_1_a : cap44976BlkCheck (cap44976RBlks.getD 2 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_1_b : cap44976BlkCheck (cap44976RBlks.getD 3 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_1 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (2 + j) cap44976RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44976RBlk_chk_1_a, cap44976RBlk_chk_1_b⟩
+private lemma cap44976RBlk_chk_2_a : cap44976BlkCheck (cap44976RBlks.getD 4 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_2_b : cap44976BlkCheck (cap44976RBlks.getD 5 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_2 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (4 + j) cap44976RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44976RBlk_chk_2_a, cap44976RBlk_chk_2_b⟩
+private lemma cap44976RBlk_chk_3_a : cap44976BlkCheck (cap44976RBlks.getD 6 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_3_b : cap44976BlkCheck (cap44976RBlks.getD 7 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_3 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (6 + j) cap44976RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44976RBlk_chk_3_a, cap44976RBlk_chk_3_b⟩
+private lemma cap44976RBlk_chk_4_a : cap44976BlkCheck (cap44976RBlks.getD 8 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_4_b : cap44976BlkCheck (cap44976RBlks.getD 9 cap44976RBlkDef) = true := by decide +kernel
+private lemma cap44976RBlk_chk_4 : (List.range 2).all (fun j => cap44976BlkCheck (cap44976RBlks.getD (8 + j) cap44976RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap44976RBlk_chk_4_a, cap44976RBlk_chk_4_b⟩
 private lemma cap44976RBlk_chk_5 : cap44976BlkCheck (cap44976RBlks.getD 10 cap44976RBlkDef) = true := by decide +kernel
 
 lemma cap44976RBlks_all_chk : ∀ blk ∈ cap44976RBlks, cap44976BlkCheck blk = true := by

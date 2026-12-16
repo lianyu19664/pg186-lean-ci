@@ -111,9 +111,25 @@ lemma cap35419RBlks_meta :
     (cap35419RBlks.map (fun b => b.lo)).sum = 37545931202347601354164855475180981176893 := by
   decide +kernel
 
-lemma cap35419RBlk_chk_0 : (List.range 2).all (fun j => cap35419BlkCheck (cap35419RBlks.getD (0 + j) cap35419RBlkDef)) = true := by decide +kernel
-lemma cap35419RBlk_chk_1 : (List.range 2).all (fun j => cap35419BlkCheck (cap35419RBlks.getD (2 + j) cap35419RBlkDef)) = true := by decide +kernel
-lemma cap35419RBlk_chk_2 : (List.range 2).all (fun j => cap35419BlkCheck (cap35419RBlks.getD (4 + j) cap35419RBlkDef)) = true := by decide +kernel
-lemma cap35419RBlk_chk_3 : (List.range 2).all (fun j => cap35419BlkCheck (cap35419RBlks.getD (6 + j) cap35419RBlkDef)) = true := by decide +kernel
+private lemma cap35419RBlk_chk_0_a : cap35419BlkCheck (cap35419RBlks.getD 0 cap35419RBlkDef) = true := by decide +kernel
+private lemma cap35419RBlk_chk_0_b : cap35419BlkCheck (cap35419RBlks.getD 1 cap35419RBlkDef) = true := by decide +kernel
+lemma cap35419RBlk_chk_0 : (List.range 2).all (fun j => cap35419BlkCheck (cap35419RBlks.getD (0 + j) cap35419RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap35419RBlk_chk_0_a, cap35419RBlk_chk_0_b⟩
+private lemma cap35419RBlk_chk_1_a : cap35419BlkCheck (cap35419RBlks.getD 2 cap35419RBlkDef) = true := by decide +kernel
+private lemma cap35419RBlk_chk_1_b : cap35419BlkCheck (cap35419RBlks.getD 3 cap35419RBlkDef) = true := by decide +kernel
+lemma cap35419RBlk_chk_1 : (List.range 2).all (fun j => cap35419BlkCheck (cap35419RBlks.getD (2 + j) cap35419RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap35419RBlk_chk_1_a, cap35419RBlk_chk_1_b⟩
+private lemma cap35419RBlk_chk_2_a : cap35419BlkCheck (cap35419RBlks.getD 4 cap35419RBlkDef) = true := by decide +kernel
+private lemma cap35419RBlk_chk_2_b : cap35419BlkCheck (cap35419RBlks.getD 5 cap35419RBlkDef) = true := by decide +kernel
+lemma cap35419RBlk_chk_2 : (List.range 2).all (fun j => cap35419BlkCheck (cap35419RBlks.getD (4 + j) cap35419RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap35419RBlk_chk_2_a, cap35419RBlk_chk_2_b⟩
+private lemma cap35419RBlk_chk_3_a : cap35419BlkCheck (cap35419RBlks.getD 6 cap35419RBlkDef) = true := by decide +kernel
+private lemma cap35419RBlk_chk_3_b : cap35419BlkCheck (cap35419RBlks.getD 7 cap35419RBlkDef) = true := by decide +kernel
+lemma cap35419RBlk_chk_3 : (List.range 2).all (fun j => cap35419BlkCheck (cap35419RBlks.getD (6 + j) cap35419RBlkDef)) = true := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  exact ⟨cap35419RBlk_chk_3_a, cap35419RBlk_chk_3_b⟩
 
 end PrimeGap186PhysicalIntegralBounds
