@@ -211,55 +211,23 @@ private lemma mem_shellStepNormHi2_ge {K_oct m W : ℕ} (hK : 0 < K_oct)
       (((2 * Real.pi * (m : ℝ) / ((8 * K_oct : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I)
     ‖w * (W : ℂ)‖ ≤ ((shellStepNormHi2 K_oct m W sigNum sigDen).hi : ℝ) / (iScale2 : ℝ) := by
   intro w
-  have hstep := mem_shellStepBox2 (K_oct := K_oct) (m := m) (W := W) (sigNum := sigNum) hK hden
-  have hre : |(w * (W : ℂ)).re| ≤
-      ((max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.lo : ℤ)
-            (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.hi : ℤ) : ℤ) : ℝ) /
-        (iScale2 : ℝ) := by
+  set step := shellStepBox2 K_oct m W sigNum sigDen
+  have hstep : step.mem (w * (W : ℂ)) :=
+    mem_shellStepBox2 (K_oct := K_oct) (m := m) (W := W) (sigNum := sigNum) hK hden
+  have habs_le : ∀ (b : IBox2) (x : ℝ), b.mem x →
+      |x| ≤ ((max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ) : ℤ) : ℝ) / (iScale2 : ℝ) := by
+    intro b x hx
     rw [abs_le]
-    have hlo_le : -((max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.lo : ℤ)
-        (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.hi : ℤ) : ℤ) : ℝ) ≤
-        ((shellStepBox2 K_oct m W sigNum sigDen).re.lo : ℝ) := by
-      have : -(max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.lo : ℤ)
-          (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.hi : ℤ)) ≤
-          (shellStepBox2 K_oct m W sigNum sigDen).re.lo := by
-        have := neg_abs_le (shellStepBox2 K_oct m W sigNum sigDen).re.lo; omega
-      exact_mod_cast this
-    have hhi_le : ((shellStepBox2 K_oct m W sigNum sigDen).re.hi : ℝ) ≤
-        ((max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.lo : ℤ)
-            (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.hi : ℤ) : ℤ) : ℝ) := by
-      have : (shellStepBox2 K_oct m W sigNum sigDen).re.hi ≤
-          max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.lo : ℤ)
-              (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).re.hi : ℤ) := by
-        have := le_abs_self (shellStepBox2 K_oct m W sigNum sigDen).re.hi; omega
-      exact_mod_cast this
+    have hlo : -(max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ)) ≤ b.lo := by
+      have := neg_abs_le b.lo; omega
+    have hhi : b.hi ≤ max (Int.natAbs b.lo : ℤ) (Int.natAbs b.hi : ℤ) := by
+      have := le_abs_self b.hi; omega
     constructor
-    · rw [← neg_div]; exact (div_le_div_of_nonneg_right hlo_le iScale2_pos.le).trans hstep.1.1
-    · exact hstep.1.2.trans (div_le_div_of_nonneg_right hhi_le iScale2_pos.le)
-  have him : |(w * (W : ℂ)).im| ≤
-      ((max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.lo : ℤ)
-            (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.hi : ℤ) : ℤ) : ℝ) /
-        (iScale2 : ℝ) := by
-    rw [abs_le]
-    have hlo_le : -((max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.lo : ℤ)
-        (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.hi : ℤ) : ℤ) : ℝ) ≤
-        ((shellStepBox2 K_oct m W sigNum sigDen).im.lo : ℝ) := by
-      have : -(max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.lo : ℤ)
-          (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.hi : ℤ)) ≤
-          (shellStepBox2 K_oct m W sigNum sigDen).im.lo := by
-        have := neg_abs_le (shellStepBox2 K_oct m W sigNum sigDen).im.lo; omega
-      exact_mod_cast this
-    have hhi_le : ((shellStepBox2 K_oct m W sigNum sigDen).im.hi : ℝ) ≤
-        ((max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.lo : ℤ)
-            (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.hi : ℤ) : ℤ) : ℝ) := by
-      have : (shellStepBox2 K_oct m W sigNum sigDen).im.hi ≤
-          max (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.lo : ℤ)
-              (Int.natAbs (shellStepBox2 K_oct m W sigNum sigDen).im.hi : ℤ) := by
-        have := le_abs_self (shellStepBox2 K_oct m W sigNum sigDen).im.hi; omega
-      exact_mod_cast this
-    constructor
-    · rw [← neg_div]; exact (div_le_div_of_nonneg_right hlo_le iScale2_pos.le).trans hstep.2.1
-    · exact hstep.2.2.trans (div_le_div_of_nonneg_right hhi_le iScale2_pos.le)
+    · rw [← neg_div]
+      exact (div_le_div_of_nonneg_right (by exact_mod_cast hlo) iScale2_pos.le).trans hx.1
+    · exact hx.2.trans (div_le_div_of_nonneg_right (by exact_mod_cast hhi) iScale2_pos.le)
+  have hre := habs_le step.re (w * (W : ℂ)).re hstep.1
+  have him := habs_le step.im (w * (W : ℂ)).im hstep.2
   calc ‖w * (W : ℂ)‖ ≤ |(w * (W : ℂ)).re| + |(w * (W : ℂ)).im| :=
         Complex.norm_le_abs_re_add_abs_im (w * (W : ℂ))
     _ ≤ _ := by
@@ -356,10 +324,16 @@ theorem mem_evalShellBlockGen2 (blk : ShellMomBlk2) {K_oct m Nt : ℕ}
         (div_nonneg (pow_nonneg (norm_nonneg _) _) (Nat.cast_nonneg _)))
         (mul_nonneg (Real.exp_pos _).le (Finset.sum_nonneg (fun _ _ => abs_nonneg _)))
     have hle := hmono.trans hprod2.2
-    unfold shellBlockErr2
-    exact hle.trans (div_le_div_of_nonneg_right (by exact_mod_cast le_max_right 0 _) iScale2_pos.le)
-  have hblk := mem_evalBlockFromBasis2 hW hdist hexp_jc (evalBasis2_length _ Nt) hbasis
-    (by rw [liftMidpointMoments2_length]) hlift herr
+    have hmax : ((((IBox2.expSplit2 (-(sigNum * (blk.jc : ℤ))) sigDen).mulFast ⟨0, max 0 blk.l1Hi⟩).mulFast
+        (((zHi.pow Nt).divNat (Nat.factorial Nt)).mulFast (IBox2.expSplit2 zHi.hi iScale2))).hi : ℝ) ≤
+        ((shellBlockErr2 blk.jc blk.W K_oct m Nt sigNum sigDen blk.l1Hi : ℤ) : ℝ) :=
+      Int.cast_le.mpr (le_max_right 0 _)
+    exact hle.trans (div_le_div_of_nonneg_right hmax iScale2_pos.le)
+  have hbasis_len : (evalBasis2 (shellStepBox2 K_oct m blk.W sigNum sigDen) Nt).length = Nt :=
+    evalBasis2_length _ Nt
+  have hmoms_len' : Nt ≤ (liftMidpointMoments2 blk.jc blk.W e Nt blk.moms).length := by
+    rw [liftMidpointMoments2_length]
+  have hblk := mem_evalBlockFromBasis2 hW hdist hexp_jc hbasis_len hbasis hmoms_len' hlift herr
   have hsum_eq : ∑ j ∈ Finset.Ico blk.a blk.b,
         ((f j * (trialCellMidpoint j : ℝ) ^ e : ℝ) : ℂ) * Complex.exp (w * (j : ℂ)) =
       ∑ j ∈ Finset.Ico blk.a blk.b,
