@@ -489,7 +489,8 @@ lemma oneMarked_quad_psd (d : ℕ) (c : Fin 11 → ℝ) (f0 f1 : ℕ → ℝ)
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl (fun idx _ => ?_)
     split_ifs
-    · rw [sq, Finset.sum_mul, Finset.sum_mul]
+    · set K := ∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val
+      rw [sq, Finset.sum_mul, Finset.sum_mul]
       refine Finset.sum_congr rfl (fun s₁ _ => ?_)
       rw [Finset.mul_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl (fun s₂ _ => by ring)
@@ -747,10 +748,8 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
           have hcne : (cNorm : ℝ) ≠ 0 := cNorm_pos.ne'
           field_simp [hcne]
         rw [← mul_assoc ((cNorm : ℝ) ^ 40), hc40, ← hexp_comb]
-        rw [Finset.mul_sum, Finset.mul_sum]
-        refine Finset.sum_congr rfl (fun s₁ _ => ?_)
-        rw [Finset.mul_sum, Finset.mul_sum]
-        refine Finset.sum_congr rfl (fun s₂ _ => ?_)
+        simp_rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl (fun s₁ _ => Finset.sum_congr rfl (fun s₂ _ => ?_))
         have hlist : ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
             p.1 * (Real.exp (θ * (trialMesh : ℝ) * (r : ℝ)) * (cNorm : ℝ) ^ 39 *
               oneMarkedBlockConv 39 (inner2NormW0 a θ) (inner2NormW1 a b θ) p.2 r))).sum =
