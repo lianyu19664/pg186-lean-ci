@@ -188,10 +188,10 @@ lemma evalPsiMat10Fast_eq (Q : List CBox) :
   refine List.map_congr_left (fun s₁ _ => ?_)
   refine List.map_congr_left (fun s₂ _ => ?_)
   rw [pairTuples39Lit_getD s₁ s₂]
-  refine congrArg (fun x => (x.mulFast _).divNat _) ?_
+  refine congrArg (fun x : CBox => CBox.divNat (CBox.mulFast x _) _) ?_
   refine congrArg (fun f => List.foldl f _ _) ?_
   funext a p
-  refine congrArg (fun x => a.add (CBox.mulFast _ x)) ?_
+  refine congrArg (fun x : CBox => CBox.add a (CBox.mulFast _ x)) ?_
   rcases 6 - p.2.length with _ | _ | _ | _ | _ | _ | _ <;> rfl
 
 /-- Fast equivalent of `evalRBlockPowListBoxTight2` that reuses block-invariant
