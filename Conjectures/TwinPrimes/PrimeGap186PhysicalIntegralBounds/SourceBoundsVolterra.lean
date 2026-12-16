@@ -609,7 +609,17 @@ theorem kind0DensityENN_volterra {a c θ x : ℝ} (ha : 0 < a) (hac : a ≤ c) (
                     ∏ k : Fin m, Real.exp (θ * w k)) ∂μm := by
           intro i
           rw [lintegral_pi_finSuccAbove (logIntensity a c : Measure ℝ) i _ (hmeas2 i)]
-          rw [logIntensity_toMeasure ha]
+          have houter_rw : ∀ f : ℝ → ℝ≥0∞,
+              (∫⁻ v, f v ∂(logIntensity a c : Measure ℝ)) =
+              ∫⁻ v, f v ∂((volume.restrict (Set.Ioc a c)).withDensity (fun u => ENNReal.ofReal (1 / u))) := by
+            intro f; rw [logIntensity_toMeasure ha]
+          change (∫⁻ v : ℝ,
+              (∫⁻ w : Fin m → ℝ,
+                ENNReal.ofReal (Fin.insertNth (α := fun _ => ℝ) i v w i *
+                  dickmanRho ((x - ∑ k : Fin (m + 1), Fin.insertNth (α := fun _ => ℝ) i v w k) / a) *
+                  ∏ k : Fin (m + 1), Real.exp (θ * Fin.insertNth (α := fun _ => ℝ) i v w k)) ∂μm)
+              ∂(logIntensity a c : Measure ℝ)) = _
+          rw [houter_rw]
           have hinv_m : Measurable (fun v : ℝ => ENNReal.ofReal (1 / v)) :=
             (measurable_const.div measurable_id).ennreal_ofReal
           have houter_m : Measurable (fun v : ℝ =>
@@ -683,9 +693,11 @@ theorem kind0DensityENN_volterra {a c θ x : ℝ} (ha : 0 < a) (hac : a ≤ c) (
   rw [ENNReal.tsum_add]
   congr 1
   · rw [← lintegral_tsum (fun n => (measurable_kind0DensityTerm a c θ n).aemeasurable)]
-  · have hB_split : (∑' n : ℕ, B n) = B 0 + ∑' m : ℕ, B (m + 1) :=
-      Summable.tsum_eq_zero_add (f := B) CompleteLattice.summable
-    rw [hB_split, show B 0 = 0 from by simp [B], zero_add]
+  · have hB_split : ∀ f : ℕ → ℝ≥0∞, (∑' n : ℕ, f n) = f 0 + ∑' m : ℕ, f (m + 1) :=
+      fun f => Summable.tsum_eq_zero_add ENNReal.summable
+    rw [hB_split B]
+    have hB0 : B 0 = 0 := rfl
+    rw [hB0, zero_add]
     dsimp only [B]
     rw [← lintegral_tsum (f := fun m v => ENNReal.ofReal (Real.exp (θ * v)) * kind0DensityTerm a c θ m (x - v)) (fun m =>
       ((Real.continuous_exp.measurable.comp (measurable_const.mul measurable_id)).ennreal_ofReal.mul
@@ -1021,6 +1033,79 @@ lemma kind0MarkedDensity_eq_zero_of_le {a b c θ : ℝ} (ha : 0 < a) {x : ℝ} (
   refine setIntegral_eq_zero_of_forall_eq_zero (fun u hu => ?_)
   rw [kind0Density_of_nonpos ha (by linarith [hu.1]), mul_zero]
 
+private lemma kind0MarkedDensity_integrand_integrableOn {a b c θ : ℝ}
+    (ha : 0 < a) (hac : a ≤ c) (x : ℝ) :
+    IntegrableOn (fun u : ℝ => (Real.exp (θ * u) / u) * kind0Density a c θ (x - u)) (Set.Ioc a b) := by
+  have : IsFiniteMeasure (volume.restrict (Set.Ioc a b)) :=
+    ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ioc_lt_top⟩
+  refine Integrable.of_bound
+    (((Real.continuous_exp.measurable.comp (measurable_const.mul measurable_id)).div measurable_id).mul
+      ((measurable_kind0Density a c θ).comp (measurable_const.sub measurable_id))).aestronglyMeasurable
+    ((Real.exp (max 0 θ * b) / a) * Real.exp (Real.exp (max 0 θ * c) * ((c - a) / a))) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
+  have hu_pos : 0 < u := ha.trans hu.1
+  rw [Real.norm_of_nonneg (mul_nonneg (div_nonneg (Real.exp_nonneg _) hu_pos.le) (kind0Density_nonneg _ _ _ _))]
+  refine mul_le_mul ?_ (kind0Density_le_bound ha hac _) (kind0Density_nonneg _ _ _ _) (by positivity)
+  have hexp_le : Real.exp (θ * u) ≤ Real.exp (max 0 θ * b) := by
+    apply Real.exp_le_exp.mpr
+    calc θ * u ≤ max 0 θ * u := mul_le_mul_of_nonneg_right (le_max_right 0 θ) hu_pos.le
+      _ ≤ max 0 θ * b := mul_le_mul_of_nonneg_left hu.2 (le_max_left 0 θ)
+  exact div_le_div₀ (Real.exp_nonneg _) hexp_le ha hu.1.le
+
+private lemma kind0MarkedDensity_ofReal_eq {a b c θ : ℝ} (ha : 0 < a) (hac : a ≤ c) (x : ℝ) :
+    ∫⁻ u in Set.Ioc a b, ENNReal.ofReal (Real.exp (θ * u) / u) * kind0DensityENN a c θ (x - u) =
+      ENNReal.ofReal (kind0MarkedDensity a b c θ x) := by
+  have hint_u := kind0MarkedDensity_integrand_integrableOn (b := b) ha hac x
+  unfold kind0MarkedDensity
+  rw [ofReal_integral_eq_lintegral_ofReal hint_u (by
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
+    have hu_pos : 0 < u := ha.trans hu.1
+    exact mul_nonneg (div_nonneg (Real.exp_nonneg _) hu_pos.le) (kind0Density_nonneg _ _ _ _))]
+  refine setLIntegral_congr_fun measurableSet_Ioc (fun u hu => ?_)
+  have hu_pos : 0 < u := ha.trans hu.1
+  unfold kind0Density
+  rw [ENNReal.ofReal_mul (div_nonneg (Real.exp_nonneg _) hu_pos.le),
+    ENNReal.ofReal_toReal (kind0DensityENN_ne_top ha hac _)]
+
+private lemma measurable_kind0MarkedDensity {a b c θ : ℝ} (ha : 0 < a) (hac : a ≤ c) :
+    Measurable (kind0MarkedDensity a b c θ) := by
+  have hmeas_xu : Measurable (fun p : ℝ × ℝ =>
+      ENNReal.ofReal (Real.exp (θ * p.2) / p.2) * kind0DensityENN a c θ (p.1 - p.2)) :=
+    (((Real.continuous_exp.measurable.comp (measurable_const.mul measurable_snd)).div measurable_snd).ennreal_ofReal).mul
+      ((measurable_kind0DensityENN a c θ).comp (measurable_fst.sub measurable_snd))
+  have h1 : Measurable (fun x : ℝ =>
+      (∫⁻ u in Set.Ioc a b, ENNReal.ofReal (Real.exp (θ * u) / u) * kind0DensityENN a c θ (x - u)).toReal) :=
+    (Measurable.lintegral_prod_right hmeas_xu).ennreal_toReal
+  have heq : (fun x : ℝ =>
+      (∫⁻ u in Set.Ioc a b, ENNReal.ofReal (Real.exp (θ * u) / u) * kind0DensityENN a c θ (x - u)).toReal) =
+      kind0MarkedDensity a b c θ := by
+    funext x
+    rw [kind0MarkedDensity_ofReal_eq ha hac x, ENNReal.toReal_ofReal (kind0MarkedDensity_nonneg ha x)]
+  rwa [← heq]
+
+private lemma integrableOn_kind0MarkedDensity {a b c θ : ℝ} (ha : 0 < a) (hab : a ≤ b) (hac : a ≤ c)
+    (l r : ℝ) : IntegrableOn (kind0MarkedDensity a b c θ) (Set.Ico l r) := by
+  have : IsFiniteMeasure (volume.restrict (Set.Ico l r)) :=
+    ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ico_lt_top⟩
+  set B_u : ℝ := (Real.exp (max 0 θ * b) / a) * Real.exp (Real.exp (max 0 θ * c) * ((c - a) / a))
+  refine Integrable.of_bound (measurable_kind0MarkedDensity (b := b) ha hac).aestronglyMeasurable (B_u * (b - a)) ?_
+  filter_upwards with x
+  rw [Real.norm_of_nonneg (kind0MarkedDensity_nonneg ha x)]
+  unfold kind0MarkedDensity
+  have hint_u := kind0MarkedDensity_integrand_integrableOn (b := b) ha hac x
+  calc ∫ u in Set.Ioc a b, (Real.exp (θ * u) / u) * kind0Density a c θ (x - u)
+      ≤ ∫ _ in Set.Ioc a b, B_u := by
+        refine setIntegral_mono_on hint_u (integrableOn_const (by simp)) measurableSet_Ioc (fun u hu => ?_)
+        have hu_pos : 0 < u := ha.trans hu.1
+        refine mul_le_mul ?_ (kind0Density_le_bound ha hac _) (kind0Density_nonneg _ _ _ _) (by positivity)
+        have hexp_le : Real.exp (θ * u) ≤ Real.exp (max 0 θ * b) := by
+          apply Real.exp_le_exp.mpr
+          calc θ * u ≤ max 0 θ * u := mul_le_mul_of_nonneg_right (le_max_right 0 θ) hu_pos.le
+            _ ≤ max 0 θ * b := mul_le_mul_of_nonneg_left hu.2 (le_max_left 0 θ)
+        exact div_le_div₀ (Real.exp_nonneg _) hexp_le ha hu.1.le
+    _ = B_u * (b - a) := by
+        rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hab, mul_comm]
+
 /-- Exact 1D cell-integral formula for `kind0Weight1` via `finitePoissonLaw_mecke_one` and
 `lintegral_kind0_eq_lintegral_density`. -/
 theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a ≤ b) (hbc : b ≤ c)
@@ -1166,7 +1251,7 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
       simp only [Set.indicator_apply, Set.mem_setOf_eq, hmass_add]
       by_cases hmem : (X_low.mass : ℝ) + (X_hi.mass : ℝ) ∈ I
       · simp only [if_pos hmem, one_mul]
-        rw [unweightedCount_add, add_apply, hlow_cnt, zero_add, hsub_mass]
+        rw [unweightedCount_add, add_apply, hlow_cnt, zero_add, hIoc_eq, add_sub_cancel_left]
       · simp only [if_neg hmem, zero_mul, mul_zero]
     have hlog_Iic : ((logIntensity a c : FiniteMeasure ℝ) : Measure ℝ) (Set.Iic (0 : ℝ)) = 0 :=
       measure_mono_null (show Set.Iic (0 : ℝ) ⊆ (Set.Ioc a c)ᶜ from
@@ -1178,7 +1263,7 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
     have hmecke_m : Measurable (fun u : ℝ =>
         ∫⁻ X_hi : FiniteMeasure ℝ, F (X_hi + weightedAtom u) u ∂(finitePoissonLaw (logIntensity a c))) := by
       have hcomp : Measurable (fun p : ℝ × FiniteMeasure ℝ => F (p.2 + weightedAtom p.1) p.1) :=
-        hF_meas.comp ((measurable_snd.add (measurable_weightedAtom.comp measurable_fst)).prodMk measurable_fst)
+        hF_meas.comp ((measurable_finiteMeasure_add.comp (measurable_snd.prodMk (measurable_weightedAtom.comp measurable_fst))).prodMk measurable_fst)
       exact Measurable.lintegral_prod_right hcomp
     rw [lintegral_withDensity_eq_lintegral_mul _ hinv_m hmecke_m]
     -- Restrict the outer integral from `Ioc a c` to `Ioc a b` using the indicator in `F`.
@@ -1192,14 +1277,15 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
       refine lintegral_congr_ae ?_
       filter_upwards [hhi_ae] with X_hi hhi_Iic
       have hwa_mass : ((weightedAtom u).mass : ℝ) = u := by
-        unfold weightedAtom FiniteMeasure.mass
-        simp [ENNReal.toReal_ofReal hu_pos.le]
+        change (((weightedAtom u : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal = u
+        simp [weightedAtom, Measure.smul_apply, ENNReal.smul_def, Real.coe_toNNReal u hu_pos.le]
       have hmass_hi : ((X_hi + weightedAtom u).mass : ℝ) = (X_hi.mass : ℝ) + u := by
-        rw [← hwa_mass]
-        change (((X_hi + weightedAtom u : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal =
-          ((X_hi : Measure ℝ) Set.univ).toReal + ((weightedAtom u : Measure ℝ) Set.univ).toReal
-        rw [FiniteMeasure.toMeasure_add, add_apply,
-          ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)]
+        have h : ((X_hi + weightedAtom u).mass : ℝ) = (X_hi.mass : ℝ) + ((weightedAtom u).mass : ℝ) := by
+          change (((X_hi + weightedAtom u : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal =
+            ((X_hi : Measure ℝ) Set.univ).toReal + ((weightedAtom u : Measure ℝ) Set.univ).toReal
+          rw [FiniteMeasure.toMeasure_add, add_apply,
+            ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)]
+        rw [h, hwa_mass]
       have hmass_add : ((X_low + X_hi).mass : ℝ) = (X_low.mass : ℝ) + (X_hi.mass : ℝ) := by
         change (((X_low + X_hi : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal =
           ((X_low : Measure ℝ) Set.univ).toReal + ((X_hi : Measure ℝ) Set.univ).toReal
@@ -1216,8 +1302,9 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
       dsimp only [F]
       rw [Set.indicator_of_mem hub, one_mul, hmass_hi, hsub_mass, ← add_assoc, ← hmass_add]
       rw [← mul_assoc, mul_comm (ENNReal.ofReal (1 / u)), mul_assoc,
-        ← ENNReal.ofReal_mul (Real.exp_nonneg _), mul_comm (I.indicator _ _), ← mul_assoc,
-        ← ENNReal.ofReal_mul (by positivity)]
+        ← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 1 / u),
+        mul_comm (I.indicator _ _), ← mul_assoc (ENNReal.ofReal (Real.exp (θ * u) / u)),
+        ← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ Real.exp (θ * u) / u)]
       congr 2
       rw [mul_add, Real.exp_add]
       ring
@@ -1311,7 +1398,8 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
       simpa [add_sub_cancel_right] using hshift
     rw [hshift', ← lintegral_indicator measurableSet_Ico]
     refine lintegral_congr (fun x => ?_)
-    by_cases hx : x ∈ I <;> simp [hx]
+    by_cases hx : x ∈ Set.Ico ((n : ℝ) * (trialMesh : ℝ)) (((n : ℝ) + 1) * (trialMesh : ℝ)) <;>
+      simp [I, hx]
   simp_rw [hinner_u]
   -- Swap `∫⁻ u in Ioc a b` and `∫⁻ x in I` via Tonelli.
   have hmeas_ux : Measurable (fun p : ℝ × ℝ =>
@@ -1326,85 +1414,9 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
   simp_rw [hpull]
   rw [lintegral_lintegral_swap hmeas_ux.aemeasurable]
   -- Convert `ℝ≥0∞` integral to real Bochner integral of `kind0MarkedDensity`.
-  set M : ℝ := Real.exp (Real.exp (max 0 θ * c) * ((c - a) / a))
-  set B_u : ℝ := (Real.exp (max 0 θ * b) / a) * M
-  have hmarked_eq : ∀ x : ℝ,
-      ∫⁻ u in Set.Ioc a b, ENNReal.ofReal (Real.exp (θ * u) / u) * kind0DensityENN a c θ (x - u) =
-        ENNReal.ofReal (kind0MarkedDensity a b c θ x) := by
-    intro x
-    have hint_u : IntegrableOn (fun u : ℝ => (Real.exp (θ * u) / u) * kind0Density a c θ (x - u)) (Set.Ioc a b) := by
-      have : IsFiniteMeasure (volume.restrict (Set.Ioc a b)) :=
-        ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ioc_lt_top⟩
-      refine Integrable.of_bound
-        (((Real.continuous_exp.measurable.comp (measurable_const.mul measurable_id)).div measurable_id).mul
-          ((measurable_kind0Density a c θ).comp (measurable_const.sub measurable_id))).aestronglyMeasurable B_u ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-      have hu_pos : 0 < u := ha.trans hu.1
-      rw [Real.norm_of_nonneg (mul_nonneg (div_nonneg (Real.exp_nonneg _) hu_pos.le) (kind0Density_nonneg _ _ _ _))]
-      refine mul_le_mul ?_ (kind0Density_le_bound ha hac _) (kind0Density_nonneg _ _ _ _) (by positivity)
-      have hexp_le : Real.exp (θ * u) ≤ Real.exp (max 0 θ * b) := by
-        apply Real.exp_le_exp.mpr
-        calc θ * u ≤ max 0 θ * u := mul_le_mul_of_nonneg_right (le_max_right 0 θ) hu_pos.le
-          _ ≤ max 0 θ * b := mul_le_mul_of_nonneg_left hu.2 (le_max_left 0 θ)
-      exact div_le_div₀ (Real.exp_nonneg _) hexp_le ha hu.1.le
-    unfold kind0MarkedDensity
-    rw [ofReal_integral_eq_lintegral_ofReal hint_u (by
-      filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-      have hu_pos : 0 < u := ha.trans hu.1
-      exact mul_nonneg (div_nonneg (Real.exp_nonneg _) hu_pos.le) (kind0Density_nonneg _ _ _ _))]
-    refine setLIntegral_congr_fun measurableSet_Ioc (fun u hu => ?_)
-    have hu_pos : 0 < u := ha.trans hu.1
-    unfold kind0Density
-    rw [ENNReal.ofReal_mul (div_nonneg (Real.exp_nonneg _) hu_pos.le),
-      ENNReal.ofReal_toReal (kind0DensityENN_ne_top ha hac _)]
-  simp_rw [hmarked_eq]
-  have hmarked_meas : Measurable (kind0MarkedDensity a b c θ) := by
-    have hmeas_xu : Measurable (fun p : ℝ × ℝ =>
-        ENNReal.ofReal (Real.exp (θ * p.2) / p.2) * kind0DensityENN a c θ (p.1 - p.2)) :=
-      hmeas_ux.comp measurable_swap
-    have h1 : Measurable (fun x : ℝ =>
-        (∫⁻ u in Set.Ioc a b, ENNReal.ofReal (Real.exp (θ * u) / u) * kind0DensityENN a c θ (x - u)).toReal) :=
-      (Measurable.lintegral_prod_right hmeas_xu).ennreal_toReal
-    have heq : (fun x : ℝ =>
-        (∫⁻ u in Set.Ioc a b, ENNReal.ofReal (Real.exp (θ * u) / u) * kind0DensityENN a c θ (x - u)).toReal) =
-        kind0MarkedDensity a b c θ := by
-      funext x
-      rw [hmarked_eq x, ENNReal.toReal_ofReal (kind0MarkedDensity_nonneg ha x)]
-    rwa [← heq]
-  have hint_x : IntegrableOn (kind0MarkedDensity a b c θ) I := by
-    have : IsFiniteMeasure (volume.restrict I) :=
-      ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ico_lt_top⟩
-    refine Integrable.of_bound hmarked_meas.aestronglyMeasurable (B_u * (b - a)) ?_
-    filter_upwards with x
-    rw [Real.norm_of_nonneg (kind0MarkedDensity_nonneg ha x)]
-    unfold kind0MarkedDensity
-    have hint_u : IntegrableOn (fun u : ℝ => (Real.exp (θ * u) / u) * kind0Density a c θ (x - u)) (Set.Ioc a b) := by
-      have : IsFiniteMeasure (volume.restrict (Set.Ioc a b)) :=
-        ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ioc_lt_top⟩
-      refine Integrable.of_bound
-        (((Real.continuous_exp.measurable.comp (measurable_const.mul measurable_id)).div measurable_id).mul
-          ((measurable_kind0Density a c θ).comp (measurable_const.sub measurable_id))).aestronglyMeasurable B_u ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-      have hu_pos : 0 < u := ha.trans hu.1
-      rw [Real.norm_of_nonneg (mul_nonneg (div_nonneg (Real.exp_nonneg _) hu_pos.le) (kind0Density_nonneg _ _ _ _))]
-      refine mul_le_mul ?_ (kind0Density_le_bound ha hac _) (kind0Density_nonneg _ _ _ _) (by positivity)
-      have hexp_le : Real.exp (θ * u) ≤ Real.exp (max 0 θ * b) := by
-        apply Real.exp_le_exp.mpr
-        calc θ * u ≤ max 0 θ * u := mul_le_mul_of_nonneg_right (le_max_right 0 θ) hu_pos.le
-          _ ≤ max 0 θ * b := mul_le_mul_of_nonneg_left hu.2 (le_max_left 0 θ)
-      exact div_le_div₀ (Real.exp_nonneg _) hexp_le ha hu.1.le
-    calc ∫ u in Set.Ioc a b, (Real.exp (θ * u) / u) * kind0Density a c θ (x - u)
-        ≤ ∫ _ in Set.Ioc a b, B_u := by
-          refine setIntegral_mono_on hint_u (integrableOn_const (by simp)) measurableSet_Ioc (fun u hu => ?_)
-          have hu_pos : 0 < u := ha.trans hu.1
-          refine mul_le_mul ?_ (kind0Density_le_bound ha hac _) (kind0Density_nonneg _ _ _ _) (by positivity)
-          have hexp_le : Real.exp (θ * u) ≤ Real.exp (max 0 θ * b) := by
-            apply Real.exp_le_exp.mpr
-            calc θ * u ≤ max 0 θ * u := mul_le_mul_of_nonneg_right (le_max_right 0 θ) hu_pos.le
-              _ ≤ max 0 θ * b := mul_le_mul_of_nonneg_left hu.2 (le_max_left 0 θ)
-          exact div_le_div₀ (Real.exp_nonneg _) hexp_le ha hu.1.le
-      _ = B_u * (b - a) := by
-          rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hab, mul_comm]
+  simp_rw [kind0MarkedDensity_ofReal_eq ha hac]
+  have hint_x : IntegrableOn (kind0MarkedDensity a b c θ) I :=
+    integrableOn_kind0MarkedDensity ha hab hac _ _
   rw [← ofReal_integral_eq_lintegral_ofReal hint_x (ae_of_all _ (fun x => kind0MarkedDensity_nonneg ha x)),
     ENNReal.toReal_ofReal (integral_nonneg (fun x => kind0MarkedDensity_nonneg ha x))]
 
