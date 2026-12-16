@@ -81,10 +81,12 @@ lemma sin_ge_three_div_pi_mul {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ Real.pi / 6
       · intro t ht
         rw [interior_Icc] at ht
         have hd : HasDerivAt (fun u : ℝ => Real.sin u - u * Real.cos u) (t * Real.sin t) t := by
-          have h1 := (Real.hasDerivAt_sin t).sub ((hasDerivAt_id t).mul (Real.hasDerivAt_cos t))
+          have h1 : HasDerivAt (fun u : ℝ => Real.sin u - u * Real.cos u)
+              (Real.cos t - (1 * Real.cos t + t * -Real.sin t)) t :=
+            (Real.hasDerivAt_sin t).sub ((hasDerivAt_id t).mul (Real.hasDerivAt_cos t))
           convert h1 using 1; ring
         rw [hd.deriv]
-        exact mul_nonneg ht.1.le (Real.sin_nonneg_of_nonneg_of_le_pi ht.1.le (by linarith))
+        exact mul_nonneg ht.1.le (Real.sin_nonneg_of_nonneg_of_le_pi ht.1.le (by linarith [ht.2, Real.pi_pos]))
     intro t ht
     have h0 := hmono ⟨le_rfl, by positivity⟩ ht ht.1
     simp only [Real.sin_zero, zero_mul, sub_zero] at h0
@@ -106,6 +108,7 @@ lemma sin_ge_three_div_pi_mul {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ Real.pi / 6
       have hle := htsin t ⟨ht_pos.le, ht.2.le⟩
       linarith
   have hcmp := hanti ⟨le_rfl, hx1⟩ ⟨hx1, le_rfl⟩ hx1
+  dsimp only at hcmp
   rw [Real.sin_pi_div_six] at hcmp
   have hlhs : (1 / 2 : ℝ) / (Real.pi / 6) = 3 / Real.pi := by field_simp; ring
   rw [hlhs, le_div_iff₀ hx_pos] at hcmp
@@ -166,7 +169,9 @@ lemma sum_inv_pow39_le {K M1 : ℕ} (hK : 1 ≤ K) :
           (1 / 38 : ℝ) * (((1 : ℝ) / ((m - 1 : ℕ) : ℝ)) ^ 38 - ((1 : ℝ) / (m : ℝ)) ^ 38) := by
       intro m hm
       rw [Finset.mem_Ico] at hm
-      have hm_pos : (0 : ℝ) < (m : ℝ) := by have : 0 < m := by omega; positivity
+      have hm_pos : (0 : ℝ) < (m : ℝ) := by
+        have : 0 < m := by omega
+        positivity
       have hm1_pos : (0 : ℝ) < ((m - 1 : ℕ) : ℝ) := by
         have : 1 ≤ m - 1 := by omega
         positivity
@@ -177,7 +182,8 @@ lemma sum_inv_pow39_le {K M1 : ℕ} (hK : 1 ≤ K) :
       -- Even cleaner: `(m / (m - 1))^38 = (1 + 1 / (m - 1))^38 ≥ 1 + 38 / (m - 1)`
       -- Multiply by `1 / m^38`: `1 / (m - 1)^38 ≥ 1 / m^38 + 38 / ((m - 1) * m^38) ≥ 1 / m^38 + 38 / m^39`!
       have hbern : 1 + 38 * (1 / ((m - 1 : ℕ) : ℝ)) ≤ (1 + 1 / ((m - 1 : ℕ) : ℝ)) ^ 38 := by
-        have h := one_add_mul_le_pow (show (-2 : ℝ) ≤ 1 / ((m - 1 : ℕ) : ℝ) by have : (0 : ℝ) ≤ 1 / ((m - 1 : ℕ) : ℝ) := by positivity; linarith) 38
+        have hnonneg : (0 : ℝ) ≤ 1 / ((m - 1 : ℕ) : ℝ) := by positivity
+        have h := one_add_mul_le_pow (show (-2 : ℝ) ≤ 1 / ((m - 1 : ℕ) : ℝ) by linarith) 38
         simpa using h
       have hfrac : 1 + 1 / ((m - 1 : ℕ) : ℝ) = (m : ℝ) / ((m - 1 : ℕ) : ℝ) := by
         field_simp [hm1_pos.ne']; linarith
@@ -322,7 +328,7 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
             Real.exp (σ_rad * (r : ℝ)) := by
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl (fun r _ => ?_)
-          rw [norm_mul, norm_pow, norm_zpow, norm_rootOfUnity, one_zpow, one_pow, mul_one,
+          rw [norm_mul, norm_pow, norm_zpow, rootOfUnity_norm, one_zpow, one_pow, mul_one,
             Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_mul, abs_mul,
             abs_of_nonneg hpref_nn, abs_of_nonneg (Real.exp_nonneg _)]
           ring
@@ -386,7 +392,9 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
           Real.exp (39 * σ / 2) * (((8 * K_oct : ℕ) : ℝ) / 6) ^ 39 * ((1 : ℝ) / (m : ℝ)) ^ 39 := by
         intro m hm
         rw [Finset.mem_Ico] at hm
-        have hm_pos : (0 : ℝ) < (m : ℝ) := by have : 0 < m := by omega; positivity
+        have hm_pos : (0 : ℝ) < (m : ℝ) := by
+          have : 0 < m := by omega
+          positivity
         have hlin := two_sin_pi_div_ge_linear hK_oct (show 3 * m ≤ 4 * K_oct by omega)
         have hnorm := norm_one_sub_exp_neg_root_ge (M := 8 * K_oct) (m := m) (by omega) (by omega) (σ := σ)
         have hpos : 0 < (6 : ℝ) * (m : ℝ) / ((8 * K_oct : ℕ) : ℝ) := by positivity
@@ -414,7 +422,12 @@ theorem inner2_abel_tail_39_sound {K_oct K_freq D : ℕ}
           have hmul : (((8 * K_oct : ℕ) : ℝ) / 6) ^ 39 * ((1 : ℝ) / (K_freq : ℝ)) ^ 39 =
               (((8 * K_oct : ℕ) : ℝ) / (6 * (K_freq : ℝ))) ^ 39 := by
             rw [← mul_pow]; congr 1; ring
-          rw [mul_assoc, ← mul_assoc (((8 * K_oct : ℕ) : ℝ) / 6) ^ 39, hmul]
+          calc Real.exp (39 * σ / 2) * (((8 * K_oct : ℕ) : ℝ) / 6) ^ 39 *
+                (((1 : ℝ) / (K_freq : ℝ)) ^ 39 * (1 + (K_freq : ℝ) / 38))
+              = Real.exp (39 * σ / 2) *
+                  (((((8 * K_oct : ℕ) : ℝ) / 6) ^ 39 * ((1 : ℝ) / (K_freq : ℝ)) ^ 39) *
+                    (1 + (K_freq : ℝ) / 38)) := by ring
+            _ = _ := by rw [hmul]
     have hhi_term : ∀ m, min M1 H ≤ m → m ≤ H →
         1 / ‖(1 : ℂ) - Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m‖ ^ 39 ≤
         Real.exp (39 * σ / 2) := by
@@ -548,7 +561,7 @@ theorem mem_evalInner2Kind0GMat2 {N : ℕ} {f0 f1 : ℕ → ℝ} {z : ℂ}
     | cons p ps' ih =>
         intro initB initC hinit hps
         simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-        have hp := hps p (List.mem_cons_self _ _)
+        have hp := hps p List.mem_cons_self
         have hblock0 := mem_evalOneMarkedBlock2 (d := 39) (N := N) (f0 := f0) (f1 := f1) (z := z)
           (by omega) (by omega) (fun e he => by have := hp.2 e he; omega)
           (fun e he => by have := hp.2 e he; omega) hf0' hf1'
@@ -574,7 +587,7 @@ theorem mem_evalInner2Kind0GMat2 {N : ℕ} {f0 f1 : ℕ → ℝ} {z : ℂ}
   have h0 := hgen_list (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂))
     (CBox2.ofIBox (IBox2.ofInt 0)) 0 (CBox2.mem_ofIBox (IBox2.mem_ofInt 0)) hdeg
   rw [expandSignature_eq_map_nat]
-  simpa [zero_add, List.map_map] using h0
+  simpa [zero_add, List.map_map, Function.comp_def] using h0
 
 /-- Computable `TV` upper bound for `G_{s₁, s₂}(z)` in `kind = 0`:
 if `‖genPoly N (f0_e) z‖ ≤ tv0[e] / ‖1 - z‖` and `‖genPoly N (f1_e) z‖ ≤ tv1[e] / ‖1 - z‖`,
@@ -729,7 +742,7 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
   have hmul := mul_le_mul_of_nonneg_left hdft (pow_nonneg cNorm_pos.le 40)
   have htgt_eq : (cNorm : ℝ) ^ 40 * (((target : ℝ) * 23685317815) / (40 * (10 : ℝ) ^ 42)) =
       sourceTargetBound target := by
-    unfold sourceTargetBound; ring
+    unfold sourceTargetBound; exact mul_comm _ _
   rwa [htgt_eq] at hmul
 
 end Inner2Kind0RowCertifier
