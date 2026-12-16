@@ -288,6 +288,7 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
     intro Y
     apply ENNReal.ofReal_le_ofReal
     unfold physicalSourceCover
+    dsimp only
     rw [hk1]
     simp only [one_ne_zero, ↓reduceIte, ← ht0, ← htN]
     set I : ℝ := ∫ q : ℝ in Set.Ioc (t 0) (t N_bins),
@@ -296,17 +297,23 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
             (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
               ((physicalSourceGroup 2).order : ℝ)) q)
         then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y)
+    have hint_nn : 0 ≤ I :=
+      MeasureTheory.integral_nonneg (fun _ => by split_ifs; exact zero_le_one; exact le_rfl)
     by_cases hr : (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc (84931 : ℕ) 87233
     · simp only [hr, ↓reduceIte, one_mul]
-      have hmask : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) ≤ 1 :=
-        physicalSourceRadialMask_le_one 2 5 39 _
-      have hint_nn : 0 ≤ I :=
-        MeasureTheory.integral_nonneg (fun _ => by split_ifs; exact zero_le_one; exact le_rfl)
-      have h1 : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) * I ≤ 1 * I :=
-        mul_le_mul_of_nonneg_right hmask hint_nn
-      rw [one_mul] at h1
-      exact mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
-    · simp only [hr, ↓reduceIte, zero_mul, inner2_mask_eq_zero_outside 5 _ hr, le_rfl]
+      split_ifs
+      · have hmask : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) ≤ 1 :=
+          physicalSourceRadialMask_le_one 2 5 39 _
+        have h1 : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) * I ≤ 1 * I :=
+          mul_le_mul_of_nonneg_right hmask hint_nn
+        rw [one_mul] at h1
+        exact mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
+      · rw [zero_mul]
+        exact mul_nonneg hint_nn (sq_nonneg _)
+    · simp only [hr, ↓reduceIte, zero_mul]
+      split_ifs
+      · rw [inner2_mask_eq_zero_outside 5 _ hr, zero_mul, zero_mul]
+      · rw [zero_mul]
   have hgrid := (lintegral_mono hcover_le).trans
     (kind1_grid_lintegral_le_radial_sum (d := 38) 2 84931 87233 N_bins t ht_mono hq_lo hq_cap
       hmu_pos hr_lo_pos hr_lt_q (fun idx => outerShellPrefix 2 idx ^ 2) (fun _ => sq_nonneg _))
