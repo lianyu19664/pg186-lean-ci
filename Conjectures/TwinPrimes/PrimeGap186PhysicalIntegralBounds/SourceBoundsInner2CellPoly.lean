@@ -25,7 +25,7 @@ lemma integral_Ico_sum_cells {h : ℝ} (hh : 0 ≤ h) {f : ℝ → ℝ}
       · rw [Finset.sum_Ico_succ_top hlt, ih hlt (fun k hk1 hk2 => hint k hk1 (by omega))]
         have hdisj : Disjoint (Set.Ico ((a : ℝ) * h) ((b : ℝ) * h))
             (Set.Ico ((b : ℝ) * h) (((b + 1 : ℕ) : ℝ) * h)) :=
-          Set.Ico_disjoint_Ico_consecutive _ _ _
+          Set.disjoint_left.mpr (fun _ hx1 hx2 => not_lt.mpr hx2.1 hx1.2)
         have hunion : Set.Ico ((a : ℝ) * h) ((b : ℝ) * h) ∪
             Set.Ico ((b : ℝ) * h) (((b + 1 : ℕ) : ℝ) * h) =
             Set.Ico ((a : ℝ) * h) (((b + 1 : ℕ) : ℝ) * h) :=
@@ -68,15 +68,16 @@ lemma trialCellWeight_shifted_sum_eq_integral {u : ℝ} (hu : 0 < u)
     · intro dq hdq
       simp only [Finset.mem_Icc, Finset.mem_Ico] at hdq ⊢; omega
     · intro d1 hd1 d2 hd2 heq
-      simp only [Finset.mem_Icc] at hd1 hd2; omega
+      simp only [Finset.mem_coe, Finset.mem_Icc] at hd1 hd2; omega
     · intro k hk
-      simp only [Finset.mem_Ico] at hk
+      simp only [Finset.mem_coe, Finset.mem_Ico] at hk
       refine ⟨n - k, ?_, by omega⟩
-      simp only [Finset.mem_Icc]; omega
+      simp only [Finset.mem_coe, Finset.mem_Icc]; omega
     · intro dq _; rfl
   rw [hbij]
   unfold trialCellWeight
-  refine integral_Ico_sum_cells trialMesh_pos.le (by omega) (fun k _ _ => ?_)
+  by_cases hle : n - min dqHi n ≤ n - dqLo + 1
+  · refine integral_Ico_sum_cells trialMesh_pos.le hle (fun k _ _ => ?_)
   have hmeas : Measurable (fun x : ℝ => dickmanRho (x / u)) :=
     dickmanRho_measurable.comp (measurable_id.div_const u)
   have hfin : IsFiniteMeasure (volume.restrict (Set.Ico ((k : ℝ) * (trialMesh : ℝ))
@@ -86,10 +87,32 @@ lemma trialCellWeight_shifted_sum_eq_integral {u : ℝ} (hu : 0 < u)
   filter_upwards with x
   rw [Real.norm_eq_abs, abs_of_nonneg (dickmanRho_nonneg _)]
   exact dickmanRho_le_one _
+  · have hemp1 : Finset.Ico (n - min dqHi n) (n - dqLo + 1) = ∅ :=
+      Finset.Ico_eq_empty (by omega)
+    have hemp2 : Set.Ico (((n - min dqHi n : ℕ) : ℝ) * (trialMesh : ℝ))
+        (((n - dqLo + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) = ∅ :=
+      Set.Ico_eq_empty (not_lt.mpr (mul_le_mul_of_nonneg_right (by exact_mod_cast (show n - dqLo + 1 ≤ n - min dqHi n by omega)) trialMesh_pos.le))
+    rw [hemp1, hemp2, Finset.sum_empty, Measure.restrict_empty, integral_zero_measure]
 
 end CellIntegralHelpers
 
 section PolyDiffAndTV
+
+/-- L1 norm of a real polynomial coefficient list. -/
+def polyL1Norm (cs : List ℝ) : ℝ := (cs.map (fun c => |c|)).sum
+
+lemma abs_evalPoly_le_polyL1Norm (cs : List ℝ) {u : ℝ} (hu : |u| ≤ 1) :
+    |evalPoly cs u| ≤ polyL1Norm cs := by
+  induction cs with
+  | nil => simp [evalPoly, polyL1Norm]
+  | cons c rest ih =>
+      simp only [evalPoly, polyL1Norm, List.map_cons, List.sum_cons] at ih ⊢
+      have hmul : |u * evalPoly rest u| ≤ polyL1Norm rest := by
+        rw [abs_mul]
+        calc |u| * |evalPoly rest u| ≤ 1 * polyL1Norm rest :=
+              mul_le_mul hu ih (abs_nonneg _) zero_le_one
+          _ = polyL1Norm rest := one_mul _
+      exact (abs_add_le c (u * evalPoly rest u)).trans (add_le_add_left hmul |c|)
 
 /-- Mean-value Lipschitz bound for `evalPoly P` on `[-1, 1]` using `polyL1Norm (polyDeriv P)`. -/
 lemma poly_diff_le_deriv_l1 (P : List ℝ) {u v : ℝ}
@@ -141,14 +164,16 @@ lemma sum_abs_diff_mul_mono_inc {a b : ℕ} (hab : a + 1 ≤ b)
     intro j hj
     have hjb : j ≤ b - 1 := by simp only [Finset.mem_Ico] at hj; omega
     have hja : a ≤ j := (Finset.mem_Ico.mp hj).1
-    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hjb
-    rw [hd]
-    clear hd
-    induction d with
-    | zero => simp
-    | succ d ih =>
-        have h1 : j + d < b - 1 := by omega
-        exact (ih (by omega)).trans (hm_inc (j + d) (Finset.mem_Ico.mpr ⟨by omega, h1⟩))
+    have hstep_d : ∀ d, j + d ≤ b - 1 → m j ≤ m (j + d) := by
+      intro d
+      induction d with
+      | zero => intro _; simp
+      | succ d ih =>
+          intro hle
+          have h1 : j + d < b - 1 := by omega
+          exact (ih (by omega)).trans (hm_inc (j + d) (Finset.mem_Ico.mpr ⟨by omega, h1⟩))
+    have h := hstep_d (b - 1 - j) (by omega)
+    rwa [show j + (b - 1 - j) = b - 1 by omega] at h
   have hstep : ∀ j ∈ Finset.Ico a (b - 1),
       |g j * m j - g (j + 1) * m (j + 1)| ≤
         m (b - 1) * |g j - g (j + 1)| + M_g * (m (j + 1) - m j) := by
@@ -177,7 +202,17 @@ lemma sum_abs_diff_mul_mono_inc {a b : ℕ} (hab : a + 1 ≤ b)
     _ = m (b - 1) * (∑ j ∈ Finset.Ico a (b - 1), |g j - g (j + 1)|) +
           M_g * (m (b - 1) - m a) := by
         congr 2
-        exact Finset.sum_Ico_sub_eq_sub (f := m) (by omega)
+        have htele : ∀ n, a ≤ n → ∑ j ∈ Finset.Ico a n, (m (j + 1) - m j) = m n - m a := by
+          intro n
+          induction n with
+          | zero => intro ha0; have : a = 0 := by omega; subst this; simp
+          | succ n ih =>
+              intro han
+              by_cases h : a ≤ n
+              · rw [Finset.sum_Ico_succ_top h, ih h]; ring
+              · have : a = n + 1 := by omega
+                subst this; simp
+        exact htele (b - 1) (by omega)
 
 end PolyDiffAndTV
 
@@ -217,7 +252,7 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
         (∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ p) := by
   intro prodPolyB moms g
   have hlen_avg : avgPolyB.length = avgPoly.length := by
-    clear havg_pos hpows_len hpows
+    clear havg_pos hpows_len hpows hM_poly hδ_avg
     induction avgPolyB generalizing avgPoly with
     | nil => cases avgPoly with | nil => rfl | cons _ _ => cases havg_mem
     | cons _ _ ih => cases avgPoly with | nil => cases havg_mem | cons _ _ => simp [ih havg_mem.2]
@@ -233,7 +268,7 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
   set c : ℕ → ℝ := fun k => (scale / 4) * c_mul k
   have havg_get : ∀ k (hk : k < avgPolyB.length),
       (avgPolyB[k]'hk).mem (avgPoly.getD k 0) := by
-    clear havg_pos hpows_len hpows hlen_avg hmul_len hprod_len Dtot c_mul c
+    clear havg_pos hpows_len hpows hM_poly hδ_avg hlen_avg hmul_len hprod_len Dtot c_mul c
     induction avgPolyB generalizing avgPoly with
     | nil => intro k hk; simp at hk
     | cons b bs ih =>
@@ -247,7 +282,7 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
   have hmul_mem : ∀ k (hk : k < Dtot),
       ((polyMul2 (profSqPoly2 jc W Dp) avgPolyB)[k]'(by rw [hmul_len]; exact hk)).mem (c_mul k) := by
     have hpm := mem_polyMul2 (p := profSqPoly2 jc W Dp) (q := avgPolyB)
-      (a := profSqCoeff jc W) (b := fun i => avgPoly.getD i 0)
+      (fp := profSqCoeff jc W) (fq := fun i => avgPoly.getD i 0)
       (by rw [profSqPoly2_length]; omega) havg_pos
       (profSqPoly2_length jc W Dp) rfl
       (mem_profSqPoly2 jc W Dp) havg_get
@@ -270,7 +305,7 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
     intro j hj
     set s : ℝ := ((j : ℝ) - (jc : ℝ)) / (W : ℝ)
     have hs : |s| ≤ 1 := by
-      rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+      rw [abs_div, abs_of_pos (show (0 : ℝ) < (W : ℝ) from Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
       exact hdist j hj
     have hpoly_prod : ∑ k ∈ Finset.range Dtot, c_mul k * s ^ k =
         (∑ i ∈ Finset.range (Dp + 1), profSqCoeff jc W i * s ^ i) *
@@ -291,7 +326,9 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
           rw [Finset.sum_mul]
           refine Finset.sum_congr rfl (fun i _ => ?_)
           by_cases h1 : i < Dp + 1 <;> by_cases h2 : k - i < avgPoly.length <;> simp [h1, h2]
-        · rw [← Finset.sum_sigma']
+        · rw [← Finset.sum_sigma (Finset.range Dtot) (fun k => Finset.range (k + 1))
+            (fun q => if q.2 < Dp + 1 ∧ q.1 - q.2 < avgPoly.length then
+              profSqCoeff jc W q.2 * avgPoly.getD (q.1 - q.2) 0 * s ^ q.1 else 0)]
           rw [← Finset.sum_filter (s := (Finset.range Dtot).sigma (fun k => Finset.range (k + 1)))
             (p := fun q => q.2 < Dp + 1 ∧ q.1 - q.2 < avgPoly.length)]
           refine Finset.sum_nbij (fun q => (q.2, q.1 - q.2)) ?_ ?_ ?_ ?_
@@ -375,7 +412,7 @@ def seqJet11Mul (a b : SeqJet11) : SeqJet11 :=
 
 def seqJet11Pow (a : SeqJet11) : ℕ → SeqJet11
   | 0 => seqJet11One
-  | k + 1 => seqJet11Mul (seqJet11Pow a k) a
+  | k + 1 => seqJet11Mul a (seqJet11Pow a k)
 
 def seqJet11Support (D : ℕ) (a : SeqJet11) : Prop :=
   (∀ n ≥ D, a.1 n = 0) ∧ (∀ n ≥ D, a.2.1 n = 0) ∧
@@ -391,26 +428,33 @@ lemma seqJet11Support_one : seqJet11Support 1 seqJet11One := by
 lemma seqJet11Support_mul {D1 D2 : ℕ} {a b : SeqJet11}
     (ha : seqJet11Support D1 a) (hb : seqJet11Support D2 b) :
     seqJet11Support (D1 + D2) (seqJet11Mul a b) := by
-  refine ⟨fun n hn => discreteConv_eq_zero_of_support ha.1 hb.1 hn,
+  refine ⟨fun n hn => discreteConv_eq_zero_of_support ha.1 hb.1 n hn,
     fun n hn => by
       simp only [seqJet11Mul]
-      rw [discreteConv_eq_zero_of_support ha.1 hb.2.1 hn,
-          discreteConv_eq_zero_of_support ha.2.1 hb.1 hn, add_zero],
+      rw [discreteConv_eq_zero_of_support ha.1 hb.2.1 n hn,
+          discreteConv_eq_zero_of_support ha.2.1 hb.1 n hn, add_zero],
     fun n hn => by
       simp only [seqJet11Mul]
-      rw [discreteConv_eq_zero_of_support ha.1 hb.2.2.1 hn,
-          discreteConv_eq_zero_of_support ha.2.2.1 hb.1 hn, add_zero],
+      rw [discreteConv_eq_zero_of_support ha.1 hb.2.2.1 n hn,
+          discreteConv_eq_zero_of_support ha.2.2.1 hb.1 n hn, add_zero],
     fun n hn => by
       simp only [seqJet11Mul]
-      rw [discreteConv_eq_zero_of_support ha.1 hb.2.2.2 hn,
-          discreteConv_eq_zero_of_support ha.2.1 hb.2.2.1 hn,
-          discreteConv_eq_zero_of_support ha.2.2.1 hb.2.1 hn,
-          discreteConv_eq_zero_of_support ha.2.2.2 hb.1 hn]
+      rw [discreteConv_eq_zero_of_support ha.1 hb.2.2.2 n hn,
+          discreteConv_eq_zero_of_support ha.2.1 hb.2.2.1 n hn,
+          discreteConv_eq_zero_of_support ha.2.2.1 hb.2.1 n hn,
+          discreteConv_eq_zero_of_support ha.2.2.2 hb.1 n hn]
       ring⟩
 
 lemma seqJet11Gen_one (z : ℂ) : seqJet11Gen 1 seqJet11One z = CJet11.one := by
   unfold seqJet11Gen seqJet11One CJet11.one genPoly
   simp
+
+private lemma genPoly_add (D : ℕ) (f g : ℕ → ℝ) (z : ℂ) :
+    genPoly D (fun n => f n + g n) z = genPoly D f z + genPoly D g z := by
+  unfold genPoly
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl (fun n _ => ?_)
+  push_cast; ring
 
 lemma seqJet11Gen_mul {D1 D2 : ℕ} {a b : SeqJet11}
     (ha : seqJet11Support D1 a) (hb : seqJet11Support D2 b) (z : ℂ) :
@@ -433,19 +477,19 @@ lemma seqJet11Gen_mul {D1 D2 : ℕ} {a b : SeqJet11}
 lemma seqJet11Support_pow {D : ℕ} {a : SeqJet11} (ha : seqJet11Support D a) (k : ℕ) :
     seqJet11Support (k * D + 1) (seqJet11Pow a k) := by
   induction k with
-  | zero => simpa using seqJet11Support_one
+  | zero => simpa [seqJet11Pow] using seqJet11Support_one
   | succ k ih =>
-      have h := seqJet11Support_mul ih ha
-      have heq : k * D + 1 + D = (k + 1) * D + 1 := by ring
+      have h := seqJet11Support_mul ha ih
+      have heq : D + (k * D + 1) = (k + 1) * D + 1 := by ring
       rwa [heq] at h
 
 lemma seqJet11Gen_pow {D : ℕ} {a : SeqJet11} (ha : seqJet11Support D a) (k : ℕ) (z : ℂ) :
     seqJet11Gen (k * D + 1) (seqJet11Pow a k) z = (seqJet11Gen D a z).pow k := by
   induction k with
-  | zero => simpa [CJet11.pow] using seqJet11Gen_one z
+  | zero => simpa [seqJet11Pow, CJet11.pow] using seqJet11Gen_one z
   | succ k ih =>
-      have h := seqJet11Gen_mul (seqJet11Support_pow ha k) ha z
-      have heq : k * D + 1 + D = (k + 1) * D + 1 := by ring
+      have h := seqJet11Gen_mul ha (seqJet11Support_pow ha k) z
+      have heq : D + (k * D + 1) = (k + 1) * D + 1 := by ring
       rw [heq] at h
       simpa [seqJet11Pow, CJet11.pow, ih] using h
 
@@ -514,7 +558,7 @@ def seqJet3Mul (a b : SeqJet3) : SeqJet3 :=
 
 def seqJet3Pow (a : SeqJet3) : ℕ → SeqJet3
   | 0 => seqJet3One
-  | k + 1 => seqJet3Mul (seqJet3Pow a k) a
+  | k + 1 => seqJet3Mul a (seqJet3Pow a k)
 
 def seqJet3Support (D : ℕ) (a : SeqJet3) : Prop :=
   (∀ n ≥ D, a.1 n = 0) ∧ (∀ n ≥ D, a.2.1 n = 0) ∧
@@ -530,23 +574,23 @@ lemma seqJet3Support_one : seqJet3Support 1 seqJet3One := by
 lemma seqJet3Support_mul {D1 D2 : ℕ} {a b : SeqJet3}
     (ha : seqJet3Support D1 a) (hb : seqJet3Support D2 b) :
     seqJet3Support (D1 + D2) (seqJet3Mul a b) := by
-  refine ⟨fun n hn => discreteConv_eq_zero_of_support ha.1 hb.1 hn,
+  refine ⟨fun n hn => discreteConv_eq_zero_of_support ha.1 hb.1 n hn,
     fun n hn => by
       simp only [seqJet3Mul]
-      rw [discreteConv_eq_zero_of_support ha.1 hb.2.1 hn,
-          discreteConv_eq_zero_of_support ha.2.1 hb.1 hn, add_zero],
+      rw [discreteConv_eq_zero_of_support ha.1 hb.2.1 n hn,
+          discreteConv_eq_zero_of_support ha.2.1 hb.1 n hn, add_zero],
     fun n hn => by
       simp only [seqJet3Mul]
-      rw [discreteConv_eq_zero_of_support ha.1 hb.2.2.1 hn,
-          discreteConv_eq_zero_of_support ha.2.1 hb.2.1 hn,
-          discreteConv_eq_zero_of_support ha.2.2.1 hb.1 hn]
+      rw [discreteConv_eq_zero_of_support ha.1 hb.2.2.1 n hn,
+          discreteConv_eq_zero_of_support ha.2.1 hb.2.1 n hn,
+          discreteConv_eq_zero_of_support ha.2.2.1 hb.1 n hn]
       ring,
     fun n hn => by
       simp only [seqJet3Mul]
-      rw [discreteConv_eq_zero_of_support ha.1 hb.2.2.2 hn,
-          discreteConv_eq_zero_of_support ha.2.1 hb.2.2.1 hn,
-          discreteConv_eq_zero_of_support ha.2.2.1 hb.2.1 hn,
-          discreteConv_eq_zero_of_support ha.2.2.2 hb.1 hn]
+      rw [discreteConv_eq_zero_of_support ha.1 hb.2.2.2 n hn,
+          discreteConv_eq_zero_of_support ha.2.1 hb.2.2.1 n hn,
+          discreteConv_eq_zero_of_support ha.2.2.1 hb.2.1 n hn,
+          discreteConv_eq_zero_of_support ha.2.2.2 hb.1 n hn]
       ring⟩
 
 lemma seqJet3Gen_one (z : ℂ) : seqJet3Gen 1 seqJet3One z = CJet3.one := by
@@ -575,19 +619,19 @@ lemma seqJet3Gen_mul {D1 D2 : ℕ} {a b : SeqJet3}
 lemma seqJet3Support_pow {D : ℕ} {a : SeqJet3} (ha : seqJet3Support D a) (k : ℕ) :
     seqJet3Support (k * D + 1) (seqJet3Pow a k) := by
   induction k with
-  | zero => simpa using seqJet3Support_one
+  | zero => simpa [seqJet3Pow] using seqJet3Support_one
   | succ k ih =>
-      have h := seqJet3Support_mul ih ha
-      have heq : k * D + 1 + D = (k + 1) * D + 1 := by ring
+      have h := seqJet3Support_mul ha ih
+      have heq : D + (k * D + 1) = (k + 1) * D + 1 := by ring
       rwa [heq] at h
 
 lemma seqJet3Gen_pow {D : ℕ} {a : SeqJet3} (ha : seqJet3Support D a) (k : ℕ) (z : ℂ) :
     seqJet3Gen (k * D + 1) (seqJet3Pow a k) z = (seqJet3Gen D a z).pow k := by
   induction k with
-  | zero => simpa [CJet3.pow] using seqJet3Gen_one z
+  | zero => simpa [seqJet3Pow, CJet3.pow] using seqJet3Gen_one z
   | succ k ih =>
-      have h := seqJet3Gen_mul (seqJet3Support_pow ha k) ha z
-      have heq : k * D + 1 + D = (k + 1) * D + 1 := by ring
+      have h := seqJet3Gen_mul ha (seqJet3Support_pow ha k) z
+      have heq : D + (k * D + 1) = (k + 1) * D + 1 := by ring
       rw [heq] at h
       simpa [seqJet3Pow, CJet3.pow, ih] using h
 
