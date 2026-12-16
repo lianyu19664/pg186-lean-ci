@@ -62,6 +62,7 @@ lemma trialCellWeight_shifted_sum_eq_integral {u : ℝ} (hu : 0 < u)
     ∑ dq ∈ Finset.Icc dqLo (min dqHi n), trialCellWeight u (n - dq) =
       ∫ x in Set.Ico (((n - min dqHi n : ℕ) : ℝ) * (trialMesh : ℝ))
         (((n - dqLo + 1 : ℕ) : ℝ) * (trialMesh : ℝ)), dickmanRho (x / u) := by
+  have hmin_le : min dqHi n ≤ n := Nat.min_le_right dqHi n
   have hbij : ∑ dq ∈ Finset.Icc dqLo (min dqHi n), trialCellWeight u (n - dq) =
       ∑ k ∈ Finset.Ico (n - min dqHi n) (n - dqLo + 1), trialCellWeight u k := by
     refine Finset.sum_nbij (fun dq => n - dq) ?_ ?_ ?_ ?_
@@ -78,15 +79,15 @@ lemma trialCellWeight_shifted_sum_eq_integral {u : ℝ} (hu : 0 < u)
   unfold trialCellWeight
   by_cases hle : n - min dqHi n ≤ n - dqLo + 1
   · refine integral_Ico_sum_cells trialMesh_pos.le hle (fun k _ _ => ?_)
-  have hmeas : Measurable (fun x : ℝ => dickmanRho (x / u)) :=
-    dickmanRho_measurable.comp (measurable_id.div_const u)
-  have hfin : IsFiniteMeasure (volume.restrict (Set.Ico ((k : ℝ) * (trialMesh : ℝ))
-      (((k + 1 : ℕ) : ℝ) * (trialMesh : ℝ)))) :=
-    ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ico_lt_top⟩
-  refine Integrable.of_bound hmeas.aestronglyMeasurable 1 ?_
-  filter_upwards with x
-  rw [Real.norm_eq_abs, abs_of_nonneg (dickmanRho_nonneg _)]
-  exact dickmanRho_le_one _
+    have hmeas : Measurable (fun x : ℝ => dickmanRho (x / u)) :=
+      dickmanRho_measurable.comp (measurable_id.div_const u)
+    have hfin : IsFiniteMeasure (volume.restrict (Set.Ico ((k : ℝ) * (trialMesh : ℝ))
+        (((k + 1 : ℕ) : ℝ) * (trialMesh : ℝ)))) :=
+      ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ico_lt_top⟩
+    refine Integrable.of_bound hmeas.aestronglyMeasurable 1 ?_
+    filter_upwards with x
+    rw [Real.norm_eq_abs, abs_of_nonneg (dickmanRho_nonneg _)]
+    exact dickmanRho_le_one _
   · have hemp1 : Finset.Ico (n - min dqHi n) (n - dqLo + 1) = ∅ :=
       Finset.Ico_eq_empty (by omega)
     have hemp2 : Set.Ico (((n - min dqHi n : ℕ) : ℝ) * (trialMesh : ℝ))
@@ -112,7 +113,7 @@ lemma abs_evalPoly_le_polyL1Norm (cs : List ℝ) {u : ℝ} (hu : |u| ≤ 1) :
         calc |u| * |evalPoly rest u| ≤ 1 * polyL1Norm rest :=
               mul_le_mul hu ih (abs_nonneg _) zero_le_one
           _ = polyL1Norm rest := one_mul _
-      exact (abs_add_le c (u * evalPoly rest u)).trans (add_le_add_left hmul |c|)
+      linarith [abs_add_le c (u * evalPoly rest u), show polyL1Norm rest = (rest.map (fun c => |c|)).sum from rfl]
 
 /-- Mean-value Lipschitz bound for `evalPoly P` on `[-1, 1]` using `polyL1Norm (polyDeriv P)`. -/
 lemma poly_diff_le_deriv_l1 (P : List ℝ) {u v : ℝ}
@@ -205,7 +206,10 @@ lemma sum_abs_diff_mul_mono_inc {a b : ℕ} (hab : a + 1 ≤ b)
         have htele : ∀ n, a ≤ n → ∑ j ∈ Finset.Ico a n, (m (j + 1) - m j) = m n - m a := by
           intro n
           induction n with
-          | zero => intro ha0; have : a = 0 := by omega; subst this; simp
+          | zero =>
+              intro ha0
+              have ha_eq : a = 0 := by omega
+              subst ha_eq; simp
           | succ n ih =>
               intro han
               by_cases h : a ≤ n
@@ -268,22 +272,25 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
   set c : ℕ → ℝ := fun k => (scale / 4) * c_mul k
   have havg_get : ∀ k (hk : k < avgPolyB.length),
       (avgPolyB[k]'hk).mem (avgPoly.getD k 0) := by
-    clear havg_pos hpows_len hpows hM_poly hδ_avg hlen_avg hmul_len hprod_len Dtot c_mul c
-    induction avgPolyB generalizing avgPoly with
-    | nil => intro k hk; simp at hk
-    | cons b bs ih =>
-        cases avgPoly with
-        | nil => cases havg_mem
-        | cons x xs =>
-            intro k hk
-            cases k with
-            | zero => simpa using havg_mem.1
-            | succ k' => exact ih havg_mem.2 k' (Nat.lt_of_succ_lt_succ hk)
+    have haux : ∀ (B : List IBox2) (R : List ℝ), PolyMem2 B R →
+        ∀ k (hk : k < B.length), (B[k]'hk).mem (R.getD k 0) := by
+      intro B
+      induction B with
+      | nil => intro R _ k hk; simp at hk
+      | cons b bs ih =>
+          intro R hmem k hk
+          cases R with
+          | nil => cases hmem
+          | cons x xs =>
+              cases k with
+              | zero => simpa using hmem.1
+              | succ k' => exact ih xs hmem.2 k' (Nat.lt_of_succ_lt_succ hk)
+    exact haux avgPolyB avgPoly havg_mem
   have hmul_mem : ∀ k (hk : k < Dtot),
       ((polyMul2 (profSqPoly2 jc W Dp) avgPolyB)[k]'(by rw [hmul_len]; exact hk)).mem (c_mul k) := by
     have hpm := mem_polyMul2 (p := profSqPoly2 jc W Dp) (q := avgPolyB)
       (fp := profSqCoeff jc W) (fq := fun i => avgPoly.getD i 0)
-      (by rw [profSqPoly2_length]; omega) havg_pos
+      (Nat.succ_pos Dp) havg_pos
       (profSqPoly2_length jc W Dp) rfl
       (mem_profSqPoly2 jc W Dp) havg_get
     intro k hk
@@ -336,7 +343,7 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
             simp only [Finset.mem_filter, Finset.mem_sigma, Finset.mem_range, Finset.mem_product] at hq ⊢
             exact hq.2
           · intro q1 hq1 q2 hq2 heq
-            simp only [Finset.mem_filter, Finset.mem_sigma, Finset.mem_range] at hq1 hq2
+            simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_sigma, Finset.mem_range] at hq1 hq2
             simp only [Prod.mk.injEq] at heq
             rcases q1 with ⟨k1, i1⟩; rcases q2 with ⟨k2, i2⟩
             dsimp only at hq1 hq2 heq
@@ -344,12 +351,13 @@ theorem certifyCellBlockFromPoly2 {a b jc W P Dp : ℕ}
             · dsimp only; omega
             · dsimp only; exact heq.1
           · intro p hp
-            simp only [Finset.mem_product, Finset.mem_range] at hp
+            simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_range] at hp
             refine ⟨⟨p.1 + p.2, p.1⟩, ?_, ?_⟩
-            · simp only [Finset.mem_filter, Finset.mem_sigma, Finset.mem_range]; omega
+            · simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_sigma, Finset.mem_range]; omega
             · simp
           · intro q hq
             simp only [Finset.mem_filter, Finset.mem_sigma, Finset.mem_range] at hq
+            dsimp only
             have hk : q.2 + (q.1 - q.2) = q.1 := by omega
             rw [← hk, pow_add]; ring
       rw [hbi, Finset.sum_product]
