@@ -174,7 +174,7 @@ theorem dft_quad_sum_upper_le {H D r1 r2 : ℕ} (hH : 0 < H)
       else 0 := by
     simp
   rw [hsingle]
-  refine Finset.single_le_sum (f := fun n =>
+  refine Finset.single_le_sum (f := fun (n : ℕ) =>
       if ((2 * H : ℕ) : ℤ) ∣ ((n : ℤ) - (r : ℤ)) then
         Real.exp (σ * ((r : ℝ) - (n : ℝ))) *
           (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, K s₁ r * K s₂ r * S s₁ s₂ n)
@@ -228,9 +228,9 @@ lemma dft_quad_conj_symm {H D r1 r2 : ℕ} (hH : 0 < H)
       rw [hreal, Complex.star_def, Complex.conj_ofReal]
     have hroot_n : (rootOfUnity (2 * H) ^ (2 * H - m)) ^ n = star ((rootOfUnity (2 * H) ^ m) ^ n) := by
       have h1 : (rootOfUnity (2 * H) ^ (2 * H - m)) ^ n = (rootOfUnity (2 * H) ^ (n : ℤ)) ^ (2 * H - m) := by
-        rw [← pow_mul, mul_comm, pow_mul, zpow_natCast]
+        rw [← pow_mul, mul_comm (2 * H - m) n, pow_mul, zpow_natCast]
       have h2 : (rootOfUnity (2 * H) ^ m) ^ n = (rootOfUnity (2 * H) ^ (n : ℤ)) ^ m := by
-        rw [← pow_mul, mul_comm, pow_mul, zpow_natCast]
+        rw [← pow_mul, mul_comm m n, pow_mul, zpow_natCast]
       rw [h1, h2]
       exact hroot_neg (n : ℤ)
     rw [hexp_star, ← hroot_n]
@@ -374,6 +374,7 @@ theorem checkSourceQuadDFT2_sound {H K m_hi D r1 r2 target : ℕ}
           linarith
     have h := haux fMid K 0 hfMid
     rw [hlenMid, show K + (m_hi - K) = m_hi by omega] at h
+    simp only [Int.cast_zero, zero_div, zero_add] at h
     unfold dftMidNormUpper2
     push_cast
     rw [mul_div_assoc]
@@ -452,7 +453,23 @@ lemma oneMarked_quad_psd (d : ℕ) (c : Fin 11 → ℝ) (f0 f1 : ℕ → ℝ)
             ← Multiset.coe_add, Multiset.map_add, Multiset.prod_add]
         rw [hang]; ring
       · rfl
-    simp_rw [hinner, Finset.mul_sum]
+    simp_rw [hinner]
+    have hmul_in : ∀ s₁ s₂ : Fin 11,
+        c s₁ * c s₂ *
+          (∑ idx : Fin d → Fin (n + 1),
+            if (∑ l : Fin d, (idx l).val) = n then
+              (trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
+                trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val)) *
+                (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
+            else 0) =
+        ∑ idx : Fin d → Fin (n + 1),
+          c s₁ * c s₂ *
+            (if (∑ l : Fin d, (idx l).val) = n then
+              (trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
+                trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val)) *
+                (∑ k : Fin d, ∏ l : Fin d, if l = k then f1 (idx l).val else f0 (idx l).val)
+            else 0) := fun _ _ => Finset.mul_sum _ _ _
+    simp_rw [hmul_in]
     have hsw : ∀ s₁ : Fin 11,
         (∑ s₂ : Fin 11, ∑ idx : Fin d → Fin (n + 1),
           c s₁ * c s₂ *
@@ -589,7 +606,7 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
       refine hprod_le Finset.univ _ _ (fun l _ => ?_) (fun l _ => ?_)
       · split_ifs
         · exact kind0Weight1_nonneg _ _ _ _ _
-        · exact kind0Weight0_nonneg _ _ _ _ _
+        · exact kind0Weight0_nonneg _ _ _ _
       · split_ifs
         · exact kind0Weight1_mono_c ha hcap_le (idx l).val
         · exact kind0Weight0_mono_c hcap_le (idx l).val
@@ -630,18 +647,14 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
           unfold inner2NormW0 kind0ScaledWeight0
           have hcne : (cNorm : ℝ) ≠ 0 := cNorm_pos.ne'
           field_simp [hcne]
-          rw [← mul_assoc, ← Real.exp_add]
-          have h0 : θ * (trialMesh : ℝ) * (n : ℝ) + -θ * ((n : ℝ) * (trialMesh : ℝ)) = 0 := by ring
-          rw [h0, Real.exp_zero, one_mul]
+          rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
         have hf1_eq : (fun (n : ℕ) => kind0Weight1 a b ((44781 : ℝ) * (trialMesh : ℝ)) θ n * (trialProfileValue n : ℝ) ^ 2) =
             (fun (n : ℕ) => Real.exp (θ * (trialMesh : ℝ) * (n : ℝ)) * ((cNorm : ℝ) * inner2NormW1 a b θ n)) := by
           funext n
           unfold inner2NormW1 kind0ScaledWeight1
           have hcne : (cNorm : ℝ) ≠ 0 := cNorm_pos.ne'
           field_simp [hcne]
-          rw [← mul_assoc, ← Real.exp_add]
-          have h0 : θ * (trialMesh : ℝ) * (n : ℝ) + -θ * ((n : ℝ) * (trialMesh : ℝ)) = 0 := by ring
-          rw [h0, Real.exp_zero, one_mul]
+          rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
         have hconv_scale : ∀ B : List ℕ,
             oneMarkedBlockConv 39
               (fun n => kind0Weight0 a ((44781 : ℝ) * (trialMesh : ℝ)) θ n * (trialProfileValue n : ℝ) ^ 2)
@@ -687,6 +700,7 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
                   | zero => unfold blockConv; simp
                   | succ d' =>
                       unfold blockConv
+                      simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
                       have h1 : blockConv d' (fun n => (cNorm : ℝ) * inner2NormW0 a θ n) rest =
                           fun n => (cNorm : ℝ) ^ d' * blockConv d' (inner2NormW0 a θ) rest n := by
                         funext n; exact ih d' n
@@ -712,9 +726,7 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
                       (blockConv 38 (inner2NormW0 a θ) (B.eraseIdx idx.val)) r)).sum := by
                 rw [← List.sum_map_mul_left]
                 congr 1
-                rw [List.map_map]
                 refine List.map_congr_left (fun idx _ => ?_)
-                simp only [Function.comp_def]
                 have h1 : blockConv 38 (fun n => (cNorm : ℝ) * inner2NormW0 a θ n) (B.eraseIdx idx.val) =
                     fun n => (cNorm : ℝ) ^ 38 * blockConv 38 (inner2NormW0 a θ) (B.eraseIdx idx.val) n := by
                   funext n; exact hbc_sc (B.eraseIdx idx.val) 38 n
@@ -747,9 +759,7 @@ theorem inner2_kind0_lintegral_le_scaled_quad_sum (j : ℕ)
               p.1 * oneMarkedBlockConv 39 (inner2NormW0 a θ) (inner2NormW1 a b θ) p.2 r)).sum := by
           rw [← List.sum_map_mul_left]
           congr 1
-          rw [List.map_map]
-          refine List.map_congr_left (fun p _ => ?_)
-          simp only [Function.comp_def]; ring
+          refine List.map_congr_left (fun p _ => by ring)
         rw [hlist]
         ring
 
