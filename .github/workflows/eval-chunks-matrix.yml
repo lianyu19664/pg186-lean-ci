@@ -1,0 +1,62 @@
+name: Eval Chunks Matrix (Track 2)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  eval-cap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        cap: ["35419", "44781", "44976", "46580", "49152", "68225"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore elan & Mathlib SquashFS cache
+        id: mathlib-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/mathlib-sqsh
+          key: mathlib-sqsh-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      - name: Mount SquashFS environment (cache hit)
+        if: steps.mathlib-cache.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "$HOME/.elan" .lake/packages \
+            /tmp/mnt/elan_ro /tmp/mnt/elan_up /tmp/mnt/elan_wk \
+            /tmp/mnt/pkg_ro  /tmp/mnt/pkg_up  /tmp/mnt/pkg_wk
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/elan.sqsh /tmp/mnt/elan_ro
+          sudo mount -t overlay overlay \
+            -o lowerdir=/tmp/mnt/elan_ro,upperdir=/tmp/mnt/elan_up,workdir=/tmp/mnt/elan_wk \
+            "$HOME/.elan"
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/packages.sqsh /tmp/mnt/pkg_ro
+          sudo mount -t overlay overlay \
+            -o lowerdir=/tmp/mnt/pkg_ro,upperdir=/tmp/mnt/pkg_up,workdir=/tmp/mnt/pkg_wk \
+            .lake/packages
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Restore TrialJ Lake build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-trialj-v1-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          restore-keys: |
+            lake-build-trialj-v1-capsA-
+            lake-build-trialj-v1-capsB-
+            lake-build-trialj-v1-common-
+            lake-build-trialj-v1-
+
+      - name: Build and run eval_chunks for cap ${{ matrix.cap }}
+        run: |
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.TrialJCertCapFast"
+          python3 scripts/gen_eval_chunks.py > EvalChunks.lean
+          cp lakefile.toml /tmp/lakefile.toml.bak
+          printf '\n[[lean_exe]]\nname = "eval_chunks"\nroot = "EvalChunks"\n' >> lakefile.toml
+          trap 'cp /tmp/lakefile.toml.bak lakefile.toml; rm -f EvalChunks.lean' EXIT
+          echo "=== Compiling native eval_chunks ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" lake build eval_chunks
+          echo "=== Running native eval_chunks ${{ matrix.cap }} ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" .lake/build/bin/eval_chunks ${{ matrix.cap }}
