@@ -42,7 +42,12 @@ lemma evalPiecewise_eq_on_piece {Δ : ℝ} (hΔ : 0 < Δ) (Qs : List (List ℝ))
 lemma evalPiecewise_measurable {Δ : ℝ} (hΔ : 0 < Δ) (Qs : List (List ℝ)) :
     Measurable (evalPiecewise Δ Qs) := by
   have hceil_nat : Measurable (fun x : ℝ => Nat.ceil (x / Δ)) := by
-    refine measurable_to_countable fun k => ?_
+    intro s _
+    have hpre_eq : (fun x : ℝ => Nat.ceil (x / Δ)) ⁻¹' s =
+        ⋃ k ∈ s, (fun x : ℝ => Nat.ceil (x / Δ)) ⁻¹' {k} := by
+      ext x; simp
+    rw [hpre_eq]
+    refine MeasurableSet.biUnion (Set.to_countable s) (fun k _ => ?_)
     have hpre : (fun x : ℝ => Nat.ceil (x / Δ)) ⁻¹' {k} =
         if k = 0 then Set.Iic 0 else Set.Ioc (((k - 1 : ℕ) : ℝ) * Δ) ((k : ℝ) * Δ) := by
       ext x
@@ -65,7 +70,7 @@ lemma evalPiecewise_measurable {Δ : ℝ} (hΔ : 0 < Δ) (Qs : List (List ℝ)) 
     · exact measurableSet_Iic
     · exact measurableSet_Ioc
   have hceil_m : Measurable (fun x : ℝ => Nat.ceil (x / Δ) - 1) :=
-    measurable_from_top.comp hceil_nat
+    (measurable_from_top (f := fun n : ℕ => n - 1)).comp hceil_nat
   have hpoly_m : ∀ k : ℕ, Measurable (fun x : ℝ =>
       evalPoly (Qs.getD k []) ((x - ((k : ℝ) + 1 / 2) * Δ) / (Δ / 2))) := by
     intro k
@@ -583,7 +588,7 @@ theorem kind2Weight_eq_iterated_lintegral {a c : ℝ} (ha : 0 < a) (hac : a ≤ 
         exact le_antisymm (Nat.lt_succ_iff.mp (Nat.floor_lt' (by omega) |>.mpr h2'))
           (Nat.le_floor h1')
     rw [hset, ← Measure.restrict_restrict hcell_m,
-      lintegral_restrict_eq_lintegral_indicator hcell_m]
+      ← lintegral_indicator hcell_m]
     refine lintegral_congr (fun X => ?_)
     by_cases hX : (X.mass : ℝ) ∈ cell <;> simp [g, hX]
   rw [hlhs, trialPhysicalMeasure_split_factorial ha hac hc m g hg]
