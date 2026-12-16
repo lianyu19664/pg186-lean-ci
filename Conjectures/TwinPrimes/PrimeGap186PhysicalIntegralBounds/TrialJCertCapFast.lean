@@ -315,4 +315,54 @@ lemma evalBlockMChunk10Fast_eq (a b rc W L Nt P : ℕ) (maskBox : IBox)
   refine foldl_congr_mem ms _ _ (fun acc pair _ => ?_) _
   rw [evalPsiMat10Fast_eq, evalRBlockPowListBoxFast_eq, evalHankelBlockBoxFast_eq]
 
+
+private lemma ibox_add_assoc (a b c : IBox) : (a.add b).add c = a.add (b.add c) := by
+  cases a; cases b; cases c; unfold IBox.add; simp [Int.add_assoc]
+
+private lemma ibox_zero_add (a : IBox) : (IBox.ofInt 0).add a = a := by
+  cases a; unfold IBox.add IBox.ofInt; simp
+
+private lemma foldl_ibox_add_shift {α : Type*} (f : α → IBox) :
+    ∀ (xs : List α) (init : IBox),
+      xs.foldl (fun acc x => acc.add (f x)) init =
+      init.add (xs.foldl (fun acc x => acc.add (f x)) (IBox.ofInt 0))
+  | [], init => by
+      cases init; unfold IBox.add IBox.ofInt; simp
+  | x :: xs, init => by
+      simp only [List.foldl_cons]
+      rw [foldl_ibox_add_shift f xs (init.add (f x)),
+          foldl_ibox_add_shift f xs ((IBox.ofInt 0).add (f x)),
+          ibox_zero_add, ibox_add_assoc]
+
+lemma evalBlockMChunk10Fast_append (a b rc W L Nt P : ℕ) (maskBox : IBox)
+    (pBox : Fin 11 → List IBox) (err : Fin 11 → ℤ)
+    (ms₁ ms₂ : List (ℕ × List CBox)) :
+    evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err (ms₁ ++ ms₂) =
+    (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err ms₁).add
+      (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err ms₂) := by
+  unfold evalBlockMChunk10Fast
+  dsimp only
+  rw [List.foldl_append]
+  exact foldl_ibox_add_shift _ ms₂ _
+
+lemma evalBlockMChunk10Fast_lo_ge_8 (a b rc W L Nt P : ℕ) (maskBox : IBox)
+    (pBox : Fin 11 → List IBox) (err : Fin 11 → ℤ)
+    (ms c0 c1 c2 c3 c4 c5 c6 c7 : List (ℕ × List CBox))
+    (hsplit : ms = c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5 ++ c6 ++ c7)
+    (l0 l1 l2 l3 l4 l5 l6 l7 target : ℤ)
+    (h0 : decide (l0 ≤ (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err c0).lo) = true)
+    (h1 : decide (l1 ≤ (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err c1).lo) = true)
+    (h2 : decide (l2 ≤ (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err c2).lo) = true)
+    (h3 : decide (l3 ≤ (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err c3).lo) = true)
+    (h4 : decide (l4 ≤ (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err c4).lo) = true)
+    (h5 : decide (l5 ≤ (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err c5).lo) = true)
+    (h6 : decide (l6 ≤ (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err c6).lo) = true)
+    (h7 : decide (l7 ≤ (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err c7).lo) = true)
+    (hsum : decide (target ≤ l0 + l1 + l2 + l3 + l4 + l5 + l6 + l7) = true) :
+    decide (target ≤ (evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err ms).lo) = true := by
+  rw [hsplit]
+  simp only [decide_eq_true_eq] at h0 h1 h2 h3 h4 h5 h6 h7 hsum ⊢
+  simp only [evalBlockMChunk10Fast_append, IBox.add]
+  omega
+
 end PrimeGap186PhysicalIntegralBounds
