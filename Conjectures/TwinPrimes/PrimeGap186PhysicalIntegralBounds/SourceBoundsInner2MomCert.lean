@@ -205,7 +205,6 @@ lemma trialCellMidpoint_nonneg (n : ℕ) : 0 ≤ (trialCellMidpoint n : ℝ) := 
   exact mul_nonneg (by positivity) trialMesh_pos.le
 
 
-set_option maxHeartbeats 20000 in
 private lemma mem_shellStepNormHi2_ge {K_oct m W : ℕ} (hK : 0 < K_oct)
     {sigNum sigDen : ℤ} (hden : 0 < sigDen) :
     let w : ℂ := -(((sigNum : ℝ) / (sigDen : ℝ) : ℝ) : ℂ) +
@@ -254,8 +253,24 @@ private lemma shellBlockErr2_le_of_mem {zHi expZHi expJc : IBox2} {Nt : ℕ} {l1
   have hle := hmono.trans hprod2.2
   exact hle.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr (le_max_right 0 _)) iScale2_pos.le)
 
+private lemma shellBlockErr2_ge_of_mem {jc W K_oct m Nt : ℕ} {sigNum sigDen l1Hi : ℤ}
+    {eJc sL1 zNorm : ℝ}
+    (h1 : (IBox2.expSplit2 (-(sigNum * (jc : ℤ))) sigDen).mem eJc)
+    (h2 : (⟨0, max 0 l1Hi⟩ : IBox2).mem sL1)
+    (hz : (shellStepNormHi2 K_oct m W sigNum sigDen).mem zNorm)
+    (hexpZ : (IBox2.expSplit2 (shellStepNormHi2 K_oct m W sigNum sigDen).hi iScale2).mem
+      (Real.exp (((shellStepNormHi2 K_oct m W sigNum sigDen).hi : ℝ) / (iScale2 : ℝ))))
+    (heJc_nn : 0 ≤ eJc) (hsL1_nn : 0 ≤ sL1) (hzNorm_nn : 0 ≤ zNorm) :
+    eJc * sL1 * (zNorm ^ Nt / (Nat.factorial Nt : ℝ) * Real.exp zNorm) ≤
+      (shellBlockErr2 jc W K_oct m Nt sigNum sigDen l1Hi : ℝ) / (iScale2 : ℝ) := by
+  unfold shellBlockErr2
+  dsimp only
+  generalize IBox2.expSplit2 (-(sigNum * (jc : ℤ))) sigDen = expJc at h1 ⊢
+  generalize shellStepNormHi2 K_oct m W sigNum sigDen = zHi at hz hexpZ ⊢
+  generalize IBox2.expSplit2 zHi.hi iScale2 = expZHi at hexpZ ⊢
+  exact shellBlockErr2_le_of_mem h1 h2 hz hexpZ heJc_nn hsL1_nn hzNorm_nn
+
 /-- Soundness of `evalShellBlockGen2` on a single `ShellMomBlk2` for all `e < 13`. -/
-set_option maxHeartbeats 20000 in
 theorem mem_evalShellBlockGen2 (blk : ShellMomBlk2) {K_oct m Nt : ℕ}
     (hK : 0 < K_oct) (hW : 0 < blk.W) (hb_lt : blk.b ≤ 87234)
     (hdist : ∀ j ∈ Finset.Ico blk.a blk.b, |(j : ℝ) - (blk.jc : ℝ)| ≤ (blk.W : ℝ))
@@ -315,12 +330,12 @@ theorem mem_evalShellBlockGen2 (blk : ShellMomBlk2) {K_oct m Nt : ℕ}
       (∑ j ∈ Finset.Ico blk.a blk.b, |f j * (trialCellMidpoint j : ℝ) ^ e|) *
       (‖w * (blk.W : ℂ)‖ ^ Nt / (Nat.factorial Nt : ℝ) * Real.exp ‖w * (blk.W : ℂ)‖) ≤
       (shellBlockErr2 blk.jc blk.W K_oct m Nt sigNum sigDen blk.l1Hi : ℝ) / (iScale2 : ℝ) := by
-    set zHi := shellStepNormHi2 K_oct m blk.W sigNum sigDen
-    have hz_mem : zHi.mem ‖w * (blk.W : ℂ)‖ :=
-      ⟨by simp [zHi, shellStepNormHi2]; exact norm_nonneg _,
+    have hz_mem : (shellStepNormHi2 K_oct m blk.W sigNum sigDen).mem ‖w * (blk.W : ℂ)‖ :=
+      ⟨by show (0 : ℝ) / (iScale2 : ℝ) ≤ ‖w * (blk.W : ℂ)‖; rw [zero_div]; exact norm_nonneg _,
        mem_shellStepNormHi2_ge hK hden⟩
-    have hexpZ_mem : (IBox2.expSplit2 zHi.hi iScale2).mem (Real.exp ((zHi.hi : ℝ) / (iScale2 : ℝ))) :=
-      IBox2.mem_expSplit2 zHi.hi iScale2_int_pos
+    have hexpZ_mem : (IBox2.expSplit2 (shellStepNormHi2 K_oct m blk.W sigNum sigDen).hi iScale2).mem
+        (Real.exp (((shellStepNormHi2 K_oct m blk.W sigNum sigDen).hi : ℝ) / (iScale2 : ℝ))) :=
+      IBox2.mem_expSplit2 (shellStepNormHi2 K_oct m blk.W sigNum sigDen).hi iScale2_int_pos
     have hexpJc : (IBox2.expSplit2 (-(sigNum * (blk.jc : ℤ))) sigDen).mem (Real.exp (w.re * (blk.jc : ℝ))) := by
       have h1 := IBox2.mem_expSplit2 (-(sigNum * (blk.jc : ℤ))) hden
       have heq : ((-(sigNum * (blk.jc : ℤ)) : ℤ) : ℝ) / (sigDen : ℝ) = w.re * (blk.jc : ℝ) := by
@@ -329,8 +344,8 @@ theorem mem_evalShellBlockGen2 (blk : ShellMomBlk2) {K_oct m Nt : ℕ}
       rwa [heq] at h1
     have hl1_mem : (⟨0, max 0 blk.l1Hi⟩ : IBox2).mem
         (∑ j ∈ Finset.Ico blk.a blk.b, |f j * (trialCellMidpoint j : ℝ) ^ e|) :=
-      ⟨by simp; exact Finset.sum_nonneg (fun _ _ => abs_nonneg _), hl1_e⟩
-    exact shellBlockErr2_le_of_mem hexpJc hl1_mem hz_mem hexpZ_mem
+      ⟨by show (0 : ℝ) / (iScale2 : ℝ) ≤ _; rw [zero_div]; exact Finset.sum_nonneg (fun _ _ => abs_nonneg _), hl1_e⟩
+    exact shellBlockErr2_ge_of_mem hexpJc hl1_mem hz_mem hexpZ_mem
       (Real.exp_pos _).le (Finset.sum_nonneg (fun _ _ => abs_nonneg _)) (norm_nonneg _)
   have hbasis_len : (evalBasis2 (shellStepBox2 K_oct m blk.W sigNum sigDen) Nt).length = Nt :=
     evalBasis2_length _ Nt
@@ -461,8 +476,15 @@ lemma abelTail39_le_of_hi_scaled {K_oct K_freq : ℕ} (hK1 : 1 ≤ K_freq)
         39 * ((sigNum : ℝ) / (sigDen : ℝ)) / 2 := by push_cast; ring
     rwa [heq] at h
   have h2 : (IBox2.ofInt 2).mem (2 : ℝ) := by simpa using IBox2.mem_ofInt 2
-  have hmem := IBox2.mem_mulFast
-    (IBox2.mem_mulFast (IBox2.mem_mulFast (IBox2.mem_mulFast h2 hpref) hct) hexp) hsum
+  have hmem : (abelTail39HiBox2Scaled K_oct K_freq sigNum sigDen prefBox cTailBox78).mem
+      (2 * prefVal * ((10 : ℝ) ^ 78 * C_tail) *
+        Real.exp (39 * ((sigNum : ℝ) / (sigDen : ℝ)) / 2) *
+        ((((8 * K_oct : ℕ) : ℝ) / (600 * (K_freq : ℝ))) ^ 39 * (1 + (K_freq : ℝ) / 38) +
+          ((4 * K_oct : ℕ) : ℝ) / (10 : ℝ) ^ 78)) := by
+    unfold abelTail39HiBox2Scaled
+    dsimp only
+    exact IBox2.mem_mulFast
+      (IBox2.mem_mulFast (IBox2.mem_mulFast (IBox2.mem_mulFast h2 hpref) hct) hexp) hsum
   have hval_eq : 2 * prefVal * ((10 : ℝ) ^ 78 * C_tail) *
         Real.exp (39 * ((sigNum : ℝ) / (sigDen : ℝ)) / 2) *
         ((((8 * K_oct : ℕ) : ℝ) / (600 * (K_freq : ℝ))) ^ 39 * (1 + (K_freq : ℝ) / 38) +
