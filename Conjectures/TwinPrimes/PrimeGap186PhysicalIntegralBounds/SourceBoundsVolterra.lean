@@ -1297,12 +1297,9 @@ theorem kind0Weight1_eq_integral_density {a b c θ : ℝ} (ha : 0 < a) (hab : a 
       refine lintegral_congr_ae ?_
       filter_upwards [hhi_ae] with X_hi hhi_Iic
       have hwa_mass : ((weightedAtom u).mass : ℝ) = u := by
-        change (((weightedAtom u : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal = u
-        unfold weightedAtom
-        dsimp only
-        rw [FiniteMeasure.toMeasure_smul, smul_apply, ENNReal.smul_def, smul_eq_mul]
-        change ((u.toNNReal : ℝ≥0∞) * Measure.dirac u Set.univ).toReal = u
-        simp [Real.coe_toNNReal u hu_pos.le]
+        change ((u.toNNReal • Measure.dirac u) Set.univ).toReal = u
+        rw [smul_apply, ENNReal.smul_def, smul_eq_mul, Measure.dirac_apply_of_mem (Set.mem_univ u),
+          mul_one, ENNReal.coe_toReal, Real.coe_toNNReal u hu_pos.le]
       have hmass_hi : ((X_hi + weightedAtom u).mass : ℝ) = (X_hi.mass : ℝ) + u := by
         have h : ((X_hi + weightedAtom u).mass : ℝ) = (X_hi.mass : ℝ) + ((weightedAtom u).mass : ℝ) := by
           change (((X_hi + weightedAtom u : FiniteMeasure ℝ) : Measure ℝ) Set.univ).toReal =
