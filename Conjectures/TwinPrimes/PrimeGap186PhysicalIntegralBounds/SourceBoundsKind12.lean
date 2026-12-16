@@ -16,28 +16,30 @@ lemma setIntegral_Ioc_partition {μ : Measure ℝ} {f : ℝ → ℝ}
       ∫ q in Set.Ioc (t 0) (t N), f q ∂μ =
         ∑ m ∈ Finset.range N, ∫ q in Set.Ioc (t m) (t (m + 1)), f q ∂μ
   | 0, _ => by
-      simp [Set.Ioc_self]
+      simp
   | N + 1, hint => by
-      have h0N : t 0 ≤ t N := by
-        induction N with
+      have h0_le : ∀ n : ℕ, t 0 ≤ t n := by
+        intro n
+        induction n with
         | zero => exact le_rfl
         | succ k ih => exact ih.trans (ht k)
+      have h0N : t 0 ≤ t N := h0_le N
       have hdisj : Disjoint (Set.Ioc (t 0) (t N)) (Set.Ioc (t N) (t (N + 1))) :=
         Set.Ioc_disjoint_Ioc_of_le le_rfl
       have hunion : Set.Ioc (t 0) (t (N + 1)) =
           Set.Ioc (t 0) (t N) ∪ Set.Ioc (t N) (t (N + 1)) :=
         (Set.Ioc_union_Ioc_eq_Ioc h0N (ht N)).symm
-      have hint_left : IntegrableOn f (Set.Ioc (t 0) (t N)) μ := by
-        clear hunion hdisj
-        induction N with
-        | zero => simp [Set.Ioc_self]
+      have hint_left_aux : ∀ n : ℕ, (∀ m < n, IntegrableOn f (Set.Ioc (t m) (t (m + 1))) μ) →
+          IntegrableOn f (Set.Ioc (t 0) (t n)) μ := by
+        intro n
+        induction n with
+        | zero => intro _; simp
         | succ k ih =>
-            have h0k : t 0 ≤ t k := by
-              induction k with
-              | zero => exact le_rfl
-              | succ r ihr => exact ihr.trans (ht r)
-            rw [← Set.Ioc_union_Ioc_eq_Ioc h0k (ht k)]
-            exact (ih (fun m hm => hint m (by omega))).union (hint k (by omega))
+            intro h
+            rw [← Set.Ioc_union_Ioc_eq_Ioc (h0_le k) (ht k)]
+            exact (ih (fun m hm => h m (by omega))).union (h k (by omega))
+      have hint_left : IntegrableOn f (Set.Ioc (t 0) (t N)) μ :=
+        hint_left_aux N (fun m hm => hint m (by omega))
       rw [hunion, MeasureTheory.setIntegral_union hdisj measurableSet_Ioc hint_left (hint N (by omega)),
         setIntegral_Ioc_partition t ht N (fun m hm => hint m (by omega)), Finset.sum_range_succ]
 
@@ -135,7 +137,7 @@ theorem kind1_grid_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi N : �
         intro m hm
         exact hall.mono_set (Set.Ioc_subset_Ioc (ht_le 0 m (Nat.zero_le m)) (ht_le (m + 1) N (by omega)))
       rw [MeasureTheory.integral_undef hnot_all, mul_zero, zero_mul, ENNReal.ofReal_zero]
-      exact zero_le _
+      exact bot_le
   have hlin := lintegral_mono hpoint
   have hsum_le : (∫⁻ X : Fin (d + 1) → FiniteMeasure ℝ,
       ∑ m ∈ Finset.range N,
@@ -269,8 +271,20 @@ theorem inner2_kind2_lintegral_le_const_cap
     have hcap_le : (physicalSourceAlignedCapIndex 2 r : ℝ) * (trialMesh : ℝ) ≤
         (44781 : ℝ) * (trialMesh : ℝ) :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast (inner2_cap_bounds hr).2) trialMesh_pos.le
-    exact Finset.prod_le_prod (fun l _ => kind2Weight_nonneg _ _ _ _)
-      (fun l _ => kind2Weight_mono_c ha hcap_le (idx l).val)
+    have hprod_le : ∀ s : Finset (Fin 39),
+        ∏ l ∈ s, kind2Weight (v l).val ((physicalSourceGroup 2).split : ℝ)
+          ((physicalSourceAlignedCapIndex 2 r : ℝ) * (trialMesh : ℝ)) (idx l).val ≤
+        ∏ l ∈ s, kind2Weight (v l).val ((physicalSourceGroup 2).split : ℝ)
+          ((44781 : ℝ) * (trialMesh : ℝ)) (idx l).val := by
+      intro s
+      induction s using Finset.induction_on with
+      | empty => simp
+      | insert a s ha_s ih =>
+          rw [Finset.prod_insert ha_s, Finset.prod_insert ha_s]
+          exact mul_le_mul (kind2Weight_mono_c ha hcap_le (idx a).val) ih
+            (Finset.prod_nonneg (fun l _ => kind2Weight_nonneg _ _ _ _))
+            (kind2Weight_nonneg _ _ _ _)
+    exact hprod_le Finset.univ
   · exact le_rfl
 
 end Kind2ConstantCapBridge
