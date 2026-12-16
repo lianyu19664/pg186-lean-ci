@@ -1077,7 +1077,7 @@ lemma inner2RadL1Mat_sound {sigRadNum sigRadDen : ℤ} (hden : 0 < sigRadDen) (h
         intro i hi
         have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
         interval_cases i <;> decide)
-    rw [List.map_map] at h; exact h.trans (congrArg List.sum (List.map_congr_left (fun _ _ => rfl)))
+    rw [h, List.map_map]; exact congrArg List.sum (List.map_congr_left (fun _ _ => rfl))
   rw [hsum_part]
   -- Foldl `.hi` sum identity
   have himat_add : ∀ A B : List (List IBox2),
@@ -1395,7 +1395,7 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
             intro i hi
             have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
             interval_cases i <;> decide)
-        rw [List.map_map] at h; exact h.trans (congrArg List.sum (List.map_congr_left (fun _ _ => rfl)))
+        rw [h, List.map_map]; exact congrArg List.sum (List.map_congr_left (fun _ _ => rfl))
       simp_rw [hpart]
       -- Pull `List.sum` out of `Finset.sum`, `* G_real`, `.re`, and `wt *`
       have hsum_list : ∀ {α : Type} (xs : List α) (f : α → Fin 11 → Fin 11 → ℂ),
