@@ -133,6 +133,7 @@ theorem cap44976_lower : (101198901399 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 87250
     have hchk := of_decide_eq_true (cap44976RBlks_all_chk blk hblk)
     unfold cap44976BlkCheck at hchk
     dsimp only at hchk
+    rw [evalBlockMChunk10Fast_eq] at hchk
     have hdist := dist_le_of_bounds hrc1 hrc2
     have hmeq := cap44976Mask_eq blk.mid blk.a blk.b hmask
     rcases mem_k012PolyBox hW hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨p012, hlen012, hp012, herr012, _, hk012, _⟩

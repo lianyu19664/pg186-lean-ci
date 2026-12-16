@@ -1,3 +1,4 @@
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap35265PeA
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap35265PeB
 
@@ -94,7 +95,7 @@ lemma cap35265MatGet_foldl (xs : List Cap35265RBlk) (init : List (List ℤ)) (s�
 
 def cap35265BlkCheck (blk : Cap35265RBlk) : Bool :=
   let r012 := k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10
-  let ev := evalBlockMChunk10Tight blk.a blk.b blk.rc blk.W 10 16 35 (cap35265MaskBox blk.mid) r012.1 r012.2.1 cap35265PeMain
+  let ev := evalBlockMChunk10Fast blk.a blk.b blk.rc blk.W 10 16 35 (cap35265MaskBox blk.mid) r012.1 r012.2.1 cap35265PeMain
   decide (blk.lo ≤ ev.lo)
 
 def cap35265BlkMetaOk (blk : Cap35265RBlk) : Bool :=

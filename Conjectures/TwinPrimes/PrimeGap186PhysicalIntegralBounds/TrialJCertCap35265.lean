@@ -165,6 +165,7 @@ theorem cap35265_lower : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
     have hchk := of_decide_eq_true (cap35265RBlks_all_chk blk hblk)
     unfold cap35265BlkCheck at hchk
     dsimp only at hchk
+    rw [evalBlockMChunk10Fast_eq] at hchk
     have hdist := dist_le_of_bounds hrc1 hrc2
     have hmeq := cap35265Mask_eq blk.mid blk.a blk.b hmask
     rcases mem_k012PolyBox hW hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨p012, hlen012, hp012, herr012, _, hk012, _⟩
