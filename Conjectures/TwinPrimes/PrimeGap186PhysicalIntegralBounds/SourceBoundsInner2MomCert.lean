@@ -499,6 +499,243 @@ private lemma momcert_count_Ioc_eq_zero_of_all_ioi_zero {d : ℕ} (X : Fin d →
   have hnull : (X l : Measure ℝ) (Set.Ioc a b) = 0 := measure_mono_null hsub (hzero l)
   rw [Measure.restrict_eq_zero.mpr hnull, lintegral_zero_measure]
 
+/-- Polymorphic cell-partitioned `kind = 1` upper bound with `3 * trialMesh / t m` weight. -/
+theorem kind1_bin_grid_lintegral_le {d : ℕ} (g : Fin 6) (rLo rHi N : ℕ)
+    (t : ℕ → ℝ) (ht_mono : ∀ m, t m ≤ t (m + 1))
+    (ht0_pos : 0 < t 0)
+    (htN_cap : t N ≤ (trialLargestCap : ℝ))
+    (hmu_pos : 0 < ((physicalSourceGroup g).order : ℝ))
+    (hr_lo_pos : 0 < (((physicalSourceGroup g).threshold : ℝ) - t N) /
+      ((physicalSourceGroup g).order : ℝ))
+    (hr_lt_q : (((physicalSourceGroup g).threshold : ℝ) - t 0) /
+      ((physicalSourceGroup g).order : ℝ) < t 0)
+    (W : (Fin (d + 1) → ℕ) → ℝ) (hW_nn : ∀ idx, 0 ≤ W idx) :
+    ∫⁻ X : Fin (d + 1) → FiniteMeasure ℝ,
+      ENNReal.ofReal (
+        (if (∑ l : Fin (d + 1), trialCellIndex (X l)) ∈ Finset.Icc rLo rHi then (1 : ℝ) else 0) *
+        (∫ q : ℝ in Set.Ioc (t 0) (t N),
+          (if physicalSourceCountMeasure X (Set.Ioi q) = 0 ∧
+              (2 : ℝ) ≤ (physicalSourceCountMeasure X).real
+                (Set.Ioc ((((physicalSourceGroup g).threshold : ℝ) - q) /
+                  ((physicalSourceGroup g).order : ℝ)) q)
+            then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure X)) *
+        W (fun l => trialCellIndex (X l)))
+      ∂Measure.pi (fun _ : Fin (d + 1) => trialPhysicalMeasure) ≤
+    ENNReal.ofReal (∑ m ∈ Finset.range N,
+      (3 * (trialMesh : ℝ) / t m) *
+        ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
+          ∑ r ∈ Finset.Icc rLo rHi,
+            if dq ≤ r then
+              ∑ idx : Fin (d + 1) → Fin (r - dq + 1),
+                if (∑ l : Fin (d + 1), (idx l).val) = r - dq then
+                  ∑ k : Fin (d + 1),
+                    W (fun l => if l = k then (idx l).val + dq else (idx l).val) *
+                    ∑ i : Fin (d + 1),
+                      ∏ l : Fin (d + 1),
+                        if l = i then
+                          (trialCellWeight (t (m + 1)) (idx l).val -
+                            trialCellWeight ((((physicalSourceGroup g).threshold : ℝ) - t (m + 1)) /
+                              ((physicalSourceGroup g).order : ℝ)) (idx l).val)
+                        else trialCellWeight (t (m + 1)) (idx l).val
+                else 0
+            else 0) := by
+  have ht_le : ∀ m k, m ≤ k → t m ≤ t k := by
+    intro m k hmk
+    induction hmk with
+    | refl => exact le_rfl
+    | step _ ih => exact ih.trans (ht_mono _)
+  let μpi : Measure (Fin (d + 1) → FiniteMeasure ℝ) :=
+    Measure.pi (fun _ : Fin (d + 1) => trialPhysicalMeasure)
+  let F : (Fin (d + 1) → FiniteMeasure ℝ) → ℝ≥0∞ := fun X =>
+    ENNReal.ofReal (
+      (if (∑ l : Fin (d + 1), trialCellIndex (X l)) ∈ Finset.Icc rLo rHi then (1 : ℝ) else 0) *
+      (∫ q : ℝ in Set.Ioc (t 0) (t N),
+        (if physicalSourceCountMeasure X (Set.Ioi q) = 0 ∧
+            (2 : ℝ) ≤ (physicalSourceCountMeasure X).real
+              (Set.Ioc ((((physicalSourceGroup g).threshold : ℝ) - q) /
+                ((physicalSourceGroup g).order : ℝ)) q)
+          then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure X)) *
+      W (fun l => trialCellIndex (X l)))
+  let G : ℕ → (Fin (d + 1) → FiniteMeasure ℝ) → ℝ≥0∞ := fun m X =>
+    ENNReal.ofReal (
+      (if (∑ l : Fin (d + 1), trialCellIndex (X l)) ∈ Finset.Icc rLo rHi then (1 : ℝ) else 0) *
+      (∫ q : ℝ in Set.Ioc (t m) (t (m + 1)),
+        (if physicalSourceCountMeasure X (Set.Ioi q) = 0 ∧
+            (2 : ℝ) ≤ (physicalSourceCountMeasure X).real
+              (Set.Ioc ((((physicalSourceGroup g).threshold : ℝ) - q) /
+                ((physicalSourceGroup g).order : ℝ)) q)
+          then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure X)) *
+      W (fun l => trialCellIndex (X l)))
+  have hpoint : ∀ X : Fin (d + 1) → FiniteMeasure ℝ, F X ≤ ∑ m ∈ Finset.range N, G m X := by
+    intro X
+    dsimp only [F, G]
+    by_cases hfin : ∀ m < N,
+        IntegrableOn (fun q : ℝ =>
+          if physicalSourceCountMeasure X (Set.Ioi q) = 0 ∧
+              (2 : ℝ) ≤ (physicalSourceCountMeasure X).real
+                (Set.Ioc ((((physicalSourceGroup g).threshold : ℝ) - q) /
+                  ((physicalSourceGroup g).order : ℝ)) q)
+            then (1 : ℝ) else 0)
+          (Set.Ioc (t m) (t (m + 1))) (physicalSourceCountMeasure X)
+    · rw [setIntegral_Ioc_partition t ht_mono N hfin, Finset.mul_sum, Finset.sum_mul]
+      exact ENNReal.ofReal_sum_of_nonneg (fun m _ => by
+        refine mul_nonneg (mul_nonneg (by split_ifs <;> norm_num) ?_) (hW_nn _)
+        exact MeasureTheory.integral_nonneg (fun q => by split_ifs <;> norm_num)) |> le_of_eq
+    · have hnot_all : ¬ IntegrableOn (fun q : ℝ =>
+          if physicalSourceCountMeasure X (Set.Ioi q) = 0 ∧
+              (2 : ℝ) ≤ (physicalSourceCountMeasure X).real
+                (Set.Ioc ((((physicalSourceGroup g).threshold : ℝ) - q) /
+                  ((physicalSourceGroup g).order : ℝ)) q)
+            then (1 : ℝ) else 0)
+          (Set.Ioc (t 0) (t N)) (physicalSourceCountMeasure X) := by
+        intro hall
+        apply hfin
+        intro m hm
+        exact hall.mono_set (Set.Ioc_subset_Ioc (ht_le 0 m (Nat.zero_le m)) (ht_le (m + 1) N (by omega)))
+      rw [MeasureTheory.integral_undef hnot_all, mul_zero, zero_mul, ENNReal.ofReal_zero]
+      exact bot_le
+  let S : ℕ → Set (Fin (d + 1) → FiniteMeasure ℝ) := fun m =>
+    {X | ∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi (t (m + 1))) = 0} ∩
+    {X | ∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi (t m)) = 0}ᶜ
+  have hS_meas : ∀ m, MeasurableSet (S m) := fun m =>
+    (momcert_measurableSet_all_cap_zero (t (m + 1))).inter
+      (momcert_measurableSet_all_cap_zero (t m)).compl
+  have hS_disj : Set.PairwiseDisjoint (↑(Finset.range N) : Set ℕ) S := by
+    intro m1 _ m2 _ hne
+    rw [Function.onFun, Set.disjoint_left]
+    intro X hX1 hX2
+    rcases lt_or_gt_of_ne hne with hlt | hlt
+    · exact hX2.2 (fun l => measure_mono_null (Set.Ioi_subset_Ioi (ht_le (m1 + 1) m2 hlt)) (hX1.1 l))
+    · exact hX1.2 (fun l => measure_mono_null (Set.Ioi_subset_Ioi (ht_le (m2 + 1) m1 hlt)) (hX2.1 l))
+  have hF_le_ind : ∀ X, F X ≤ (⋃ m ∈ Finset.range N, S m).indicator F X := by
+    intro X
+    by_cases hmem : X ∈ ⋃ m ∈ Finset.range N, S m
+    · simp only [Set.indicator, hmem, ↓reduceIte, le_rfl]
+    · simp only [Set.indicator, hmem, ↓reduceIte]
+      have hzero : ∫ q : ℝ in Set.Ioc (t 0) (t N),
+          (if physicalSourceCountMeasure X (Set.Ioi q) = 0 ∧
+              (2 : ℝ) ≤ (physicalSourceCountMeasure X).real
+                (Set.Ioc ((((physicalSourceGroup g).threshold : ℝ) - q) /
+                  ((physicalSourceGroup g).order : ℝ)) q)
+            then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure X) = 0 := by
+        by_cases h0 : ∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi (t 0)) = 0
+        · have hnull := momcert_count_Ioc_eq_zero_of_all_ioi_zero X (b := t N) ht0_pos le_rfl h0
+          rw [Measure.restrict_eq_zero.mpr hnull, integral_zero_measure]
+        · have hnot : ∀ k ≤ N, ¬ (∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi (t k)) = 0) := by
+            intro k hk
+            induction k with
+            | zero => exact h0
+            | succ j ih =>
+              intro hsucc
+              apply hmem
+              exact Set.mem_biUnion (Finset.mem_range.mpr (by omega)) ⟨hsucc, ih (by omega)⟩
+          have hnotN := hnot N le_rfl
+          refine MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero (fun q hq => ?_)
+          split_ifs with hqcond
+          · exfalso
+            apply hnotN
+            intro l
+            have hq0 := momcert_ioi_zero_of_count_zero X (ht0_pos.trans hq.1) hqcond.1 l
+            exact measure_mono_null (Set.Ioi_subset_Ioi hq.2) hq0
+          · rfl
+      dsimp only [F]
+      rw [hzero, mul_zero, zero_mul, ENNReal.ofReal_zero]
+  have hstep1 : ∫⁻ X, F X ∂μpi ≤ ∑ m ∈ Finset.range N, ∫⁻ X in S m, F X ∂μpi := by
+    calc ∫⁻ X, F X ∂μpi
+        ≤ ∫⁻ X, (⋃ m ∈ Finset.range N, S m).indicator F X ∂μpi := lintegral_mono hF_le_ind
+      _ = ∫⁻ X in ⋃ m ∈ Finset.range N, S m, F X ∂μpi :=
+          lintegral_indicator (Finset.measurableSet_biUnion _ (fun m _ => hS_meas m)) F
+      _ = ∑ m ∈ Finset.range N, ∫⁻ X in S m, F X ∂μpi :=
+          lintegral_biUnion_finset hS_disj (fun m _ => hS_meas m) F
+  have hstep2 : ∑ m ∈ Finset.range N, ∫⁻ X in S m, F X ∂μpi ≤
+      ∑ m ∈ Finset.range N, ∫⁻ X, G m X ∂μpi := by
+    refine Finset.sum_le_sum (fun m hm => ?_)
+    have hFG : ∀ X ∈ S m, F X ≤ G m X := by
+      intro X hXm
+      refine (hpoint X).trans ?_
+      have hsum_eq : ∑ m' ∈ Finset.range N, G m' X = G m X := by
+        refine Finset.sum_eq_single m (fun m' hm' hne => ?_) (fun hnot => absurd hm hnot)
+        have hzero : ∫ q : ℝ in Set.Ioc (t m') (t (m' + 1)),
+            (if physicalSourceCountMeasure X (Set.Ioi q) = 0 ∧
+                (2 : ℝ) ≤ (physicalSourceCountMeasure X).real
+                  (Set.Ioc ((((physicalSourceGroup g).threshold : ℝ) - q) /
+                    ((physicalSourceGroup g).order : ℝ)) q)
+              then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure X) = 0 := by
+          rcases lt_or_gt_of_ne hne with hlt | hlt
+          · refine MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero (fun q hq => ?_)
+            split_ifs with hqcond
+            · exfalso
+              apply hXm.2
+              intro l
+              have hq_pos : 0 < q := (ht0_pos.trans_le (ht_le 0 m' (Nat.zero_le _))).trans hq.1
+              have hq0 := momcert_ioi_zero_of_count_zero X hq_pos hqcond.1 l
+              exact measure_mono_null (Set.Ioi_subset_Ioi (hq.2.trans (ht_le (m' + 1) m hlt))) hq0
+            · rfl
+          · have htm1_pos : 0 < t (m + 1) := ht0_pos.trans_le (ht_le 0 (m + 1) (Nat.zero_le _))
+            have hnull := momcert_count_Ioc_eq_zero_of_all_ioi_zero X (b := t (m' + 1)) htm1_pos (ht_le (m + 1) m' hlt) hXm.1
+            rw [Measure.restrict_eq_zero.mpr hnull, integral_zero_measure]
+        dsimp only [G]
+        rw [hzero, mul_zero, zero_mul, ENNReal.ofReal_zero]
+      exact le_of_eq hsum_eq
+    have hae : ∀ᵐ X ∂(μpi.restrict (S m)), F X ≤ G m X := by
+      filter_upwards [ae_restrict_mem (hS_meas m)] with X hXm
+      exact hFG X hXm
+    exact (lintegral_mono_ae hae).trans (setLIntegral_le_lintegral (S m) (G m))
+  refine (hstep1.trans hstep2).trans ?_
+  have hterm : ∀ m ∈ Finset.range N,
+      ∫⁻ X, G m X ∂μpi ≤
+      ENNReal.ofReal ((3 * (trialMesh : ℝ) / t m) *
+        ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
+          ∑ r ∈ Finset.Icc rLo rHi,
+            if dq ≤ r then
+              ∑ idx : Fin (d + 1) → Fin (r - dq + 1),
+                if (∑ l : Fin (d + 1), (idx l).val) = r - dq then
+                  ∑ k : Fin (d + 1),
+                    W (fun l => if l = k then (idx l).val + dq else (idx l).val) *
+                    ∑ i : Fin (d + 1),
+                      ∏ l : Fin (d + 1),
+                        if l = i then
+                          (trialCellWeight (t (m + 1)) (idx l).val -
+                            trialCellWeight ((((physicalSourceGroup g).threshold : ℝ) - t (m + 1)) /
+                              ((physicalSourceGroup g).order : ℝ)) (idx l).val)
+                        else trialCellWeight (t (m + 1)) (idx l).val
+                else 0
+            else 0) := by
+    intro m hm
+    rw [Finset.mem_range] at hm
+    have htm0 : t 0 ≤ t m := ht_le 0 m (Nat.zero_le m)
+    have htmN : t (m + 1) ≤ t N := ht_le (m + 1) N (by omega)
+    exact kind1_bin_cell_weight_le (d := d) g rLo rHi
+      (ht0_pos.trans_le htm0) (ht_mono m) (htmN.trans htN_cap) hmu_pos
+      (hr_lo_pos.trans_le (div_le_div_of_nonneg_right (by linarith) hmu_pos.le))
+      ((div_le_div_of_nonneg_right (by linarith) hmu_pos.le).trans_lt (hr_lt_q.trans_le htm0))
+      W hW_nn
+  refine (Finset.sum_le_sum hterm).trans ?_
+  rw [ENNReal.ofReal_sum_of_nonneg]
+  intro m hm
+  rw [Finset.mem_range] at hm
+  have htm_pos : 0 < t m := ht0_pos.trans_le (ht_le 0 m (Nat.zero_le m))
+  have htmN : t (m + 1) ≤ t N := ht_le (m + 1) N (by omega)
+  have hr_le_t : (((physicalSourceGroup g).threshold : ℝ) - t (m + 1)) /
+      ((physicalSourceGroup g).order : ℝ) ≤ t (m + 1) :=
+    ((div_le_div_of_nonneg_right (by linarith [ht_le 0 (m + 1) (Nat.zero_le _)]) hmu_pos.le).trans_lt
+      (hr_lt_q.trans_le (ht_le 0 (m + 1) (Nat.zero_le _)))).le
+  have hr_pos : 0 < (((physicalSourceGroup g).threshold : ℝ) - t (m + 1)) /
+      ((physicalSourceGroup g).order : ℝ) :=
+    hr_lo_pos.trans_le (div_le_div_of_nonneg_right (by linarith) hmu_pos.le)
+  refine mul_nonneg (div_nonneg (mul_nonneg (by norm_num) trialMesh_pos.le) htm_pos.le) ?_
+  refine Finset.sum_nonneg (fun dq _ => Finset.sum_nonneg (fun r _ => ?_))
+  split_ifs
+  · refine Finset.sum_nonneg (fun idx _ => ?_)
+    split_ifs
+    · refine Finset.sum_nonneg (fun k _ => mul_nonneg (hW_nn _)
+        (Finset.sum_nonneg (fun i _ => Finset.prod_nonneg (fun l _ => ?_))))
+      split_ifs
+      · exact sub_nonneg.mpr (trialCellWeight_mono_c hr_pos hr_le_t (idx l).val)
+      · exact trialCellWeight_nonneg (t (m + 1)) (idx l).val
+    · exact le_rfl
+  · exact le_rfl
+
 /-- Bin-sum reduction of the `kind = 1` `lintegral` (`j = 5`, `g = 2`) across `N_bins` coarse bins
 `[t m, t (m + 1)]` with weight `3 * trialMesh / t m` per `dq`. -/
 theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
@@ -534,39 +771,19 @@ theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
                         else trialCellWeight (t (m + 1)) (idx l).val
                 else 0
             else 0) := by
-  have ht_le_of_le : ∀ a b, a ≤ b → t a ≤ t b := by
-    intro a b hab
-    induction hab with
-    | refl => exact le_rfl
-    | step _ ih => exact ih.trans (ht_mono _)
-  -- Partition `Set.Ioc (t 0) (t N_bins)` into the `N_bins` coarse bins using disjoint `S m`
-  let μpi : Measure (Fin 39 → FiniteMeasure ℝ) :=
-    Measure.pi (fun _ : Fin 39 => trialPhysicalMeasure)
-  let F : (Fin 39 → FiniteMeasure ℝ) → ℝ≥0∞ := fun Y =>
-    ENNReal.ofReal (
-      (if (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc (84931 : ℕ) 87233 then (1 : ℝ) else 0) *
-      (∫ q : ℝ in Set.Ioc (t 0) (t N_bins),
-        (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-            (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-              (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                ((physicalSourceGroup 2).order : ℝ)) q)
-          then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y)) *
-      outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2)
-  let G : ℕ → (Fin 39 → FiniteMeasure ℝ) → ℝ≥0∞ := fun m Y =>
-    ENNReal.ofReal (
-      (if (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc (84931 : ℕ) 87233 then (1 : ℝ) else 0) *
-      (∫ q : ℝ in Set.Ioc (t m) (t (m + 1)),
-        (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-            (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-              (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                ((physicalSourceGroup 2).order : ℝ)) q)
-          then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y)) *
-      outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2)
-  have hcover_le_F : ∀ Y : Fin 39 → FiniteMeasure ℝ,
+  have hcover_le : ∀ Y : Fin 39 → FiniteMeasure ℝ,
       ENNReal.ofReal (physicalSourceCover 2 5 Y *
-        outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2) ≤ F Y := by
+        outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2) ≤
+      ENNReal.ofReal (
+        (if (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc (84931 : ℕ) 87233 then (1 : ℝ) else 0) *
+        (∫ q : ℝ in Set.Ioc (t 0) (t N_bins),
+          (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
+              (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
+                (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
+                  ((physicalSourceGroup 2).order : ℝ)) q)
+            then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y)) *
+        outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2) := by
     intro Y
-    dsimp only [F]
     apply ENNReal.ofReal_le_ofReal
     unfold physicalSourceCover
     dsimp only
@@ -595,216 +812,9 @@ theorem inner2_kind1_cell_lintegral_le_bins (N_bins : ℕ)
       split_ifs
       · rw [inner2_mask_eq_zero_outside 5 _ hr, zero_mul, zero_mul]
       · rw [zero_mul]
-  have hpoint : ∀ Y : Fin 39 → FiniteMeasure ℝ, F Y ≤ ∑ m ∈ Finset.range N_bins, G m Y := by
-    intro Y
-    dsimp only [F, G]
-    by_cases hfin : ∀ m < N_bins,
-        IntegrableOn (fun q : ℝ =>
-          if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-              (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-                (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                  ((physicalSourceGroup 2).order : ℝ)) q)
-            then (1 : ℝ) else 0)
-          (Set.Ioc (t m) (t (m + 1))) (physicalSourceCountMeasure Y)
-    · rw [setIntegral_Ioc_partition t ht_mono N_bins hfin, Finset.mul_sum, Finset.sum_mul]
-      exact ENNReal.ofReal_sum_of_nonneg (fun m _ => by
-        refine mul_nonneg (mul_nonneg (by split_ifs <;> norm_num) ?_) (sq_nonneg _)
-        exact MeasureTheory.integral_nonneg (fun q => by split_ifs <;> norm_num)) |> le_of_eq
-    · have hnot_all : ¬ IntegrableOn (fun q : ℝ =>
-          if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-              (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-                (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                  ((physicalSourceGroup 2).order : ℝ)) q)
-            then (1 : ℝ) else 0)
-          (Set.Ioc (t 0) (t N_bins)) (physicalSourceCountMeasure Y) := by
-        intro hall
-        apply hfin
-        intro m hm
-        exact hall.mono_set (Set.Ioc_subset_Ioc (ht_le_of_le 0 m (Nat.zero_le m))
-          (ht_le_of_le (m + 1) N_bins (by omega)))
-      rw [MeasureTheory.integral_undef hnot_all, mul_zero, zero_mul, ENNReal.ofReal_zero]
-      exact bot_le
-  let S : ℕ → Set (Fin 39 → FiniteMeasure ℝ) := fun m =>
-    {Y | ∀ l : Fin 39, (Y l : Measure ℝ) (Set.Ioi (t (m + 1))) = 0} ∩
-    {Y | ∀ l : Fin 39, (Y l : Measure ℝ) (Set.Ioi (t m)) = 0}ᶜ
-  have hS_meas : ∀ m, MeasurableSet (S m) := fun m =>
-    (momcert_measurableSet_all_cap_zero (t (m + 1))).inter
-      (momcert_measurableSet_all_cap_zero (t m)).compl
-  have hS_disj : Set.PairwiseDisjoint (↑(Finset.range N_bins) : Set ℕ) S := by
-    intro m1 _ m2 _ hne
-    rw [Function.onFun, Set.disjoint_left]
-    intro Y hY1 hY2
-    rcases lt_or_gt_of_ne hne with hlt | hlt
-    · exact hY2.2 (fun l => measure_mono_null (Set.Ioi_subset_Ioi (ht_le_of_le (m1 + 1) m2 hlt)) (hY1.1 l))
-    · exact hY1.2 (fun l => measure_mono_null (Set.Ioi_subset_Ioi (ht_le_of_le (m2 + 1) m1 hlt)) (hY2.1 l))
-  have hF_le_ind : ∀ Y, F Y ≤ (⋃ m ∈ Finset.range N_bins, S m).indicator F Y := by
-    intro Y
-    by_cases hmem : Y ∈ ⋃ m ∈ Finset.range N_bins, S m
-    · simp only [Set.indicator, hmem, ↓reduceIte, le_rfl]
-    · simp only [Set.indicator, hmem, ↓reduceIte]
-      have hzero : ∫ q : ℝ in Set.Ioc (t 0) (t N_bins),
-          (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-              (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-                (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                  ((physicalSourceGroup 2).order : ℝ)) q)
-            then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y) = 0 := by
-        by_cases h0 : ∀ l : Fin 39, (Y l : Measure ℝ) (Set.Ioi (t 0)) = 0
-        · have hnull := momcert_count_Ioc_eq_zero_of_all_ioi_zero Y (b := t N_bins) hq_lo le_rfl h0
-          rw [Measure.restrict_eq_zero.mpr hnull, integral_zero_measure]
-        · have hnot : ∀ k ≤ N_bins, ¬ (∀ l : Fin 39, (Y l : Measure ℝ) (Set.Ioi (t k)) = 0) := by
-            intro k hk
-            induction k with
-            | zero => exact h0
-            | succ j ih =>
-              intro hsucc
-              apply hmem
-              exact Set.mem_biUnion (Finset.mem_range.mpr (by omega)) ⟨hsucc, ih (by omega)⟩
-          have hnotN := hnot N_bins le_rfl
-          refine MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero (fun q hq => ?_)
-          split_ifs with hqcond
-          · exfalso
-            apply hnotN
-            intro l
-            have hq0 := momcert_ioi_zero_of_count_zero Y (hq_lo.trans hq.1) hqcond.1 l
-            exact measure_mono_null (Set.Ioi_subset_Ioi hq.2) hq0
-          · rfl
-      dsimp only [F]
-      rw [hzero, mul_zero, zero_mul, ENNReal.ofReal_zero]
-  have hstep1 : ∫⁻ Y, F Y ∂μpi ≤ ∑ m ∈ Finset.range N_bins, ∫⁻ Y in S m, F Y ∂μpi := by
-    calc ∫⁻ Y, F Y ∂μpi
-        ≤ ∫⁻ Y, (⋃ m ∈ Finset.range N_bins, S m).indicator F Y ∂μpi := lintegral_mono hF_le_ind
-      _ = ∫⁻ Y in ⋃ m ∈ Finset.range N_bins, S m, F Y ∂μpi :=
-          lintegral_indicator (Finset.measurableSet_biUnion _ (fun m _ => hS_meas m)) F
-      _ = ∑ m ∈ Finset.range N_bins, ∫⁻ Y in S m, F Y ∂μpi :=
-          lintegral_biUnion_finset hS_disj (fun m _ => hS_meas m) F
-  have hstep2 : ∑ m ∈ Finset.range N_bins, ∫⁻ Y in S m, F Y ∂μpi ≤
-      ∑ m ∈ Finset.range N_bins, ∫⁻ Y, G m Y ∂μpi := by
-    refine Finset.sum_le_sum (fun m hm => ?_)
-    have hFG : ∀ Y ∈ S m, F Y ≤ G m Y := by
-      intro Y hYm
-      refine (hpoint Y).trans ?_
-      have hsum_eq : ∑ m' ∈ Finset.range N_bins, G m' Y = G m Y := by
-        refine Finset.sum_eq_single m (fun m' hm' hne => ?_) (fun hnot => absurd hm hnot)
-        have hzero : ∫ q : ℝ in Set.Ioc (t m') (t (m' + 1)),
-            (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-                (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-                  (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                    ((physicalSourceGroup 2).order : ℝ)) q)
-              then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y) = 0 := by
-          rcases lt_or_gt_of_ne hne with hlt | hlt
-          · refine MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero (fun q hq => ?_)
-            split_ifs with hqcond
-            · exfalso
-              apply hYm.2
-              intro l
-              have hq_pos : 0 < q := (hq_lo.trans_le (ht_le_of_le 0 m' (Nat.zero_le _))).trans hq.1
-              have hq0 := momcert_ioi_zero_of_count_zero Y hq_pos hqcond.1 l
-              exact measure_mono_null (Set.Ioi_subset_Ioi (hq.2.trans (ht_le_of_le (m' + 1) m hlt))) hq0
-            · rfl
-          · have htm1_pos : 0 < t (m + 1) := hq_lo.trans_le (ht_le_of_le 0 (m + 1) (Nat.zero_le _))
-            have hnull := momcert_count_Ioc_eq_zero_of_all_ioi_zero Y (b := t (m' + 1)) htm1_pos (ht_le_of_le (m + 1) m' hlt) hYm.1
-            rw [Measure.restrict_eq_zero.mpr hnull, integral_zero_measure]
-        dsimp only [G]
-        rw [hzero, mul_zero, zero_mul, ENNReal.ofReal_zero]
-      exact le_of_eq hsum_eq
-    have hae : ∀ᵐ Y ∂(μpi.restrict (S m)), F Y ≤ G m Y := by
-      filter_upwards [ae_restrict_mem (hS_meas m)] with Y hYm
-      exact hFG Y hYm
-    exact (lintegral_mono_ae hae).trans (setLIntegral_le_lintegral (S m) (G m))
-  have hlint_sum : ∫⁻ Y : Fin 39 → FiniteMeasure ℝ,
-        ENNReal.ofReal (physicalSourceCover 2 5 Y *
-          outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2)
-        ∂Measure.pi (fun _ : Fin 39 => trialPhysicalMeasure) ≤
-      ∑ m ∈ Finset.range N_bins,
-        ENNReal.ofReal ((3 * (trialMesh : ℝ) / t m) *
-          ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
-            ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
-              if dq ≤ r then
-                ∑ idx : Fin 39 → Fin (r - dq + 1),
-                  if (∑ l : Fin 39, (idx l).val) = r - dq then
-                    ∑ k : Fin 39,
-                      outerShellPrefix 2 (fun l => if l = k then (idx l).val + dq else (idx l).val) ^ 2 *
-                      ∑ i : Fin 39,
-                        ∏ l : Fin 39,
-                          if l = i then
-                            (trialCellWeight (t (m + 1)) (idx l).val -
-                              trialCellWeight ((((physicalSourceGroup 2).threshold : ℝ) - t (m + 1)) /
-                                ((physicalSourceGroup 2).order : ℝ)) (idx l).val)
-                          else trialCellWeight (t (m + 1)) (idx l).val
-                  else 0
-              else 0) := by
-    refine ((lintegral_mono hcover_le_F).trans (hstep1.trans hstep2)).trans ?_
-    refine Finset.sum_le_sum (fun m hm => ?_)
-    rw [Finset.mem_range] at hm
-    have htm0 : t 0 ≤ t m := ht_le_of_le 0 m (Nat.zero_le m)
-    have htmN : t (m + 1) ≤ t N_bins := ht_le_of_le (m + 1) N_bins (by omega)
-    exact kind1_bin_cell_weight_le (d := 38) 2 84931 87233
-      (hq_lo.trans_le htm0) (ht_mono m) (htmN.trans hq_cap) hmu_pos
-      (hr_lo_pos.trans_le (div_le_div_of_nonneg_right (by linarith) hmu_pos.le))
-      ((div_le_div_of_nonneg_right (by linarith) hmu_pos.le).trans_lt (hr_lt_q.trans_le htm0))
-      (fun idx => outerShellPrefix 2 idx ^ 2) (fun _ => sq_nonneg _)
-  have hsum_ofReal : ∑ m ∈ Finset.range N_bins,
-        ENNReal.ofReal ((3 * (trialMesh : ℝ) / t m) *
-          ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
-            ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
-              if dq ≤ r then
-                ∑ idx : Fin 39 → Fin (r - dq + 1),
-                  if (∑ l : Fin 39, (idx l).val) = r - dq then
-                    ∑ k : Fin 39,
-                      outerShellPrefix 2 (fun l => if l = k then (idx l).val + dq else (idx l).val) ^ 2 *
-                      ∑ i : Fin 39,
-                        ∏ l : Fin 39,
-                          if l = i then
-                            (trialCellWeight (t (m + 1)) (idx l).val -
-                              trialCellWeight ((((physicalSourceGroup 2).threshold : ℝ) - t (m + 1)) /
-                                ((physicalSourceGroup 2).order : ℝ)) (idx l).val)
-                          else trialCellWeight (t (m + 1)) (idx l).val
-                  else 0
-              else 0) =
-      ENNReal.ofReal (∑ m ∈ Finset.range N_bins,
-        (3 * (trialMesh : ℝ) / t m) *
-          ∑ dq ∈ Finset.Icc ⌊t m / (trialMesh : ℝ)⌋₊ (⌊t (m + 1) / (trialMesh : ℝ)⌋₊ + 1),
-            ∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
-              if dq ≤ r then
-                ∑ idx : Fin 39 → Fin (r - dq + 1),
-                  if (∑ l : Fin 39, (idx l).val) = r - dq then
-                    ∑ k : Fin 39,
-                      outerShellPrefix 2 (fun l => if l = k then (idx l).val + dq else (idx l).val) ^ 2 *
-                      ∑ i : Fin 39,
-                        ∏ l : Fin 39,
-                          if l = i then
-                            (trialCellWeight (t (m + 1)) (idx l).val -
-                              trialCellWeight ((((physicalSourceGroup 2).threshold : ℝ) - t (m + 1)) /
-                                ((physicalSourceGroup 2).order : ℝ)) (idx l).val)
-                          else trialCellWeight (t (m + 1)) (idx l).val
-                  else 0
-              else 0) := by
-    rw [ENNReal.ofReal_sum_of_nonneg]
-    intro m hm
-    rw [Finset.mem_range] at hm
-    have htm_pos : 0 < t m := hq_lo.trans_le (ht_le_of_le 0 m (Nat.zero_le m))
-    have htmN : t (m + 1) ≤ t N_bins := ht_le_of_le (m + 1) N_bins (by omega)
-    have hr_le_t : (((physicalSourceGroup 2).threshold : ℝ) - t (m + 1)) /
-        ((physicalSourceGroup 2).order : ℝ) ≤ t (m + 1) :=
-      ((div_le_div_of_nonneg_right (by linarith [ht_le_of_le 0 (m + 1) (Nat.zero_le _)]) hmu_pos.le).trans_lt
-        (hr_lt_q.trans_le (ht_le_of_le 0 (m + 1) (Nat.zero_le _)))).le
-    have hr_pos : 0 < (((physicalSourceGroup 2).threshold : ℝ) - t (m + 1)) /
-        ((physicalSourceGroup 2).order : ℝ) :=
-      hr_lo_pos.trans_le (div_le_div_of_nonneg_right (by linarith) hmu_pos.le)
-    refine mul_nonneg (div_nonneg (mul_nonneg (by norm_num) trialMesh_pos.le) htm_pos.le) ?_
-    refine Finset.sum_nonneg (fun dq _ => Finset.sum_nonneg (fun r _ => ?_))
-    split_ifs
-    · refine Finset.sum_nonneg (fun idx _ => ?_)
-      split_ifs
-      · refine Finset.sum_nonneg (fun k _ => mul_nonneg (sq_nonneg _)
-          (Finset.sum_nonneg (fun i _ => Finset.prod_nonneg (fun l _ => ?_))))
-        split_ifs
-        · exact sub_nonneg.mpr (trialCellWeight_mono_c hr_pos hr_le_t (idx l).val)
-        · exact trialCellWeight_nonneg (t (m + 1)) (idx l).val
-      · exact le_rfl
-    · exact le_rfl
-  rw [hsum_ofReal] at hlint_sum
-  exact hlint_sum
+  exact (lintegral_mono hcover_le).trans
+    (kind1_bin_grid_lintegral_le (d := 38) 2 84931 87233 N_bins t ht_mono hq_lo hq_cap
+      hmu_pos hr_lo_pos hr_lt_q (fun idx => outerShellPrefix 2 idx ^ 2) (fun _ => sq_nonneg _))
 
 theorem certify_inner2_kind1_cell_row (target K_oct K_freq Nt N_bins : ℕ)
     (t : ℕ → ℝ) (ht_mono : ∀ m, t m ≤ t (m + 1))
@@ -933,7 +943,7 @@ lemma abelTail39_le_of_hi_scaled {K_oct K_freq : ℕ} (hK1 : 1 ≤ K_freq)
   have hfac : ((IBox2.ofInt 1).add (IBox2.ofRat (K_freq : ℤ) 38)).mem
       (1 + (K_freq : ℝ) / 38) := by
     simpa using IBox2.mem_add (IBox2.mem_ofInt 1) (IBox2.mem_ofRat (K_freq : ℤ) (by decide : (0 : ℤ) < 38))
-  have h10_78 : (0 : ℤ) < (10 : ℤ) ^ 78 := by decide
+  have h10_78 : (0 : ℤ) < (10 : ℤ) ^ 78 := by positivity
   have hterm2 : (IBox2.ofRat (4 * (K_oct : ℤ)) ((10 : ℤ) ^ 78)).mem
       (((4 * K_oct : ℕ) : ℝ) / (10 : ℝ) ^ 78) := by
     have h := IBox2.mem_ofRat (4 * (K_oct : ℤ)) h10_78
