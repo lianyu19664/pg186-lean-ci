@@ -342,6 +342,7 @@ lemma kind0ScaledWeight0_eq_integral {a c θ : ℝ} (ha : 0 < a) (hac : a ≤ c)
   have hpush : (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) = ((n : ℝ) + 1) * (trialMesh : ℝ) := by push_cast; ring
   rw [hpush]
   refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  dsimp only
   rw [← mul_assoc, ← Real.exp_add]
   congr 2
   ring
@@ -359,6 +360,7 @@ lemma kind0ScaledWeight1_eq_integral {a b c θ : ℝ} (ha : 0 < a) (hab : a ≤ 
   have hpush : (((n + 1 : ℕ) : ℝ) * (trialMesh : ℝ)) = ((n : ℝ) + 1) * (trialMesh : ℝ) := by push_cast; ring
   rw [hpush]
   refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  dsimp only
   rw [← mul_assoc, ← Real.exp_add]
   congr 2
   ring
