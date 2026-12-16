@@ -159,13 +159,13 @@ private lemma normFactor_simple_bounds :
   constructor
   · have h1 : (212181325411832 : ℝ) / 212181325411850 = 1 + (-18 / (212181325411850 : ℝ)) := by
       norm_num
-    have hge : (-1 : ℝ) ≤ -18 / (212181325411850 : ℝ) := by norm_num
+    have hge : (-2 : ℝ) ≤ -18 / (212181325411850 : ℝ) := by norm_num
     have hbern := one_add_mul_le_pow hge 40
     rw [← h1] at hbern
     exact hbern.trans normFactor_bounds.1
   · have h1 : (212181325411814 : ℝ) / 212181325411832 = 1 + (-18 / (212181325411832 : ℝ)) := by
       norm_num
-    have hge : (-1 : ℝ) ≤ -18 / (212181325411832 : ℝ) := by norm_num
+    have hge : (-2 : ℝ) ≤ -18 / (212181325411832 : ℝ) := by norm_num
     have hbern := one_add_mul_le_pow hge 40
     rw [← h1] at hbern
     have hpos : (0 : ℝ) < 1 + (40 : ℕ) * (-18 / (212181325411832 : ℝ)) := by norm_num
