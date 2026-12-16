@@ -561,13 +561,13 @@ lemma mem_expMoment01Box2 {α : ℝ} {αB : IBox2} (hα : αB.mem α)
         ∫ τ in (0 : ℝ)..1, (2 * α ^ 5 / 120) * τ ^ (k + 5) :=
       intervalIntegral.integral_mono_on zero_le_one
         (h1_int.sub h2_int).abs
-        (continuous_const.mul (continuous_pow (k + 5))).intervalIntegrable
+        ((continuous_const.mul (continuous_pow (k + 5))).intervalIntegrable 0 1)
         (fun τ hτ => hpt τ hτ)
     have hrhs : ∫ τ in (0 : ℝ)..1, (2 * α ^ 5 / 120) * τ ^ (k + 5) =
         2 * α ^ 5 / (120 * ((k + 6 : ℕ) : ℝ)) := by
       rw [intervalIntegral.integral_const_mul, integral_pow]
       simp only [one_pow, zero_pow (Nat.succ_ne_zero (k + 5)), sub_zero]
-      push_cast; ring
+      push_cast; field_simp; ring
     linarith
   have hs_mem : ((List.range 5).foldl (fun acc m =>
       let term := ((αB.pow m).mulFast (IBox2.ofRat 1 (Nat.factorial m : ℤ))).mulFast
