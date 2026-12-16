@@ -6,13 +6,17 @@ caps_a = ["46580", "49152", "68225"]
 all_caps = caps_b + caps_a
 
 print("import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast")
-for cap in all_caps:
-    print(f"import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap{cap}PeA")
-    print(f"import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap{cap}PeB")
-
 print("open PrimeGap186 PrimeGap186PhysicalIntegralBounds")
 print("def maskBoxOf : Nat -> IBox | 0 => maskOneBox | 1 => maskAlphaPlusBox | 2 => maskNegC2Box | 3 => maskC1Box | _ => maskC0Box")
 print("def split8 {α : Type} (xs : List α) : List (List α) := let n := (xs.length + 7) / 8; (List.range 8).map (fun i => (xs.drop (i * n)).take n)")
+
+# Inline pure data defs cap<C>PeMainA / cap<C>PeMainB directly (no PeA/PeB .olean needed!)
+for cap in all_caps:
+    for suffix in ["PeA", "PeB"]:
+        t = open(f"{base}/TrialJCertCap{cap}{suffix}.lean").read()
+        m = re.search(rf"(private def cap{cap}PeMain{suffix[-1]}_0[\s\S]*?\ndef cap{cap}PeMain{suffix[-1]} : List \(ℕ × List CBox\) := [^\n]+)", t)
+        assert m, f"Could not find PeMain data in TrialJCertCap{cap}{suffix}.lean"
+        print(m.group(1))
 
 print("""def runCapB (name : String) (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do
   let chs := split8 ms
