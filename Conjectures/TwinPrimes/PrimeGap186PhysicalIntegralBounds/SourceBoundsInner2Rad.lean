@@ -484,6 +484,7 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
       have h1 := hlen_mul (p2 s₁) (p2 s₂)
       have hl1 : (p2 s₁).length = L_poly := by simp [p2, hplen s₁]
       have hl2 : (p2 s₂).length = L_poly := by simp [p2, hplen s₂]
+      dsimp only [P12]
       omega
     -- Actually `radPolyMul2` of two length-L lists has length ≤ 2*L - 1
     have hP12_len' : Nt + P12.length ≤ S.length := by
@@ -502,6 +503,7 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
       have h1 := hlen_mul_exact (p2 s₁) (p2 s₂) (by simp [p2, hplen s₂, L_poly])
       have hl1 : (p2 s₁).length = L_poly := by simp [p2, hplen s₁]
       have hl2 : (p2 s₂).length = L_poly := by simp [p2, hplen s₂]
+      dsimp only [P12]
       omega
     have hmoms_mem := mem_polyMoments2 hP12_mem hP12_len' hS_mem
     have hexp : expJc.mem (Complex.exp (w * (blk.rc : ℂ))) := by
@@ -546,8 +548,8 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
           (‖w * (blk.W : ℂ)‖ ^ Nt / (Nat.factorial Nt : ℝ) * Real.exp ‖w * (blk.W : ℂ)‖) ≤
           (taylorErr : ℝ) / (iScale2 : ℝ) := by
       have hwre : w.re = σ := by
-        simp [w, Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-          Complex.I_re, Complex.I_im]
+        simp only [w, Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+          Complex.I_re, Complex.I_im]; ring
       rw [hwre]
       have hg_bd : ∀ r ∈ Finset.Ico blk.a blk.b,
           |evalPoly p12 (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ))| ≤
@@ -565,7 +567,11 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
             have := abs_sub_abs_le_abs_sub (evalPoly (p s₁) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ)))
               (trialKernel012 s₁ r / (10000000000 : ℝ))
             rw [abs_sub_comm] at this; linarith
-          calc _ ≤ (B1 : ℝ) / (iScale : ℝ) + (e1 : ℝ) / (iScale : ℝ) := add_le_add hk1 ha1
+          calc |evalPoly (p s₁) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ))|
+              ≤ |trialKernel012 s₁ r / (10000000000 : ℝ)| +
+                |trialKernel012 s₁ r / (10000000000 : ℝ) -
+                  evalPoly (p s₁) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ))| := htri
+            _ ≤ (B1 : ℝ) / (iScale : ℝ) + (e1 : ℝ) / (iScale : ℝ) := add_le_add hk1 ha1
             _ = ((B1 + e1 : ℤ) : ℝ) / (iScale : ℝ) := by push_cast; ring
         have h2 : |evalPoly (p s₂) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ))| ≤
             ((B2 + e2 : ℤ) : ℝ) / (iScale : ℝ) := by
@@ -578,7 +584,11 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
             have := abs_sub_abs_le_abs_sub (evalPoly (p s₂) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ)))
               (trialKernel012 s₂ r / (10000000000 : ℝ))
             rw [abs_sub_comm] at this; linarith
-          calc _ ≤ (B2 : ℝ) / (iScale : ℝ) + (e2 : ℝ) / (iScale : ℝ) := add_le_add hk2 ha2
+          calc |evalPoly (p s₂) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ))|
+              ≤ |trialKernel012 s₂ r / (10000000000 : ℝ)| +
+                |trialKernel012 s₂ r / (10000000000 : ℝ) -
+                  evalPoly (p s₂) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ))| := htri
+            _ ≤ (B2 : ℝ) / (iScale : ℝ) + (e2 : ℝ) / (iScale : ℝ) := add_le_add hk2 ha2
             _ = ((B2 + e2 : ℤ) : ℝ) / (iScale : ℝ) := by push_cast; ring
         have h12 := mul_le_mul h1 h2 (abs_nonneg _)
           (div_nonneg (by exact_mod_cast add_nonneg (hB_nn s₁) (he_nn s₁)) (by norm_num [iScale]))
@@ -686,8 +696,8 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
         intro r hr
         rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_exp]
         have hwre : (w * (r : ℂ)).re = σ * (r : ℝ) := by
-          simp [w, Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-            Complex.natCast_re, Complex.natCast_im, Complex.I_re, Complex.I_im]
+          simp only [w, Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+            Complex.natCast_re, Complex.natCast_im, Complex.I_re, Complex.I_im]; ring
         rw [hwre]
         have hexp_le : Real.exp (σ * (r : ℝ)) ≤ Real.exp (σ * (blk.b : ℝ)) := by
           refine Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ?_ hσ_nn)
@@ -761,7 +771,9 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
         evalBlockFromBasis2 expJc (polyMoments2 P12 S Nt) basis
           (radPairBlockErr2 blk.a blk.b blk.rc blk.W K_oct m Nt sigRadNum sigRadDen e1 B1 e2 B2) := by
       unfold evalBlockFromBasis2 CBox2.widen IBox2.widen radPairBlockErr2
-      ext <;> dsimp only <;> ring
+      dsimp only
+      simp only [CBox2.mk.injEq, IBox2.mk.injEq]
+      exact ⟨⟨by ring, by ring⟩, ⟨by ring, by ring⟩⟩
     rwa [hEqBox] at hwid
   -- Fold over `freqG` and `(s₁, s₂)` using symmetry `Q(s₁, s₂) = Q(s₂, s₁)`
   -- General foldl membership over `freqG`
@@ -814,7 +826,7 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
         have hQ_symm : ∀ s₁ s₂ : Fin 11, Q s₁ s₂ = Q s₂ s₁ := by
           intro s₁ s₂
           refine Finset.sum_congr rfl (fun r _ => ?_)
-          congr 2; congr 1; ring
+          rw [mul_comm (trialKernel012 s₁ r / (10000000000 : ℝ))]
         have hinner_fold :
             ((List.finRange 11).foldl (fun acc1 s₁ =>
               (List.finRange 11).foldl (fun acc2 s₂ =>
@@ -1058,8 +1070,9 @@ lemma inner2RadL1Mat_sound {sigRadNum sigRadDen : ℤ} (hden : 0 < sigRadDen) (h
       (g := fun r => |trialKernel012 s₁ r / (10000000000 : ℝ)| *
         |trialKernel012 s₂ r / (10000000000 : ℝ)| * Real.exp (σ * (r : ℝ)))
       (A0 := 84931) (B0 := 87234) (inner2RBlks.map (fun blk => (blk.a, blk.b)))
-      (by decide) (by decide) (by decide) (by decide) (by intro i hi; simp only [List.length_map, hmeta.1] at hi; interval_cases i <;> decide)
-    simpa [List.map_map] using h
+      (by decide) (by decide) (by decide) (by decide) (by intro i hi; have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
+         interval_cases i <;> decide)
+    rw [List.map_map] at h; exact h
   rw [hsum_part]
   -- Foldl `.hi` sum identity
   have himat_add : ∀ A B : List (List IBox2),
@@ -1189,8 +1202,7 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
     intro m
     simp only [F, h2H]
     refine Finset.sum_congr rfl (fun s₁ _ => Finset.sum_congr rfl (fun s₂ _ => ?_))
-    congr 1
-    refine Finset.sum_congr rfl (fun r hr => ?_)
+    refine congrArg (· * _) (Finset.sum_congr rfl (fun r hr => ?_))
     have hre := hR_eq r hr
     have hexpC : Complex.exp ((σ : ℂ) * (r : ℂ)) = ((Real.exp (σ * (r : ℝ)) : ℝ) : ℂ) := by
       rw [Complex.ofReal_exp]; congr 1; push_cast; ring
@@ -1264,8 +1276,7 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
         simp only [F, G_real, Finset.mul_sum]
         refine Finset.sum_congr rfl (fun s₁ _ => Finset.sum_congr rfl (fun s₂ _ => ?_))
         rw [← mul_assoc, Finset.mul_sum]
-        congr 1
-        refine Finset.sum_congr rfl (fun r _ => ?_)
+        refine congrArg (· * _) (Finset.sum_congr rfl (fun r _ => ?_))
         rw [Complex.ofReal_exp]
         push_cast; ring
       rw [hC, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
@@ -1273,7 +1284,7 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
     have hmap_range : ∀ (f : ℕ → ℝ),
         (freqG.map (fun e => f e.1)).sum = ∑ m ∈ Finset.range K_freq, f m := by
       intro f
-      have : freqG.map (fun e => f e.1) = (freqG.map Prod.fst).map f := by simp [List.map_map]; rfl
+      have : freqG.map (fun e => f e.1) = (freqG.map Prod.fst).map f := by simp [List.map_map]
       rw [this, hfreq_ms, ← Fin.sum_univ_eq_sum_range]
       rw [← List.sum_ofFn]; congr 1
       apply List.ext_getElem (by simp)
@@ -1309,7 +1320,15 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
       rw [Finset.mem_Ico] at hm
       have hne : m ≠ 0 := by omega
       simp [hne]
-    rw [show innerSum = _ from hmap_range _, hsplit_range, mul_add, ← mul_assoc, mul_comm prefVal 2,
+    have hinner_rg := hmap_range (fun m => (if m = 0 then (1 : ℝ) else 2) *
+      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+        (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
+          ((K_rad s₁ r * K_rad s₂ r : ℝ) : ℂ) *
+            Complex.exp ((σ_rad : ℂ) * (r : ℂ)) *
+            (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) *
+        G_real m s₁ s₂).re)
+    change innerSum = _ at hinner_rg
+    rw [hinner_rg, hsplit_range, mul_add, ← mul_assoc, mul_comm prefVal 2,
       mul_assoc, Finset.mul_sum]
     simp_rw [hFm_pull]
   -- Bound `innerSum ≤ blkHi.sum / iScale2` by swapping sum over `freqG` and the 13 blocks
@@ -1351,8 +1370,10 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
             Complex.exp ((σ_rad : ℂ) * (r : ℂ)) *
             (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ entry.1)
           (A0 := 84931) (B0 := 87234) (inner2RBlks.map (fun blk => (blk.a, blk.b)))
-          (by decide) (by decide) (by decide) (by decide) (by decide)
-        simpa [List.map_map] using h
+          (by decide) (by decide) (by decide) (by decide)
+          (by intro i hi; have hi' : i < 12 := by simp only [List.length_map, hmeta.1] at hi; omega
+              interval_cases i <;> decide)
+        rw [List.map_map] at h; exact h
       simp_rw [hpart]
       -- Pull `List.sum` out of `Finset.sum`, `* G_real`, `.re`, and `wt *`
       have hsum_list : ∀ {α : Type*} (xs : List α) (f : α → Fin 11 → Fin 11 → ℂ),
@@ -1363,10 +1384,14 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
         | nil => simp
         | cons x xs' ih =>
           simp only [List.map_cons, List.sum_cons, add_mul, Finset.sum_add_distrib, Complex.add_re, ih]
-      rw [hsum_list, List.mul_sum]
+      rw [hsum_list inner2RBlks (fun blk s₁ s₂ =>
+        ∑ r ∈ Finset.Ico blk.a blk.b,
+          ((K_rad s₁ r * K_rad s₂ r : ℝ) : ℂ) *
+            Complex.exp ((σ_rad : ℂ) * (r : ℂ)) *
+            (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ entry.1), List.mul_sum]
       simp [List.map_map]
     -- Swap `freqG` and `inner2RBlks` list sums
-    have hlist_swap : ∀ {α β : Type*} (xs : List α) (ys : List β) (f : α → β → ℝ),
+    have hlist_swap : ∀ {α β : Type} (xs : List α) (ys : List β) (f : α → β → ℝ),
         (xs.map (fun x => (ys.map (fun y => f x y)).sum)).sum =
         (ys.map (fun y => (xs.map (fun x => f x y)).sum)).sum := by
       intro α β xs ys f
@@ -1442,22 +1467,22 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
                     Complex.exp ((σ_rad : ℂ) * (r : ℂ)) *
                     (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ entry.1) *
                 G_real entry.1 s₁ s₂).re)).sum)).sum := by
-      congr 1
-      apply List.ext_getElem (by simp [hmeta.1])
-      intro i hi _
-      simp [List.getD_eq_getElem inner2RBlks inner2RadBlkDef (by omega)]
+      refine congrArg List.sum (List.ext_getElem (by simp [hmeta.1]) (fun i hi _ => ?_))
+      have hi13 : i < 13 := by simp [hmeta.1] at hi; exact hi
+      simp only [List.getElem_map, List.getElem_range,
+        List.getD_eq_getElem inner2RBlks inner2RadBlkDef (by omega)]
     have hrhs_eq : blkHi.sum = ((List.range 13).map (fun i => blkHi.getD i 0)).sum := by
-      congr 1
-      apply List.ext_getElem (by simp [hblkHi_len])
-      intro i hi _
-      simp [List.getD_eq_getElem blkHi 0 (by omega)]
+      refine congrArg List.sum (List.ext_getElem (by simp [hblkHi_len]) (fun i hi _ => ?_))
+      have hi13 : i < 13 := by rw [hblkHi_len] at hi; exact hi
+      simp only [List.getElem_map, List.getElem_range,
+        List.getD_eq_getElem blkHi 0 (by omega)]
     rw [hlhs_eq, hrhs_eq]
     refine hsum13 _ _ (fun i hi => ?_)
     have hblk_mem_list : inner2RBlks.getD i inner2RadBlkDef ∈ inner2RBlks := by
       rw [List.getD_eq_getElem inner2RBlks inner2RadBlkDef (by omega)]
       exact List.getElem_mem _
     have hbm := mem_evalInner2RadBlockQuad2 (inner2RBlks.getD i inner2RadBlkDef)
-      (List.all_eq_true.mp hmeta.2.2.2.2 _ hblk_mem_list) hK_oct hNt hden hsig_nn hG
+      (List.all_eq_true.mp hmeta.2.2.2.2 _ hblk_mem_list) hK_oct hNt hden hsig_nn (G_real := G_real) hG
     have hle_i := hblks i hi
     rw [List.getD_eq_getElem blkHi 0 (by omega)]
     exact hbm.2.trans (div_le_div_of_nonneg_right (by exact_mod_cast hle_i) iScale2_pos.le)
@@ -1496,7 +1521,8 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
     rw [h2H_cast]
     have hsc : (iScale2 : ℝ) = (10 : ℝ) ^ 20 := by norm_num [iScale2]
     rw [hsc]
-    nlinarith [show (0 : ℝ) < (10 : ℝ) ^ 20 by positivity]
+    have hmul := mul_le_mul_of_nonneg_right hfin_r (show (0 : ℝ) ≤ (10 : ℝ) ^ 20 by positivity)
+    linarith
   exact hquad.trans ((div_le_div_of_nonneg_right htot (by positivity)).trans hfinal_r)
 
 end Inner2RadialBlocks
