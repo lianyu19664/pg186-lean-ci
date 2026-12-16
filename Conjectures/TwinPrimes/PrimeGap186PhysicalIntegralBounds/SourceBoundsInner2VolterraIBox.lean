@@ -56,7 +56,7 @@ lemma evalPoly_polySubR (xs ys : List ℝ) (u : ℝ) :
   | nil =>
       induction ys with
       | nil => simp [polySubR, evalPoly]
-      | cons y ys ih => simp only [polySubR, List.map, evalPoly] at ih ⊢; linarith
+      | cons y ys ih => simp only [polySubR, List.map, evalPoly] at ih ⊢; rw [ih]; ring
   | cons x xs ih =>
       cases ys with
       | nil => simp [polySubR, evalPoly]
@@ -66,37 +66,73 @@ lemma evalPoly_polyScaleR (s : ℝ) (xs : List ℝ) (u : ℝ) :
     evalPoly (polyScaleR s xs) u = s * evalPoly xs u := by
   induction xs with
   | nil => simp [polyScaleR, evalPoly]
-  | cons x xs ih => simp only [polyScaleR, List.map, evalPoly, ih]; ring
+  | cons x xs ih => simp only [polyScaleR, List.map, evalPoly] at ih ⊢; rw [ih]; ring
 
 lemma mem_polyAdd2 {xsB ysB : List IBox2} {xs ys : List ℝ}
     (hx : PolyMem2 xsB xs) (hy : PolyMem2 ysB ys) :
     PolyMem2 (polyAdd2 xsB ysB) (polyAddR xs ys) := by
-  induction hx generalizing ysB ys with
-  | nil => simpa [polyAdd2, polyAddR] using hy
-  | cons h1 _ ih =>
-      cases hy with
-      | nil => exact PolyMem2.cons h1 (ih PolyMem2.nil)
-      | cons h2 hy' => exact PolyMem2.cons (IBox2.mem_add h1 h2) (ih hy')
+  induction xsB generalizing xs ysB ys with
+  | nil =>
+      cases xs with
+      | nil => simpa [polyAdd2, polyAddR] using hy
+      | cons _ _ => exact False.elim hx
+  | cons b bs ih =>
+      cases xs with
+      | nil => exact False.elim hx
+      | cons c cs =>
+          cases ysB with
+          | nil =>
+              cases ys with
+              | nil => exact ⟨hx.1, hx.2⟩
+              | cons _ _ => exact False.elim hy
+          | cons d ds =>
+              cases ys with
+              | nil => exact False.elim hy
+              | cons e es => exact ⟨IBox2.mem_add hx.1 hy.1, ih hx.2 hy.2⟩
 
 lemma mem_polySub2 {xsB ysB : List IBox2} {xs ys : List ℝ}
     (hx : PolyMem2 xsB xs) (hy : PolyMem2 ysB ys) :
     PolyMem2 (polySub2 xsB ysB) (polySubR xs ys) := by
-  induction hx generalizing ysB ys with
+  induction xsB generalizing xs ysB ys with
   | nil =>
-      induction hy with
-      | nil => exact PolyMem2.nil
-      | cons h2 _ ih2 => exact PolyMem2.cons (IBox2.mem_neg h2) ih2
-  | cons h1 _ ih =>
-      cases hy with
-      | nil => exact PolyMem2.cons h1 (ih PolyMem2.nil)
-      | cons h2 hy' => exact PolyMem2.cons (IBox2.mem_sub h1 h2) (ih hy')
+      cases xs with
+      | nil =>
+          induction ysB generalizing ys with
+          | nil =>
+              cases ys with
+              | nil => trivial
+              | cons _ _ => exact False.elim hy
+          | cons d ds ih2 =>
+              cases ys with
+              | nil => exact False.elim hy
+              | cons e es => exact ⟨IBox2.mem_neg hy.1, ih2 hy.2⟩
+      | cons _ _ => exact False.elim hx
+  | cons b bs ih =>
+      cases xs with
+      | nil => exact False.elim hx
+      | cons c cs =>
+          cases ysB with
+          | nil =>
+              cases ys with
+              | nil => exact ⟨hx.1, hx.2⟩
+              | cons _ _ => exact False.elim hy
+          | cons d ds =>
+              cases ys with
+              | nil => exact False.elim hy
+              | cons e es => exact ⟨IBox2.mem_sub hx.1 hy.1, ih hx.2 hy.2⟩
 
 lemma mem_polyScale2 {s : ℝ} {sB : IBox2} (hs : sB.mem s)
     {xsB : List IBox2} {xs : List ℝ} (hx : PolyMem2 xsB xs) :
     PolyMem2 (polyScale2 sB xsB) (polyScaleR s xs) := by
-  induction hx with
-  | nil => exact PolyMem2.nil
-  | cons h1 _ ih => exact PolyMem2.cons (IBox2.mem_mulFast hs h1) ih
+  induction xsB generalizing xs with
+  | nil =>
+      cases xs with
+      | nil => trivial
+      | cons _ _ => exact False.elim hx
+  | cons b bs ih =>
+      cases xs with
+      | nil => exact False.elim hx
+      | cons c cs => exact ⟨IBox2.mem_mulFast hs hx.1, ih hx.2⟩
 
 /-- Backwards recurrence solving `β * d_k + (k + 1) * d_{k+1} = c_k` for `exp(β * u)` antiderivative.
 Takes `βInv` enclosing `1 / β` and a reversed coefficient list (highest degree first) via `polyExpAntideriv2`. -/
@@ -234,7 +270,7 @@ theorem checkVolterraContraction2_ibox_ibox_sound {aNum aDen cNum cDen θ dLNum 
       simp only [tdNum]; push_cast
       have h1 : (dLDen : ℝ) ≠ 0 := by exact_mod_cast hdLDen.ne'
       have h2 : (aDen : ℝ) ≠ 0 := by exact_mod_cast haDen.ne'
-      field_simp [h1, h2]; ring
+      field_simp [h1, h2]
     rwa [heq] at h
   have hinv_td : (IBox2.ofRat dLDen tdNum).mem (1 / ((θ : ℝ) + (dLNum : ℝ) / (dLDen : ℝ))) := by
     have h := IBox2.mem_ofRat dLDen htdPos
@@ -253,7 +289,7 @@ theorem checkVolterraContraction2_ibox_ibox_sound {aNum aDen cNum cDen θ dLNum 
       push_cast
       have h1 : (dLDen : ℝ) ≠ 0 := by exact_mod_cast hdLDen.ne'
       have h2 : (aDen : ℝ) ≠ 0 := by exact_mod_cast haDen.ne'
-      field_simp [h1, h2]; ring
+      field_simp [h1, h2]
     rwa [heq] at h
   have he2c : (IBox2.expSplit2 (-(dLNum * cNum)) (dLDen * cDen)).mem
       (Real.exp (-((dLNum : ℝ) / (dLDen : ℝ)) * ((cNum : ℝ) / (cDen : ℝ)))) := by
@@ -263,7 +299,7 @@ theorem checkVolterraContraction2_ibox_ibox_sound {aNum aDen cNum cDen θ dLNum 
       push_cast
       have h1 : (dLDen : ℝ) ≠ 0 := by exact_mod_cast hdLDen.ne'
       have h2 : (cDen : ℝ) ≠ 0 := by exact_mod_cast hcDen.ne'
-      field_simp [h1, h2]; ring
+      field_simp [h1, h2]
     rwa [heq] at h
   have hinv_dL : (IBox2.ofRat dLDen dLNum).mem (1 / ((dLNum : ℝ) / (dLDen : ℝ))) := by
     have h := IBox2.mem_ofRat dLDen hdLNum
@@ -312,6 +348,7 @@ theorem checkKind0PrefBox2_sound {E_P : ℕ} {θ bNum bDen thrNum thrDen : ℤ} 
       (Real.exp ((θ : ℝ) * ((bNum : ℝ) / (bDen : ℝ) - (thrNum : ℝ) / (thrDen : ℝ))) /
         (cNorm : ℝ))) := by
   unfold checkKind0PrefBox2 at hok
+  dsimp only at hok
   have hden : 0 < bDen * thrDen := mul_pos hbDen hthrDen
   have h10den : 0 < 10 * (bDen * thrDen) := by omega
   have hbase : ((IBox2.ofInt 10).mulFast (IBox2.expSplit2 (-23) 10)).mem
@@ -327,6 +364,7 @@ theorem checkKind0PrefBox2_sound {E_P : ℕ} {θ bNum bDen thrNum thrDen : ℤ} 
       unfold cNorm; push_cast; norm_num
     have heq : (10000000000000000 : ℝ) / (212181325411832 : ℝ) = 1 / (cNorm : ℝ) := by
       rw [hcNorm]; field_simp
+    push_cast at h
     rwa [heq] at h
   have hrem : (IBox2.expSplit2 (10 * θ * (bNum * thrDen - thrNum * bDen) +
         23 * (E_P : ℤ) * (bDen * thrDen)) (10 * (bDen * thrDen))).mem
@@ -341,7 +379,7 @@ theorem checkKind0PrefBox2_sound {E_P : ℕ} {θ bNum bDen thrNum thrDen : ℤ} 
       push_cast
       have h1 : (bDen : ℝ) ≠ 0 := by exact_mod_cast hbDen.ne'
       have h2 : (thrDen : ℝ) ≠ 0 := by exact_mod_cast hthrDen.ne'
-      field_simp [h1, h2]; ring
+      field_simp [h1, h2]
     rwa [heq] at h
   have hmul := IBox2.mem_mulFast (IBox2.mem_mulFast hinvC hpow) hrem
   have heq : 1 / (cNorm : ℝ) * ((10 : ℝ) * Real.exp (-(23 : ℝ) / 10)) ^ E_P *
@@ -381,6 +419,7 @@ theorem checkInvCNormBox2_sound {prefBox : IBox2} (hok : checkInvCNormBox2 prefB
     unfold cNorm; push_cast; norm_num
   have heq : (10000000000000000 : ℝ) / (212181325411832 : ℝ) = 1 / (cNorm : ℝ) := by
     rw [hcNorm]; field_simp
+  push_cast at h
   rw [heq] at h
   exact mem_of_checkBoxSub hok h
 
