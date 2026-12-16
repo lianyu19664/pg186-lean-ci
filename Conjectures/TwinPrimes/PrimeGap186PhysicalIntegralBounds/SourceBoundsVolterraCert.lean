@@ -136,7 +136,7 @@ theorem mem_liftMidpointMomentBox2 {a b jc W e p : ℕ} (hW : 0 < W)
     rw [add_comm (trialCellMidpoint jc : ℝ), add_pow]
     rw [Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun k _ => ?_)
-    rw [mul_pow, pow_add]
+    simp only [mul_pow, pow_add]
     ring
   rw [heq] at h1
   exact h1
