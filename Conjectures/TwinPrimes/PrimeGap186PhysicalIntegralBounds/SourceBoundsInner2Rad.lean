@@ -287,7 +287,7 @@ private lemma mem_radStepNormHi2_ge {K_oct m W : ℕ} (hK : 0 < K_oct)
         omega
       exact_mod_cast this
     constructor
-    · rw [neg_div]; exact (div_le_div_of_nonneg_right hlo_le iScale2_pos.le).trans h1
+    · rw [← neg_div]; exact (div_le_div_of_nonneg_right hlo_le iScale2_pos.le).trans h1
     · exact h2.trans (div_le_div_of_nonneg_right hhi_le iScale2_pos.le)
   have him : |(w * (W : ℂ)).im| ≤
       ((max (Int.natAbs (radialWindowStepBox2 K_oct m W sigRadNum sigRadDen).im.lo : ℤ)
@@ -316,7 +316,7 @@ private lemma mem_radStepNormHi2_ge {K_oct m W : ℕ} (hK : 0 < K_oct)
         omega
       exact_mod_cast this
     constructor
-    · rw [neg_div]; exact (div_le_div_of_nonneg_right hlo_le iScale2_pos.le).trans h1
+    · rw [← neg_div]; exact (div_le_div_of_nonneg_right hlo_le iScale2_pos.le).trans h1
     · exact h2.trans (div_le_div_of_nonneg_right hhi_le iScale2_pos.le)
   have hnorm_le := Complex.norm_le_abs_re_add_abs_im (w * (W : ℂ))
   rw [← hmul_eq]
@@ -406,12 +406,14 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
   have hdist : ∀ r ∈ Finset.Ico blk.a blk.b, |(r : ℝ) - (blk.rc : ℝ)| ≤ (blk.W : ℝ) :=
     dist_le_of_bounds hrc1 hrc2
   set L_poly : ℕ := 10
-  rcases mem_k012PolyBox (L := L_poly) hW hdist h0A h0B h1A h1B h2A h2B with
-    ⟨p, hplen, hpmem, he_nn, hB_nn, happ, hKbd⟩
-  set r012 := k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
+  have hkp := mem_k012PolyBox (L := L_poly) hW hdist h0A h0B h1A h1B h2A h2B
+  unfold evalInner2RadBlockQuad2
+  dsimp only
+  generalize k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
     blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
     blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
-    blk.a blk.b blk.rc blk.W L_poly
+    blk.a blk.b blk.rc blk.W 10 = r012 at hkp ⊢
+  rcases hkp with ⟨p, hplen, hpmem, he_nn, hB_nn, happ, hKbd⟩
   set p2 : Fin 11 → List IBox2 := fun s => (r012.1 s).map IBox2.ofIBox
   set S := powSumShifted2 (Nt + 2 * L_poly - 2) (blk.b - blk.a) (blk.rc - blk.a) blk.W
   set σ : ℝ := (sigRadNum : ℝ) / (sigRadDen : ℝ)
@@ -762,8 +764,6 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
       ext <;> dsimp only <;> ring
     rwa [hEqBox] at hwid
   -- Fold over `freqG` and `(s₁, s₂)` using symmetry `Q(s₁, s₂) = Q(s₂, s₁)`
-  unfold evalInner2RadBlockQuad2
-  dsimp only
   -- General foldl membership over `freqG`
   have hfold : ∀ (entries : List (ℕ × List (List CBox2))) (initB : IBox2) (initR : ℝ),
       initB.mem initR →
@@ -1058,7 +1058,7 @@ lemma inner2RadL1Mat_sound {sigRadNum sigRadDen : ℤ} (hden : 0 < sigRadDen) (h
       (g := fun r => |trialKernel012 s₁ r / (10000000000 : ℝ)| *
         |trialKernel012 s₂ r / (10000000000 : ℝ)| * Real.exp (σ * (r : ℝ)))
       (A0 := 84931) (B0 := 87234) (inner2RBlks.map (fun blk => (blk.a, blk.b)))
-      (by decide) (by decide) (by decide) (by intro i hi; simp only [List.length_map, hmeta.1] at hi; interval_cases i <;> decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide) (by intro i hi; simp only [List.length_map, hmeta.1] at hi; interval_cases i <;> decide)
     simpa [List.map_map] using h
   rw [hsum_part]
   -- Foldl `.hi` sum identity
@@ -1171,8 +1171,8 @@ theorem inner2_quad_dft_of_blocks {K_oct K_freq Nt D target : ℕ}
   set K_rad : Fin 11 → ℕ → ℝ := fun s r => trialKernel012 s r / (10000000000 : ℝ)
   have hquad := dft_quad_sum_upper_le (H := H) (D := D) (r1 := 84931) (r2 := 87233)
     hH (by omega) (by omega) h87233_D σ R_wt hR_nn K_rad S hPSD
-  have hconj := fun m hm1 hmH =>
-    dft_quad_conj_symm (H := H) (D := D) (r1 := 84931) (r2 := 87233)
+  have hconj := fun (m : ℕ) (hm1 : 1 ≤ m) (hmH : m < H) =>
+    dft_quad_conj_symm (H := H) (D := D) (r1 := 84931) (r2 := 87233) (m := m)
       hH σ R_wt K_rad S hm1 hmH
   set F : ℕ → ℂ := fun m =>
     ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
