@@ -85,7 +85,7 @@ jobs:
           path: .lake/build
           key: lake-build-trialj-v1-common-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
 
-      - name: Eval 8-chunk lower bounds for CapsB (VM fast)
+      - name: Eval 8-chunk lower bounds for CapsB & CapsA (native binary)
         if: github.event.inputs.phase == 'eval_chunks'
         run: |
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
@@ -94,12 +94,21 @@ jobs:
             TrialJCertCap35265Tail TrialJCertCap35265PeA TrialJCertCap35265PeB \
             TrialJCertCap35419Tail TrialJCertCap35419PeA TrialJCertCap35419PeB \
             TrialJCertCap44781Tail TrialJCertCap44781PeA TrialJCertCap44781PeB \
-            TrialJCertCap44976Tail TrialJCertCap44976PeA TrialJCertCap44976PeB; do
+            TrialJCertCap44976Tail TrialJCertCap44976PeA TrialJCertCap44976PeB \
+            TrialJCertCap46580Tail TrialJCertCap46580PeA TrialJCertCap46580PeB \
+            TrialJCertCap49152Tail TrialJCertCap49152PeA TrialJCertCap49152PeB \
+            TrialJCertCap68225Tail TrialJCertCap68225PeA TrialJCertCap68225PeB; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0 lake build "${PREFIX}.${mod}"
           done
-          python3 scripts/gen_eval_chunks.py > /tmp/eval_chunks.lean
-          lake env lean /tmp/eval_chunks.lean
+          python3 scripts/gen_eval_chunks.py > EvalChunks.lean
+          cp lakefile.toml /tmp/lakefile.toml.bak
+          printf '\n[[lean_exe]]\nname = "eval_chunks"\nroot = "EvalChunks"\n' >> lakefile.toml
+          trap 'cp /tmp/lakefile.toml.bak lakefile.toml; rm -f EvalChunks.lean' EXIT
+          echo "=== Compiling native eval_chunks ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" lake build eval_chunks
+          echo "=== Running native eval_chunks ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" .lake/build/bin/eval_chunks
 
       - name: Build TrialJ CapsB (35265, 35419, 44781, 44976)
         if: github.event.inputs.phase != 'eval_chunks'

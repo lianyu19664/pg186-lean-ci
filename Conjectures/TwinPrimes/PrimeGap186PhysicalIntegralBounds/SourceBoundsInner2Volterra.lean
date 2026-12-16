@@ -157,8 +157,8 @@ theorem kind0Scaled_contraction_extend {a c θ dL₂ q₂ δ₀ ε₂ X₁ X₂ 
         refine Integrable.of_bound hQ_meas.aestronglyMeasurable C0 ?_
         filter_upwards [ae_restrict_mem measurableSet_Ioc] with y hy
         rw [Real.norm_eq_abs]; exact hC0 y (by linarith [hy.2, hx.2])
-      have hI1_bd : |∫ y in Set.Ioc (x - a) x, Real.exp (-θ * (x - y)) * kind0ScaledDensity a c θ y -
-            ∫ y in Set.Ioc (x - a) x, Real.exp (-θ * (x - y)) * Q y| ≤
+      have hI1_bd : |(∫ y in Set.Ioc (x - a) x, Real.exp (-θ * (x - y)) * kind0ScaledDensity a c θ y) -
+            (∫ y in Set.Ioc (x - a) x, Real.exp (-θ * (x - y)) * Q y)| ≤
           M * Real.exp (dL₂ * x) * ((1 - Real.exp (-(θ + dL₂) * a)) / (θ + dL₂)) := by
         rw [← MeasureTheory.integral_sub hint_I1 hint_Q1]
         have hpt : ∀ y ∈ Set.Ioc (x - a) x,
@@ -207,8 +207,8 @@ theorem kind0Scaled_contraction_extend {a c θ dL₂ q₂ δ₀ ε₂ X₁ X₂ 
           rw [h0, ha', mul_zero, Real.exp_zero]
           ring
         linarith
-      have hI2_bd : |∫ y in Set.Ioc (x - c) (x - a), kind0ScaledDensity a c θ y -
-            ∫ y in Set.Ioc (x - c) (x - a), Q y| ≤
+      have hI2_bd : |(∫ y in Set.Ioc (x - c) (x - a), kind0ScaledDensity a c θ y) -
+            (∫ y in Set.Ioc (x - c) (x - a), Q y)| ≤
           M * Real.exp (dL₂ * x) * ((Real.exp (-dL₂ * a) - Real.exp (-dL₂ * c)) / dL₂) := by
         rw [← MeasureTheory.integral_sub hint_I2 hint_Q2]
         have hint_rhs : IntegrableOn (fun y => M * Real.exp (dL₂ * y)) (Set.Ioc (x - c) (x - a)) :=
@@ -345,6 +345,7 @@ theorem genPoly_norm_le_tv_div {D : ℕ} (hD : 1 ≤ D) (g : ℕ → ℝ) {z : �
     calc |g (j + 1) - g j| * ‖z‖ ^ (j + 1) ≤ |g (j + 1) - g j| * 1 :=
           mul_le_mul_of_nonneg_left (pow_le_one₀ (norm_nonneg z) hz_le) (abs_nonneg _)
       _ = |g (j + 1) - g j| := mul_one _
+  simp only [Nat.add_sub_cancel]
   linarith
 
 /-- Perturbation bound on total variation: if `|g j - h j| ≤ ε` for all `j < D`, then
@@ -371,7 +372,7 @@ lemma tv_perturbation_le {D : ℕ} (hD : 1 ≤ D) (g h : ℕ → ℝ) {ε : ℝ}
       calc |(h (j + 1) - h j) + (g (j + 1) - h (j + 1)) - (g j - h j)|
           ≤ |(h (j + 1) - h j) + (g (j + 1) - h (j + 1))| + |g j - h j| := abs_sub _ _
         _ ≤ |h (j + 1) - h j| + |g (j + 1) - h (j + 1)| + |g j - h j| :=
-            add_le_add_right (abs_add_le _ _) _
+            add_le_add (abs_add_le _ _) le_rfl
         _ ≤ |h (j + 1) - h j| + ε + ε := by linarith [hdiff (j + 1) hjD, hdiff j (by omega)]
         _ = |h (j + 1) - h j| + 2 * ε := by ring
     calc _ ≤ ∑ j ∈ Finset.range (D - 1), (|h (j + 1) - h j| + 2 * ε) := Finset.sum_le_sum hpt
@@ -467,6 +468,18 @@ end GeneralTVAbelBound
 
 section CellAveragingPoly
 
+private lemma intervalIntegral_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ) (a b : ℝ)
+    (hf : ∀ i ∈ s, IntervalIntegrable (f i) volume a b) :
+    ∫ x in a..b, ∑ i ∈ s, f i x = ∑ i ∈ s, ∫ x in a..b, f i x := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | @insert i s hi ih =>
+    simp_rw [Finset.sum_insert hi]
+    rw [intervalIntegral.integral_add (hf i (Finset.mem_insert_self i s))
+      (IntervalIntegrable.sum s (fun j hj => hf j (Finset.mem_insert_of_mem hj)))]
+    rw [ih (fun j hj => hf j (Finset.mem_insert_of_mem hj))]
+
 /-- Exact `IBox2` enclosure of `∫ τ in 0..1, exp(α * τ) * τ^k` for `0 ≤ α ≤ 1/10`,
 using the 5-term Taylor series `∑_{m=0}^4 (α^m / m!) / (k + m + 1)` plus remainder
 `2 * α^5 / (120 * (k + 6))` (valid since `exp(α) ≤ 2` for `α ≤ 1/10`). -/
@@ -495,7 +508,7 @@ lemma mem_expMoment01Box2 {α : ℝ} {αB : IBox2} (hα : αB.mem α)
         Finset.range_zero, Finset.sum_empty, zero_add]
       ring
     simp_rw [hev]
-    rw [intervalIntegral.integral_finset_sum]
+    rw [intervalIntegral_finset_sum]
     · refine Finset.sum_congr rfl (fun m _ => ?_)
       rw [intervalIntegral.integral_const_mul, integral_pow]
       simp only [one_pow, zero_pow (Nat.succ_ne_zero (k + m)), sub_zero]
@@ -506,11 +519,11 @@ lemma mem_expMoment01Box2 {α : ℝ} {αB : IBox2} (hα : αB.mem α)
         ∑ m ∈ Finset.range 5, (α ^ m / (Nat.factorial m : ℝ)) / ((k + m + 1 : ℕ) : ℝ)| ≤
       2 * α ^ 5 / (120 * ((k + 6 : ℕ) : ℝ)) := by
     rw [← hpoly_int, ← intervalIntegral.integral_sub
-      ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul (continuous_pow k)).intervalIntegrable
-      (((continuous_const.add (continuous_id.mul (continuous_const.add (continuous_id.mul
+      (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul (continuous_pow k)).intervalIntegrable 0 1)
+      ((((continuous_const.add (continuous_id.mul (continuous_const.add (continuous_id.mul
         (continuous_const.add (continuous_id.mul (continuous_const.add (continuous_id.mul
           (continuous_const.add (continuous_id.mul continuous_const))))))))))).mul
-        (continuous_pow k)).intervalIntegrable]
+        (continuous_pow k)).intervalIntegrable 0 1)]
     have hpt : ∀ τ ∈ Set.Icc (0 : ℝ) 1,
         |Real.exp (α * τ) * τ ^ k - evalPoly (expTaylorPoly α 4) τ * τ ^ k| ≤
           (2 * α ^ 5 / 120) * τ ^ (k + 5) := by
@@ -592,12 +605,13 @@ lemma mem_expMoment01Box2 {α : ℝ} {αB : IBox2} (hα : αB.mem α)
   have hrem_le : 2 * α ^ 5 / (120 * ((k + 6 : ℕ) : ℝ)) ≤
       ((max (Int.natAbs remB.lo : ℤ) (Int.natAbs remB.hi : ℤ) + 1 : ℤ) : ℝ) / (iScale2 : ℝ) := by
     have h1 : (remB.hi : ℝ) ≤ ((max (Int.natAbs remB.lo : ℤ) (Int.natAbs remB.hi : ℤ) + 1 : ℤ) : ℝ) := by
-      have : remB.hi ≤ (Int.natAbs remB.hi : ℤ) := le_natAbs
+      have : remB.hi ≤ (Int.natAbs remB.hi : ℤ) := Int.le_natAbs
       have : (Int.natAbs remB.hi : ℤ) ≤ max (Int.natAbs remB.lo : ℤ) (Int.natAbs remB.hi : ℤ) := le_max_right _ _
       exact_mod_cast (by omega : remB.hi ≤ max (Int.natAbs remB.lo : ℤ) (Int.natAbs remB.hi : ℤ) + 1)
     exact hrem_mem.2.trans (div_le_div_of_nonneg_right h1 iScale2_pos.le)
   have hdiff_le := hdiff.trans hrem_le
   rw [abs_le] at hdiff_le
+  push_cast at hdiff_le
   constructor
   · push_cast; rw [sub_div]; linarith [hs_mem.1, hdiff_le.1]
   · push_cast; rw [add_div]; linarith [hs_mem.2, hdiff_le.2]
@@ -631,10 +645,6 @@ lemma mem_cellAvgPoly2 {α : ℝ} {αhB : IBox2} (hα : αhB.mem α)
     ∀ j (hj : j < csB.length),
       ((cellAvgPoly2 αhB W csB)[j]'(by rw [cellAvgPoly2_length]; exact hj)).mem
         (cellAvgCoeff α W cs j) := by
-  have hlen : csB.length = cs.length := by
-    induction csB generalizing cs with
-    | nil => cases cs with | nil => rfl | cons _ _ => cases hcs
-    | cons _ _ ih => cases cs with | nil => cases hcs | cons _ _ => simp [ih hcs.2]
   have hgetD : ∀ d, (csB.getD d (IBox2.ofInt 0)).mem (cs.getD d 0) := by
     intro d
     induction csB generalizing cs d with
@@ -646,6 +656,10 @@ lemma mem_cellAvgPoly2 {α : ℝ} {αhB : IBox2} (hα : αhB.mem α)
             cases d with
             | zero => simpa using hcs.1
             | succ d' => simpa using ih hcs.2 d'
+  have hlen : csB.length = cs.length := by
+    induction csB generalizing cs with
+    | nil => cases cs with | nil => rfl | cons _ _ => cases hcs
+    | cons _ _ ih => cases cs with | nil => cases hcs | cons _ _ => simp [ih hcs.2]
   intro j hj
   unfold cellAvgPoly2 cellAvgCoeff
   rw [List.getElem_map, List.getElem_range, ← hlen]
@@ -707,8 +721,8 @@ lemma cell_avg_evalPoly_eq {θ : ℝ} {jc W : ℕ} (hW : 0 < W) (cs : List ℝ) 
         have hWne : (W : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hW.ne'
         field_simp [hh.ne', hWne]; ring
     simp_rw [hsub] at hcomp
-    rw [← hcomp]
-    field_simp [hh.ne']
+    rw [smul_eq_mul, ← one_div] at hcomp
+    exact hcomp.symm
   rw [hchg]
   -- Expand `evalPoly cs (s + τ / W)` via `evalPoly_eq_sum` and `add_pow`
   have hexp : ∀ τ : ℝ, Real.exp ((θ * h) * τ) * evalPoly cs (s + τ / (W : ℝ)) =
@@ -726,8 +740,8 @@ lemma cell_avg_evalPoly_eq {θ : ℝ} {jc W : ℕ} (hW : 0 < W) (cs : List ℝ) 
     rw [div_eq_mul_one_div, mul_pow]
     ring
   simp_rw [hexp]
-  rw [intervalIntegral.integral_finset_sum]
-  · simp_rw [intervalIntegral.integral_finset_sum (fun j _ =>
+  rw [intervalIntegral_finset_sum]
+  · simp_rw [intervalIntegral_finset_sum _ _ 0 1 (fun j _ =>
       (continuous_const.mul ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
         (continuous_pow _))).intervalIntegrable 0 1)]
     simp_rw [intervalIntegral.integral_const_mul]
