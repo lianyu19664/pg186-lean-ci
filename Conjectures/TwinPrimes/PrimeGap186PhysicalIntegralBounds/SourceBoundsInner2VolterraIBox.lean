@@ -405,7 +405,7 @@ theorem checkKind0PrefBox2_sound {E_P : ℕ} {θ bNum bDen thrNum thrDen : ℤ} 
             rw [hexp_comb]
       _ = _ := by ring
   rw [heq] at hmul
-  exact mem_of_checkBoxSub hok hmul
+  exact mem_of_checkBoxSub hmul hok
 
 /-- Computable `IBox2` checker for the unscaled prefactor `1 / cNorm` (`j = 5, 6`). -/
 def checkInvCNormBox2 (prefBox : IBox2) : Bool :=
@@ -421,7 +421,7 @@ theorem checkInvCNormBox2_sound {prefBox : IBox2} (hok : checkInvCNormBox2 prefB
     rw [hcNorm]; field_simp
   push_cast at h
   rw [heq] at h
-  exact mem_of_checkBoxSub hok h
+  exact mem_of_checkBoxSub h hok
 
 end ContractionAndPrefChecks
 
