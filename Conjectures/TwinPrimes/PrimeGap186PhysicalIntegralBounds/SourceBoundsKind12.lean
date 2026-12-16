@@ -138,7 +138,7 @@ theorem kind1_grid_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi N : �
         exact hall.mono_set (Set.Ioc_subset_Ioc (ht_le 0 m (Nat.zero_le m)) (ht_le (m + 1) N (by omega)))
       rw [MeasureTheory.integral_undef hnot_all, mul_zero, zero_mul, ENNReal.ofReal_zero]
       exact bot_le
-  have hlin := lintegral_mono hpoint
+  have hlin := lintegral_mono (μ := Measure.pi (fun _ : Fin (d + 1) => trialPhysicalMeasure)) hpoint
   have hsum_le : (∫⁻ X : Fin (d + 1) → FiniteMeasure ℝ,
       ∑ m ∈ Finset.range N,
         ENNReal.ofReal (
