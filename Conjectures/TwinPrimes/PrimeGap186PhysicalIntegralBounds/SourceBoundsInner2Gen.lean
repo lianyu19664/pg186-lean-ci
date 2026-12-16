@@ -705,27 +705,36 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
       ∂Measure.pi (fun _ : Fin 39 => trialPhysicalMeasure) ≤
     ENNReal.ofReal (sourceTargetBound target) := by
   have hstep := inner2_kind0_lintegral_le_scaled_quad_sum j hk0 ha hab hb_cap hord
+  dsimp only at hstep
   refine hstep.trans (ENNReal.ofReal_le_ofReal ?_)
-  set a : ℝ := ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
-  set b : ℝ := ((physicalSourceComponentEndpoints 2 j).2 : ℝ)
-  set thr : ℝ := ((physicalSourceGroup 2).threshold : ℝ)
-  set θ : ℝ := (physicalSourceTheta 2 j : ℝ)
-  set f0 : ℕ → ℝ := inner2NormW0 a θ
-  set f1 : ℕ → ℝ := inner2NormW1 a b θ
-  have hf0_nn : ∀ n, 0 ≤ f0 n := fun n =>
+  have hf0_nn : ∀ n, 0 ≤ inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
+      (physicalSourceTheta 2 j : ℝ) n := fun n =>
     div_nonneg (mul_nonneg (kind0ScaledWeight0_nonneg _ _ _ _) (sq_nonneg _)) cNorm_pos.le
-  have hf1_nn : ∀ n, 0 ≤ f1 n := fun n =>
+  have hf1_nn : ∀ n, 0 ≤ inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
+      ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ) n := fun n =>
     div_nonneg (mul_nonneg (kind0ScaledWeight1_nonneg _ _ _ _ _) (sq_nonneg _)) cNorm_pos.le
   have hPSD : ∀ r ∈ Finset.Icc (84931 : ℕ) 87233, ∀ n < 87234,
       0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (trialKernel012 s₁ r / (10000000000 : ℝ)) *
         (trialKernel012 s₂ r / (10000000000 : ℝ)) *
           ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-            p.1 * oneMarkedBlockConv 39 f0 f1 p.2 n)).sum :=
-    fun r _ n _ => oneMarked_quad_psd 39 (fun s => trialKernel012 s r / (10000000000 : ℝ)) f0 f1 hf0_nn hf1_nn n
+            p.1 * oneMarkedBlockConv 39
+              (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
+              (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
+                ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ))
+              p.2 n)).sum :=
+    fun r _ n _ => oneMarked_quad_psd 39 (fun s => trialKernel012 s r / (10000000000 : ℝ))
+      (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
+      (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
+        ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ))
+      hf0_nn hf1_nn n
   have hR_eq : ∀ r ∈ Finset.Icc (84931 : ℕ) 87233,
-      inner2Kind0RadWt b thr θ r * Real.exp (σ * (r : ℝ)) =
-        (Real.exp (θ * (b - thr)) / (cNorm : ℝ)) *
+      inner2Kind0RadWt ((physicalSourceComponentEndpoints 2 j).2 : ℝ)
+          ((physicalSourceGroup 2).threshold : ℝ) (physicalSourceTheta 2 j : ℝ) r *
+        Real.exp (σ * (r : ℝ)) =
+        (Real.exp ((physicalSourceTheta 2 j : ℝ) *
+            (((physicalSourceComponentEndpoints 2 j).2 : ℝ) - ((physicalSourceGroup 2).threshold : ℝ))) /
+          (cNorm : ℝ)) *
           Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) := by
     intro r _
     unfold inner2Kind0RadWt
@@ -734,10 +743,16 @@ theorem certify_inner2_kind0_row (j target K_oct K_freq Nt : ℕ)
     rw [← hσ_rad]; ring
   have hdft := inner2_quad_dft_of_blocks (K_oct := K_oct) (K_freq := K_freq) (Nt := Nt)
     (D := 87234) (target := target) hK_oct hK1 hKH h87233_M (by omega) hNt
-    σ (inner2Kind0RadWt b thr θ) (fun r _ => inner2Kind0RadWt_nonneg b thr θ r)
+    σ (inner2Kind0RadWt ((physicalSourceComponentEndpoints 2 j).2 : ℝ)
+        ((physicalSourceGroup 2).threshold : ℝ) (physicalSourceTheta 2 j : ℝ))
+    (fun r _ => inner2Kind0RadWt_nonneg _ _ _ r)
     hden hsig_nn (div_nonneg (Real.exp_nonneg _) cNorm_pos.le) hpref hR_eq
     (fun s₁ s₂ r => ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-      p.1 * oneMarkedBlockConv 39 f0 f1 p.2 r)).sum)
+      p.1 * oneMarkedBlockConv 39
+        (inner2NormW0 ((physicalSourceComponentEndpoints 2 j).1 : ℝ) (physicalSourceTheta 2 j : ℝ))
+        (inner2NormW1 ((physicalSourceComponentEndpoints 2 j).1 : ℝ)
+          ((physicalSourceComponentEndpoints 2 j).2 : ℝ) (physicalSourceTheta 2 j : ℝ))
+        p.2 r)).sum)
     hPSD hfreq_ms hG hblkHi_len hblks hhi hfinal
   have hmul := mul_le_mul_of_nonneg_left hdft (pow_nonneg cNorm_pos.le 40)
   have htgt_eq : (cNorm : ℝ) ^ 40 * (((target : ℝ) * 23685317815) / (40 * (10 : ℝ) ^ 42)) =
