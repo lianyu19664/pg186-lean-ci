@@ -4,6 +4,8 @@ import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsInne
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsInner2VolterraCheck
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsVolterraCert
 
+set_option Elab.async false
+
 open scoped BigOperators ENNReal NNReal
 open Real Complex MeasureTheory Set
 
@@ -325,7 +327,7 @@ theorem mem_evalShellBlockGen2 (blk : ShellMomBlk2) {K_oct m Nt : ℕ}
       ⟨by simp [zHi, shellStepNormHi2]; exact norm_nonneg _,
        mem_shellStepNormHi2_ge hK hden⟩
     have hexpZ_mem : (IBox2.expSplit2 zHi.hi iScale2).mem (Real.exp ((zHi.hi : ℝ) / (iScale2 : ℝ))) :=
-      IBox2.mem_expSplit2 zHi.hi (by decide : (0 : ℤ) < iScale2)
+      IBox2.mem_expSplit2 zHi.hi iScale2_int_pos
     have hexpJc : (IBox2.expSplit2 (-(sigNum * (blk.jc : ℤ))) sigDen).mem (Real.exp (w.re * (blk.jc : ℝ))) := by
       have h1 := IBox2.mem_expSplit2 (-(sigNum * (blk.jc : ℤ))) hden
       have heq : ((-(sigNum * (blk.jc : ℤ)) : ℤ) : ℝ) / (sigDen : ℝ) = w.re * (blk.jc : ℝ) := by
@@ -710,8 +712,7 @@ theorem kind1_bin_grid_lintegral_le {d : ℕ} (g : Fin 6) (rLo rHi N : ℕ)
       (hr_lo_pos.trans_le (div_le_div_of_nonneg_right (by linarith) hmu_pos.le))
       ((div_le_div_of_nonneg_right (by linarith) hmu_pos.le).trans_lt (hr_lt_q.trans_le htm0))
       W hW_nn
-  refine (Finset.sum_le_sum hterm).trans ?_
-  rw [ENNReal.ofReal_sum_of_nonneg]
+  refine (Finset.sum_le_sum hterm).trans (le_of_eq (ENNReal.ofReal_sum_of_nonneg ?_).symm)
   intro m hm
   rw [Finset.mem_range] at hm
   have htm_pos : 0 < t m := ht0_pos.trans_le (ht_le 0 m (Nat.zero_le m))
