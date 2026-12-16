@@ -289,29 +289,23 @@ theorem certify_inner2_kind1_row (target K_oct K_freq Nt N_bins : ℕ)
     apply ENNReal.ofReal_le_ofReal
     unfold physicalSourceCover
     rw [hk1]
-    simp only [one_ne_zero, ↓reduceIte, ht0, htN]
+    simp only [one_ne_zero, ↓reduceIte, ← ht0, ← htN]
+    set I : ℝ := ∫ q : ℝ in Set.Ioc (t 0) (t N_bins),
+      (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
+          (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
+            (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
+              ((physicalSourceGroup 2).order : ℝ)) q)
+        then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y)
     by_cases hr : (∑ l : Fin 39, trialCellIndex (Y l)) ∈ Finset.Icc (84931 : ℕ) 87233
     · simp only [hr, ↓reduceIte, one_mul]
       have hmask : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) ≤ 1 :=
         physicalSourceRadialMask_le_one 2 5 39 _
-      have hint_nn : 0 ≤ ∫ q : ℝ in Set.Ioc ((physicalSourceComponentEndpoints 2 5).1 : ℝ)
-          ((physicalSourceComponentEndpoints 2 5).2 : ℝ),
-          (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-              (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-                (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                  ((physicalSourceGroup 2).order : ℝ)) q)
-            then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y) :=
+      have hint_nn : 0 ≤ I :=
         MeasureTheory.integral_nonneg (fun _ => by split_ifs; exact zero_le_one; exact le_rfl)
-      calc _ ≤ 1 * (∫ q : ℝ in Set.Ioc ((physicalSourceComponentEndpoints 2 5).1 : ℝ)
-            ((physicalSourceComponentEndpoints 2 5).2 : ℝ),
-            (if physicalSourceCountMeasure Y (Set.Ioi q) = 0 ∧
-                (2 : ℝ) ≤ (physicalSourceCountMeasure Y).real
-                  (Set.Ioc ((((physicalSourceGroup 2).threshold : ℝ) - q) /
-                    ((physicalSourceGroup 2).order : ℝ)) q)
-              then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure Y)) *
-            outerShellPrefix 2 (fun k => trialCellIndex (Y k)) ^ 2 :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hmask hint_nn) (sq_nonneg _)
-        _ = _ := by rw [one_mul]
+      have h1 : physicalSourceRadialMask 2 5 39 (∑ l : Fin 39, trialCellIndex (Y l)) * I ≤ 1 * I :=
+        mul_le_mul_of_nonneg_right hmask hint_nn
+      rw [one_mul] at h1
+      exact mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
     · simp only [hr, ↓reduceIte, zero_mul, inner2_mask_eq_zero_outside 5 _ hr, le_rfl]
   have hgrid := (lintegral_mono hcover_le).trans
     (kind1_grid_lintegral_le_radial_sum (d := 38) 2 84931 87233 N_bins t ht_mono hq_lo hq_cap
