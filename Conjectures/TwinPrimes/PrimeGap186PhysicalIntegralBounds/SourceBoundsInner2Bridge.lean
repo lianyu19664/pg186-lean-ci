@@ -19,11 +19,11 @@ lemma tv_weighted_perturbation_le {D : ℕ} (hD : 1 ≤ D) (g h δ : ℕ → ℝ
   have h0 : |g 0| ≤ |h 0| + δ 0 := by
     have hsplit : g 0 = h 0 + (g 0 - h 0) := by ring
     rw [hsplit]
-    exact (abs_add_le _ _).trans (add_le_add_left (hdiff 0 (by omega)) _)
+    exact (abs_add_le _ _).trans (add_le_add le_rfl (hdiff 0 (by omega)))
   have hlast : |g (D - 1)| ≤ |h (D - 1)| + δ (D - 1) := by
     have hsplit : g (D - 1) = h (D - 1) + (g (D - 1) - h (D - 1)) := by ring
     rw [hsplit]
-    exact (abs_add_le _ _).trans (add_le_add_left (hdiff (D - 1) (by omega)) _)
+    exact (abs_add_le _ _).trans (add_le_add le_rfl (hdiff (D - 1) (by omega)))
   have hstep : ∀ n ∈ Finset.range (D - 1),
       |g n - g (n + 1)| ≤ |h n - h (n + 1)| + δ n + δ (n + 1) := by
     intro n hn
@@ -115,8 +115,7 @@ theorem mem_evalInner2Kind1BinGMat2 (jetsB : List Jet11Box2) (jets : ℕ → CJe
   have hget : cmatGet2 (evalInner2Kind1BinGMat2 jetsB) s₁ s₂ =
       evalInner2Kind1BinGEntry2 jetsB s₁ s₂ := by
     unfold cmatGet2 evalInner2Kind1BinGMat2
-    rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-    rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
+    simp [List.getD_eq_getElem]
   rw [hget]
   unfold evalInner2Kind1BinGEntry2
   have h0 : (CBox2.ofIBox (IBox2.ofInt 0)).mem (0 : ℂ) :=
@@ -124,12 +123,12 @@ theorem mem_evalInner2Kind1BinGMat2 (jetsB : List Jet11Box2) (jets : ℕ → CJe
   have hmain := foldl_jet11_entry_mem jetsB jets hjets
     (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)) _ _ h0
   rw [expandSignature_eq_map_nat]
-  simpa [List.map_map] using hmain
+  simpa [List.map_map, Function.comp_def] using hmain
 
 private lemma foldl_combineCMat2_mem (s₁ s₂ : Fin 11) :
     ∀ (terms : List (IBox2 × List (List CBox2))) (vals : List (ℝ × (Fin 11 → Fin 11 → ℂ)))
       (accB : CBox2) (accV : ℂ),
-      terms.length = vals.length →
+      ∀ (hlen : terms.length = vals.length),
       (∀ i (hi : i < terms.length),
         (terms[i]'hi).1.mem (vals[i]'(by omega)).1 ∧
         (cmatGet2 (terms[i]'hi).2 s₁ s₂).mem ((vals[i]'(by omega)).2 s₁ s₂)) →
@@ -170,8 +169,7 @@ theorem mem_combineCMat2 (terms : List (IBox2 × List (List CBox2)))
       terms.foldl (fun acc t => acc.add ((CBox2.ofIBox t.1).mulFast (cmatGet2 t.2 s₁ s₂)))
         (CBox2.ofIBox (IBox2.ofInt 0)) := by
     unfold cmatGet2 combineCMat2
-    rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-    rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
+    simp [List.getD_eq_getElem]
   rw [hget]
   have h0 : (CBox2.ofIBox (IBox2.ofInt 0)).mem (0 : ℂ) :=
     CBox2.mem_ofIBox (IBox2.mem_ofInt 0)
@@ -237,8 +235,7 @@ theorem mem_evalInner2Kind2GMat2 (jetsB : List Jet3Box2) (jets : ℕ → CJet3)
   have hget : cmatGet2 (evalInner2Kind2GMat2 jetsB) s₁ s₂ =
       evalInner2Kind2GEntry2 jetsB s₁ s₂ := by
     unfold cmatGet2 evalInner2Kind2GMat2
-    rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
-    rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_finRange]
+    simp [List.getD_eq_getElem]
   rw [hget]
   unfold evalInner2Kind2GEntry2
   have h0 : (CBox2.ofIBox (IBox2.ofInt 0)).mem (0 : ℂ) :=
@@ -246,7 +243,7 @@ theorem mem_evalInner2Kind2GMat2 (jetsB : List Jet3Box2) (jets : ℕ → CJet3)
   have hmain := foldl_jet3_entry_mem jetsB jets hjets
     (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)) _ _ h0
   rw [expandSignature_eq_map_nat]
-  simpa [List.map_map] using hmain
+  simpa [List.map_map, Function.comp_def] using hmain
 
 end Jet3Soundness
 
