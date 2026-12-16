@@ -127,8 +127,10 @@ lemma isJet11Poly_const_mul (k : ℝ) {F : ℝ → ℝ → ℝ} {c00 c10 c01 c11
     fun u hu v hv => ?_⟩
   have hid : k * F u v - (k * c00 + k * c10 * u + k * c01 * v + k * c11 * u * v + k * R1 u + k * R2 v) =
       k * (F u v - (c00 + c10 * u + c01 * v + c11 * u * v + R1 u + R2 v)) := by ring
-  rw [hid, abs_mul, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (hE u hu v hv) (abs_nonneg k)
+  rw [hid, abs_mul]
+  calc |k| * |F u v - (c00 + c10 * u + c01 * v + c11 * u * v + R1 u + R2 v)|
+      ≤ |k| * (M * (u ^ 2 * |v| + |u| * v ^ 2)) := mul_le_mul_of_nonneg_left (hE u hu v hv) (abs_nonneg k)
+    _ = |k| * M * (u ^ 2 * |v| + |u| * v ^ 2) := by ring
 
 lemma isJet11Poly_add {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b11 : ℝ}
     (hF : isJet11Poly F a00 a10 a01 a11) (hG : isJet11Poly G b00 b10 b01 b11) :
@@ -182,7 +184,7 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
   refine ⟨P1, P2, M, hM_nn, ?_, ?_, ?_⟩
   · intro u hu
     have hu_abs : |u| ≤ 1 := abs_le.mpr hu
-    have hu2_le : u ^ 2 ≤ 1 := by nlinarith [sq_abs u]
+    have hu2_le : u ^ 2 ≤ 1 := by nlinarith [hu.1, hu.2]
     have hr1 := hR1 u hu; have hs1 := hS1 u hu
     have h1 : |a10 * b10 * u ^ 2| ≤ |a10| * |b10| * u ^ 2 := by
       rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg u)]
@@ -210,12 +212,19 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
     have htri2 := abs_add_le (a10 * b10 * u ^ 2 + (a00 + a10 * u) * S1 u) ((b00 + b10 * u) * R1 u)
     have htri3 := abs_add_le (a10 * b10 * u ^ 2) ((a00 + a10 * u) * S1 u)
     have hleM : |a10| * |b10| + C1 * M2 + C2 * M1 + M1 * M2 ≤ M := by
-      dsimp only [M]; nlinarith [abs_nonneg a01, abs_nonneg b01, abs_nonneg a10, abs_nonneg b10,
-        abs_nonneg a11, abs_nonneg b11, hM1, hM2, hC1_nn, hC2_nn]
-    nlinarith [sq_nonneg u]
+      dsimp only [M]
+      have hpos1 : 0 ≤ |a01| * |b01| := by positivity
+      have hpos2 : 0 ≤ |a10| * |b11| + |a11| * |b10| + |a01| * |b11| + |a11| * |b01| + |a11| * |b11| := by positivity
+      have hpos3 : 0 ≤ (|a01| + |a11| + M1) * M2 + (|b01| + |b11| + M2) * M1 +
+        (|a10| + |a11| + M1) * M2 + (|b10| + |b11| + M2) * M1 +
+        (C1 + 2 * M1) * M2 + (C2 + 2 * M2) * M1 := by positivity
+      linarith
+    have hsum : |P1 u| ≤ (|a10| * |b10| + C1 * M2 + C2 * M1 + M1 * M2) * u ^ 2 := by
+      dsimp only [P1]; linarith
+    exact hsum.trans (mul_le_mul_of_nonneg_right hleM (sq_nonneg u))
   · intro v hv
     have hv_abs : |v| ≤ 1 := abs_le.mpr hv
-    have hv2_le : v ^ 2 ≤ 1 := by nlinarith [sq_abs v]
+    have hv2_le : v ^ 2 ≤ 1 := by nlinarith [hv.1, hv.2]
     have hr2 := hR2 v hv; have hs2 := hS2 v hv
     have h1 : |a01 * b01 * v ^ 2| ≤ |a01| * |b01| * v ^ 2 := by
       rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg v)]
@@ -243,14 +252,21 @@ lemma isJet11Poly_mul {F G : ℝ → ℝ → ℝ} {a00 a10 a01 a11 b00 b10 b01 b
     have htri2 := abs_add_le (a01 * b01 * v ^ 2 + (a00 + a01 * v) * S2 v) ((b00 + b01 * v) * R2 v)
     have htri3 := abs_add_le (a01 * b01 * v ^ 2) ((a00 + a01 * v) * S2 v)
     have hleM : |a01| * |b01| + C1 * M2 + C2 * M1 + M1 * M2 ≤ M := by
-      dsimp only [M]; nlinarith [abs_nonneg a01, abs_nonneg b01, abs_nonneg a10, abs_nonneg b10,
-        abs_nonneg a11, abs_nonneg b11, hM1, hM2, hC1_nn, hC2_nn]
-    nlinarith [sq_nonneg v]
+      dsimp only [M]
+      have hpos1 : 0 ≤ |a10| * |b10| := by positivity
+      have hpos2 : 0 ≤ |a10| * |b11| + |a11| * |b10| + |a01| * |b11| + |a11| * |b01| + |a11| * |b11| := by positivity
+      have hpos3 : 0 ≤ (|a01| + |a11| + M1) * M2 + (|b01| + |b11| + M2) * M1 +
+        (|a10| + |a11| + M1) * M2 + (|b10| + |b11| + M2) * M1 +
+        (C1 + 2 * M1) * M2 + (C2 + 2 * M2) * M1 := by positivity
+      linarith
+    have hsum : |P2 v| ≤ (|a01| * |b01| + C1 * M2 + C2 * M1 + M1 * M2) * v ^ 2 := by
+      dsimp only [P2]; linarith
+    exact hsum.trans (mul_le_mul_of_nonneg_right hleM (sq_nonneg v))
   · intro u hu v hv
     have hu_abs : |u| ≤ 1 := abs_le.mpr hu
     have hv_abs : |v| ≤ 1 := abs_le.mpr hv
-    have hu2_le1 : u ^ 2 ≤ 1 := by nlinarith [sq_abs u]
-    have hv2_le1 : v ^ 2 ≤ 1 := by nlinarith [sq_abs v]
+    have hu2_le1 : u ^ 2 ≤ 1 := by nlinarith [hu.1, hu.2]
+    have hv2_le1 : v ^ 2 ≤ 1 := by nlinarith [hv.1, hv.2]
     set eF : ℝ := F u v - (a00 + a10 * u + a01 * v + a11 * u * v + R1 u + R2 v)
     set eG : ℝ := G u v - (b00 + b10 * u + b01 * v + b11 * u * v + S1 u + S2 v)
     have heF : |eF| ≤ M1 * (u ^ 2 * |v| + |u| * v ^ 2) := hE1 u hu v hv
@@ -433,16 +449,16 @@ lemma isJet11Poly_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
         congr 1
         · rw [Finset.mul_sum]
           refine Finset.sum_congr rfl (fun i hi => ?_)
-          rw [Finset.prod_insert hj, if_neg (fun h => hj (h ▸ hi))]
-        · congr 1; refine Finset.prod_congr rfl (fun l hl => if_neg (fun h => hj (h ▸ hl)))
+          rw [Finset.prod_insert hj, if_neg (show j ≠ i from fun h => hj (h.symm ▸ hi))]
+        · congr 1; refine Finset.prod_congr rfl (fun l hl => if_neg (show l ≠ j from fun h => hj (h ▸ hl)))
       have hc01 : (∑ k ∈ insert j s, ∏ l ∈ insert j s, if l = k then a01 l else a00 l) =
           a00 j * (∑ k ∈ s, ∏ l ∈ s, if l = k then a01 l else a00 l) + a01 j * (∏ l ∈ s, a00 l) := by
         rw [Finset.sum_insert hj, Finset.prod_insert hj, if_pos rfl, add_comm]
         congr 1
         · rw [Finset.mul_sum]
           refine Finset.sum_congr rfl (fun k hk => ?_)
-          rw [Finset.prod_insert hj, if_neg (fun h => hj (h ▸ hk))]
-        · congr 1; refine Finset.prod_congr rfl (fun l hl => if_neg (fun h => hj (h ▸ hl)))
+          rw [Finset.prod_insert hj, if_neg (show j ≠ k from fun h => hj (h.symm ▸ hk))]
+        · congr 1; refine Finset.prod_congr rfl (fun l hl => if_neg (show l ≠ j from fun h => hj (h ▸ hl)))
       have hc11 : (∑ k ∈ insert j s, ∑ i ∈ insert j s, ∏ l ∈ insert j s,
             if l = k then (if l = i then a11 l else a01 l) else (if l = i then a10 l else a00 l)) =
           a00 j * (∑ k ∈ s, ∑ i ∈ s, ∏ l ∈ s,
@@ -459,7 +475,7 @@ lemma isJet11Poly_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
           · congr 1; refine Finset.prod_congr rfl (fun l hl => by simp [show l ≠ j from fun h => hj (h ▸ hl)])
           · rw [Finset.mul_sum]
             refine Finset.sum_congr rfl (fun i hi => ?_)
-            rw [Finset.prod_insert hj, if_pos rfl, if_neg (fun h => hj (h ▸ hi))]
+            rw [Finset.prod_insert hj, if_pos rfl, if_neg (show j ≠ i from fun h => hj (h.symm ▸ hi))]
             congr 1; refine Finset.prod_congr rfl (fun l hl => by simp [show l ≠ j from fun h => hj (h ▸ hl)])
         have hk_s : (∑ k ∈ s, ∑ i ∈ insert j s, ∏ l ∈ insert j s,
             if l = k then (if l = i then a11 l else a01 l) else (if l = i then a10 l else a00 l)) =
@@ -470,12 +486,12 @@ lemma isJet11Poly_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
           rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
           congr 1
           · refine Finset.sum_congr rfl (fun k hk => ?_)
-            rw [Finset.prod_insert hj, if_neg (fun h => hj (h ▸ hk)), if_pos rfl]
+            rw [Finset.prod_insert hj, if_neg (show j ≠ k from fun h => hj (h.symm ▸ hk)), if_pos rfl]
             congr 1; refine Finset.prod_congr rfl (fun l hl => by simp [show l ≠ j from fun h => hj (h ▸ hl)])
           · refine Finset.sum_congr rfl (fun k hk => ?_)
             rw [Finset.mul_sum]
             refine Finset.sum_congr rfl (fun i hi => ?_)
-            rw [Finset.prod_insert hj, if_neg (fun h => hj (h ▸ hk)), if_neg (fun h => hj (h ▸ hi))]
+            rw [Finset.prod_insert hj, if_neg (show j ≠ k from fun h => hj (h.symm ▸ hk)), if_neg (show j ≠ i from fun h => hj (h.symm ▸ hi))]
         rw [hk_j, hk_s]; ring
       rw [hc00, hc10, hc01, hc11]
       exact hmul
@@ -523,7 +539,8 @@ lemma isJet3Poly_unique {F : ℝ → ℝ} {c0 c1 c2 c3 d0 d1 d2 d3 : ℝ}
     have hbc : |b * t + c * t ^ 2| ≤ (|b| + |c|) * t := by
       have := abs_add_le (b * t) (c * t ^ 2)
       rw [abs_mul, abs_mul, abs_of_pos ht_pos, abs_of_pos (sq_pos_of_pos ht_pos)] at this
-      nlinarith [abs_nonneg c]
+      have ht2 : t ^ 2 ≤ t := by nlinarith
+      nlinarith [abs_nonneg c, ht2]
     have hlt : K * t < |a| := by
       have h1' : K * t ≤ K * (|a| / (2 * K)) := mul_le_mul_of_nonneg_left ht_le2 hK_pos.le
       have h2' : K * (|a| / (2 * K)) = |a| / 2 := by field_simp [hK_pos.ne']
@@ -537,8 +554,8 @@ lemma isJet3Poly_unique {F : ℝ → ℝ} {c0 c1 c2 c3 d0 d1 d2 d3 : ℝ}
         have hfac : (c1 - d1) * t + (c2 - d2) * t ^ 2 + (c3 - d3) * t ^ 3 =
             t * ((c1 - d1) + (c2 - d2) * t + (c3 - d3) * t ^ 2) := by ring
         rw [hfac, abs_mul, abs_of_pos ht1] at h
-        have ht3 : t ^ 3 ≤ t := by nlinarith [sq_nonneg t]
-        nlinarith)
+        have ht4 : t ^ 4 ≤ t * t := by nlinarith [sq_nonneg t]
+        exact le_of_mul_le_mul_left (by nlinarith [hM1, hM2, ht4]) ht1)
     linarith
   subst h1
   have h2 : c2 = d2 := by
@@ -550,7 +567,8 @@ lemma isJet3Poly_unique {F : ℝ → ℝ} {c0 c1 c2 c3 d0 d1 d2 d3 : ℝ}
             t ^ 2 * ((c2 - d2) + (c3 - d3) * t + 0 * t ^ 2) := by ring
         rw [hfac, abs_mul, abs_of_pos (sq_pos_of_pos ht1)] at h
         have ht2_le : t ^ 2 ≤ t := by nlinarith
-        nlinarith [sq_pos_of_pos ht1])
+        have ht4 : t ^ 4 ≤ t ^ 2 * t := by nlinarith [sq_nonneg t]
+        exact le_of_mul_le_mul_left (by nlinarith [hM1, hM2, ht4]) (sq_pos_of_pos ht1))
     linarith
   subst h2
   have h3 : c3 = d3 := by
@@ -710,7 +728,7 @@ lemma isJet3Poly_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
         ∏ l : s, ∑ k : Fin 4, w l.1 k * u ^ k.val := by
       rw [← Finset.prod_attach s]
       refine Finset.prod_congr rfl (fun l _ => ?_)
-      rw [Fin.sum_univ_four]; simp; ring
+      rw [Fin.sum_univ_four]; simp
     rw [h1, Fintype.prod_sum]
     refine Finset.sum_congr rfl (fun v _ => ?_)
     rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
@@ -723,23 +741,31 @@ lemma isJet3Poly_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
       (∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => 4 ≤ ∑ l : s, (v l).val),
         (∏ l : s, w l.1 (v l)) * u ^ (∑ l : s, (v l).val)) := by
     intro u
-    simp_rw [Finset.sum_mul]
+    let F : (s → Fin 4) → ℝ := fun v => (∏ l : s, w l.1 (v l)) * u ^ (∑ l : s, (v l).val)
+    have hs0 : (∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 0), ∏ l : s, w l.1 (v l)) =
+        ∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 0), F v :=
+      Finset.sum_congr rfl (fun v hv => by simp [F, (Finset.mem_filter.mp hv).2])
+    have hs1 : (∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 1), ∏ l : s, w l.1 (v l)) * u =
+        ∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 1), F v := by
+      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun v hv => by simp [F, (Finset.mem_filter.mp hv).2])
+    have hs2 : (∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 2), ∏ l : s, w l.1 (v l)) * u ^ 2 =
+        ∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 2), F v := by
+      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun v hv => by simp [F, (Finset.mem_filter.mp hv).2])
+    have hs3 : (∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 3), ∏ l : s, w l.1 (v l)) * u ^ 3 =
+        ∑ v ∈ (Finset.univ : Finset (s → Fin 4)).filter (fun v => ∑ l : s, (v l).val = 3), F v := by
+      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun v hv => by simp [F, (Finset.mem_filter.mp hv).2])
+    rw [hs0, hs1, hs2, hs3]
+    change ∑ v : s → Fin 4, F v = _
     rw [← Finset.sum_union, ← Finset.sum_union, ← Finset.sum_union, ← Finset.sum_union]
-    · refine Finset.sum_congr ?_ (fun v hv => ?_)
-      · ext v; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_filter, true_and]; omega
-      · simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and] at hv
-        rcases hv with (((h0 | h1) | h2) | h3) | h4
-        · rw [h0]; simp
-        · rw [h1]; simp
-        · rw [h2]
-        · rw [h3]
-        · rfl
+    · refine Finset.sum_congr ?_ (fun _ _ => rfl)
+      ext v; simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_filter, true_and]; omega
     all_goals
       rw [Finset.disjoint_left]
       intro v hv1 hv2
       simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and] at hv1 hv2
       omega
   refine ⟨∑ v : s → Fin 4, |∏ l : s, w l.1 (v l)|, Finset.sum_nonneg (fun _ _ => abs_nonneg _), fun u hu => ?_⟩
+  dsimp only
   rw [hexpand u, hsplit u]
   have hsub : ∀ a b : ℝ, a + b - a = b := fun a b => by ring
   rw [hsub]
@@ -770,8 +796,9 @@ lemma isJet11Poly_discreteConv {f g : ℕ → ℝ → ℝ → ℝ} {a b : SeqJet
     isJet11Poly (fun u v => discreteConv (fun k => f k u v) (fun k => g k u v) r)
       ((seqJet11Mul a b).1 r) ((seqJet11Mul a b).2.1 r)
       ((seqJet11Mul a b).2.2.1 r) ((seqJet11Mul a b).2.2.2 r) := by
-  unfold discreteConv seqJet11Mul
+  unfold seqJet11Mul
   dsimp only
+  unfold discreteConv
   have h := isJet11Poly_finset_sum (Finset.range (r + 1))
     (fun k u v => f k u v * g (r - k) u v)
     (fun k => a.1 k * b.1 (r - k))
@@ -791,20 +818,110 @@ lemma isJet11Poly_discreteConvPow {f : ℕ → ℝ → ℝ → ℝ} {a : SeqJet1
       unfold discreteConvPow seqJet11Pow seqJet11One
       dsimp only; split_ifs <;> [exact isJet11Poly_const 1; exact isJet11Poly_zero]
   | d + 1, r => by
-      have h1 := isJet11Poly_discreteConv (isJet11Poly_discreteConvPow hf d) hf r
-      have hcomm : (fun u v => discreteConvPow (fun k => f k u v) (d + 1) r) =
-          (fun u v => discreteConv (fun k => discreteConvPow (fun j => f j u v) d k) (fun k => f k u v) r) := by
-        funext u v
-        unfold discreteConvPow discreteConv
-        refine Finset.sum_nbij (fun j => r - j) ?_ ?_ ?_ ?_
-        · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
-        · intro j1 hj1 j2 hj2 heq; simp only [Finset.mem_range] at hj1 hj2; omega
-        · intro k hk; simp only [Finset.mem_range] at hk
-          exact ⟨r - k, Finset.mem_range.mpr (by omega), by omega⟩
-        · intro j hj; simp only [Finset.mem_range] at hj
-          have : r - (r - j) = j := by omega
-          rw [this, mul_comm]
-      rw [hcomm]; exact h1
+      exact isJet11Poly_discreteConv hf (isJet11Poly_discreteConvPow hf d) r
+
+private lemma discreteConv_comm_aux (a b : ℕ → ℝ) (n : ℕ) :
+    discreteConv a b n = discreteConv b a n := by
+  unfold discreteConv
+  refine Finset.sum_nbij (fun j => n - j) ?_ ?_ ?_ ?_
+  · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
+  · intro j1 hj1 j2 hj2 heq; dsimp only at heq; simp only [Finset.mem_coe, Finset.mem_range] at hj1 hj2; omega
+  · intro k hk; simp only [Finset.mem_coe, Finset.mem_range] at hk
+    exact ⟨n - k, Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega)), by dsimp only; omega⟩
+  · intro j hj; simp only [Finset.mem_range] at hj; dsimp only
+    have hsub : n - (n - j) = j := by omega
+    rw [hsub, mul_comm]
+
+private lemma discreteConv_swap_right_aux (p q w : ℕ → ℝ) (n : ℕ) :
+    discreteConv (discreteConv p q) w n = discreteConv (discreteConv p w) q n := by
+  unfold discreteConv
+  have h1 : ∀ (u1 u2 u3 : ℕ → ℝ),
+      ∑ j ∈ Finset.range (n + 1), (∑ k ∈ Finset.range (j + 1), u1 k * u2 (j - k)) * u3 (n - j) =
+      ∑ p1 ∈ (Finset.range (n + 1)).sigma (fun a1 => Finset.range (n - a1 + 1)),
+        u1 p1.1 * u2 p1.2 * u3 (n - p1.1 - p1.2) := by
+    intro u1 u2 u3
+    have hs1 : (∑ j ∈ Finset.range (n + 1), (∑ k ∈ Finset.range (j + 1), u1 k * u2 (j - k)) * u3 (n - j)) =
+        ∑ p1 ∈ (Finset.range (n + 1)).sigma (fun j => Finset.range (j + 1)),
+          u1 p1.2 * u2 (p1.1 - p1.2) * u3 (n - p1.1) := by
+      rw [Finset.sum_sigma]
+      refine Finset.sum_congr rfl (fun j _ => by rw [Finset.sum_mul])
+    rw [hs1]
+    refine Finset.sum_nbij (fun p1 => ⟨p1.2, p1.1 - p1.2⟩) ?_ ?_ ?_ ?_
+    · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1 ⊢; omega
+    · intro a1 ha1 a2 ha2 heq'
+      simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range] at ha1 ha2
+      simp only [Sigma.mk.inj_iff, heq_eq_eq] at heq'
+      rcases a1 with ⟨j1, k1⟩; rcases a2 with ⟨j2, k2⟩
+      dsimp only at ha1 ha2 heq'
+      ext
+      · dsimp only; omega
+      · dsimp only; exact heq_of_eq heq'.1
+    · intro q1 hq1
+      simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range] at hq1
+      refine ⟨⟨q1.1 + q1.2, q1.1⟩, ?_, ?_⟩
+      · simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range]; omega
+      · ext
+        · dsimp only
+        · dsimp only; exact heq_of_eq (by omega)
+    · intro p1 hp1
+      simp only [Finset.mem_sigma, Finset.mem_range] at hp1
+      dsimp only
+      have hsub : n - p1.2 - (p1.1 - p1.2) = n - p1.1 := by omega
+      rw [hsub]
+  rw [h1 p q w, h1 p w q]
+  refine Finset.sum_nbij (fun p1 => ⟨p1.1, n - p1.1 - p1.2⟩) ?_ ?_ ?_ ?_
+  · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1 ⊢; omega
+  · intro a1 ha1 a2 ha2 heq'
+    simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range] at ha1 ha2
+    simp only [Sigma.mk.inj_iff, heq_eq_eq] at heq'
+    rcases a1 with ⟨x1, y1⟩; rcases a2 with ⟨x2, y2⟩
+    dsimp only at ha1 ha2 heq'
+    ext
+    · dsimp only; exact heq'.1
+    · dsimp only; exact heq_of_eq (by omega)
+  · intro q1 hq1
+    simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range] at hq1
+    refine ⟨⟨q1.1, n - q1.1 - q1.2⟩, ?_, ?_⟩
+    · simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range]; omega
+    · ext
+      · dsimp only
+      · dsimp only; exact heq_of_eq (by omega)
+  · intro p1 hp1
+    simp only [Finset.mem_sigma, Finset.mem_range] at hp1
+    dsimp only
+    have hsub : n - p1.1 - (n - p1.1 - p1.2) = p1.2 := by omega
+    rw [hsub]; ring
+
+private lemma blockConv_eq_foldl_aux (f : ℕ → ℝ) (L : List ℕ) (m : ℕ) (hm : L.length ≤ m) (t : ℕ) :
+    blockConv m f L t =
+      L.foldl (fun a e => discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ e))
+        (discreteConvPow f (m - L.length)) t := by
+  induction L generalizing m t with
+  | nil => simp [blockConv]
+  | cons e rest ih =>
+      have hm0 : m ≠ 0 := by simp at hm; omega
+      have hsub : m - (e :: rest).length = (m - 1) - rest.length := by simp; omega
+      simp only [blockConv, hm0, ↓reduceIte, List.foldl_cons, hsub]
+      have hcomm_step : ∀ (a b : ℕ → ℝ) (L' : List ℕ) (t' : ℕ),
+          discreteConv b (L'.foldl (fun acc x => discreteConv acc (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) a) t' =
+          L'.foldl (fun acc x => discreteConv acc (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) (discreteConv a b) t' := by
+        intro a b L'
+        induction L' generalizing a with
+        | nil => intro t'; exact discreteConv_comm_aux b a t'
+        | cons x xs ihx =>
+            intro t'
+            simp only [List.foldl_cons]
+            rw [ihx (discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) t']
+            have hsw : discreteConv (discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) b =
+                discreteConv (discreteConv a b) (fun j => f j * (trialCellMidpoint j : ℝ) ^ x) := by
+              funext s; exact discreteConv_swap_right_aux a _ b s
+            rw [hsw]
+      have hih : blockConv (m - 1) f rest =
+          rest.foldl (fun a x => discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ x))
+            (discreteConvPow f (m - 1 - rest.length)) := by
+        funext t'; exact ih (m - 1) (by simp at hm; omega) t'
+      rw [hih]
+      exact hcomm_step _ _ rest t
 
 lemma isJet11Poly_blockConv (d N : ℕ) (w00 w10 w01 w11 : ℕ → ℝ) (B : List ℕ) (hB : B.length ≤ d) (r : ℕ) :
     isJet11Poly
@@ -858,96 +975,7 @@ lemma isJet11Poly_blockConv (d N : ℕ) (w00 w10 w01 w11 : ℕ → ℝ) (B : Lis
       B.foldl (fun a e => discreteConv a (fun j => F j u v * (trialCellMidpoint j : ℝ) ^ e))
         (discreteConvPow (fun j => F j u v) (d - B.length)) r := by
     intro u v
-    -- Prove for any `L` with `L.length ≤ d` and any `f : ℕ → ℝ`
-    have hgen : ∀ (f : ℕ → ℝ) (L : List ℕ) (m : ℕ), L.length ≤ m → ∀ t,
-        blockConv m f L t =
-          L.foldl (fun a e => discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ e))
-            (discreteConvPow f (m - L.length)) t := by
-      intro f L
-      induction L with
-      | nil => intro m _ t; simp [blockConv]
-      | cons e rest ih =>
-          intro m hm t
-          have hm0 : m ≠ 0 := by simp at hm; omega
-          have hsub : m - (e :: rest).length = (m - 1) - rest.length := by simp; omega
-          simp only [blockConv, hm0, ↓reduceIte, List.foldl_cons, hsub]
-          have hcomm_step : ∀ (a b : ℕ → ℝ) (L' : List ℕ) (t' : ℕ),
-              discreteConv b (L'.foldl (fun acc x => discreteConv acc (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) a) t' =
-              L'.foldl (fun acc x => discreteConv acc (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) (discreteConv a b) t' := by
-            intro a b L'
-            induction L' generalizing a with
-            | nil =>
-                intro t'
-                unfold discreteConv
-                refine Finset.sum_nbij (fun j => t' - j) ?_ ?_ ?_ ?_
-                · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
-                · intro j1 hj1 j2 hj2 heq'; simp only [Finset.mem_range] at hj1 hj2; omega
-                · intro k hk; simp only [Finset.mem_range] at hk
-                  exact ⟨t' - k, Finset.mem_range.mpr (by omega), by omega⟩
-                · intro j hj; simp only [Finset.mem_range] at hj
-                  have : t' - (t' - j) = j := by omega
-                  rw [this, mul_comm]
-            | cons x xs ihx =>
-                intro t'
-                simp only [List.foldl_cons]
-                rw [ihx (discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) t']
-                congr 1
-                funext s
-                -- `discreteConv (discreteConv a fx) b s = discreteConv (discreteConv a b) fx s`
-                have hA : ∀ (p q w : ℕ → ℝ) (n : ℕ),
-                    discreteConv (discreteConv p q) w n = discreteConv (discreteConv p w) q n := by
-                  intro p q w n
-                  unfold discreteConv
-                  have h1 : ∀ (u1 u2 u3 : ℕ → ℝ),
-                      ∑ j ∈ Finset.range (n + 1), (∑ k ∈ Finset.range (j + 1), u1 k * u2 (j - k)) * u3 (n - j) =
-                      ∑ p1 ∈ (Finset.range (n + 1)).sigma (fun a1 => Finset.range (n - a1 + 1)),
-                        u1 p1.1 * u2 p1.2 * u3 (n - p1.1 - p1.2) := by
-                    intro u1 u2 u3
-                    have hs1 : (∑ j ∈ Finset.range (n + 1), (∑ k ∈ Finset.range (j + 1), u1 k * u2 (j - k)) * u3 (n - j)) =
-                        ∑ p1 ∈ (Finset.range (n + 1)).sigma (fun j => Finset.range (j + 1)),
-                          u1 p1.2 * u2 (p1.1 - p1.2) * u3 (n - p1.1) := by
-                      rw [Finset.sum_sigma]
-                      refine Finset.sum_congr rfl (fun j _ => by rw [Finset.sum_mul])
-                    rw [hs1]
-                    refine Finset.sum_nbij (fun p1 => ⟨p1.2, p1.1 - p1.2⟩) ?_ ?_ ?_ ?_
-                    · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1 ⊢; omega
-                    · intro a1 ha1 a2 ha2 heq'
-                      simp only [Finset.mem_sigma, Finset.mem_range] at ha1 ha2
-                      simp only [Sigma.mk.inj_iff, heq_eq_eq] at heq'
-                      rcases a1 with ⟨x1, y1⟩; rcases a2 with ⟨x2, y2⟩
-                      dsimp only at ha1 ha2 heq'
-                      ext <;> [omega; exact heq'.1]
-                    · intro q1 hq1; simp only [Finset.mem_sigma, Finset.mem_range] at hq1
-                      refine ⟨⟨q1.1 + q1.2, q1.1⟩, ?_, ?_⟩
-                      · simp only [Finset.mem_sigma, Finset.mem_range]; omega
-                      · ext <;> [rfl; simp only [heq_eq_eq]; omega]
-                    · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1
-                      have : n - p1.2 - (p1.1 - p1.2) = n - p1.1 := by omega
-                      rw [this]
-                  rw [h1 p q w, h1 p w q]
-                  refine Finset.sum_nbij (fun p1 => ⟨p1.1, n - p1.1 - p1.2⟩) ?_ ?_ ?_ ?_
-                  · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1 ⊢; omega
-                  · intro a1 ha1 a2 ha2 heq'
-                    simp only [Finset.mem_sigma, Finset.mem_range] at ha1 ha2
-                    simp only [Sigma.mk.inj_iff, heq_eq_eq] at heq'
-                    rcases a1 with ⟨x1, y1⟩; rcases a2 with ⟨x2, y2⟩
-                    dsimp only at ha1 ha2 heq'
-                    ext <;> [exact heq'.1; simp only [heq_eq_eq]; omega]
-                  · intro q1 hq1; simp only [Finset.mem_sigma, Finset.mem_range] at hq1
-                    refine ⟨⟨q1.1, n - q1.1 - q1.2⟩, ?_, ?_⟩
-                    · simp only [Finset.mem_sigma, Finset.mem_range]; omega
-                    · ext <;> [rfl; simp only [heq_eq_eq]; omega]
-                  · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1
-                    have : n - p1.1 - (n - p1.1 - p1.2) = p1.2 := by omega
-                    rw [this]; ring
-                exact hA a (fun j => f j * (trialCellMidpoint j : ℝ) ^ x) b s
-          have hih : blockConv (m - 1) f rest =
-              rest.foldl (fun a x => discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ x))
-                (discreteConvPow f (m - 1 - rest.length)) := by
-            funext t'; exact ih (m - 1) (by simp at hm; omega) t'
-          rw [hih]
-          exact hcomm_step _ _ rest t
-    exact hgen (fun j => F j u v) B d hB r
+    exact blockConv_eq_foldl_aux (fun j => F j u v) B d hB r
   have hfun : (fun u v => blockConv d (fun j => F j u v) B r) =
       (fun u v => B.foldl (fun a e => discreteConv a (fun j => F j u v * (trialCellMidpoint j : ℝ) ^ e))
         (discreteConvPow (fun j => F j u v) (d - B.length)) r) := by
@@ -961,8 +989,9 @@ lemma isJet3Poly_discreteConv {f g : ℕ → ℝ → ℝ} {a b : SeqJet3}
     isJet3Poly (fun u => discreteConv (fun k => f k u) (fun k => g k u) r)
       ((seqJet3Mul a b).1 r) ((seqJet3Mul a b).2.1 r)
       ((seqJet3Mul a b).2.2.1 r) ((seqJet3Mul a b).2.2.2 r) := by
-  unfold discreteConv seqJet3Mul
+  unfold seqJet3Mul
   dsimp only
+  unfold discreteConv
   have h := isJet3Poly_finset_sum (Finset.range (r + 1))
     (fun k u => f k u * g (r - k) u)
     (fun k => a.1 k * b.1 (r - k))
@@ -982,20 +1011,7 @@ lemma isJet3Poly_discreteConvPow {f : ℕ → ℝ → ℝ} {a : SeqJet3}
       unfold discreteConvPow seqJet3Pow seqJet3One
       dsimp only; split_ifs <;> [exact isJet3Poly_const 1; exact isJet3Poly_zero]
   | d + 1, r => by
-      have h1 := isJet3Poly_discreteConv (isJet3Poly_discreteConvPow hf d) hf r
-      have hcomm : (fun u => discreteConvPow (fun k => f k u) (d + 1) r) =
-          (fun u => discreteConv (fun k => discreteConvPow (fun j => f j u) d k) (fun k => f k u) r) := by
-        funext u
-        unfold discreteConvPow discreteConv
-        refine Finset.sum_nbij (fun j => r - j) ?_ ?_ ?_ ?_
-        · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
-        · intro j1 hj1 j2 hj2 heq; simp only [Finset.mem_range] at hj1 hj2; omega
-        · intro k hk; simp only [Finset.mem_range] at hk
-          exact ⟨r - k, Finset.mem_range.mpr (by omega), by omega⟩
-        · intro j hj; simp only [Finset.mem_range] at hj
-          have : r - (r - j) = j := by omega
-          rw [this, mul_comm]
-      rw [hcomm]; exact h1
+      exact isJet3Poly_discreteConv hf (isJet3Poly_discreteConvPow hf d) r
 
 lemma isJet3Poly_blockConv (d N : ℕ) (w0 w1 w2 w3 : ℕ → ℝ) (B : List ℕ) (hB : B.length ≤ d) (r : ℕ) :
     isJet3Poly
@@ -1049,89 +1065,7 @@ lemma isJet3Poly_blockConv (d N : ℕ) (w0 w1 w2 w3 : ℕ → ℝ) (B : List ℕ
       B.foldl (fun a e => discreteConv a (fun j => F j u * (trialCellMidpoint j : ℝ) ^ e))
         (discreteConvPow (fun j => F j u) (d - B.length)) r := by
     intro u
-    -- Reuse the exact `blockConv` fold equality directly:
-    have hgen : ∀ (f : ℕ → ℝ) (L : List ℕ) (m : ℕ), L.length ≤ m → ∀ t,
-        blockConv m f L t =
-          L.foldl (fun a e => discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ e))
-            (discreteConvPow f (m - L.length)) t := by
-      intro f L
-      induction L with
-      | nil => intro m _ t; simp [blockConv]
-      | cons e rest ih =>
-          intro m hm t
-          have hm0 : m ≠ 0 := by simp at hm; omega
-          have hsub : m - (e :: rest).length = (m - 1) - rest.length := by simp; omega
-          simp only [blockConv, hm0, ↓reduceIte, List.foldl_cons, hsub]
-          have hcomm_step : ∀ (a b : ℕ → ℝ) (L' : List ℕ) (t' : ℕ),
-              discreteConv b (L'.foldl (fun acc x => discreteConv acc (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) a) t' =
-              L'.foldl (fun acc x => discreteConv acc (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) (discreteConv a b) t' := by
-            intro a b L'
-            induction L' generalizing a with
-            | nil =>
-                intro t'; unfold discreteConv
-                refine Finset.sum_nbij (fun j => t' - j) ?_ ?_ ?_ ?_
-                · intro j hj; simp only [Finset.mem_range] at hj ⊢; omega
-                · intro j1 hj1 j2 hj2 heq'; simp only [Finset.mem_range] at hj1 hj2; omega
-                · intro k hk; simp only [Finset.mem_range] at hk
-                  exact ⟨t' - k, Finset.mem_range.mpr (by omega), by omega⟩
-                · intro j hj; simp only [Finset.mem_range] at hj
-                  have : t' - (t' - j) = j := by omega
-                  rw [this, mul_comm]
-            | cons x xs ihx =>
-                intro t'; simp only [List.foldl_cons]
-                rw [ihx (discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ x)) t']
-                congr 1; funext s
-                have hA : ∀ (p q w : ℕ → ℝ) (n : ℕ),
-                    discreteConv (discreteConv p q) w n = discreteConv (discreteConv p w) q n := by
-                  intro p q w n; unfold discreteConv
-                  have h1 : ∀ (u1 u2 u3 : ℕ → ℝ),
-                      ∑ j ∈ Finset.range (n + 1), (∑ k ∈ Finset.range (j + 1), u1 k * u2 (j - k)) * u3 (n - j) =
-                      ∑ p1 ∈ (Finset.range (n + 1)).sigma (fun a1 => Finset.range (n - a1 + 1)),
-                        u1 p1.1 * u2 p1.2 * u3 (n - p1.1 - p1.2) := by
-                    intro u1 u2 u3
-                    have hs1 : (∑ j ∈ Finset.range (n + 1), (∑ k ∈ Finset.range (j + 1), u1 k * u2 (j - k)) * u3 (n - j)) =
-                        ∑ p1 ∈ (Finset.range (n + 1)).sigma (fun j => Finset.range (j + 1)),
-                          u1 p1.2 * u2 (p1.1 - p1.2) * u3 (n - p1.1) := by
-                      rw [Finset.sum_sigma]; refine Finset.sum_congr rfl (fun j _ => by rw [Finset.sum_mul])
-                    rw [hs1]
-                    refine Finset.sum_nbij (fun p1 => ⟨p1.2, p1.1 - p1.2⟩) ?_ ?_ ?_ ?_
-                    · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1 ⊢; omega
-                    · intro a1 ha1 a2 ha2 heq'
-                      simp only [Finset.mem_sigma, Finset.mem_range] at ha1 ha2
-                      simp only [Sigma.mk.inj_iff, heq_eq_eq] at heq'
-                      rcases a1 with ⟨x1, y1⟩; rcases a2 with ⟨x2, y2⟩
-                      dsimp only at ha1 ha2 heq'
-                      ext <;> [omega; exact heq'.1]
-                    · intro q1 hq1; simp only [Finset.mem_sigma, Finset.mem_range] at hq1
-                      refine ⟨⟨q1.1 + q1.2, q1.1⟩, ?_, ?_⟩
-                      · simp only [Finset.mem_sigma, Finset.mem_range]; omega
-                      · ext <;> [rfl; simp only [heq_eq_eq]; omega]
-                    · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1
-                      have : n - p1.2 - (p1.1 - p1.2) = n - p1.1 := by omega
-                      rw [this]
-                  rw [h1 p q w, h1 p w q]
-                  refine Finset.sum_nbij (fun p1 => ⟨p1.1, n - p1.1 - p1.2⟩) ?_ ?_ ?_ ?_
-                  · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1 ⊢; omega
-                  · intro a1 ha1 a2 ha2 heq'
-                    simp only [Finset.mem_sigma, Finset.mem_range] at ha1 ha2
-                    simp only [Sigma.mk.inj_iff, heq_eq_eq] at heq'
-                    rcases a1 with ⟨x1, y1⟩; rcases a2 with ⟨x2, y2⟩
-                    dsimp only at ha1 ha2 heq'
-                    ext <;> [exact heq'.1; simp only [heq_eq_eq]; omega]
-                  · intro q1 hq1; simp only [Finset.mem_sigma, Finset.mem_range] at hq1
-                    refine ⟨⟨q1.1, n - q1.1 - q1.2⟩, ?_, ?_⟩
-                    · simp only [Finset.mem_sigma, Finset.mem_range]; omega
-                    · ext <;> [rfl; simp only [heq_eq_eq]; omega]
-                  · intro p1 hp1; simp only [Finset.mem_sigma, Finset.mem_range] at hp1
-                    have : n - p1.1 - (n - p1.1 - p1.2) = p1.2 := by omega
-                    rw [this]; ring
-                exact hA a (fun j => f j * (trialCellMidpoint j : ℝ) ^ x) b s
-          have hih : blockConv (m - 1) f rest =
-              rest.foldl (fun a x => discreteConv a (fun j => f j * (trialCellMidpoint j : ℝ) ^ x))
-                (discreteConvPow f (m - 1 - rest.length)) := by
-            funext t'; exact ih (m - 1) (by simp at hm; omega) t'
-          rw [hih]; exact hcomm_step _ _ rest t
-    exact hgen (fun j => F j u) B d hB r
+    exact blockConv_eq_foldl_aux (fun j => F j u) B d hB r
   have hfun : (fun u => blockConv d (fun j => F j u) B r) =
       (fun u => B.foldl (fun a e => discreteConv a (fun j => F j u * (trialCellMidpoint j : ℝ) ^ e))
         (discreteConvPow (fun j => F j u) (d - B.length)) r) := by
@@ -1210,7 +1144,7 @@ theorem seqJet11Block_eq_cellSum (d N : ℕ) (w00 w10 w01 w11 : ℕ → ℝ) (L 
         intro hP
         simp only [List.map_cons, List.sum_cons]
         exact isJet11Poly_add
-          (isJet11Poly_const_mul p.1 (isJet11Poly_blockConv d N w00 w10 w01 w11 p.2 (hP p (List.mem_cons_self _ _)) r))
+          (isJet11Poly_const_mul p.1 (isJet11Poly_blockConv d N w00 w10 w01 w11 p.2 (hP p (List.mem_cons_self)) r))
           (ih (fun q hq => hP q (List.mem_cons_of_mem _ hq)))
   have hRHS := hRHS_list (expandSignature d L) hlen
   have hFeq : F = (fun u v => ((expandSignature d L).map (fun p => p.1 * blockConv d (fun j =>
@@ -1243,9 +1177,9 @@ theorem seqJet3Block_eq_cellSum (d N : ℕ) (w0 w1 w2 w3 : ℕ → ℝ) (L : Lis
     | 2 => truncSeq N w2 (idx l).val
     | _ => truncSeq N w3 (idx l).val
   have hsub_equiv : ∀ (idx : Fin d → Fin (r + 1)) (m : ℕ),
-      (∑ v ∈ (Finset.univ : Finset ((Finset.univ : Finset (Fin d)) → Fin 4)).filter
-          (fun v => ∑ l : (Finset.univ : Finset (Fin d)), (v l).val = m),
-        ∏ l : (Finset.univ : Finset (Fin d)), wFun idx l.1 (v l)) =
+      (∑ v ∈ (Finset.univ : Finset (↥(Finset.univ : Finset (Fin d)) → Fin 4)).filter
+          (fun v => ∑ l : ↥(Finset.univ : Finset (Fin d)), (v l).val = m),
+        ∏ l : ↥(Finset.univ : Finset (Fin d)), wFun idx l.1 (v l)) =
       (∑ v ∈ (Finset.univ : Finset (Fin d → Fin 4)).filter (fun v => ∑ l : Fin d, (v l).val = m),
         ∏ l : Fin d, wFun idx l (v l)) := by
     intro idx m
@@ -1317,7 +1251,7 @@ theorem seqJet3Block_eq_cellSum (d N : ℕ) (w0 w1 w2 w3 : ℕ → ℝ) (L : Lis
     | cons p ps ih =>
         intro hP; simp only [List.map_cons, List.sum_cons]
         exact isJet3Poly_add
-          (isJet3Poly_const_mul p.1 (isJet3Poly_blockConv d N w0 w1 w2 w3 p.2 (hP p (List.mem_cons_self _ _)) r))
+          (isJet3Poly_const_mul p.1 (isJet3Poly_blockConv d N w0 w1 w2 w3 p.2 (hP p (List.mem_cons_self)) r))
           (ih (fun q hq => hP q (List.mem_cons_of_mem _ hq)))
   have hRHS := hRHS_list (expandSignature d L) hlen
   have hFeq : F = (fun u => ((expandSignature d L).map (fun p => p.1 * blockConv d (fun j =>
@@ -1379,9 +1313,8 @@ lemma inner2Kind1BinSeq_quad_eq (w00 w10 w01 w11 : ℕ → ℝ) (r n : ℕ) :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun idx _ => ?_)
   split_ifs
-  · rw [sq, Finset.sum_mul_sum, Finset.sum_mul]
+  · simp_rw [sq, Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
-    rw [Finset.sum_mul]
     refine Finset.sum_congr rfl (fun s₂ _ => ?_)
     have hang : trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
         trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val) =
@@ -1443,9 +1376,8 @@ lemma inner2Kind2Seq_quad_eq (w0 w1 w2 w3 : ℕ → ℝ) (r n : ℕ) :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun idx _ => ?_)
   split_ifs
-  · rw [sq, Finset.sum_mul_sum, Finset.sum_mul]
+  · simp_rw [sq, Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun s₁ _ => ?_)
-    rw [Finset.sum_mul]
     refine Finset.sum_congr rfl (fun s₂ _ => ?_)
     have hang : trialAngularCell (trialAngularSignature s₁) (fun l => (idx l).val) *
         trialAngularCell (trialAngularSignature s₂) (fun l => (idx l).val) =
@@ -1491,11 +1423,11 @@ theorem inner2Kind2Seq_psd (w0 w1 w2 w3 : ℕ → ℝ)
   refine Finset.sum_nonneg (fun idx _ => ?_)
   split_ifs
   · refine mul_nonneg (sq_nonneg _) (Finset.sum_nonneg (fun v _ => Finset.prod_nonneg (fun l _ => ?_)))
-    match (v l).val with
-    | 0 => exact htr w0 h0 _
-    | 1 => exact htr w1 h1 _
-    | 2 => exact htr w2 h2 _
-    | _ => exact htr w3 h3 _
+    rcases hvl : (v l).val with _ | _ | _ | k
+    · exact htr w0 h0 _
+    · exact htr w1 h1 _
+    · exact htr w2 h2 _
+    · exact htr w3 h3 _
   · exact le_rfl
 
 /-- Soundness of `evalInner2Kind1BinGMat2` against `genPoly (39 * 87234 + 1) (inner2Kind1BinSeq ...) z`. -/
@@ -1541,7 +1473,7 @@ theorem mem_evalInner2Kind1BinGMat2_seq (jets : List Jet11Box2) (w00 w10 w01 w11
       | cons e rest ih =>
           intro accB accC hacc hL
           simp only [List.foldl_cons]
-          exact ih _ _ (Jet11Box2.mem_mul hacc (hjget e (hL e (List.mem_cons_self _ _))))
+          exact ih _ _ (Jet11Box2.mem_mul hacc (hjget e (hL e (List.mem_cons_self))))
             (fun x hx => hL x (List.mem_cons_of_mem _ hx))
     exact (hfold_mem B _ _ (Jet11Box2.mem_pow (hjget 0 (by omega)) (39 - B.length)) hBe).2.2.2
   have hgen_list : ∀ (ps : List (ℕ × List ℕ)) (initB : CBox2) (initC : ℂ),
@@ -1554,7 +1486,7 @@ theorem mem_evalInner2Kind1BinGMat2_seq (jets : List Jet11Box2) (w00 w10 w01 w11
     | cons p ps' ih =>
         intro initB initC hinit hps
         simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-        have hp := hps p (List.mem_cons_self _ _)
+        have hp := hps p (List.mem_cons_self)
         have hsc := CBox2.mem_scaleInt (p.1 : ℤ) (hblock p.2 hp.1 hp.2)
         have hstep := ih _ _ (CBox2.mem_add hinit hsc) (fun q hq => hps q (List.mem_cons_of_mem _ hq))
         have hsplit : genPoly (39 * 87234 + 1) (fun r =>
@@ -1569,7 +1501,8 @@ theorem mem_evalInner2Kind1BinGMat2_seq (jets : List Jet11Box2) (w00 w10 w01 w11
   have h0 := hgen_list (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂))
     (CBox2.ofIBox (IBox2.ofInt 0)) 0 (CBox2.mem_ofIBox (IBox2.mem_ofInt 0)) hdeg
   rw [expandSignature_eq_map_nat]
-  simpa [zero_add, List.map_map] using h0
+  simp only [zero_add] at h0
+  simpa only [List.map_map, Function.comp_def] using h0
 
 /-- Soundness of `evalInner2Kind2GMat2` against `genPoly (39 * 87234 + 1) (inner2Kind2Seq ...) z`. -/
 theorem mem_evalInner2Kind2GMat2_seq (jets : List Jet3Box2) (w0 w1 w2 w3 : ℕ → ℝ) (z : ℂ)
@@ -1614,7 +1547,7 @@ theorem mem_evalInner2Kind2GMat2_seq (jets : List Jet3Box2) (w0 w1 w2 w3 : ℕ �
       | cons e rest ih =>
           intro accB accC hacc hL
           simp only [List.foldl_cons]
-          exact ih _ _ (Jet3Box2.mem_mul hacc (hjget e (hL e (List.mem_cons_self _ _))))
+          exact ih _ _ (Jet3Box2.mem_mul hacc (hjget e (hL e (List.mem_cons_self))))
             (fun x hx => hL x (List.mem_cons_of_mem _ hx))
     exact (hfold_mem B _ _ (Jet3Box2.mem_pow (hjget 0 (by omega)) (39 - B.length)) hBe).2.2.2
   have hgen_list : ∀ (ps : List (ℕ × List ℕ)) (initB : CBox2) (initC : ℂ),
@@ -1627,7 +1560,7 @@ theorem mem_evalInner2Kind2GMat2_seq (jets : List Jet3Box2) (w0 w1 w2 w3 : ℕ �
     | cons p ps' ih =>
         intro initB initC hinit hps
         simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-        have hp := hps p (List.mem_cons_self _ _)
+        have hp := hps p (List.mem_cons_self)
         have hsc := CBox2.mem_scaleInt (p.1 : ℤ) (hblock p.2 hp.1 hp.2)
         have hstep := ih _ _ (CBox2.mem_add hinit hsc) (fun q hq => hps q (List.mem_cons_of_mem _ hq))
         have hsplit : genPoly (39 * 87234 + 1) (fun r =>
@@ -1642,7 +1575,8 @@ theorem mem_evalInner2Kind2GMat2_seq (jets : List Jet3Box2) (w0 w1 w2 w3 : ℕ �
   have h0 := hgen_list (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂))
     (CBox2.ofIBox (IBox2.ofInt 0)) 0 (CBox2.mem_ofIBox (IBox2.mem_ofInt 0)) hdeg
   rw [expandSignature_eq_map_nat]
-  simpa [zero_add, List.map_map] using h0
+  simp only [zero_add] at h0
+  simpa only [List.map_map, Function.comp_def] using h0
 
 
 end Inner2Kind1And2GMatAndPSD
