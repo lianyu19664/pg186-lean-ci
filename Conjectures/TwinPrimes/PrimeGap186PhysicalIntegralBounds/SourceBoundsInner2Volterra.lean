@@ -476,8 +476,10 @@ private lemma intervalIntegral_finset_sum {ι : Type*} (s : Finset ι) (f : ι �
   | empty => simp
   | @insert i s hi ih =>
     simp_rw [Finset.sum_insert hi]
-    rw [intervalIntegral.integral_add (hf i (Finset.mem_insert_self i s))
-      (IntervalIntegrable.sum s (fun j hj => hf j (Finset.mem_insert_of_mem hj)))]
+    have hsum_int : IntervalIntegrable (fun x => ∑ j ∈ s, f j x) volume a b := by
+      simpa only [Finset.sum_apply] using
+        IntervalIntegrable.sum s (fun j hj => hf j (Finset.mem_insert_of_mem hj))
+    rw [intervalIntegral.integral_add (hf i (Finset.mem_insert_self i s)) hsum_int]
     rw [ih (fun j hj => hf j (Finset.mem_insert_of_mem hj))]
 
 /-- Exact `IBox2` enclosure of `∫ τ in 0..1, exp(α * τ) * τ^k` for `0 ≤ α ≤ 1/10`,
@@ -515,15 +517,18 @@ lemma mem_expMoment01Box2 {α : ℝ} {αB : IBox2} (hα : αB.mem α)
       push_cast; ring
     · intro m _
       exact (continuous_const.mul (continuous_pow (k + m))).intervalIntegrable 0 1
-  have hdiff : |∫ τ in (0 : ℝ)..1, Real.exp (α * τ) * τ ^ k -
+  have hdiff : |(∫ τ in (0 : ℝ)..1, Real.exp (α * τ) * τ ^ k) -
         ∑ m ∈ Finset.range 5, (α ^ m / (Nat.factorial m : ℝ)) / ((k + m + 1 : ℕ) : ℝ)| ≤
       2 * α ^ 5 / (120 * ((k + 6 : ℕ) : ℝ)) := by
-    rw [← hpoly_int, ← intervalIntegral.integral_sub
-      (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul (continuous_pow k)).intervalIntegrable 0 1)
-      ((((continuous_const.add (continuous_id.mul (continuous_const.add (continuous_id.mul
-        (continuous_const.add (continuous_id.mul (continuous_const.add (continuous_id.mul
-          (continuous_const.add (continuous_id.mul continuous_const))))))))))).mul
-        (continuous_pow k)).intervalIntegrable 0 1)]
+    have h1_int : IntervalIntegrable (fun τ : ℝ => Real.exp (α * τ) * τ ^ k) volume 0 1 :=
+      ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul (continuous_pow k)).intervalIntegrable 0 1
+    have h2_int : IntervalIntegrable (fun τ : ℝ => evalPoly (expTaylorPoly α 4) τ * τ ^ k) volume 0 1 := by
+      have hcont : Continuous (fun τ : ℝ => evalPoly (expTaylorPoly α 4) τ * τ ^ k) := by
+        simp only [expTaylorPoly, evalPoly, List.range_succ, List.range_zero, List.map_append,
+          List.map_cons, List.map_nil, List.nil_append, List.cons_append]
+        fun_prop
+      exact hcont.intervalIntegrable 0 1
+    rw [← hpoly_int, ← intervalIntegral.integral_sub h1_int h2_int]
     have hpt : ∀ τ ∈ Set.Icc (0 : ℝ) 1,
         |Real.exp (α * τ) * τ ^ k - evalPoly (expTaylorPoly α 4) τ * τ ^ k| ≤
           (2 * α ^ 5 / 120) * τ ^ (k + 5) := by
@@ -553,11 +558,7 @@ lemma mem_expMoment01Box2 {α : ℝ} {αB : IBox2} (hα : αB.mem α)
     have hmono : (∫ τ in (0 : ℝ)..1, |Real.exp (α * τ) * τ ^ k - evalPoly (expTaylorPoly α 4) τ * τ ^ k|) ≤
         ∫ τ in (0 : ℝ)..1, (2 * α ^ 5 / 120) * τ ^ (k + 5) :=
       intervalIntegral.integral_mono_on zero_le_one
-        (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul (continuous_pow k)).sub
-          (((continuous_const.add (continuous_id.mul (continuous_const.add (continuous_id.mul
-            (continuous_const.add (continuous_id.mul (continuous_const.add (continuous_id.mul
-              (continuous_const.add (continuous_id.mul continuous_const))))))))))).mul
-            (continuous_pow k))).abs.intervalIntegrable
+        (h1_int.sub h2_int).abs
         (continuous_const.mul (continuous_pow (k + 5))).intervalIntegrable
         (fun τ hτ => hpt τ hτ)
     have hrhs : ∫ τ in (0 : ℝ)..1, (2 * α ^ 5 / 120) * τ ^ (k + 5) =
@@ -657,6 +658,7 @@ lemma mem_cellAvgPoly2 {α : ℝ} {αhB : IBox2} (hα : αhB.mem α)
             | zero => simpa using hcs.1
             | succ d' => simpa using ih hcs.2 d'
   have hlen : csB.length = cs.length := by
+    clear hgetD
     induction csB generalizing cs with
     | nil => cases cs with | nil => rfl | cons _ _ => cases hcs
     | cons _ _ ih => cases cs with | nil => cases hcs | cons _ _ => simp [ih hcs.2]
@@ -741,9 +743,18 @@ lemma cell_avg_evalPoly_eq {θ : ℝ} {jc W : ℕ} (hW : 0 < W) (cs : List ℝ) 
     ring
   simp_rw [hexp]
   rw [intervalIntegral_finset_sum]
-  · simp_rw [intervalIntegral_finset_sum _ _ 0 1 (fun j _ =>
-      (continuous_const.mul ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
-        (continuous_pow _))).intervalIntegrable 0 1)]
+  · have hinner : ∀ d, ∫ τ in (0 : ℝ)..1,
+        ∑ j ∈ Finset.range (d + 1),
+          cs.getD d 0 * (Nat.choose d j : ℝ) * ((1 : ℝ) / (W : ℝ)) ^ (d - j) * s ^ j *
+            (Real.exp ((θ * h) * τ) * τ ^ (d - j)) =
+        ∑ j ∈ Finset.range (d + 1),
+          ∫ τ in (0 : ℝ)..1,
+            cs.getD d 0 * (Nat.choose d j : ℝ) * ((1 : ℝ) / (W : ℝ)) ^ (d - j) * s ^ j *
+              (Real.exp ((θ * h) * τ) * τ ^ (d - j)) := fun d =>
+      intervalIntegral_finset_sum _ _ 0 1 (fun j _ =>
+        (continuous_const.mul ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
+          (continuous_pow (d - j)))).intervalIntegrable 0 1)
+    simp_rw [hinner]
     simp_rw [intervalIntegral.integral_const_mul]
     -- Reindex `(d, j)` with `j ≤ d < cs.length` to `(j, r = d - j)` with `j < cs.length`, `r < cs.length - j`
     trans (∑ p ∈ (Finset.range cs.length).sigma (fun d => Finset.range (d + 1)),
@@ -779,9 +790,10 @@ lemma cell_avg_evalPoly_eq {θ : ℝ} {jc W : ℕ} (hW : 0 < W) (cs : List ℝ) 
       unfold cellAvgCoeff
       rw [Finset.sum_mul]
   · intro d _
-    refine IntervalIntegrable.sum (Finset.range (d + 1)) (fun j _ => ?_)
-    exact (continuous_const.mul ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
-      (continuous_pow (d - j)))).intervalIntegrable 0 1
+    simpa only [Finset.sum_apply] using
+      IntervalIntegrable.sum (Finset.range (d + 1)) (fun j _ =>
+        (continuous_const.mul ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
+          (continuous_pow (d - j)))).intervalIntegrable 0 1)
 
 end CellAveragingPoly
 
