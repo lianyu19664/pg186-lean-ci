@@ -6,6 +6,7 @@ caps_a = ["46580", "49152", "68225"]
 all_caps = caps_b + caps_a
 
 print("import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast")
+print("set_option maxHeartbeats 0")
 print("open PrimeGap186 PrimeGap186PhysicalIntegralBounds")
 print("def maskBoxOf : Nat -> IBox | 0 => maskOneBox | 1 => maskAlphaPlusBox | 2 => maskNegC2Box | 3 => maskC1Box | _ => maskC0Box")
 print("def split8 {α : Type} (xs : List α) : List (List α) := let n := (xs.length + 7) / 8; (List.range 8).map (fun i => (xs.drop (i * n)).take n)")
@@ -18,7 +19,11 @@ for cap in all_caps:
         assert m, f"Could not find PeMain data in TrialJCertCap{cap}{suffix}.lean"
         print(m.group(1))
 
-print("""def runCapB (name : String) (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do
+print("""abbrev BlkB := Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int
+abbrev Blk49152 := Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int
+abbrev Blk68225 := Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × Int
+
+def runCapB (name : String) (ms : List (Nat × List CBox)) (blks : List BlkB) : IO Unit := do
   let chs := split8 ms
   let mut idx := 0
   for b in blks do
@@ -28,7 +33,7 @@ print("""def runCapB (name : String) (ms : List (Nat × List CBox)) (blks : List
     IO.println s!"CHUNK_BOUNDS {name} {idx} {lo} {los.foldl (· + ·) 0} {los}"
     idx := idx + 1
 
-def runCap46580 (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do
+def runCap46580 (ms : List (Nat × List CBox)) (blks : List BlkB) : IO Unit := do
   let chs := split8 ms
   let mut idx := 0
   for b in blks do
@@ -39,7 +44,7 @@ def runCap46580 (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat �
     IO.println s!"CHUNK_BOUNDS 46580 {idx} {lo} {los.foldl (· + ·) 0} {los}"
     idx := idx + 1
 
-def runCap49152 (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do
+def runCap49152 (ms : List (Nat × List CBox)) (blks : List Blk49152) : IO Unit := do
   let chs := split8 ms
   let mut idx := 0
   for b in blks do
@@ -50,7 +55,7 @@ def runCap49152 (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat �
     IO.println s!"CHUNK_BOUNDS 49152 {idx} {lo} {los.foldl (· + ·) 0} {los}"
     idx := idx + 1
 
-def runCap68225 (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat × Nat × Nat × (Nat × Nat × Nat × Nat) × Int)) : IO Unit := do
+def runCap68225 (ms : List (Nat × List CBox)) (blks : List Blk68225) : IO Unit := do
   let chs := split8 ms
   let mut idx := 0
   for b in blks do
@@ -59,8 +64,7 @@ def runCap68225 (ms : List (Nat × List CBox)) (blks : List (Nat × Nat × Nat �
     let los := chs.map (fun ch => (evalBlockMChunk10Tight a bb rc W 11 28 49 (maskBoxOf mid) r0.1 r0.2.1 ch).lo)
     IO.println s!"CHUNK_BOUNDS 68225 {idx} {lo} {los.foldl (· + ·) 0} {los}"
     idx := idx + 1
-
-def main : IO Unit := do""")
+""")
 
 def extract_rows(cap):
     rows = []
@@ -72,7 +76,14 @@ def extract_rows(cap):
     return ", ".join(f"({r})" for r in rows)
 
 for cap in caps_b:
-    print(f'  runCapB "{cap}" (cap{cap}PeMainA ++ cap{cap}PeMainB) [{extract_rows(cap)}]')
-print(f'  runCap46580 (cap46580PeMainA ++ cap46580PeMainB) [{extract_rows("46580")}]')
-print(f'  runCap49152 (cap49152PeMainA ++ cap49152PeMainB) [{extract_rows("49152")}]')
-print(f'  runCap68225 (cap68225PeMainA ++ cap68225PeMainB) [{extract_rows("68225")}]')
+    print(f'def blks_{cap} : List BlkB := [{extract_rows(cap)}]')
+print(f'def blks_46580 : List BlkB := [{extract_rows("46580")}]')
+print(f'def blks_49152 : List Blk49152 := [{extract_rows("49152")}]')
+print(f'def blks_68225 : List Blk68225 := [{extract_rows("68225")}]')
+
+print("def main : IO Unit := do")
+for cap in caps_b:
+    print(f'  runCapB "{cap}" (cap{cap}PeMainA ++ cap{cap}PeMainB) blks_{cap}')
+print('  runCap46580 (cap46580PeMainA ++ cap46580PeMainB) blks_46580')
+print('  runCap49152 (cap49152PeMainA ++ cap49152PeMainB) blks_49152')
+print('  runCap68225 (cap68225PeMainA ++ cap68225PeMainB) blks_68225')
