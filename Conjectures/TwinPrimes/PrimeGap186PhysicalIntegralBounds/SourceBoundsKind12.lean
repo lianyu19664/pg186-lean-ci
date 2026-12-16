@@ -28,7 +28,7 @@ private lemma kind12_ioi_zero_of_count_zero {d : ℕ} (X : Fin d → FiniteMeasu
   rw [physicalSourceCountMeasure_eq_sum] at hN
   have hle : unweightedCount (X l) (Set.Ioi q) ≤
       (∑ i : Fin d, unweightedCount (X i)) (Set.Ioi q) := by
-    rw [finset_sum_measure_apply]
+    rw [Measure.finset_sum_apply _ _ measurableSet_Ioi]
     exact Finset.single_le_sum (f := fun i => unweightedCount (X i) (Set.Ioi q))
       (fun _ _ => zero_le) (Finset.mem_univ l)
   have hu0 : unweightedCount (X l) (Set.Ioi q) = 0 := le_antisymm (hle.trans hN.le) zero_le
@@ -54,7 +54,7 @@ private lemma kind12_count_Ioc_eq_zero_of_all_ioi_zero {d : ℕ} (X : Fin d → 
     {c a b : ℝ} (hc : 0 < c) (hca : c ≤ a)
     (hzero : ∀ l : Fin d, (X l : Measure ℝ) (Set.Ioi c) = 0) :
     physicalSourceCountMeasure X (Set.Ioc a b) = 0 := by
-  rw [physicalSourceCountMeasure_eq_sum, finset_sum_measure_apply]
+  rw [physicalSourceCountMeasure_eq_sum, Measure.finset_sum_apply _ _ measurableSet_Ioc]
   refine Finset.sum_eq_zero (fun l _ => ?_)
   have hsub : Set.Ioc a b ⊆ Set.Ioi c := fun x hx => lt_of_le_of_lt hca hx.1
   have hsub0 : Set.Ioc a b ∩ Set.Ioi (0 : ℝ) = Set.Ioc a b :=
@@ -242,7 +242,7 @@ theorem kind1_grid_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi N : �
                   ((physicalSourceGroup g).order : ℝ)) q)
             then (1 : ℝ) else 0) ∂(physicalSourceCountMeasure X) = 0 := by
         by_cases h0 : ∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi (t 0)) = 0
-        · have hnull := kind12_count_Ioc_eq_zero_of_all_ioi_zero X ht0_pos le_rfl h0
+        · have hnull := kind12_count_Ioc_eq_zero_of_all_ioi_zero X (b := t N) ht0_pos le_rfl h0
           rw [Measure.restrict_eq_zero.mpr hnull, integral_zero_measure]
         · have hnot : ∀ k ≤ N, ¬ (∀ l : Fin (d + 1), (X l : Measure ℝ) (Set.Ioi (t k)) = 0) := by
             intro k hk
@@ -295,7 +295,7 @@ theorem kind1_grid_lintegral_le_radial_sum {d : ℕ} (g : Fin 6) (rLo rHi N : �
               exact measure_mono_null (Set.Ioi_subset_Ioi (hq.2.trans (ht_le (m' + 1) m hlt))) hq0
             · rfl
           · have htm1_pos : 0 < t (m + 1) := ht0_pos.trans_le (ht_le 0 (m + 1) (Nat.zero_le _))
-            have hnull := kind12_count_Ioc_eq_zero_of_all_ioi_zero X htm1_pos (ht_le (m + 1) m' hlt) hXm.1
+            have hnull := kind12_count_Ioc_eq_zero_of_all_ioi_zero X (b := t (m' + 1)) htm1_pos (ht_le (m + 1) m' hlt) hXm.1
             rw [Measure.restrict_eq_zero.mpr hnull, integral_zero_measure]
         dsimp only [G]
         rw [hzero, mul_zero, zero_mul, ENNReal.ofReal_zero]
