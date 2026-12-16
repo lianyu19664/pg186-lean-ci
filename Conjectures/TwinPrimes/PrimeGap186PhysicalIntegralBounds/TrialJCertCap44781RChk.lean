@@ -1,6 +1,8 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap44781PeA
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap44781PeB
 
+set_option Elab.async false
+
 namespace PrimeGap186PhysicalIntegralBounds
 
 open PrimeGap186 Complex
