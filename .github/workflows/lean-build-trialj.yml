@@ -102,10 +102,10 @@ jobs:
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
           for mod in \
-            TrialJCertCap35265Tail TrialJCertCap35265PeA TrialJCertCap35265PeB TrialJCertCap35265 \
-            TrialJCertCap35419Tail TrialJCertCap35419PeA TrialJCertCap35419PeB TrialJCertCap35419 \
-            TrialJCertCap44781Tail TrialJCertCap44781PeA TrialJCertCap44781PeB TrialJCertCap44781 \
-            TrialJCertCap44976Tail TrialJCertCap44976PeA TrialJCertCap44976PeB TrialJCertCap44976 \
+            TrialJCertCap35265Tail TrialJCertCap35265PeA TrialJCertCap35265PeB TrialJCertCap35265RChk TrialJCertCap35265 \
+            TrialJCertCap35419Tail TrialJCertCap35419PeA TrialJCertCap35419PeB TrialJCertCap35419RChk TrialJCertCap35419 \
+            TrialJCertCap44781Tail TrialJCertCap44781PeA TrialJCertCap44781PeB TrialJCertCap44781RChk TrialJCertCap44781 \
+            TrialJCertCap44976Tail TrialJCertCap44976PeA TrialJCertCap44976PeB TrialJCertCap44976RChk TrialJCertCap44976 \
             TrialJCertCapsB; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0 lake build "${PREFIX}.${mod}"
