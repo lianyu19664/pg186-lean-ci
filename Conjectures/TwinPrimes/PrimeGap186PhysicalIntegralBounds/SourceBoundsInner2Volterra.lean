@@ -556,7 +556,7 @@ lemma mem_expMoment01Box2 {α : ℝ} {αB : IBox2} (hα : αB.mem α)
           ≤ ((2 * α ^ 5 / 120) * τ ^ 5) * τ ^ k :=
             mul_le_mul_of_nonneg_right (hbd.trans hsimp) (pow_nonneg hτ.1 k)
         _ = (2 * α ^ 5 / 120) * τ ^ (k + 5) := by rw [pow_add]; ring
-    have habs := intervalIntegral.abs_integral_le_integral_abs (f := fun τ : ℝ => Real.exp (α * τ) * τ ^ k - evalPoly (expTaylorPoly α 4) τ * τ ^ k) (a := (0 : ℝ)) (b := 1) zero_le_one
+    have habs := intervalIntegral.abs_integral_le_integral_abs (μ := volume) (f := fun τ : ℝ => Real.exp (α * τ) * τ ^ k - evalPoly (expTaylorPoly α 4) τ * τ ^ k) (a := (0 : ℝ)) (b := 1) zero_le_one
     have hmono : (∫ τ in (0 : ℝ)..1, |Real.exp (α * τ) * τ ^ k - evalPoly (expTaylorPoly α 4) τ * τ ^ k|) ≤
         ∫ τ in (0 : ℝ)..1, (2 * α ^ 5 / 120) * τ ^ (k + 5) :=
       intervalIntegral.integral_mono_on zero_le_one
@@ -762,7 +762,7 @@ lemma cell_avg_evalPoly_eq {θ : ℝ} {jc W : ℕ} (hW : 0 < W) (cs : List ℝ) 
     trans (∑ p ∈ (Finset.range cs.length).sigma (fun d => Finset.range (d + 1)),
         cs.getD p.1 0 * (Nat.choose p.1 p.2 : ℝ) * ((1 : ℝ) / (W : ℝ)) ^ (p.1 - p.2) * s ^ p.2 *
           ∫ τ in (0 : ℝ)..1, Real.exp ((θ * h) * τ) * τ ^ (p.1 - p.2))
-    · exact (Finset.sum_sigma' _ _ _).symm
+    · rw [Finset.sum_sigma]
     trans (∑ q ∈ (Finset.range cs.length).sigma (fun j => Finset.range (cs.length - j)),
         cs.getD (q.1 + q.2) 0 * ((Nat.choose (q.1 + q.2) q.1 : ℝ) * ((1 : ℝ) / (W : ℝ)) ^ q.2 *
           ∫ τ in (0 : ℝ)..1, Real.exp ((θ * h) * τ) * τ ^ q.2) * s ^ q.1)
@@ -787,14 +787,22 @@ lemma cell_avg_evalPoly_eq {θ : ℝ} {jc W : ℕ} (hW : 0 < W) (cs : List ℝ) 
         simp only [Finset.mem_sigma, Finset.mem_range] at hp
         have hadd : p.2 + (p.1 - p.2) = p.1 := by omega
         rw [hadd]; ring
-    · rw [Finset.sum_sigma']
+    · rw [Finset.sum_sigma]
       refine Finset.sum_congr rfl (fun j _ => ?_)
       unfold cellAvgCoeff
       rw [Finset.sum_mul]
   · intro d _
-    exact (continuous_finset_sum _ fun j _ =>
-      continuous_const.mul ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
-        (continuous_pow (d - j)))).intervalIntegrable 0 1
+    have hsum_eq : (fun τ => ∑ j ∈ Finset.range (d + 1),
+        cs.getD d 0 * (Nat.choose d j : ℝ) * ((1 : ℝ) / (W : ℝ)) ^ (d - j) * s ^ j *
+          (Real.exp ((θ * h) * τ) * τ ^ (d - j))) =
+      ∑ j ∈ Finset.range (d + 1), (fun τ =>
+        cs.getD d 0 * (Nat.choose d j : ℝ) * ((1 : ℝ) / (W : ℝ)) ^ (d - j) * s ^ j *
+          (Real.exp ((θ * h) * τ) * τ ^ (d - j))) := by
+      ext τ; simp [Finset.sum_apply]
+    rw [hsum_eq]
+    exact IntervalIntegrable.sum (Finset.range (d + 1)) (fun j _ =>
+      (continuous_const.mul ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
+        (continuous_pow (d - j)))).intervalIntegrable 0 1)
 
 end CellAveragingPoly
 
