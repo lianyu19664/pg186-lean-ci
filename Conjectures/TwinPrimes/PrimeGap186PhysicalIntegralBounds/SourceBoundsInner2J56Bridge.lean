@@ -598,7 +598,7 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
   have hfub : (∫ t in a..(x - c), Real.log ((x - t) / c) / t) -
       (∫ t in a..(x₀ - c), Real.log ((x₀ - t) / c) / t) =
       ∫ u in x₀..x, (Real.log ((u - c) / c) + Real.log ((u - a) / a)) / u := by
-    rw [← hlhs, hswap, hrhs]
+    rw [← hlhs, ← hswap, hrhs]
   have hneg : ∫ u in x₀..x, -(Real.log ((u - c) / c) + Real.log ((u - a) / a)) / u =
       -(∫ u in x₀..x, (Real.log ((u - c) / c) + Real.log ((u - a) / a)) / u) := by
     simp_rw [neg_div]; exact intervalIntegral.integral_neg
@@ -783,7 +783,7 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
             setIntegral_congr_fun measurableSet_Ioc hsub_eq,
             setIntegral_indicator measurableSet_Ioc,
             Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith))]
-  rw [← hlhs, hswap, hrhs]; ring
+  rw [← hlhs, ← hswap, hrhs]; ring
 
 /-- Exact FTC integral identity for `kind2Density a c 2` on `[a + c, 2 * c]`. -/
 theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac : a ≤ c)
@@ -1004,7 +1004,7 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
   have hfub : (∫ t in (x₀ - c)..c, Real.log (c / (x₀ - t)) / t) -
       (∫ t in (x - c)..c, Real.log (c / (x - t)) / t) =
       2 * ∫ u in x₀..x, -Real.log ((u - c) / c) / u := by
-    rw [← hlhs, hswap, hrhs]
+    rw [← hlhs, ← hswap, hrhs]
   linarith
 
 /-- Exact FTC integral identity for `kind2Density a c 3` on `[3 * a, 2 * a + c]`:
