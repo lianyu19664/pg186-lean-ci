@@ -2249,7 +2249,11 @@ private lemma mem_evalHankelReMR_combine {maskVal mainVal targetVal errSum geomV
   have hrad_mem := IBox.mem_mulFast hmag herr_box_mem
   exact IBox.mem_widen hmask_main (hdiff.trans hrad_mem.2)
 
-set_option diagnostics true in
+private lemma getD_map_eq {α β : Type*} (l : List α) (f : α → β) (d : ℕ) (x0 : α) (y0 : β)
+    (hd : d < l.length) :
+    (l.map f).getD d y0 = f (l.getD d x0) := by
+  rw [List.getD_eq_getElem _ _ (by simp [hd]), List.getD_eq_getElem _ _ hd, List.getElem_map]
+
 private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
     (U : List (Fin 11 × Fin 11))
     {maskVal : ℝ} {maskBox maskAbsGeom : IBox} (hmask : maskBox.mem maskVal)
@@ -2315,25 +2319,17 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
   have hERe : ∀ d < 2 * L - 1,
       |(EVal d).re - ((EBox.map (fun z => iboxMid z.re)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
         ((EBox.map (fun z => iboxRad z.re)).getD d 0 : ℝ) / (iScale : ℝ) ∧
-      0 ≤ (EBox.map (fun z => iboxRad z.re)).getD d 0 := by
-    intro d hd
-    have hEd := hE d hd
-    rw [List.getD_eq_getElem _ _ (by omega)] at hEd
-    rw [List.getD_eq_getElem _ _ (by simp [hE_len, hd]),
-        List.getD_eq_getElem _ _ (by simp [hE_len, hd]),
-        List.getElem_map, List.getElem_map]
-    exact iboxMid_rad_bounds hEd.1
+      0 ≤ (EBox.map (fun z => iboxRad z.re)).getD d 0 := fun d hd => by
+    rw [getD_map_eq EBox (fun z => iboxMid z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
+        getD_map_eq EBox (fun z => iboxRad z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
+    exact iboxMid_rad_bounds (hE d hd).1
   have hEIm : ∀ d < 2 * L - 1,
       |(EVal d).im - ((EBox.map (fun z => iboxMid z.im)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
         ((EBox.map (fun z => iboxRad z.im)).getD d 0 : ℝ) / (iScale : ℝ) ∧
-      0 ≤ (EBox.map (fun z => iboxRad z.im)).getD d 0 := by
-    intro d hd
-    have hEd := hE d hd
-    rw [List.getD_eq_getElem _ _ (by omega)] at hEd
-    rw [List.getD_eq_getElem _ _ (by simp [hE_len, hd]),
-        List.getD_eq_getElem _ _ (by simp [hE_len, hd]),
-        List.getElem_map, List.getElem_map]
-    exact iboxMid_rad_bounds hEd.2
+      0 ≤ (EBox.map (fun z => iboxRad z.im)).getD d 0 := fun d hd => by
+    rw [getD_map_eq EBox (fun z => iboxMid z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
+        getD_map_eq EBox (fun z => iboxRad z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
+    exact iboxMid_rad_bounds (hE d hd).2
   have hfold := mem_evalHankelFold66Aux
     (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
     (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
