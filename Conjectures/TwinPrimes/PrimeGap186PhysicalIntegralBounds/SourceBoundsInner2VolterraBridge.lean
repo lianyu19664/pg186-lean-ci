@@ -362,8 +362,8 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
           have hexp : (p.2.length - 1) + (39 - p.2.length) = 38 := by have := idx.2; omega
           have hmul := mul_le_mul
             (mul_le_mul h1 hpB (norm_nonneg _) (div_nonneg hv1_nn hsc_pos.le))
-            (pow_le_pow_left₀ (norm_nonneg _) h0 _)
-            (pow_nonneg (norm_nonneg _) _) (mul_nonneg (div_nonneg hv1_nn hsc_pos.le) (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) _))
+            (pow_le_pow_left₀ (norm_nonneg _) h0 (39 - p.2.length))
+            (pow_nonneg (norm_nonneg _) (39 - p.2.length)) (mul_nonneg (div_nonneg hv1_nn hsc_pos.le) (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) (p.2.length - 1)))
           refine hmul.trans_eq ?_
           have hre : (v1 / sc) * (v0 / sc) ^ (p.2.length - 1) * (v0 / sc) ^ (39 - p.2.length) =
               ((v0 / sc) ^ (p.2.length - 1) * (v0 / sc) ^ (39 - p.2.length)) * (v1 / sc) := by ring
@@ -684,7 +684,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
         have h3 := (hjet_mul 39 xs hxs_lt hxs_len).2.2.2
         refine h3.trans_eq ?_
         have h3938 : ((39 * (39 - 1) : ℕ) : ℝ) = 1482 := by norm_num
-        rw [h3938]; simp only [blkVal]; field_simp [hsc_pos.ne']; ring
+        rw [h3938]; simp only [blkVal, Nat.reduceSub, div_pow]; field_simp [hsc_pos.ne']; ring
       suffices ∀ (L : List (ℕ × List ℕ)) (accC : ℂ) (accR : ℝ),
           (∀ p ∈ L, p ∈ expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)) →
           ‖accC‖ ≤ accR / sc ^ 39 →
@@ -729,7 +729,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
               (IBox2.mem_mulFast (IBox2.mem_hi_div (htv_ok b).2.2.2.1)
                 (IBox2.mem_hi_div (htv_ok b).2.2.2.2.2.1))))
       unfold evalInner2Kind1BinCTail2
-      have hfl : ∀ {α : Type*} (xs : List α) (gB : α → IBox2) (gR : α → ℝ),
+      have hfl : ∀ {α : Type} (xs : List α) (gB : α → IBox2) (gR : α → ℝ),
           (∀ x ∈ xs, (gB x).mem (gR x)) → ∀ (accB : IBox2) (accR : ℝ), accB.mem accR →
           (xs.foldl (fun a x => a.add (gB x)) accB).mem (accR + (xs.map gR).sum) := by
         intro α xs gB gR hg; induction xs with
