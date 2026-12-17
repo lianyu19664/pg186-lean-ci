@@ -1,6 +1,7 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMRBase
 
 set_option Elab.async false
+set_option profiler true
 
 open scoped BigOperators
 open Real
@@ -584,6 +585,26 @@ private def shellKernelPolyMR (s : Fin 11) (uPows : List (List (ℤ × ℤ)))
       let prod := mr30PolyMulTrunc L (uPows.getD a []) qSum
       (mr30PolyAdd st.1 prod.1, st.2 + prod.2)) (List.replicate L mr30Zero, 0)
 
+private def shellPolyTruncBoxDataMRCore (uPows : List (List (ℤ × ℤ)))
+    (mpDiffs : List (List (ℤ × ℤ) × ℤ)) (bm : IBox30) (L : ℕ) : List (List IBox × ℤ × ℤ) :=
+  let mpDiffPolys := mpDiffs.map Prod.fst
+  (List.finRange 11).map (fun s =>
+    let res := shellKernelPolyMR s uPows mpDiffPolys L
+    let pBox := res.1.map mr30ToIBox
+    let err := IBox30.errToIBox ((shellKernelErrAcc s bm (fun q => (mpDiffs.getD q ([], 0)).2)).hi + res.2)
+    let kMax := (pBox.map IBox.absHi).sum + err
+    (pBox, err, kMax))
+
+private lemma shellPolyTruncBoxDataMRCore_getD (uPows : List (List (ℤ × ℤ)))
+    (mpDiffs : List (List (ℤ × ℤ) × ℤ)) (bm : IBox30) (L : ℕ) (s : Fin 11) :
+    (shellPolyTruncBoxDataMRCore uPows mpDiffs bm L).getD s.1 ([], 0, 0) =
+      let res := shellKernelPolyMR s uPows (mpDiffs.map Prod.fst) L
+      let pBox := res.1.map mr30ToIBox
+      let err := IBox30.errToIBox ((shellKernelErrAcc s bm (fun q => (mpDiffs.getD q ([], 0)).2)).hi + res.2)
+      (pBox, err, (pBox.map IBox.absHi).sum + err) := by
+  unfold shellPolyTruncBoxDataMRCore
+  rw [List.getD_eq_getElem _ _ (by simp [s.2]), List.getElem_map, List.getElem_finRange]
+
 def shellPolyTruncBoxDataMR (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
     List (List IBox × ℤ × ℤ) :=
   let bList := mpRadialEvalMRList shId tagB idxB B_sh rc W_r L
@@ -593,23 +614,17 @@ def shellPolyTruncBoxDataMR (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : �
       let bRes := bList.getD q ([], 0)
       let aRes := aList.getD q ([], 0)
       (mr30PolySub bRes.1 aRes.1, bRes.2 + aRes.2))
-  let mpDiffPolys := mpDiffs.map Prod.fst
   let u0 := ibox30ToMR (IBox30.ofRat (5 * (2 * (rc : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656))
   let u1 := ibox30ToMR (IBox30.ofRat ((W_r : ℤ) * 2742997) 258046918656)
   let uPows := uPowTableMRAux u0 u1 7 [mr30One]
   let uA := IBox30.ofRat (5 * (2 * (a : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656)
   let uB := IBox30.ofRat (5 * (2 * (b : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656)
   let bm : IBox30 := ⟨0, intMaxFast uA.absHi uB.absHi⟩
-  (List.finRange 11).map (fun s =>
-    let res := shellKernelPolyMR s uPows mpDiffPolys L
-    let pBox := res.1.map mr30ToIBox
-    let err := IBox30.errToIBox ((shellKernelErrAcc s bm (fun q => (mpDiffs.getD q ([], 0)).2)).hi + res.2)
-    let kMax := (pBox.map IBox.absHi).sum + err
-    (pBox, err, kMax))
+  shellPolyTruncBoxDataMRCore uPows mpDiffs bm L
 
 lemma shellPolyTruncBoxDataMR_len (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
     (shellPolyTruncBoxDataMR shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L).length = 11 := by
-  simp [shellPolyTruncBoxDataMR]
+  simp [shellPolyTruncBoxDataMR, shellPolyTruncBoxDataMRCore]
 
 private lemma shellKernelPolyMR_mem (s : Fin 11) {rc W_r L : ℕ} (hW_r : 0 < W_r)
     {uPows : List (List (ℤ × ℤ))} {mpDiffPolys : List (List (ℤ × ℤ))} {mpDiffR : ℕ → List ℝ}
@@ -1034,9 +1049,10 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
       dsimp [mpDiffs]
       rw [List.getD_eq_getElem _ _ (by simp [hq]), List.getElem_map, List.getElem_range]
     have hgetP : mpDiffPolys.getD q [] = (mpDiffs.getD q ([], 0)).1 := by
-      dsimp [mpDiffPolys]
-      rw [List.getD_eq_getElem _ _ (by simp [mpDiffs, hq]), List.getElem_map,
-          List.getD_eq_getElem _ _ (by simp [mpDiffs, hq])]
+      have hlenD : mpDiffs.length = 13 := by simp only [mpDiffs, List.length_map, List.length_range]
+      dsimp only [mpDiffPolys]
+      rw [List.getD_eq_getElem _ _ (by simp only [List.length_map, hlenD]; exact hq), List.getElem_map,
+          List.getD_eq_getElem _ _ (by rw [hlenD]; exact hq)]
     rw [hgetP, hgetD]
     dsimp only
     refine ⟨dR, by simp [mr30PolySub, hBL, hAL], hdR, by omega, fun r hr => ?_⟩
@@ -1124,7 +1140,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
                 evalPoly (mpDiffR' q) (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))) -
             evalPoly pR (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))| ≤ (res.2 : ℝ) / (iScale30 : ℝ) := by
     intro s
-    exact shellKernelPolyMR_mem s hW_r huPows (by simp [mpDiffPolys, mpDiffs]) (fun q hq => by
+    exact shellKernelPolyMR_mem s hW_r huPows (by simp only [mpDiffPolys, mpDiffs, List.length_map, List.length_range]) (fun q hq => by
       dsimp [mpDiffR']; simp only [hq, ↓reduceDIte]
       exact ⟨(hmpDiffR q hq).1, (hmpDiffR q hq).2.1⟩)
   choose pR hpR using fun s : Fin 11 => (hsk s).2.2
@@ -1133,10 +1149,8 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
       let res := shellKernelPolyMR s uPows mpDiffPolys L
       let pBox := res.1.map mr30ToIBox
       let err := IBox30.errToIBox ((shellKernelErrAcc s bm (fun q => (mpDiffs.getD q ([], 0)).2)).hi + res.2)
-      (pBox, err, (pBox.map IBox.absHi).sum + err) := by
-    intro s
-    unfold shellPolyTruncBoxDataMR
-    exact list_finRange_map_getD 11 _ s ([], 0, 0)
+      (pBox, err, (pBox.map IBox.absHi).sum + err) := fun s =>
+    shellPolyTruncBoxDataMRCore_getD uPows mpDiffs bm L s
   have hbm_hi_nn : 0 ≤ bm.hi := by
     have huA_m : uA.mem (radialU a - (trialMesh : ℝ) / 2) := by
       have h1 := IBox30.mem_ofRat (5 * (2 * (a : ℤ) + 39) * 2742997 - 9 * 258046918656)
