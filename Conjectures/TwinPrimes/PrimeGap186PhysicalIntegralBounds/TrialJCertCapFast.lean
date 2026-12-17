@@ -2299,12 +2299,20 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
         if s₁ = s₂ then ‖PsiVal s₁ s₂‖ else ‖PsiVal s₁ s₂‖ + ‖PsiVal s₂ s₁‖
       ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖ =
         (U.map (fun idx => Eerr idx.1 idx.2 * Pnorm idx.1 idx.2)).sum)
-    {EBox : List CBox} (hE_len : EBox.length = 2 * L - 1)
-    (hE : ∀ d < 2 * L - 1, (EBox.getD d (CBox.ofIBox (IBox.ofInt 0))).mem
-      (∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-        (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ))))) :
-    (evalHankelReMR maskBox maskAbsGeom
-      pairs psiPairs EBox).mem
+    (eReM eReR eImM eImR : List ℤ)
+    (heReM : eReM.length = 2 * L - 1) (heReR : eReR.length = 2 * L - 1)
+    (heImM : eImM.length = 2 * L - 1) (heImR : eImR.length = 2 * L - 1)
+    (hERe : ∀ d < 2 * L - 1,
+      |(∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))).re -
+        (eReM.getD d 0 : ℝ) / (iScale : ℝ)| ≤ (eReR.getD d 0 : ℝ) / (iScale : ℝ) ∧ 0 ≤ eReR.getD d 0)
+    (hEIm : ∀ d < 2 * L - 1,
+      |(∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))).im -
+        (eImM.getD d 0 : ℝ) / (iScale : ℝ)| ≤ (eImR.getD d 0 : ℝ) / (iScale : ℝ) ∧ 0 ≤ eImR.getD d 0) :
+    let res := evalHankelFold66Aux eReM eReR eImM eImR pairs psiPairs 0 0 0
+    ((maskBox.mulFast (IBox.mk (fdivNat (res.1 - res.2.1) iScaleNat) (cdivNat (res.1 + res.2.1) iScaleNat))).widen
+      ((maskAbsGeom.mulFast (IBox.mk 0 (cdivNat res.2.2 iScaleNat))).hi)).mem
       (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
           (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
@@ -2316,25 +2324,8 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
     if s₁ = s₂ then PsiVal s₁ s₂ else PsiVal s₁ s₂ + PsiVal s₂ s₁
   set Pnorm : Fin 11 → Fin 11 → ℝ := fun s₁ s₂ =>
     if s₁ = s₂ then ‖PsiVal s₁ s₂‖ else ‖PsiVal s₁ s₂‖ + ‖PsiVal s₂ s₁‖
-  have hERe : ∀ d < 2 * L - 1,
-      |(EVal d).re - ((EBox.map (fun z => iboxMid z.re)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
-        ((EBox.map (fun z => iboxRad z.re)).getD d 0 : ℝ) / (iScale : ℝ) ∧
-      0 ≤ (EBox.map (fun z => iboxRad z.re)).getD d 0 := fun d hd => by
-    rw [getD_map_eq EBox (fun z => iboxMid z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
-        getD_map_eq EBox (fun z => iboxRad z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
-    exact iboxMid_rad_bounds (hE d hd).1
-  have hEIm : ∀ d < 2 * L - 1,
-      |(EVal d).im - ((EBox.map (fun z => iboxMid z.im)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
-        ((EBox.map (fun z => iboxRad z.im)).getD d 0 : ℝ) / (iScale : ℝ) ∧
-      0 ≤ (EBox.map (fun z => iboxRad z.im)).getD d 0 := fun d hd => by
-    rw [getD_map_eq EBox (fun z => iboxMid z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
-        getD_map_eq EBox (fun z => iboxRad z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
-    exact iboxMid_rad_bounds (hE d hd).2
-  have hfold := mem_evalHankelFold66Aux
-    (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
-    (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
-    (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len])
-    hERe hEIm U pairs psiPairs 0 0 0 0 0 cFn PVal Eerr Pnorm
+  have hfold := mem_evalHankelFold66Aux eReM eReR eImM eImR (M := 2 * L - 1) (EVal := EVal)
+    heReM heReR heImM heImR hERe hEIm U pairs psiPairs 0 0 0 0 0 cFn PVal Eerr Pnorm
     hpairs_len hpsi_len (by simp) (by simp) (fun k hk => by
       have hp := hpairs_ok k hk
       have hps := hpsi_ok k hk
@@ -2344,9 +2335,7 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
   have herr_nn_sum : 0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖ :=
     Finset.sum_nonneg fun s₁ _ => Finset.sum_nonneg fun s₂ _ => mul_nonneg (hEerr_nn s₁ s₂) (norm_nonneg _)
   have hres2 : ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖ ≤
-      ((evalHankelFold66Aux (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
-        (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
-        pairs psiPairs 0 0 0).2.2 : ℝ) / ((iScale : ℝ) * (iScale : ℝ)) := by
+      ((evalHankelFold66Aux eReM eReR eImM eImR pairs psiPairs 0 0 0).2.2 : ℝ) / ((iScale : ℝ) * (iScale : ℝ)) := by
     rw [herr_sum]; exact hfold.2
   have hdiff : |(∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
@@ -2392,11 +2381,32 @@ private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW 
     have h1 := (abs_nonneg maskVal).trans (IBox.abs_le_absHi hmask)
     rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
   have hmag := IBox.mem_mulFast (mr_mem_mk_zero_hi hmask_nn) (mem_geomSumPosBox hab hb)
+  have hERe : ∀ d < 2 * L - 1,
+      |(∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))).re -
+        ((EBox.map (fun z => iboxMid z.re)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
+        ((EBox.map (fun z => iboxRad z.re)).getD d 0 : ℝ) / (iScale : ℝ) ∧
+      0 ≤ (EBox.map (fun z => iboxRad z.re)).getD d 0 := fun d hd => by
+    rw [getD_map_eq EBox (fun z => iboxMid z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
+        getD_map_eq EBox (fun z => iboxRad z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
+    exact iboxMid_rad_bounds (hE d hd).1
+  have hEIm : ∀ d < 2 * L - 1,
+      |(∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))).im -
+        ((EBox.map (fun z => iboxMid z.im)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
+        ((EBox.map (fun z => iboxRad z.im)).getD d 0 : ℝ) / (iScale : ℝ) ∧
+      0 ≤ (EBox.map (fun z => iboxRad z.im)).getD d 0 := fun d hd => by
+    rw [getD_map_eq EBox (fun z => iboxMid z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
+        getD_map_eq EBox (fun z => iboxRad z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
+    exact iboxMid_rad_bounds (hE d hd).2
   refine mem_evalHankelReMR_inner upperPairs11 hmask hmag hEerr_nn happrox
     hpairs_len hpairs_ok (by unfold mkPsiPairs66; exact List.length_map ..) ?_
     (mr_hankel_main_eq maskVal cFn hcSym PsiVal)
     (sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym)
-    hE_len hE
+    (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
+    (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
+    (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len])
+    hERe hEIm
   intro k hk
   set idx := upperPairs11[k]'hk
   have hps_elem : (mkPsiPairs66 psiMat)[k]'(by rw [mkPsiPairs66, List.length_map]; exact hk) =
