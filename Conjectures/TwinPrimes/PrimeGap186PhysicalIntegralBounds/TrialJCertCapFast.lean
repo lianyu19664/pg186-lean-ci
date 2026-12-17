@@ -2324,8 +2324,8 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ} (hab : a ≤ b) (hb 
   have hmain_re : (IBox.mk (fdivNat (res.1 - res.2.1) iScaleNat) (cdivNat (res.1 + res.2.1) iScaleNat)).mem
       (U.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum := by
     have h1 : |(U.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum -
-        (res.1 : ℝ) / ((iScaleNat : ℝ) * (iScale : ℝ))| ≤
-        (res.2.1 : ℝ) / ((iScaleNat : ℝ) * (iScale : ℝ)) := by
+        (res.1 : ℝ) / ((iScale : ℝ) * (iScaleNat : ℝ))| ≤
+        (res.2.1 : ℝ) / ((iScale : ℝ) * (iScaleNat : ℝ)) := by
       rw [iScaleNat_cast_real]; exact hfold.1
     exact ibox_of_scaled_err iScaleNat_pos h1
   have hmask_main := IBox.mem_mulFast hmask hmain_re
@@ -2592,7 +2592,7 @@ theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
       ((List.finRange 11).map (fun t => (((rData.map Prod.fst).getD t.1 []).map IBox.absHi).sum +
         (rData.map (fun x => x.2.1)).getD t.1 0)).getD s.1 0 = kMaxZ s := fun s => by
     rw [List.getD_eq_getElem _ _ (by simp [s.2]), List.getElem_map, List.getElem_finRange]
-    simp only [Fin.eta, hpList, heList]; rfl
+    simp only [hpList, heList]; rfl
   have hK_le : ∀ s, ∀ r ∈ Finset.Ico a b, |K s r| ≤ (kMaxZ s : ℝ) / (iScale : ℝ) := by
     intro s r hr
     have hu : |((r : ℝ) - (rc : ℝ)) / (W : ℝ)| ≤ 1 := by
@@ -2744,15 +2744,14 @@ theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
             (q.1 : ℂ) * blockGenPoly39 N_tr (fun j => 8 * f j) q.2
               (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re
       have hbox_eq : evalHankelReMR pre.maskBox pre.maskAbsGeom pre.pairs (mkPsiPairs66 (evalPsiMat10Fast pair.2))
-          (evalRBlockPowListBoxMR pre.W pre.L pre.Nt pre.rc pre.r2 pre.uRe pre.expRcBa pre.smM pre.smR pair.1) =
+          (evalRBlockPowListBoxMR pre.W pre.L pre.Nt pair.1 pre.rc pre.r2 pre.uRe pre.expRcBa pre.smM pre.smR) =
           evalHankelReMR maskBox ((IBox.mk 0 maskBox.absHi).mulFast (geomSumPosBox a b)) pre.pairs
             (mkPsiPairs66 (evalPsiMat10Fast pair.2))
-            (evalRBlockPowListBoxMR W L Nt rc (expSplit2Fast (7 * (rc : ℤ)) 20000)
+            (evalRBlockPowListBoxMR W L Nt pair.1 rc (expSplit2Fast (7 * (rc : ℤ)) 20000)
               (IBox.ofRat (7 * (W : ℤ)) 20000)
               ((toIBox2 (expSplit2Fast (7 * (rc : ℤ)) 20000)).mulFast (IBox.ofInt ((b - a : ℕ) : ℤ)))
               (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxMid)
-              (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxRad)
-              pair.1) := by
+              (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxRad)) := by
         dsimp only [pre, mkBlockPrecompMR]
       have hone : (evalOneBlockAtFreqMR pre pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2))).mem
           ((if pair.1 = 0 then (1 : ℝ) else 2) * termVal) := by
