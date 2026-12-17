@@ -17,18 +17,12 @@ private lemma genPoly_kind0_eq_foldl (f0 f1 : ℕ → ℝ) (s₁ s₂ : Fin 11) 
       (fun acc p => acc + (p.1 : ℂ) *
         genPoly (39 * 87234 + 1)
           (oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2) z) 0 := by
-  have hmap : (expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-      (p.1, p.2)) =
-      (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
-        ((p.1 : ℝ), p.2)) := by
-    unfold expandSignature expandSignatureNat
-    simp [List.map_map]
   have hsum_eq : ∀ r, ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
       p.1 * oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2 r)).sum =
       ((expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
         (p.1 : ℝ) * oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2 r)).sum := by
     intro r
-    unfold expandSignature expandSignatureNat
+    unfold expandSignature
     simp [List.map_map]
   simp_rw [hsum_eq]
   suffices ∀ (L : List (ℕ × List ℕ)) (accF : ℕ → ℝ) (accC : ℂ),
@@ -226,7 +220,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
                 · subst hkeq
                   have hnot : ¬ k < k := lt_irrefl k
                   have hlt' : k < k + 1 := Nat.lt_succ_self k
-                  simp only [hnot, ite_false, hlt', ite_true, Nat.add_sub_cancel] at hih ⊢
+                  simp only [↓reduceIte, hnot, hlt', Nat.add_sub_cancel] at hih ⊢
                   exact mul_le_mul hih (hg1 _ he_lt) (norm_nonneg _) (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) _)
                 · by_cases hlt_k : idx < k
                   · have hlt' : idx < k + 1 := by omega
@@ -235,7 +229,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
                       (mul_nonneg (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) _) (div_nonneg hv1_nn hsc_pos.le))
                     have hp : (v0 / sc) ^ (k - 1) * (v0 / sc) = (v0 / sc) ^ k := by
                       cases k with | zero => omega | succ m => rw [Nat.add_sub_cancel, pow_succ]
-                    nlinarith
+                    exact hmul.trans_eq (by rw [← hp]; ring)
                   · have hlt' : ¬ idx < k + 1 := by omega
                     simp only [hkeq, ite_false, hlt_k, hlt', ite_false, pow_succ] at hih ⊢
                     exact mul_le_mul hih (hg0 _ he_lt) (norm_nonneg _) (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) _)
@@ -254,7 +248,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
               have h1 := ihr _ (B + (v0 / sc) ^ (p.2.length - 1) * (v1 / sc))
                 (fun y hy => hL y (List.mem_cons_of_mem idx hy))
                 ((norm_add_le _ _).trans (add_le_add hacc (hterm_idx idx (hL idx List.mem_cons_self))))
-              linarith
+              exact h1.trans_eq (by ring)
         by_cases hlen0 : p.2.length = 0
         · simp [hlen0]
         · have hexp : (39 - p.2.length) + (p.2.length - 1) = 38 := by omega
@@ -267,7 +261,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
       refine ((norm_add_le _ _).trans (add_le_add ht1 ht2)).trans_eq ?_
       have hsum39 : ((39 - p.2.length : ℕ) : ℝ) + (p.2.length : ℝ) = 39 := by
         rw [Nat.cast_sub hlen]; ring
-      simp only [blkVal]; field_simp [hsc_pos.ne']; nlinarith
+      simp only [blkVal]; rw [← add_mul, ← add_mul, hsum39]; field_simp [hsc_pos.ne']; ring
     have hpull : genPoly (39 * 87234 + 1) (fun r => (10 : ℝ) ^ E_G *
         ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
           p.1 * oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2 r)).sum) z =
@@ -372,8 +366,8 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
         have hpow : (10 : ℝ) ^ E_G * (10 : ℝ) ^ (39 - E_G) = (10 : ℝ) ^ 39 := by
           rw [← pow_add, Nat.add_sub_cancel' hEG]
         have h117 : (10 : ℝ) ^ 117 = (10 : ℝ) ^ 78 * (10 : ℝ) ^ 39 := by norm_num
-        field_simp [pow_ne_zero _ (by norm_num : (10 : ℝ) ≠ 0)]
-        rw [h117, ← hpow]; ring
+        have h10 : (10 : ℝ) ≠ 0 := by norm_num
+        rw [h117, ← hpow]; field_simp [h10]; ring
       rwa [heq] at hmul
     exact abelTail39_le_of_hi_scaled hK1 hsden hpref hct_mem hhi_ok
 
@@ -566,22 +560,34 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
               have t2 : ‖P.c10‖ * ‖(jets e).c00‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a1 := by
                 have hm := mul_le_mul h1 (hg00 e he) (norm_nonneg _) (by positivity)
                 cases k with | zero => omega | succ m =>
-                  cases m with | zero => simp at h1 ⊢; nlinarith | succ m' =>
-                    have : a0 ^ m' * a0 = a0 ^ (m' + 1) := by rw [pow_succ]
-                    simp only [Nat.add_sub_cancel] at hm ⊢; nlinarith
+                  cases m with
+                  | zero =>
+                      simp at h1 ⊢
+                      have hP0 : ‖P.c10‖ = 0 := le_antisymm h1 (norm_nonneg _)
+                      simp [hP0]
+                  | succ m' =>
+                      have : a0 ^ m' * a0 = a0 ^ (m' + 1) := by rw [pow_succ]
+                      simp only [Nat.add_sub_cancel] at hm ⊢
+                      exact hm.trans_eq (by rw [← this]; ring)
               have hcast : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by rw [Nat.cast_sub hk1]; ring
-              nlinarith
+              exact (add_le_add t1 t2).trans_eq (by rw [← hcast]; ring)
             · show ‖P.c00 * (jets e).c01 + P.c01 * (jets e).c00‖ ≤ (k : ℝ) * a0 ^ (k - 1) * a2
               refine (norm_add_le _ _).trans ?_; rw [norm_mul, norm_mul]
               have t1 := mul_le_mul h0 (hg01 e he) (norm_nonneg _) (pow_nonneg ha0 _)
               have t2 : ‖P.c01‖ * ‖(jets e).c00‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a2 := by
                 have hm := mul_le_mul h2 (hg00 e he) (norm_nonneg _) (by positivity)
                 cases k with | zero => omega | succ m =>
-                  cases m with | zero => simp at h2 ⊢; nlinarith | succ m' =>
-                    have : a0 ^ m' * a0 = a0 ^ (m' + 1) := by rw [pow_succ]
-                    simp only [Nat.add_sub_cancel] at hm ⊢; nlinarith
+                  cases m with
+                  | zero =>
+                      simp at h2 ⊢
+                      have hP0 : ‖P.c01‖ = 0 := le_antisymm h2 (norm_nonneg _)
+                      simp [hP0]
+                  | succ m' =>
+                      have : a0 ^ m' * a0 = a0 ^ (m' + 1) := by rw [pow_succ]
+                      simp only [Nat.add_sub_cancel] at hm ⊢
+                      exact hm.trans_eq (by rw [← this]; ring)
               have hcast : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by rw [Nat.cast_sub hk1]; ring
-              nlinarith
+              exact (add_le_add t1 t2).trans_eq (by rw [← hcast]; ring)
             · show ‖P.c00 * (jets e).c11 + P.c10 * (jets e).c01 + P.c01 * (jets e).c10 + P.c11 * (jets e).c00‖ ≤
                 (k : ℝ) * a0 ^ (k - 1) * a3 + ((k * (k - 1) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2)
               refine ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
@@ -591,27 +597,41 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
               have t2 : ‖P.c10‖ * ‖(jets e).c01‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
                 have hm := mul_le_mul h1 (hg01 e he) (norm_nonneg _) (by positivity)
                 have : k - 1 - 1 = k - 2 := by omega
-                rw [this] at hm; nlinarith
+                rw [this] at hm; exact hm.trans_eq (by ring)
               have t3 : ‖P.c01‖ * ‖(jets e).c10‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
                 have hm := mul_le_mul h2 (hg10 e he) (norm_nonneg _) (by positivity)
                 have : k - 1 - 1 = k - 2 := by omega
-                rw [this] at hm; nlinarith
+                rw [this] at hm; exact hm.trans_eq (by ring)
               have t4 : ‖P.c11‖ * ‖(jets e).c00‖ ≤
                   ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a3 +
                   (((k - 1) * (k - 2) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
                 have hm := mul_le_mul h3 (hg00 e he) (norm_nonneg _) (by positivity)
                 cases k with | zero => omega | succ m =>
-                  cases m with | zero => simp at h3 ⊢; nlinarith | succ m1 =>
-                    cases m1 with | zero => simp at hm ⊢; nlinarith | succ m2 =>
-                      have hp1 : a0 ^ (m2 + 1) * a0 = a0 ^ (m2 + 2) := by rw [pow_succ]
-                      have hp2 : a0 ^ m2 * a0 = a0 ^ (m2 + 1) := by rw [pow_succ]
-                      simp only [Nat.add_sub_cancel] at hm ⊢; nlinarith
+                  cases m with
+                  | zero =>
+                      simp at h3 ⊢
+                      have hP0 : ‖P.c11‖ = 0 := le_antisymm h3 (norm_nonneg _)
+                      simp [hP0]
+                  | succ m1 =>
+                      cases m1 with
+                      | zero => simp at hm ⊢; exact hm.trans_eq (by ring)
+                      | succ m2 =>
+                          have hp1 : a0 ^ (m2 + 1) * a0 = a0 ^ (m2 + 2) := by rw [pow_succ]
+                          have hp2 : a0 ^ m2 * a0 = a0 ^ (m2 + 1) := by rw [pow_succ]
+                          simp only [Nat.add_sub_cancel] at hm ⊢
+                          exact hm.trans_eq (by rw [add_mul, ← hp1, ← hp2]; ring)
               have hcast1 : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by rw [Nat.cast_sub hk1]; ring
               have hcast2 : (((k - 1) * (k - 2) : ℕ) : ℝ) + 2 * ((k - 1 : ℕ) : ℝ) = ((k * (k - 1) : ℕ) : ℝ) := by
                 cases k with | zero => omega | succ m =>
                   cases m with | zero => simp | succ m' =>
                     simp only [Nat.add_sub_cancel, Nat.cast_mul, Nat.cast_add, Nat.cast_one]; ring
-              nlinarith
+              calc ‖P.c00‖ * ‖(jets e).c11‖ + ‖P.c10‖ * ‖(jets e).c01‖ + ‖P.c01‖ * ‖(jets e).c10‖ + ‖P.c11‖ * ‖(jets e).c00‖
+                  ≤ a0 ^ (k - 1) * a3 + ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) +
+                    ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) +
+                    (((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a3 + (((k - 1) * (k - 2) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2)) := by linarith
+                _ = (((k - 1 : ℕ) : ℝ) + 1) * a0 ^ (k - 1) * a3 +
+                    ((((k - 1) * (k - 2) : ℕ) : ℝ) + 2 * ((k - 1 : ℕ) : ℝ)) * a0 ^ (k - 2) * (a1 * a2) := by ring
+                _ = (k : ℝ) * a0 ^ (k - 1) * a3 + ((k * (k - 1) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by rw [hcast1, hcast2]
       -- Rewrite `genPoly ... (inner2Kind1BinSeq ...)` as `expandSignatureNat` foldl of `evalCJet11Block`:
       have hfold_gen : genPoly (39 * 87234 + 1) (inner2Kind1BinSeq (w00 b) (w10 b) (w01 b) (w11 b) s₁ s₂) z =
           (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl
@@ -653,9 +673,13 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
           unfold evalCJet11Block; simp only [xs, List.foldl_append]
           have hrep : ∀ k : ℕ, (List.replicate k 0).foldl (fun acc e => acc.mul (jets e)) CJet11.one =
               (jets 0).pow k := by
+            have hcomm : ∀ x y : CJet11, x.mul y = y.mul x := by
+              intro x y; cases x; cases y; simp only [CJet11.mul, CJet11.mk.injEq]; exact ⟨by ring, by ring, by ring, by ring⟩
             intro k; induction k with
             | zero => rfl
-            | succ m ih => rw [List.replicate_succ', List.foldl_append, List.foldl_cons, List.foldl_nil, ih]; rfl
+            | succ m ih =>
+                rw [List.replicate_succ', List.foldl_append, List.foldl_cons, List.foldl_nil, ih, hcomm]
+                rfl
           rw [hrep]
         rw [heq_blk]
         have h3 := (hjet_mul 39 xs hxs_lt hxs_len).2.2.2
@@ -786,8 +810,8 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
         rw [Finset.mul_sum, Finset.mul_sum]
         refine Finset.sum_congr rfl (fun b _ => ?_)
         have h117 : (10 : ℝ) ^ 117 = (10 : ℝ) ^ 78 * (10 : ℝ) ^ 39 := by norm_num
-        field_simp [pow_ne_zero _ (by norm_num : (10 : ℝ) ≠ 0)]
-        rw [h117]; ring
+        have h10 : (10 : ℝ) ≠ 0 := by norm_num
+        rw [h117]; field_simp [h10]; ring
       rwa [heq] at h0
     exact abelTail39_le_of_hi_scaled hK1 hden hpref hct_mem hhi_ok
 
@@ -953,7 +977,10 @@ lemma norm_one_sub_mul_ge_sqrt {q : ℝ} (hq : 0 < q) {z : ℂ} (hz : ‖z‖ = 
     rw [hnorm2 ((1 : ℂ) - z), hnorm2 ((1 : ℂ) - (q : ℂ) * z)]
     simp only [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im,
       Complex.mul_re, Complex.ofReal_re, Complex.mul_im, Complex.ofReal_im, zero_mul, sub_zero, add_zero]
-    nlinarith [sq_nonneg (1 - q), hz2]
+    have hdiff : ((1 - q * z.re) ^ 2 + (0 - q * z.im) ^ 2) - q * ((1 - z.re) ^ 2 + (0 - z.im) ^ 2) =
+        (1 - q) ^ 2 + (q ^ 2 - q) * (z.re ^ 2 + z.im ^ 2 - 1) := by ring
+    rw [hz2, sub_self, mul_zero, add_zero] at hdiff
+    linarith [sq_nonneg (1 - q)]
   have h1 : 0 ≤ Real.sqrt q * ‖(1 : ℂ) - z‖ := mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _)
   have h2 : 0 ≤ ‖(1 : ℂ) - (q : ℂ) * z‖ := norm_nonneg _
   nlinarith
@@ -994,11 +1021,9 @@ theorem genPoly_norm_le_q_abel2 {N : ℕ} (hN : 1 ≤ N) (a : ℕ → ℝ) {q δ
     norm_one_sub_mul_ge_sqrt hq hz
   have h1qz_pos : 0 < ‖(1 : ℂ) - (q : ℂ) * z‖ :=
     lt_of_lt_of_le (mul_pos (Real.sqrt_pos.mpr hq) h1z_pos) h1qz_ge
-  have hN1 : N = (N - 1) + 1 := by omega
   have hb_bd : ‖genPoly N b z‖ ≤
       (|b 0| + |b (N - 1)| + ∑ j ∈ Finset.range (N - 1), |b (j + 1) - b j|) / δ := by
-    have h1 := genPoly_norm_le_tv_div (N - 1) b (by rw [hz]) hz1
-    rw [← hN1] at h1
+    have h1 := genPoly_norm_le_tv_div hN b (by rw [hz]) hz1
     refine h1.trans (div_le_div_of_nonneg_left ?_ hδ hδz)
     positivity
   have hmul_norm : ‖((1 : ℂ) - (q : ℂ) * z) * genPoly (N + 1) a z‖ ≤
@@ -1046,9 +1071,8 @@ theorem genPoly_norm_le_abel3 {N : ℕ} (hN : 2 ≤ N) (a : ℕ → ℝ) {δ : �
     rw [← hN1] at hq1
     have hsub : N - 1 - 1 = N - 2 := by omega
     rw [hsub] at hq1
+    dsimp only at hq1 ⊢
     simp only [one_mul, Real.sqrt_one, div_one] at hq1
-    have hd2_eq : (fun j => d1 (j + 1) - d1 j) = d2 := rfl
-    rw [hd2_eq] at hq1
     refine hq1.trans (div_le_div_of_nonneg_left ?_ hδ hδz)
     positivity
   have hmul_norm : ‖((1 : ℂ) - z) * genPoly (N + 1) a z‖ ≤
@@ -1177,6 +1201,7 @@ structure VolterraPiece2 where
 /-- Evaluate a list of `VolterraPiece2` pieces as a real function on `ℝ`:
 `0` for `x ≤ 0`, `exp(-θ * x)` for `0 < x ≤ a`, and the midpoint polynomial of the first
 matching piece `(t0, t1]` for `x > a`. -/
+open Classical in
 noncomputable def evalVolterraPiecesR (a θ : ℝ) (pcs : List VolterraPiece2) (x : ℝ) : ℝ :=
   if x ≤ 0 then 0
   else if x ≤ a then Real.exp (-θ * x)
@@ -1196,8 +1221,8 @@ lemma IBox2.mem_mid {b : IBox2} (h : b.lo ≤ b.hi) :
   have hsc : (0 : ℝ) < (iScale2 : ℝ) := by norm_num [iScale2]
   have hle : (b.lo : ℝ) ≤ (b.hi : ℝ) := by exact_mod_cast h
   constructor
-  · rw [div_le_div_iff₀ hsc (by positivity)]; push_cast; linarith
-  · rw [div_le_div_iff₀ (by positivity) hsc]; push_cast; linarith
+  · rw [div_le_div_iff₀ hsc (by positivity)]; push_cast; nlinarith
+  · rw [div_le_div_iff₀ (by positivity) hsc]; push_cast; nlinarith
 
 /-- Check that a piece's midpoint polynomial encloses `kind0ScaledDensity a c θ` on `(t0, t1]`
 with uniform error `errHi / iScale2`, yielding a `List IBox2` polynomial enclosure on `[-1, 1]`

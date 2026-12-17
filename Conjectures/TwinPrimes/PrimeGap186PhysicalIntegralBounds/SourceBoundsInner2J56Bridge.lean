@@ -326,7 +326,7 @@ lemma integral_inv_mul_sub {x u v : ℝ} (hu : 0 < u) (huv : u ≤ v) (hvx : v <
     intro t ht
     obtain ⟨ht0, hxt0⟩ := hsub t ht
     have hsub_d : HasDerivAt (fun s : ℝ => x - s) (-1) t := by
-      simpa only [zero_sub] using (hasDerivAt_const t x).fun_sub (hasDerivAt_id t)
+      exact (hasDerivAt_id' t).const_sub x
     have hq : HasDerivAt (fun s : ℝ => s / (x - s))
         ((1 * (x - t) - t * (-1)) / (x - t) ^ 2) t :=
       (hasDerivAt_id t).div hsub_d hxt0.ne'
@@ -578,12 +578,23 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
     have h2_ind : IntegrableOn (fun t : ℝ => (if t ≤ x₀ - c then Real.log ((x₀ - t) / c) else 0) / t)
         (Set.Ioc a (x - c)) :=
       h2_ind'.congr_fun hsub_eq.symm measurableSet_Ioc
-    simp_rw [sub_div]
-    rw [integral_sub ((intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h1) h2_ind,
-      intervalIntegral.integral_of_le (by linarith), intervalIntegral.integral_of_le (by linarith),
-      setIntegral_congr_fun measurableSet_Ioc hsub_eq,
-      setIntegral_indicator measurableSet_Ioc,
-      Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith))]
+    have haxc : a ≤ x - c := by linarith
+    have hax0c : a ≤ x₀ - c := by linarith
+    have h1_int : Integrable (fun t : ℝ => Real.log ((x - t) / c) / t) (volume.restrict (Set.Ioc a (x - c))) :=
+      (intervalIntegrable_iff_integrableOn_Ioc_of_le haxc).mp h1
+    have h2_int : Integrable (fun t : ℝ => (if t ≤ x₀ - c then Real.log ((x₀ - t) / c) else 0) / t) (volume.restrict (Set.Ioc a (x - c))) := h2_ind
+    calc ∫ t in Set.Ioc a (x - c), (Real.log ((x - t) / c) - (if t ≤ x₀ - c then Real.log ((x₀ - t) / c) else 0)) / t
+        = ∫ t in Set.Ioc a (x - c), (Real.log ((x - t) / c) / t - (if t ≤ x₀ - c then Real.log ((x₀ - t) / c) else 0) / t) :=
+          setIntegral_congr_fun measurableSet_Ioc (fun t _ => sub_div _ _ _)
+      _ = (∫ t in Set.Ioc a (x - c), Real.log ((x - t) / c) / t) -
+          (∫ t in Set.Ioc a (x - c), (if t ≤ x₀ - c then Real.log ((x₀ - t) / c) else 0) / t) :=
+          MeasureTheory.integral_sub h1_int h2_int
+      _ = (∫ t in a..(x - c), Real.log ((x - t) / c) / t) -
+          (∫ t in a..(x₀ - c), Real.log ((x₀ - t) / c) / t) := by
+          rw [intervalIntegral.integral_of_le haxc, intervalIntegral.integral_of_le hax0c,
+            setIntegral_congr_fun measurableSet_Ioc hsub_eq,
+            setIntegral_indicator measurableSet_Ioc,
+            Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith))]
   have hfub : (∫ t in a..(x - c), Real.log ((x - t) / c) / t) -
       (∫ t in a..(x₀ - c), Real.log ((x₀ - t) / c) / t) =
       ∫ u in x₀..x, (Real.log ((u - c) / c) + Real.log ((u - a) / a)) / u := by
@@ -755,12 +766,23 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
     have h2_ind : IntegrableOn (fun t : ℝ => (if t ≤ x₀ - a then Real.log ((x₀ - t) / a) else 0) / t)
         (Set.Ioc a (x - a)) :=
       h2_ind'.congr_fun hsub_eq.symm measurableSet_Ioc
-    simp_rw [sub_div]
-    rw [integral_sub ((intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h1) h2_ind,
-      intervalIntegral.integral_of_le (by linarith), intervalIntegral.integral_of_le (by linarith),
-      setIntegral_congr_fun measurableSet_Ioc hsub_eq,
-      setIntegral_indicator measurableSet_Ioc,
-      Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith))]
+    have haxa : a ≤ x - a := by linarith
+    have hax0a : a ≤ x₀ - a := by linarith
+    have h1_int : Integrable (fun t : ℝ => Real.log ((x - t) / a) / t) (volume.restrict (Set.Ioc a (x - a))) :=
+      (intervalIntegrable_iff_integrableOn_Ioc_of_le haxa).mp h1
+    have h2_int : Integrable (fun t : ℝ => (if t ≤ x₀ - a then Real.log ((x₀ - t) / a) else 0) / t) (volume.restrict (Set.Ioc a (x - a))) := h2_ind
+    calc ∫ t in Set.Ioc a (x - a), (Real.log ((x - t) / a) - (if t ≤ x₀ - a then Real.log ((x₀ - t) / a) else 0)) / t
+        = ∫ t in Set.Ioc a (x - a), (Real.log ((x - t) / a) / t - (if t ≤ x₀ - a then Real.log ((x₀ - t) / a) else 0) / t) :=
+          setIntegral_congr_fun measurableSet_Ioc (fun t _ => sub_div _ _ _)
+      _ = (∫ t in Set.Ioc a (x - a), Real.log ((x - t) / a) / t) -
+          (∫ t in Set.Ioc a (x - a), (if t ≤ x₀ - a then Real.log ((x₀ - t) / a) else 0) / t) :=
+          MeasureTheory.integral_sub h1_int h2_int
+      _ = (∫ t in a..(x - a), Real.log ((x - t) / a) / t) -
+          (∫ t in a..(x₀ - a), Real.log ((x₀ - t) / a) / t) := by
+          rw [intervalIntegral.integral_of_le haxa, intervalIntegral.integral_of_le hax0a,
+            setIntegral_congr_fun measurableSet_Ioc hsub_eq,
+            setIntegral_indicator measurableSet_Ioc,
+            Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith))]
   rw [← hlhs, hswap, hrhs]; ring
 
 /-- Exact FTC integral identity for `kind2Density a c 2` on `[a + c, 2 * c]`. -/
@@ -962,12 +984,23 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
     have h2_ind : IntegrableOn (fun t : ℝ => (if x - c < t then Real.log (c / (x - t)) else 0) / t)
         (Set.Ioc (x₀ - c) c) :=
       h2_ind'.congr_fun hsub_eq.symm measurableSet_Ioc
-    simp_rw [sub_div]
-    rw [integral_sub ((intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h1) h2_ind,
-      intervalIntegral.integral_of_le (by linarith), intervalIntegral.integral_of_le (by linarith),
-      setIntegral_congr_fun measurableSet_Ioc hsub_eq,
-      setIntegral_indicator measurableSet_Ioc,
-      Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_left (by linarith))]
+    have hx0c : x₀ - c ≤ c := by linarith
+    have hxc : x - c ≤ c := by linarith
+    have h1_int : Integrable (fun t : ℝ => Real.log (c / (x₀ - t)) / t) (volume.restrict (Set.Ioc (x₀ - c) c)) :=
+      (intervalIntegrable_iff_integrableOn_Ioc_of_le hx0c).mp h1
+    have h2_int : Integrable (fun t : ℝ => (if x - c < t then Real.log (c / (x - t)) else 0) / t) (volume.restrict (Set.Ioc (x₀ - c) c)) := h2_ind
+    calc ∫ t in Set.Ioc (x₀ - c) c, (Real.log (c / (x₀ - t)) - (if x - c < t then Real.log (c / (x - t)) else 0)) / t
+        = ∫ t in Set.Ioc (x₀ - c) c, (Real.log (c / (x₀ - t)) / t - (if x - c < t then Real.log (c / (x - t)) else 0) / t) :=
+          setIntegral_congr_fun measurableSet_Ioc (fun t _ => sub_div _ _ _)
+      _ = (∫ t in Set.Ioc (x₀ - c) c, Real.log (c / (x₀ - t)) / t) -
+          (∫ t in Set.Ioc (x₀ - c) c, (if x - c < t then Real.log (c / (x - t)) else 0) / t) :=
+          MeasureTheory.integral_sub h1_int h2_int
+      _ = (∫ t in (x₀ - c)..c, Real.log (c / (x₀ - t)) / t) -
+          (∫ t in (x - c)..c, Real.log (c / (x - t)) / t) := by
+          rw [intervalIntegral.integral_of_le hx0c, intervalIntegral.integral_of_le hxc,
+            setIntegral_congr_fun measurableSet_Ioc hsub_eq,
+            setIntegral_indicator measurableSet_Ioc,
+            Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_left (by linarith))]
   have hfub : (∫ t in (x₀ - c)..c, Real.log (c / (x₀ - t)) / t) -
       (∫ t in (x - c)..c, Real.log (c / (x - t)) / t) =
       2 * ∫ u in x₀..x, -Real.log ((u - c) / c) / u := by
