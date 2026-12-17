@@ -2409,6 +2409,52 @@ private lemma mr_hpsi_of_hPsi {PsiVal : Fin 11 → Fin 11 → ℂ} {psiMat : Lis
   rw [hps_elem]
   exact ⟨hre.1, hre.2, him.1, him.2, hPn_nn, hPn_le⟩
 
+private lemma mem_evalHankelReMR_of_psiPairs {a b rc W L m : ℕ}
+    {maskVal : ℝ} {maskBox maskAbsGeom : IBox} (hmask : maskBox.mem maskVal)
+    (hmag : maskAbsGeom.mem (((maskBox.absHi : ℝ) / (iScale : ℝ)) * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ)))))
+    {pairFn : Fin 11 → Fin 11 → ℕ → ℝ}
+    {cFn : Fin 11 → Fin 11 → ℕ → ℝ} (hcSym : ∀ s₁ s₂ d, cFn s₂ s₁ d = cFn s₁ s₂ d)
+    {Eerr : Fin 11 → Fin 11 → ℝ} (hEsym : ∀ s₁ s₂, Eerr s₂ s₁ = Eerr s₁ s₂)
+    (hEerr_nn : ∀ s₁ s₂, 0 ≤ Eerr s₁ s₂)
+    (happrox : ∀ s₁ s₂, ∀ r ∈ Finset.Ico a b,
+      |pairFn s₁ s₂ r - ∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d| ≤
+        Eerr s₁ s₂)
+    {pairs : List PairConvPre} (hpairs_len : pairs.length = upperPairs11.length)
+    (hpairs_ok : ∀ k (hk : k < upperPairs11.length),
+      let pr := pairs[k]'(by omega)
+      let idx := upperPairs11[k]'hk
+      pr.cM.length = 2 * L - 1 ∧ pr.cR.length = 2 * L - 1 ∧
+      (∀ d < 2 * L - 1, |cFn idx.1 idx.2 d - (pr.cM.getD d 0 : ℝ) / (iScale : ℝ)| ≤ (pr.cR.getD d 0 : ℝ) / (iScale : ℝ) ∧ 0 ≤ pr.cR.getD d 0) ∧
+      Eerr idx.1 idx.2 ≤ (pr.e12 : ℝ) / (iScale : ℝ))
+    {PsiVal : Fin 11 → Fin 11 → ℂ} {psiPairs : List PsiPairPre}
+    (hpsi_len : psiPairs.length = upperPairs11.length)
+    (hpsi_ok : ∀ k (hk : k < upperPairs11.length),
+      let ps := psiPairs[k]'(by omega)
+      let idx := upperPairs11[k]'hk
+      let pVal : ℂ := if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1
+      let pNorm : ℝ := if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖
+      |pVal.re - (ps.reM : ℝ) / (iScale : ℝ)| ≤ (ps.reR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.reR ∧
+      |pVal.im - (ps.imM : ℝ) / (iScale : ℝ)| ≤ (ps.imR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.imR ∧
+      0 ≤ pNorm ∧ pNorm ≤ (ps.absHi : ℝ) / (iScale : ℝ))
+    {EBox : List CBox} (hE_len : EBox.length = 2 * L - 1)
+    (hE : ∀ d < 2 * L - 1, (EBox.getD d (CBox.ofIBox (IBox.ofInt 0))).mem
+      (∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+        (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ))))) :
+    (evalHankelReMR maskBox maskAbsGeom pairs psiPairs EBox).mem
+      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+        (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
+        PsiVal s₁ s₂).re := by
+  have hE2 := mr_hERe_of_hE hE_len hE
+  exact mem_evalHankelReMR_inner upperPairs11 hmask hmag hEerr_nn happrox
+    hpairs_len hpairs_ok hpsi_len hpsi_ok
+    (mr_hankel_main_eq maskVal cFn hcSym PsiVal)
+    (sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym)
+    (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
+    (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
+    (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len])
+    hE2.1 hE2.2
+
 private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW : 0 < W) (hb : b ≤ 98264)
     (_hL : 1 ≤ L)
     {maskVal : ℝ} {maskBox : IBox} (hmask : maskBox.mem maskVal)
@@ -2442,15 +2488,9 @@ private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW 
     have h1 := (abs_nonneg maskVal).trans (IBox.abs_le_absHi hmask)
     rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
   have hmag := IBox.mem_mulFast (mr_mem_mk_zero_hi hmask_nn) (mem_geomSumPosBox hab hb)
-  have hE2 := mr_hERe_of_hE hE_len hE
-  exact mem_evalHankelReMR_inner upperPairs11 hmask hmag hEerr_nn happrox
+  exact mem_evalHankelReMR_of_psiPairs hmask hmag hcSym hEsym hEerr_nn happrox
     hpairs_len hpairs_ok (by unfold mkPsiPairs66; exact List.length_map ..) (mr_hpsi_of_hPsi hPsi)
-    (mr_hankel_main_eq maskVal cFn hcSym PsiVal)
-    (sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym)
-    (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
-    (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
-    (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len])
-    hE2.1 hE2.2
+    hE_len hE
 
 structure BlockPrecompMR where
   W : ℕ
