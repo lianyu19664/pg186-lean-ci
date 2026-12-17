@@ -28,8 +28,11 @@ theorem dickmanRho_ftc_piece_enclosure {a b δ₀ ε : ℝ} (ha : 1 ≤ a) (hab 
       have h1 : HasDerivAt (fun y => 2 * y - (a + b)) 2 t := by
         simpa using ((hasDerivAt_id t).const_mul 2).sub_const (a + b)
       exact h1.div_const (b - a)
-    have hcomp := (hasDerivAt_evalPoly Q ((2 * t - (a + b)) / (b - a))).comp t hlin
-    simpa [mul_comm] using hcomp
+    have hcomp : HasDerivAt (fun y => evalPoly Q ((2 * y - (a + b)) / (b - a)))
+        (evalPoly (polyDeriv Q) ((2 * t - (a + b)) / (b - a)) * (2 / (b - a))) t :=
+      HasDerivAt.comp t (hasDerivAt_evalPoly Q ((2 * t - (a + b)) / (b - a))) hlin
+    convert hcomp using 1
+    ring
   have hQ_int : IntervalIntegrable
       (fun t => (2 / (b - a)) * evalPoly (polyDeriv Q) ((2 * t - (a + b)) / (b - a))) volume a x := by
     have hcont : Continuous (fun t => (2 / (b - a)) * evalPoly (polyDeriv Q) ((2 * t - (a + b)) / (b - a))) :=
@@ -68,7 +71,7 @@ theorem dickmanRho_ftc_piece_enclosure {a b δ₀ ε : ℝ} (ha : 1 ≤ a) (hab 
 lemma kind2Density_measurable {a c : ℝ} (ha : 0 < a) : ∀ m, Measurable (kind2Density a c m)
   | 0 => dickmanRho_measurable.comp (measurable_id.div_const c)
   | m + 1 => by
-      have ih := kind2Density_measurable ha m
+      have ih := kind2Density_measurable (c := c) ha m
       unfold kind2Density
       refine measurable_const.mul ?_
       have hpair : Measurable (fun p : ℝ × ℝ => (1 / p.2) * kind2Density a c m (p.1 - p.2)) :=
@@ -88,8 +91,9 @@ lemma kind2Density_le_pow {a c : ℝ} (ha : 0 < a) (hac : a ≤ c) :
           ∫ v in Set.Ioc a c, (1 / v) * ((Real.log (c / a)) ^ m / (Nat.factorial m : ℝ)) := by
         have hint_rhs : IntegrableOn (fun v => (1 / v) * ((Real.log (c / a)) ^ m / (Nat.factorial m : ℝ)))
             (Set.Ioc a c) :=
-          ((continuousOn_const.div continuousOn_id (fun v hv => (ha.trans_le hv.1).ne')).mul
-            continuousOn_const).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
+          (ContinuousOn.integrableOn_Icc (a := a) (b := c)
+            ((continuousOn_const.div continuousOn_id (fun v hv => (ha.trans_le hv.1).ne')).mul
+              continuousOn_const)).mono_set Set.Ioc_subset_Icc_self
         have hint_lhs : IntegrableOn (fun v => (1 / v) * kind2Density a c m (x - v)) (Set.Ioc a c) := by
           refine Integrable.mono' hint_rhs
             (((measurable_const.div measurable_id).mul
@@ -105,18 +109,18 @@ lemma kind2Density_le_pow {a c : ℝ} (ha : 0 < a) (hac : a ≤ c) :
           ≤ (1 / ((m + 1 : ℕ) : ℝ)) * (Real.log (c / a) * ((Real.log (c / a)) ^ m / (Nat.factorial m : ℝ))) :=
             mul_le_mul_of_nonneg_left hle (by positivity)
         _ = (Real.log (c / a)) ^ (m + 1) / (Nat.factorial (m + 1) : ℝ) := by
-            rw [Nat.factorial_succ, pow_succ]; push_cast; ring
+            rw [Nat.factorial_succ, pow_succ]; push_cast; field_simp; ring
 
-lemma kind2Density_eq_zero_of_le {a c : ℝ} (ha : 0 < a) :
-    ∀ m x, x ≤ (m : ℝ) * a → kind2Density a c m x = 0
+lemma kind2Density_eq_zero_of_le {a c : ℝ} (ha : 0 < a) (hac : a ≤ c) :
+    ∀ (m : ℕ) {x : ℝ}, x ≤ (m : ℝ) * a → kind2Density a c m x = 0
   | 0, x, hx => by
       simp only [Nat.cast_zero, zero_mul] at hx
-      exact dickmanRho_of_nonpos (div_nonpos_of_nonpos_of_nonneg hx (by linarith [ha]))
+      exact dickmanRho_of_nonpos (div_nonpos_of_nonpos_of_nonneg hx (ha.trans_le hac).le)
   | m + 1, x, hx => by
       unfold kind2Density
       have h0 : ∫ v in Set.Ioc a c, (1 / v) * kind2Density a c m (x - v) = 0 := by
         refine setIntegral_eq_zero_of_forall_eq_zero (fun v hv => ?_)
-        rw [kind2Density_eq_zero_of_le ha m (x - v) (by push_cast at hx; linarith [hv.1]), mul_zero]
+        rw [kind2Density_eq_zero_of_le ha hac m (by push_cast at hx; linarith [hv.1]), mul_zero]
       rw [h0, mul_zero]
 
 /-- Exact `ENNReal` iterated-integral identity for `kind2Density a c m`. -/
@@ -136,19 +140,15 @@ lemma ofReal_kind2Density_eq_lintegral {a c : ℝ} (ha : 0 < a) (hac : a ≤ c) 
           ∫⁻ v : ℝ, f v ∂(logIntensity a c : Measure ℝ) =
             ∫⁻ v in Set.Ioc a c, ENNReal.ofReal (1 / v) * f v := by
         intro f hf
-        unfold logIntensity
-        rw [lintegral_withDensity_eq_lintegral_mul _
-          ((measurable_const.div measurable_id).indicator measurableSet_Ioc).ennreal_ofReal hf]
-        have hind : (fun v => ENNReal.ofReal ((Set.Ioc a c).indicator (fun t => 1 / t) v) * f v) =
-            (Set.Ioc a c).indicator (fun v => ENNReal.ofReal (1 / v) * f v) := by
-          ext v; by_cases hv : v ∈ Set.Ioc a c <;> simp [hv]
-        rw [hind, lintegral_indicator measurableSet_Ioc]
+        rw [logIntensity_toMeasure ha,
+          lintegral_withDensity_eq_lintegral_mul _ (measurable_const.div measurable_id).ennreal_ofReal hf]
       have hint_nn : IntegrableOn (fun v => (1 / v) * kind2Density a c m (x - v)) (Set.Ioc a c) := by
         have hbd := kind2Density_le_pow ha hac m
         have hrhs : IntegrableOn (fun v => (1 / v) * ((Real.log (c / a)) ^ m / (Nat.factorial m : ℝ)))
             (Set.Ioc a c) :=
-          ((continuousOn_const.div continuousOn_id (fun v hv => (ha.trans_le hv.1).ne')).mul
-            continuousOn_const).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
+          (ContinuousOn.integrableOn_Icc (a := a) (b := c)
+            ((continuousOn_const.div continuousOn_id (fun v hv => (ha.trans_le hv.1).ne')).mul
+              continuousOn_const)).mono_set Set.Ioc_subset_Icc_self
         refine Integrable.mono' hrhs
           (((measurable_const.div measurable_id).mul
             ((kind2Density_measurable ha m).comp (measurable_const.sub measurable_id))).aestronglyMeasurable) ?_
@@ -240,7 +240,7 @@ theorem kind2Weight_eq_cellIntegral {a c : ℝ} (ha : 0 < a) (hac : a ≤ c)
     exact (lintegral_lintegral_swap
       ((dickmanRho_measurable.comp ((measurable_fst.sub
         (Finset.measurable_sum Finset.univ (fun r _ => (measurable_pi_apply r).comp measurable_snd))).div_const c)).ennreal_ofReal).aemeasurable).symm
-  exact (ENNReal.ofReal_eq_ofReal_iff (kind2Weight_nonneg ha hac hc m n) hnn_int).mp hofReal
+  exact (ENNReal.ofReal_eq_ofReal_iff (kind2Weight_nonneg m a c n) hnn_int).mp hofReal
 
 /-- General FTC piece enclosure on `[a, b]` for any function satisfying
 `f x - f a = ∫ t in a..x, g t` on `[a, b]`: if `|Q(-1) - f a| ≤ δ₀` and
@@ -265,12 +265,15 @@ theorem ftc_integral_piece_enclosure {f g : ℝ → ℝ} {a b δ₀ ε : ℝ} (h
     intro t _
     have hlin : HasDerivAt (fun s : ℝ => (s - xm) / hw) (1 / hw) t := by
       simpa using ((hasDerivAt_id t).sub_const xm).div_const hw
-    have hcomp := (hasDerivAt_evalPoly Q ((t - xm) / hw)).comp t hlin
-    simpa [qFun, qDeriv, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using hcomp
+    have hcomp : HasDerivAt qFun (evalPoly (polyDeriv Q) ((t - xm) / hw) * (1 / hw)) t :=
+      HasDerivAt.comp t (hasDerivAt_evalPoly Q ((t - xm) / hw)) hlin
+    convert hcomp using 1
+    simp only [qDeriv]; ring
   have hq_cont : Continuous qDeriv := by
     have h1 : Continuous (fun t : ℝ => (t - xm) / hw) :=
       (continuous_id.sub continuous_const).div_const hw
-    exact ((continuous_evalPoly (polyDeriv Q)).comp h1).div_const hw
+    exact ((continuous_iff_continuousAt.mpr fun u =>
+      (hasDerivAt_evalPoly (polyDeriv Q) u).continuousAt).comp h1).div_const hw
   have hftc_q : ∫ t in a..x, qDeriv t = qFun x - qFun a :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt hq_deriv (hq_cont.intervalIntegrable a x)
   have hftc_f : ∫ t in a..x, g t = f x - f a := (hf x hx).symm
@@ -296,7 +299,7 @@ theorem ftc_integral_piece_enclosure {f g : ℝ → ℝ} {a b δ₀ ε : ℝ} (h
         have hd := hderiv ((t - xm) / hw) hu_mem
         rw [ht_eq, abs_sub_comm] at hd
         simpa [Real.norm_eq_abs, qDeriv] using hd)
-    rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hx.1)] at hnorm
+    rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hx.1), mul_comm] at hnorm
     exact hnorm.trans (mul_le_mul_of_nonneg_right (by linarith [hx.2]) hε)
   exact (abs_add_le _ _).trans (add_le_add hqa hint_le)
 
@@ -317,9 +320,11 @@ lemma integral_inv_mul_sub {x u v : ℝ} (hu : 0 < u) (huv : u ≤ v) (hvx : v <
       HasDerivAt (fun s : ℝ => Real.log (s / (x - s)) / x) (1 / ((x - t) * t)) t := by
     intro t ht
     obtain ⟨ht0, hxt0⟩ := hsub t ht
+    have hsub_d : HasDerivAt (fun s : ℝ => x - s) (-1) t := by
+      simpa using (hasDerivAt_const t x).sub (hasDerivAt_id t)
     have hq : HasDerivAt (fun s : ℝ => s / (x - s))
         ((1 * (x - t) - t * (-1)) / (x - t) ^ 2) t :=
-      (hasDerivAt_id t).div ((hasDerivAt_const t x).sub (hasDerivAt_id t)) hxt0.ne'
+      (hasDerivAt_id t).div hsub_d hxt0.ne'
     have hdiv := (hq.log (div_pos ht0 hxt0).ne').div_const x
     convert hdiv using 1
     field_simp [ht0.ne', hxt0.ne', hx.ne']; ring
@@ -328,34 +333,21 @@ lemma integral_inv_mul_sub {x u v : ℝ} (hu : 0 < u) (huv : u ≤ v) (hvx : v <
     intro t ht; obtain ⟨ht0, hxt0⟩ := hsub t ht; exact mul_ne_zero hxt0.ne' ht0.ne'
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable]; ring
 
+/-- Helper: Fubini swap for set integrals on a product of sets. -/
+private lemma setIntegral_prod_symm' {s t : Set ℝ} {f : ℝ × ℝ → ℝ}
+    (hf : IntegrableOn f (s ×ˢ t)) :
+    ∫ y in t, ∫ x in s, f (x, y) = ∫ x in s, ∫ y in t, f (x, y) := by
+  have hf' : Integrable f ((volume.restrict s).prod (volume.restrict t)) := by
+    rwa [Measure.prod_restrict, ← Measure.volume_eq_prod]
+  exact MeasureTheory.integral_prod_symm f hf'
+
 /-- `kind2Density a c 1 x` as a real integral over `Ioc a c`. -/
-lemma kind2Density_one_eq_integral {a c : ℝ} (ha : 0 < a) (hac : a ≤ c) (x : ℝ) :
+lemma kind2Density_one_eq_integral {a c : ℝ} (_ha : 0 < a) (hac : a ≤ c) (x : ℝ) :
     kind2Density a c 1 x = ∫ t in a..c, dickmanRho ((x - t) / c) / t := by
-  have hnn : 0 ≤ ∫ t in a..c, dickmanRho ((x - t) / c) / t :=
-    intervalIntegral.integral_nonneg hac (fun t ht =>
-      div_nonneg (dickmanRho_nonneg _) (lt_of_lt_of_le ha ht.1).le)
-  have hint : IntegrableOn (fun t : ℝ => dickmanRho ((x - t) / c) / t) (Set.Ioc a c) := by
-    have hfin : IsFiniteMeasure (volume.restrict (Set.Ioc a c)) :=
-      ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ioc_lt_top⟩
-    refine Integrable.of_bound
-      ((dickmanRho_measurable.comp ((measurable_const.sub measurable_id).div_const c)).div
-        measurable_id).aestronglyMeasurable (1 / a) ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-    have ht0 : 0 < t := ha.trans ht.1
-    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (dickmanRho_nonneg _) ht0.le)]
-    exact (div_le_div_of_nonneg_right (dickmanRho_le_one _) ht0.le).trans
-      (one_div_le_one_div_of_le ha ht.1.le)
-  have hof : ENNReal.ofReal (kind2Density a c 1 x) =
-      ENNReal.ofReal (∫ t in a..c, dickmanRho ((x - t) / c) / t) := by
-    rw [intervalIntegral.integral_of_le hac,
-      ofReal_integral_eq_lintegral_ofReal hint
-        (ae_restrict_of_forall_mem measurableSet_Ioc (fun t ht =>
-          div_nonneg (dickmanRho_nonneg _) (ha.trans ht.1).le))]
-    simp only [kind2Density, Nat.cast_zero, zero_add, div_one, one_mul]
-    rw [logIntensity_lintegral_eq_setLIntegral ha hac]
-    refine setLIntegral_congr_fun measurableSet_Ioc (fun t ht => ?_)
-    rw [div_eq_mul_inv, ENNReal.ofReal_mul (dickmanRho_nonneg _), ENNReal.ofReal_inv_of_pos (ha.trans ht.1)]
-  exact (ENNReal.ofReal_eq_ofReal_iff (kind2Density_nonneg ha 1 x) hnn).mp hof
+  unfold kind2Density
+  rw [intervalIntegral.integral_of_le hac]
+  simp only [Nat.cast_zero, zero_add, div_one, one_mul, kind2Density]
+  refine setIntegral_congr_fun measurableSet_Ioc (fun t _ => by ring)
 
 /-- Exact formula `kind2Density a c 1 x = log(x / a)` on `[a, c]`. -/
 lemma kind2Density_one_eq_log {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c) (hax : a ≤ x) (hxc : x ≤ c) :
@@ -380,16 +372,17 @@ lemma kind2Density_one_eq_log {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c) (hax : 
     (hii.mono_set (Set.uIcc_subset_uIcc_right (by rw [Set.uIcc_of_le hac]; exact ⟨hax, hxc⟩)))]
   have h1 : ∫ t in a..x, dickmanRho ((x - t) / c) / t = ∫ t in a..x, (1 : ℝ) / t := by
     refine intervalIntegral.integral_congr_ae ?_
-    filter_upwards with t ht
+    filter_upwards [ae_iff.mpr (measure_singleton x)] with t htx ht
     rw [Set.uIoc_of_le hax] at ht
-    rw [dickmanRho_eq_one_of_le_one (div_nonneg (sub_nonneg.mpr ht.2) hc.le)
+    have hxt : 0 < x - t := sub_pos.mpr (lt_of_le_of_ne ht.2 htx)
+    rw [dickmanRho_of_Ioc_zero_one (div_pos hxt hc)
       ((div_le_one hc).mpr (by linarith [ht.1]))]
   have h2 : ∫ t in x..c, dickmanRho ((x - t) / c) / t = 0 := by
     rw [intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))]
     · simp
     · filter_upwards with t ht
       rw [Set.uIoc_of_le hxc] at ht
-      rw [dickmanRho_of_neg (div_neg_of_neg_of_pos (by linarith [ht.1]) hc), zero_div]
+      rw [dickmanRho_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith [ht.1]) hc.le), zero_div]
   rw [h1, h2, add_zero, integral_one_div_eq_log ha hax]
 
 /-- Exact formula `kind2Density a c 1 x = log(c / a)` on `[c, a + c]`. -/
@@ -400,9 +393,10 @@ lemma kind2Density_one_eq_const {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c)
   rw [kind2Density_one_eq_integral ha hac x]
   have h1 : ∫ t in a..c, dickmanRho ((x - t) / c) / t = ∫ t in a..c, (1 : ℝ) / t := by
     refine intervalIntegral.integral_congr_ae ?_
-    filter_upwards with t ht
+    filter_upwards [ae_iff.mpr (measure_singleton x)] with t htx ht
     rw [Set.uIoc_of_le hac] at ht
-    rw [dickmanRho_eq_one_of_le_one (div_nonneg (by linarith [ht.2]) hc.le)
+    have hxt : 0 < x - t := sub_pos.mpr (lt_of_le_of_ne (by linarith [ht.2]) htx)
+    rw [dickmanRho_of_Ioc_zero_one (div_pos hxt hc)
       ((div_le_one hc).mpr (by linarith [ht.1]))]
   rw [h1, integral_one_div_eq_log ha hac]
 
@@ -422,7 +416,7 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
       refine ContinuousOn.intervalIntegrable ?_
       refine (ContinuousOn.log ((continuousOn_const.sub continuousOn_id).div_const c) ?_).div
         continuousOn_id ?_
-      · intro t ht; rw [Set.uIcc_of_le hyl] at ht; exact (div_pos (by linarith [ht.2]) hc).ne'
+      · intro t ht; rw [Set.uIcc_of_le hyl] at ht; dsimp only [Pi.sub_apply, id_eq]; exact (div_pos (by linarith [ht.2]) hc).ne'
       · intro t ht; rw [Set.uIcc_of_le hyl] at ht; exact (lt_of_lt_of_le ha ht.1).ne'
     have hint_inv : IntervalIntegrable (fun t : ℝ => (1 : ℝ) / t) volume a c :=
       ContinuousOn.intervalIntegrable (continuousOn_const.div continuousOn_id (fun t ht => by
@@ -454,9 +448,10 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
         ((div_le_iff₀ hc).mpr (by linarith [ht.1])), sub_div]
     have h2 : ∫ t in (y - c)..c, dickmanRho ((y - t) / c) / t = ∫ t in (y - c)..c, (1 : ℝ) / t := by
       refine intervalIntegral.integral_congr_ae ?_
-      filter_upwards with t ht
+      filter_upwards [ae_iff.mpr (measure_singleton y)] with t hty ht
       rw [Set.uIoc_of_le hyr] at ht
-      rw [dickmanRho_eq_one_of_le_one (div_nonneg (by linarith [ht.2]) hc.le)
+      have hyt : 0 < y - t := sub_pos.mpr (lt_of_le_of_ne (by linarith [ht.2]) hty)
+      rw [dickmanRho_of_Ioc_zero_one (div_pos hyt hc)
         ((div_le_one hc).mpr (by linarith [ht.1]))]
     have hinv_add := intervalIntegral.integral_add_adjacent_intervals
       (hint_inv.mono_set (Set.uIcc_subset_uIcc_left (by rw [Set.uIcc_of_le hac]; exact ⟨hyl, hyr⟩)))
@@ -487,7 +482,7 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
     · exact one_div_le_one_div_of_le (mul_pos hc ha)
         (mul_le_mul (by linarith [hps.2.2]) hps.2.1.le ha.le (by linarith [hps.2.2]))
     · exact div_nonneg zero_le_one (mul_pos hc ha).le
-  have hswap := MeasureTheory.setIntegral_prod_symm (s := Set.Ioc a (x - c)) (t := Set.Ioc x₀ x)
+  have hswap := setIntegral_prod_symm' (s := Set.Ioc a (x - c)) (t := Set.Ioc x₀ x)
     (f := F) hF_int
   have hrhs : ∫ u in Set.Ioc x₀ x, ∫ t in Set.Ioc a (x - c), F (t, u) =
       ∫ u in x₀..x, (Real.log ((u - c) / c) + Real.log ((u - a) / a)) / u := by
@@ -587,58 +582,10 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
 lemma kind2Density_succ_eq_integral {a c : ℝ} (ha : 0 < a) (hac : a ≤ c) (m : ℕ) (x : ℝ) :
     kind2Density a c (m + 1) x =
       (1 / ((m + 1 : ℕ) : ℝ)) * ∫ t in a..c, kind2Density a c m (x - t) / t := by
-  have hm_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos m)
-  have hnn : 0 ≤ (1 / ((m + 1 : ℕ) : ℝ)) * ∫ t in a..c, kind2Density a c m (x - t) / t :=
-    mul_nonneg (div_nonneg zero_le_one hm_pos.le)
-      (intervalIntegral.integral_nonneg hac (fun t ht =>
-        div_nonneg (kind2Density_nonneg ha m _) (lt_of_lt_of_le ha ht.1).le))
-  have hint : IntegrableOn (fun t : ℝ => kind2Density a c m (x - t) / t) (Set.Ioc a c) := by
-    have hfin : IsFiniteMeasure (volume.restrict (Set.Ioc a c)) :=
-      ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ioc_lt_top⟩
-    refine Integrable.of_bound
-      (((kind2Density_measurable ha m).comp (measurable_const.sub measurable_id)).div
-        measurable_id).aestronglyMeasurable
-      (((Real.log (c / a)) ^ m / (Nat.factorial m : ℝ)) / a) ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-    have ht0 : 0 < t := ha.trans ht.1
-    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (kind2Density_nonneg ha m _) ht0.le)]
-    exact (div_le_div_of_nonneg_right (kind2Density_le_pow ha hac m _) ht0.le).trans
-      (div_le_div_of_nonneg_left
-        (div_nonneg (pow_nonneg (Real.log_nonneg ((one_le_div ha).mpr hac)) m) (Nat.cast_nonneg _))
-        ha ht.1.le)
-  have hof : ENNReal.ofReal (kind2Density a c (m + 1) x) =
-      ENNReal.ofReal ((1 / ((m + 1 : ℕ) : ℝ)) * ∫ t in a..c, kind2Density a c m (x - t) / t) := by
-    rw [ENNReal.ofReal_mul (div_nonneg zero_le_one hm_pos.le),
-      intervalIntegral.integral_of_le hac,
-      ofReal_integral_eq_lintegral_ofReal hint
-        (ae_restrict_of_forall_mem measurableSet_Ioc (fun t ht =>
-          div_nonneg (kind2Density_nonneg ha m _) (ha.trans ht.1).le))]
-    simp only [kind2Density]
-    rw [logIntensity_lintegral_eq_setLIntegral ha hac,
-      ENNReal.ofReal_mul (div_nonneg zero_le_one hm_pos.le)]
-    congr 1
-    rw [ENNReal.ofReal_toReal]
-    · refine setLIntegral_congr_fun measurableSet_Ioc (fun t ht => ?_)
-      rw [div_eq_mul_inv, ENNReal.ofReal_mul (kind2Density_nonneg ha m _),
-        ENNReal.ofReal_inv_of_pos (ha.trans ht.1)]
-    · have hbd : ∫⁻ t in Set.Ioc a c,
-          ENNReal.ofReal (kind2Density a c m (x - t)) * (ENNReal.ofReal t)⁻¹ < ⊤ := by
-        calc ∫⁻ t in Set.Ioc a c, ENNReal.ofReal (kind2Density a c m (x - t)) * (ENNReal.ofReal t)⁻¹
-            ≤ ∫⁻ _ in Set.Ioc a c,
-                ENNReal.ofReal (((Real.log (c / a)) ^ m / (Nat.factorial m : ℝ)) / a) := by
-              refine setLIntegral_mono' measurableSet_Ioc (fun t ht => ?_)
-              have ht0 : 0 < t := ha.trans ht.1
-              rw [← ENNReal.ofReal_inv_of_pos ht0, ← ENNReal.ofReal_mul (kind2Density_nonneg ha m _), ← div_eq_mul_inv]
-              exact ENNReal.ofReal_le_ofReal
-                ((div_le_div_of_nonneg_right (kind2Density_le_pow ha hac m _) ht0.le).trans
-                  (div_le_div_of_nonneg_left
-                    (div_nonneg (pow_nonneg (Real.log_nonneg ((one_le_div ha).mpr hac)) m) (Nat.cast_nonneg _))
-                    ha ht.1.le))
-          _ = ENNReal.ofReal (((Real.log (c / a)) ^ m / (Nat.factorial m : ℝ)) / a) * volume (Set.Ioc a c) := by
-              rw [setLIntegral_const]
-          _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_Ioc_lt_top
-      exact hbd.ne
-  exact (ENNReal.ofReal_eq_ofReal_iff (kind2Density_nonneg ha (m + 1) x) hnn).mp hof
+  unfold kind2Density
+  rw [intervalIntegral.integral_of_le hac]
+  congr 1
+  refine setIntegral_congr_fun measurableSet_Ioc (fun t _ => by ring)
 
 /-- Exact FTC integral identity for `kind2Density a c 2` on `[2 * a, a + c]`. -/
 theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac : a ≤ c)
@@ -675,7 +622,7 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
       · simp
       · filter_upwards with t ht
         rw [Set.uIoc_of_le hyr] at ht
-        rw [kind2Density_eq_zero_of_le ha 1 (by linarith [ht.1]), zero_div]
+        rw [kind2Density_eq_zero_of_le ha hac 1 (by linarith [ht.1]), zero_div]
     rw [h2, add_zero]
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards with t ht
@@ -705,7 +652,7 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
     · exact one_div_le_one_div_of_le (mul_pos ha ha)
         (mul_le_mul (by linarith [hps.2.2]) hps.2.1.le ha.le (by linarith [hps.2.2]))
     · exact div_nonneg zero_le_one (mul_pos ha ha).le
-  have hswap := MeasureTheory.setIntegral_prod_symm (s := Set.Ioc a (x - a)) (t := Set.Ioc x₀ x)
+  have hswap := setIntegral_prod_symm' (s := Set.Ioc a (x - a)) (t := Set.Ioc x₀ x)
     (f := F) hF_int
   have hrhs : ∫ u in Set.Ioc x₀ x, ∫ t in Set.Ioc a (x - a), F (t, u) =
       2 * ∫ u in x₀..x, Real.log ((u - a) / a) / u := by
@@ -845,7 +792,7 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
         refine (ContinuousOn.log (continuousOn_const.div (continuousOn_const.sub continuousOn_id) ?_) ?_).div
           continuousOn_id ?_
         · intro t ht; rw [Set.uIcc_of_le hyr] at ht; exact (by linarith [ht.2] : 0 < y - t).ne'
-        · intro t ht; rw [Set.uIcc_of_le hyr] at ht; exact (div_pos hc (by linarith [ht.2])).ne'
+        · intro t ht; rw [Set.uIcc_of_le hyr] at ht; dsimp only [Pi.sub_apply, id_eq]; exact (div_pos hc (by linarith [ht.2])).ne'
         · intro t ht; rw [Set.uIcc_of_le hyr] at ht; exact (by linarith [ht.1] : 0 < t).ne'
       rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub hint_inv hint_lg]
       refine intervalIntegral.integral_congr_ae ?_
@@ -864,7 +811,10 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
       (hinv.mono_set (Set.uIcc_subset_uIcc_left (by rw [Set.uIcc_of_le hac]; exact ⟨hyl, hyr⟩)))
       (hinv.mono_set (Set.uIcc_subset_uIcc_right (by rw [Set.uIcc_of_le hac]; exact ⟨hyl, hyr⟩)))
     rw [integral_one_div_eq_log ha hac] at hadd
-    nlinarith
+    have hmul : Real.log (c / a) * (∫ t in a..(y - c), (1 : ℝ) / t) +
+        Real.log (c / a) * (∫ t in (y - c)..c, (1 : ℝ) / t) = Real.log (c / a) ^ 2 := by
+      rw [← mul_add, hadd, sq]
+    linarith
   rw [hrep x (hx₀.trans hxx) hx2c hx2ac, hrep x₀ hx₀ (hxx.trans hx2c) (hxx.trans hx2ac)]
   -- Use closed lower bound `p.2 - c ≤ p.1` in `S_tri` so `u ≤ t + c` matches `Ioc x₀ (min x (t+c))` cleanly
   set S_tri : Set (ℝ × ℝ) := {p | p.2 ∈ Set.Ioc x₀ x ∧ p.2 - c ≤ p.1 ∧ p.1 ≤ c}
@@ -891,7 +841,7 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
         (mul_le_mul (by linarith [hps.1.1, hps.2.2]) (by linarith [hps.1.1, hps.2.1]) ha.le
           (by linarith [hps.1.1, hps.2.2]))
     · exact div_nonneg zero_le_one (mul_pos ha ha).le
-  have hswap := MeasureTheory.setIntegral_prod_symm (s := Set.Ioc (x₀ - c) c) (t := Set.Ioc x₀ x)
+  have hswap := setIntegral_prod_symm' (s := Set.Ioc (x₀ - c) c) (t := Set.Ioc x₀ x)
     (f := F) hF_int
   have hrhs : ∫ u in Set.Ioc x₀ x, ∫ t in Set.Ioc (x₀ - c) c, F (t, u) =
       2 * ∫ u in x₀..x, -Real.log ((u - c) / c) / u := by
@@ -1021,7 +971,7 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
       · simp
       · filter_upwards with t ht
         rw [Set.uIoc_of_le hyr] at ht
-        rw [kind2Density_eq_zero_of_le ha 2 (by linarith [ht.1]), zero_div]
+        rw [kind2Density_eq_zero_of_le ha hac 2 (by linarith [ht.1]), zero_div]
     rw [h2, add_zero]
   rw [hrep3]
   -- Rewrite `f_2(x - t) = ∫ v in (2*a)..(x - t), log((v - a)/a)/v`, shift `u = v + t`, and swap integrals!
@@ -1029,7 +979,7 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
       kind2Density a c 2 y = ∫ v in (2 * a)..y, Real.log ((v - a) / a) / v := by
     intro y hy1 hy2
     have h := kind2Density_two_sub_eq_integral_lo ha hac le_rfl hy1 hy2
-    rw [kind2Density_eq_zero_of_le ha 2 (by linarith), sub_zero] at h
+    rw [kind2Density_eq_zero_of_le ha hac 2 (by linarith), sub_zero] at h
     exact h
   set S_tri : Set (ℝ × ℝ) := {p | p.2 ∈ Set.Ioc (3 * a) x ∧ p.1 ∈ Set.Ioc a (p.2 - 2 * a)}
   set F : ℝ × ℝ → ℝ := fun p =>
@@ -1061,7 +1011,7 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
         (div_le_div_of_nonneg_left (Real.log_nonneg ((one_le_div ha).mpr hac)) (by positivity)
           (mul_le_mul (by linarith [hps.2.2]) hps.2.1.le ha.le (by linarith [hps.2.2])))
     · exact div_nonneg (Real.log_nonneg ((one_le_div ha).mpr hac)) (by positivity)
-  have hswap := MeasureTheory.setIntegral_prod_symm (s := Set.Ioc a (x - 2 * a))
+  have hswap := setIntegral_prod_symm' (s := Set.Ioc a (x - 2 * a))
     (t := Set.Ioc (3 * a) x) (f := F) hF_int
   have hlhs : ∫ t in Set.Ioc a (x - 2 * a), ∫ u in Set.Ioc (3 * a) x, F (t, u) =
       ∫ t in a..(x - 2 * a), kind2Density a c 2 (x - t) / t := by
@@ -1161,7 +1111,7 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
         · simp
         · filter_upwards with t ht
           rw [Set.uIoc_of_le hyr] at ht
-          rw [kind2Density_eq_zero_of_le ha 1 (by linarith [ht.1]), zero_div]
+          rw [kind2Density_eq_zero_of_le ha hac 1 (by linarith [ht.1]), zero_div]
       rw [hzero, add_zero] at h2eq
       have hcongr : ∫ t in a..(u - a - a), kind2Density a c 1 (u - a - t) / t =
           ∫ t in a..(u - 2 * a), Real.log ((u - t - a) / a) / t := by
@@ -1260,23 +1210,24 @@ theorem mem_buildShellMomBlk2 {a b jc W P Dp : ℕ}
   intro blk g
   obtain ⟨hlen, hmoms⟩ := certifyCellBlockFromPoly2 hW hb hdist hr2 hscale_nn hscaleB
     havg_pos havg_mem hM_poly hδ_avg hpows_len hpows herrTot
-  refine ⟨hlen, fun p hp => hmoms p (by omega), ?_⟩
+  have hlen' : blk.moms.length = P := hlen
+  refine ⟨hlen', fun p hp => hmoms p (by omega), ?_⟩
   have hg_nn : ∀ j ∈ Finset.Ico a b, 0 ≤ g j := by
     intro j hj
     exact mul_nonneg (mul_nonneg (mul_nonneg hscale_nn (div_nonneg trialMesh_pos.le cNorm_pos.le))
       (sq_nonneg _)) (havg_nn j hj)
-  have h0 : (blk.moms[0]'(by rw [hlen]; exact hP)).mem
+  have h0 : (blk.moms[0]'(by rw [hlen']; exact hP)).mem
       (∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ 0) := hmoms 0 hP
   have hl1 := l1_le_of_nonneg_mom0 hg_nn h0
-  have hget0 : blk.moms.getD 0 (IBox2.ofInt 0) = blk.moms[0]'(by rw [hlen]; exact hP) :=
-    List.getD_eq_getElem _ _ (by rw [hlen]; exact hP)
-  have hle_max : ((blk.moms[0]'(by rw [hlen]; exact hP)).hi : ℝ) / (iScale2 : ℝ) ≤
+  have hget0 : blk.moms.getD 0 (IBox2.ofInt 0) = blk.moms[0]'(by rw [hlen']; exact hP) :=
+    List.getD_eq_getElem _ _ (by rw [hlen']; exact hP)
+  have hle_max : ((blk.moms[0]'(by rw [hlen']; exact hP)).hi : ℝ) / (iScale2 : ℝ) ≤
       (blk.l1Hi : ℝ) / (iScale2 : ℝ) := by
     refine div_le_div_of_nonneg_right ?_ (by positivity)
-    show ((blk.moms[0]'(by rw [hlen]; exact hP)).hi : ℝ) ≤
+    show ((blk.moms[0]'(by rw [hlen']; exact hP)).hi : ℝ) ≤
       ((max 0 (blk.moms.getD 0 (IBox2.ofInt 0)).hi : ℤ) : ℝ)
     rw [hget0]
-    exact_mod_cast le_max_right (0 : ℤ) (blk.moms[0]'(by rw [hlen]; exact hP)).hi
+    exact_mod_cast le_max_right (0 : ℤ) (blk.moms[0]'(by rw [hlen']; exact hP)).hi
   exact hl1.trans hle_max
 
 /-- Soundness of `buildSingleCellBlk2` for a single boundary cell `[j, j + 1)`. -/
@@ -1290,15 +1241,15 @@ theorem mem_buildSingleCellBlk2 {j P : ℕ} (hP : 1 ≤ P) {g : ℕ → ℝ} {gB
   intro blk
   refine ⟨by simp [blk, buildSingleCellBlk2]; omega, fun p hp => ?_, ?_⟩
   · cases p with
-    | zero => simpa [blk, buildSingleCellBlk2, Finset.Ico_succ_singleton] using hg_mem
+    | zero => simpa [blk, buildSingleCellBlk2, Nat.Ico_succ_singleton] using hg_mem
     | succ p' =>
         simp only [blk, buildSingleCellBlk2, List.getElem_cons_succ, List.getElem_replicate,
-          Finset.Ico_succ_singleton, Finset.sum_singleton, sub_self, zero_div,
+          Nat.Ico_succ_singleton, Finset.sum_singleton, sub_self, zero_div,
           zero_pow (Nat.succ_ne_zero p'), mul_zero]
         simpa using IBox2.mem_ofInt 0
-  · simp only [blk, buildSingleCellBlk2, Finset.Ico_succ_singleton, Finset.sum_singleton,
+  · simp only [blk, buildSingleCellBlk2, Nat.Ico_succ_singleton, Finset.sum_singleton,
       abs_of_nonneg hg_nn]
-    exact hg_mem.2.trans (div_le_div_of_nonneg_right (by exact_mod_cast le_max_right (0 : ℤ) gBox.hi) (by positivity))
+    exact hg_mem.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr (le_max_right (0 : ℤ) gBox.hi)) (by positivity))
 
 end ShellMomBlkAndHhiWrappers
 
@@ -1344,6 +1295,7 @@ theorem mem_freqBatch_of_sub {evalAtM : ℕ → Fin 11 → Fin 11 → CBox2}
   unfold checkFreqBatchSub at hchk
   have hk := List.all_eq_true.mp hchk (m - start) (List.mem_range.mpr (by omega))
   have hm_eq : start + (m - start) = m := by omega
+  dsimp only at hk
   rw [hm_eq, List.getD_eq_getElem _ _ hm] at hk
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hk
   exact ⟨hk.1, mem_cmatGet2_of_sub (heval m hlo hhi) hk.2⟩
@@ -1397,14 +1349,14 @@ theorem inner2_abel_tail_39_damped_sound {K_oct K_freq D : ℕ}
           ((4 * K_oct : ℕ) : ℝ)) ≤ (hiScaled : ℝ) / (iScale2 : ℝ)) :
     2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) *
           genPoly D (S s₁ s₂) (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -1423,12 +1375,13 @@ theorem inner2_abel_tail_39_damped_sound {K_oct K_freq D : ℕ}
     have hre : ((Real.exp (-σ * (j : ℝ)) : ℝ) : ℂ) = Complex.exp (((j : ℕ) : ℂ) * (-(σ : ℂ))) := by
       rw [Complex.ofReal_exp]; congr 1; push_cast; ring
     rw [Complex.ofReal_mul, hre]; ring
-  simp_rw [hgen_eq]
-  refine inner2_abel_tail_39_sound hK_oct hK1 hKH hpref_nn hden hsig_nn S_d C_G hCG_nn ?_ hC_tail hhi_check
-  intro m hmK hmH s₁ s₂
-  have h1 := hG_abel m hmK hmH s₁ s₂
-  rw [hgen_eq s₁ s₂ m] at h1
-  simpa only [Complex.ofReal_zero, neg_zero, Complex.exp_zero, one_mul] using h1
+  have hmain := inner2_abel_tail_39_sound hK_oct hK1 hKH hpref_nn hden hsig_nn S_d C_G hCG_nn
+    (fun m hmK hmH s₁ s₂ => by
+      have h1 := hG_abel m hmK hmH s₁ s₂
+      rw [hgen_eq s₁ s₂ m] at h1
+      simpa only [Complex.ofReal_zero, neg_zero, Complex.exp_zero, one_mul] using h1)
+    hC_tail hhi_check
+  simpa only [← hgen_eq] using hmain
 
 /-- Total variation of a nonnegative antitone sequence on `Finset.range (N + 1)` is `2 * a 0`. -/
 lemma tv_nonneg_antitone_le {N : ℕ} {a : ℕ → ℝ}
