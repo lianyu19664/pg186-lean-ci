@@ -50,17 +50,21 @@ private lemma foldl_congr_mem_mr {α β : Type*} (l : List β) (f g : α → β 
       rw [h init x (List.mem_cons_self ..)]
       exact ih (fun a b hb => h a b (List.mem_cons_of_mem x hb)) _
 
+private lemma faulhaberTable30MR_getD (W k : ℕ) (hk : k < 26) :
+    (faulhaberTable30MR W).getD k [] = faulhaberScaled30 k W := by
+  unfold faulhaberTable30MR
+  dsimp only
+  rw [List.getD_eq_getElem _ _ (by simp [hk]), List.getElem_map, List.getElem_range]
+  exact faulhaberScaled30MR_eq hk
+
 private lemma prefixIntegratePoly30MR_eq (mp0 : IBox30) (W : ℕ) (cs : List IBox30)
     (hlen : cs.length ≤ 26) :
     prefixIntegratePoly30MR mp0 W (faulhaberTable30MR W) cs = prefixIntegratePoly30 mp0 W cs := by
-  unfold prefixIntegratePoly30MR prefixIntegratePoly30 faulhaberTable30MR
+  unfold prefixIntegratePoly30MR prefixIntegratePoly30
   dsimp only
   refine foldl_congr_mem_mr (List.range cs.length) _ _ (fun acc k hk => ?_) _
   have hk' : k < 26 := by have := List.mem_range.mp hk; omega
-  have hftlen : (faulhaberTable30MR W).length = 26 := by
-    unfold faulhaberTable30MR; dsimp only; simp only [List.length_map, List.length_range]
-  rw [List.getD_eq_getElem _ _ (by unfold faulhaberTable30MR at hftlen; dsimp only at hftlen; omega),
-      List.getElem_map, List.getElem_range, faulhaberScaled30MR_eq hk']
+  rw [faulhaberTable30MR_getD W k hk']
 
 private lemma p30Add_len_le (p q : List IBox30) : (p30Add p q).length = max p.length q.length := by
   induction p generalizing q with
@@ -475,7 +479,7 @@ lemma mem_mpRadialEvalMRList {shId tag idx X a b rc W_r L q : ℕ}
         rw [hsub, Int.cast_add, add_div]
         exact htri.trans (add_le_add h1 h2)
       · simp only [ht2, Bool.false_eq_true, ↓reduceIte] at hok ⊢
-        have h3 := mem_mpRadialEval30 hW_r hq (by
+        have h3 := mem_mpRadialEval30 (rc := rc) hW_r hq (by
           unfold checkMpRadialEval
           simp only [ht0, ht1, ht2, Bool.false_eq_true, ↓reduceIte]
           exact hok : checkMpRadialEval shId tag idx X a b = true)
