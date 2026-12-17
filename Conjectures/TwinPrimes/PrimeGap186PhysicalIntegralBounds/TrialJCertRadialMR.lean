@@ -189,7 +189,8 @@ private lemma shellKernelPolyMR_mem (s : Fin 11) {rc W_r L : ℕ} (hW_r : 0 < W_
     | succ n ih =>
         rcases ih (by omega) with ⟨hL1, he1, pR1, hpR1, happ1⟩
         dsimp only
-        simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+        rw [List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil]
+        dsimp only
         set st := (List.range n).foldl (fun st a =>
           let coeffs := (List.range 13).map (fun q => shellKernelCoeff s a q)
           if coeffs.all (fun c => c == 0) then st
@@ -366,8 +367,8 @@ private lemma shellKernelErrAcc_hi_nonneg (s : Fin 11) (bm : IBox30) (errs : ℕ
           have hrat : 0 ≤ (IBox30.ofRat ca 10000000000).lo ∧ 0 ≤ (IBox30.ofRat ca 10000000000).hi := by
             unfold IBox30.ofRat; dsimp only
             have hprod : 0 ≤ ca * iScale30 := mul_nonneg hca iScale30_pos.le
-            exact ⟨Int.ediv_nonneg hprod (by decide),
-                   Int.ediv_nonneg (add_nonneg hprod (by decide)) (by decide)⟩
+            exact ⟨by rw [fdivNat_eq_ediv _ (by decide : 0 < 10000000000)]; exact Int.ediv_nonneg hprod (by decide),
+                   cdivNat_nonneg_mr hprod (by decide : 0 < 10000000000)⟩
           have hm := ibox30_mulFast_nonneg_mr hrat.1 hrat.2 le_rfl (herrQ_nn n (by omega))
           unfold IBox30.add; dsimp only; exact ⟨add_nonneg h1 hm.1, add_nonneg h2 hm.2⟩
     exact haux 13 le_rfl
@@ -389,7 +390,7 @@ private lemma shellKernelErrAcc_hi_nonneg (s : Fin 11) (bm : IBox30) (errs : ℕ
         change 0 ≤ (IBox30.ofInt 0).lo ∧ 0 ≤ (IBox30.ofInt 0).hi
         unfold IBox30.ofInt; dsimp only; exact ⟨by simp, by simp⟩
     | succ n ih =>
-        simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+        simp only [List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil]
         have hm := ibox30_mulFast_nonneg_mr (hpow_nn n).1 (hpow_nn n).2 (hq_nn n).1 (hq_nn n).2
         unfold IBox30.add; dsimp only; exact ⟨add_nonneg ih.1 hm.1, add_nonneg ih.2 hm.2⟩
   exact (houter 7).2
@@ -481,7 +482,8 @@ private lemma shellKernelErrAcc_mem_mr (s : Fin 11) (bm : IBox30) (errs : ℕ �
     induction n with
     | zero => simpa using IBox30.mem_ofInt 0
     | succ n ih =>
-        simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, Finset.sum_range_succ]
+        rw [List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil, Finset.sum_range_succ]
+        dsimp only
         exact IBox30.mem_add ih (IBox30.mem_mulFast (IBox30.mem_pow hbm n) (hq_mem n))
   exact houter 7
 
@@ -540,7 +542,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
           List.getD_eq_getElem _ _ (by rw [hlenD]; exact hq)]
     rw [hgetP, hgetD]
     dsimp only
-    refine ⟨dR, by simp only [mr30PolySub, List.length_zipWith, hBL, hAL, min_self], hdR, add_nonneg hBe hAe, fun r hr => ?_⟩
+    refine ⟨dR, by simp [mr30PolySub, hBL, hAL], hdR, add_nonneg hBe hAe, fun r hr => ?_⟩
     rw [hdEv]
     have hrew : (margPref (shellCapOfId shId) q (B_sh - r) - margPref (shellCapOfId shId) q (A_sh - r)) -
         (evalPoly pB (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)) - evalPoly pA (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))) =
@@ -614,7 +616,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
       refine max_le (h1.trans ?_) (h2.trans ?_)
       · exact div_le_div_of_nonneg_right (by exact_mod_cast le_max_left uA.absHi uB.absHi) iScale30_real_pos.le
       · exact div_le_div_of_nonneg_right (by exact_mod_cast le_max_right uA.absHi uB.absHi) iScale30_real_pos.le
-    exact ⟨by dsimp only [bm]; simp [abs_nonneg], habs.trans hmax⟩
+    exact ⟨by dsimp only [bm]; simp [abs_nonneg], by dsimp only [bm]; exact habs.trans hmax⟩
   have hsk : ∀ s : Fin 11,
       let res := shellKernelPolyMR s uPows mpDiffPolys L
       res.1.length = L ∧ 0 ≤ res.2 ∧
@@ -724,7 +726,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
       rw [hsub]
       push_cast; rw [add_div]
       linarith [htri, hsk_raw, hacc_mem.2, h2]
-    exact hle30.trans (IBox30.le_errToIBox _)
+    exact hle30.trans (IBox30.errToIBox_ge _)
   refine ⟨pR, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro s
     rw [hget_eq s]; dsimp only
@@ -756,7 +758,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
         evalPoly (pR s) (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)) =
         trialShellKernel (shellCapOfId shId) A_sh B_sh s r / (10000000000 : ℝ) := by ring
     rw [hcancel] at htri2
-    rw [Int.cast_add, add_div]
+    rw [Int.cast_add, add_div, add_comm]
     exact htri2.trans (add_le_add happ hpBound)
 
 def addKernelPolyDataMR (A B : List (List IBox × ℤ × ℤ)) : List (List IBox × ℤ × ℤ) :=
