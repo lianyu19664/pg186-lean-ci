@@ -1469,14 +1469,15 @@ private lemma evalInner2RadBlockQuad2Fast_loop_eq (blk : Inner2RadBlk) (K_oct Nt
       acc.add (mSum.mulFast (IBox2.ofInt wt))) (IBox2.ofInt 0) := by
   subst hexpRc hfactNt
   refine foldl_congr_mem_i2 freqG _ _ (fun acc entry _ => ?_) _
-  congr 1; congr 1
+  dsimp only
+  refine congrArg (acc.add ·) (congrArg (fun x => x.mulFast (IBox2.ofInt (if entry.1 = 0 then 1 else 2))) ?_)
   refine foldl_congr_mem_i2 (List.finRange 11) _ _ (fun acc1 s₁ _ => ?_) _
   refine foldl_congr_mem_i2 (List.finRange 11) _ _ (fun acc2 s₂ _ => ?_) _
-  split_ifs with hle
-  · congr 1; congr 1; congr 1
-    dsimp only
+  by_cases hle : s₁.1 ≤ s₂.1
+  · simp only [if_pos hle]
+    refine congrArg (acc2.add ·) (congrArg CBox2.re (congrArg (fun q => q.mulFast _) ?_))
     rw [expPosConjRoot2_eq_fast, hmoms s₁ s₂ hle, herr entry.1 s₁ s₂ hle]
-  · rfl
+  · simp only [if_neg hle]
 
 theorem evalInner2RadBlockQuad2Fast_eq (blk : Inner2RadBlk) (K_oct Nt : ℕ)
     (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2))) :
