@@ -2348,6 +2348,67 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
     exact mr_hankel_diff_le hmask hEerr_nn happrox PsiVal
   exact mem_evalHankelReMR_combine hmask hmag herr_nn_sum hfold.1 hres2 hdiff
 
+private lemma mr_hERe_of_hE {M : ℕ} {EVal : ℕ → ℂ} {EBox : List CBox}
+    (hE_len : EBox.length = M)
+    (hE : ∀ d < M, (EBox.getD d (CBox.ofIBox (IBox.ofInt 0))).mem (EVal d)) :
+    (∀ d < M, |(EVal d).re - ((EBox.map (fun z => iboxMid z.re)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
+      ((EBox.map (fun z => iboxRad z.re)).getD d 0 : ℝ) / (iScale : ℝ) ∧
+      0 ≤ (EBox.map (fun z => iboxRad z.re)).getD d 0) ∧
+    (∀ d < M, |(EVal d).im - ((EBox.map (fun z => iboxMid z.im)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
+      ((EBox.map (fun z => iboxRad z.im)).getD d 0 : ℝ) / (iScale : ℝ) ∧
+      0 ≤ (EBox.map (fun z => iboxRad z.im)).getD d 0) := by
+  constructor
+  · intro d hd
+    rw [getD_map_eq EBox (fun z => iboxMid z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
+        getD_map_eq EBox (fun z => iboxRad z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
+    exact iboxMid_rad_bounds (hE d hd).1
+  · intro d hd
+    rw [getD_map_eq EBox (fun z => iboxMid z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
+        getD_map_eq EBox (fun z => iboxRad z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
+    exact iboxMid_rad_bounds (hE d hd).2
+
+private lemma mr_hpsi_of_hPsi {PsiVal : Fin 11 → Fin 11 → ℂ} {psiMat : List (List CBox)}
+    (hPsi : ∀ s₁ s₂, (psiMatLookup psiMat s₁ s₂).mem (PsiVal s₁ s₂)) :
+    ∀ k (hk : k < upperPairs11.length),
+      let ps := (mkPsiPairs66 psiMat)[k]'(by unfold mkPsiPairs66; rw [List.length_map]; exact hk)
+      let idx := upperPairs11[k]'hk
+      let pVal : ℂ := if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1
+      let pNorm : ℝ := if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖
+      |pVal.re - (ps.reM : ℝ) / (iScale : ℝ)| ≤ (ps.reR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.reR ∧
+      |pVal.im - (ps.imM : ℝ) / (iScale : ℝ)| ≤ (ps.imR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.imR ∧
+      0 ≤ pNorm ∧ pNorm ≤ (ps.absHi : ℝ) / (iScale : ℝ) := by
+  intro k hk
+  set idx := upperPairs11[k]'hk
+  have hps_elem : (mkPsiPairs66 psiMat)[k]'(by rw [mkPsiPairs66, List.length_map]; exact hk) =
+      let p12 := psiMatLookup psiMat idx.1 idx.2
+      let p := if idx.1 == idx.2 then p12 else p12.add (psiMatLookup psiMat idx.2 idx.1)
+      let aHi := if idx.1 == idx.2 then p12.normL1Hi else p12.normL1Hi + (psiMatLookup psiMat idx.2 idx.1).normL1Hi
+      { reM := iboxMid p.re, reR := iboxRad p.re, imM := iboxMid p.im, imR := iboxRad p.im, absHi := aHi } := by
+    unfold mkPsiPairs66; rw [List.getElem_map]
+  have hPmem : (if idx.1 == idx.2 then psiMatLookup psiMat idx.1 idx.2
+      else (psiMatLookup psiMat idx.1 idx.2).add (psiMatLookup psiMat idx.2 idx.1)).mem
+      (if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1) := by
+    by_cases he : idx.1 = idx.2
+    · have hb1 : (idx.1 == idx.2) = true := beq_iff_eq.mpr he
+      simpa [he, hb1] using hPsi idx.1 idx.2
+    · have hb1 : (idx.1 == idx.2) = false := beq_false_of_ne he
+      simpa [he, hb1] using CBox.mem_add (hPsi idx.1 idx.2) (hPsi idx.2 idx.1)
+  have hPn_nn : 0 ≤ (if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖) := by
+    split_ifs <;> positivity
+  have hPn_le : (if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖) ≤
+      ((if idx.1 == idx.2 then (psiMatLookup psiMat idx.1 idx.2).normL1Hi
+        else (psiMatLookup psiMat idx.1 idx.2).normL1Hi + (psiMatLookup psiMat idx.2 idx.1).normL1Hi : ℤ) : ℝ) / (iScale : ℝ) := by
+    by_cases he : idx.1 = idx.2
+    · have hb1 : (idx.1 == idx.2) = true := beq_iff_eq.mpr he
+      simpa [he, hb1] using CBox.norm_le_normL1Hi (hPsi idx.1 idx.2)
+    · have hb1 : (idx.1 == idx.2) = false := beq_false_of_ne he
+      simp only [he, hb1, Bool.false_eq_true, ↓reduceIte, Int.cast_add, add_div]
+      exact add_le_add (CBox.norm_le_normL1Hi (hPsi idx.1 idx.2)) (CBox.norm_le_normL1Hi (hPsi idx.2 idx.1))
+  have hre := iboxMid_rad_bounds hPmem.1
+  have him := iboxMid_rad_bounds hPmem.2
+  rw [hps_elem]
+  exact ⟨hre.1, hre.2, him.1, him.2, hPn_nn, hPn_le⟩
+
 private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW : 0 < W) (hb : b ≤ 98264)
     (_hL : 1 ≤ L)
     {maskVal : ℝ} {maskBox : IBox} (hmask : maskBox.mem maskVal)
@@ -2381,63 +2442,15 @@ private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW 
     have h1 := (abs_nonneg maskVal).trans (IBox.abs_le_absHi hmask)
     rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
   have hmag := IBox.mem_mulFast (mr_mem_mk_zero_hi hmask_nn) (mem_geomSumPosBox hab hb)
-  have hERe : ∀ d < 2 * L - 1,
-      |(∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))).re -
-        ((EBox.map (fun z => iboxMid z.re)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
-        ((EBox.map (fun z => iboxRad z.re)).getD d 0 : ℝ) / (iScale : ℝ) ∧
-      0 ≤ (EBox.map (fun z => iboxRad z.re)).getD d 0 := fun d hd => by
-    rw [getD_map_eq EBox (fun z => iboxMid z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
-        getD_map_eq EBox (fun z => iboxRad z.re) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
-    exact iboxMid_rad_bounds (hE d hd).1
-  have hEIm : ∀ d < 2 * L - 1,
-      |(∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))).im -
-        ((EBox.map (fun z => iboxMid z.im)).getD d 0 : ℝ) / (iScale : ℝ)| ≤
-        ((EBox.map (fun z => iboxRad z.im)).getD d 0 : ℝ) / (iScale : ℝ) ∧
-      0 ≤ (EBox.map (fun z => iboxRad z.im)).getD d 0 := fun d hd => by
-    rw [getD_map_eq EBox (fun z => iboxMid z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega),
-        getD_map_eq EBox (fun z => iboxRad z.im) d (CBox.ofIBox (IBox.ofInt 0)) 0 (by omega)]
-    exact iboxMid_rad_bounds (hE d hd).2
-  refine mem_evalHankelReMR_inner upperPairs11 hmask hmag hEerr_nn happrox
-    hpairs_len hpairs_ok (by unfold mkPsiPairs66; exact List.length_map ..) ?_
+  have hE2 := mr_hERe_of_hE hE_len hE
+  exact mem_evalHankelReMR_inner upperPairs11 hmask hmag hEerr_nn happrox
+    hpairs_len hpairs_ok (by unfold mkPsiPairs66; exact List.length_map ..) (mr_hpsi_of_hPsi hPsi)
     (mr_hankel_main_eq maskVal cFn hcSym PsiVal)
     (sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym)
     (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
     (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
     (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len])
-    hERe hEIm
-  intro k hk
-  set idx := upperPairs11[k]'hk
-  have hps_elem : (mkPsiPairs66 psiMat)[k]'(by rw [mkPsiPairs66, List.length_map]; exact hk) =
-      let p12 := psiMatLookup psiMat idx.1 idx.2
-      let p := if idx.1 == idx.2 then p12 else p12.add (psiMatLookup psiMat idx.2 idx.1)
-      let aHi := if idx.1 == idx.2 then p12.normL1Hi else p12.normL1Hi + (psiMatLookup psiMat idx.2 idx.1).normL1Hi
-      { reM := iboxMid p.re, reR := iboxRad p.re, imM := iboxMid p.im, imR := iboxRad p.im, absHi := aHi } := by
-    unfold mkPsiPairs66; rw [List.getElem_map]
-  have hPmem : (if idx.1 == idx.2 then psiMatLookup psiMat idx.1 idx.2
-      else (psiMatLookup psiMat idx.1 idx.2).add (psiMatLookup psiMat idx.2 idx.1)).mem
-      (if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1) := by
-    by_cases he : idx.1 = idx.2
-    · have hb1 : (idx.1 == idx.2) = true := beq_iff_eq.mpr he
-      simpa [he, hb1] using hPsi idx.1 idx.2
-    · have hb1 : (idx.1 == idx.2) = false := beq_false_of_ne he
-      simpa [he, hb1] using CBox.mem_add (hPsi idx.1 idx.2) (hPsi idx.2 idx.1)
-  have hPn_nn : 0 ≤ (if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖) := by
-    split_ifs <;> positivity
-  have hPn_le : (if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖) ≤
-      ((if idx.1 == idx.2 then (psiMatLookup psiMat idx.1 idx.2).normL1Hi
-        else (psiMatLookup psiMat idx.1 idx.2).normL1Hi + (psiMatLookup psiMat idx.2 idx.1).normL1Hi : ℤ) : ℝ) / (iScale : ℝ) := by
-    by_cases he : idx.1 = idx.2
-    · have hb1 : (idx.1 == idx.2) = true := beq_iff_eq.mpr he
-      simpa [he, hb1] using CBox.norm_le_normL1Hi (hPsi idx.1 idx.2)
-    · have hb1 : (idx.1 == idx.2) = false := beq_false_of_ne he
-      simp only [he, hb1, Bool.false_eq_true, ↓reduceIte, Int.cast_add, add_div]
-      exact add_le_add (CBox.norm_le_normL1Hi (hPsi idx.1 idx.2)) (CBox.norm_le_normL1Hi (hPsi idx.2 idx.1))
-  have hre := iboxMid_rad_bounds hPmem.1
-  have him := iboxMid_rad_bounds hPmem.2
-  rw [hps_elem]
-  exact ⟨hre.1, hre.2, him.1, him.2, hPn_nn, hPn_le⟩
+    hE2.1 hE2.2
 
 structure BlockPrecompMR where
   W : ℕ
