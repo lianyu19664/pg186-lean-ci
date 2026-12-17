@@ -118,8 +118,8 @@ jobs:
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
           for mod in \
-            TrialJCertCapFast TrialJCertCap35265Tail TrialJCertCap35265PeA TrialJCertCap35265PeB TrialJCertCap35265RChkA TrialJCertCap35265RChkB TrialJCertCap35265RChk TrialJCertCap35265 \
-            TrialJCertCap35419Tail TrialJCertCap35419PeA TrialJCertCap35419PeB TrialJCertCap35419RChkA TrialJCertCap35419RChkB TrialJCertCap35419RChk TrialJCertCap35419 \
+            TrialJCertCapFast TrialJCertCap35265Tail TrialJCertCap35265PeA TrialJCertCap35265PeB TrialJCertCap35265RChk TrialJCertCap35265 \
+            TrialJCertCap35419Tail TrialJCertCap35419PeA TrialJCertCap35419PeB TrialJCertCap35419RChk TrialJCertCap35419 \
             TrialJCertCap44781Tail TrialJCertCap44781PeA TrialJCertCap44781PeB TrialJCertCap44781RChk TrialJCertCap44781 \
             TrialJCertCap44976Tail TrialJCertCap44976PeA TrialJCertCap44976PeB TrialJCertCap44976RChk TrialJCertCap44976 \
             TrialJCertCapsB; do

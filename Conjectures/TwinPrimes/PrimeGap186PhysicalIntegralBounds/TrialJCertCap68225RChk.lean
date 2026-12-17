@@ -1,3 +1,4 @@
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap68225PeA
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap68225PeB
 
@@ -18,86 +19,86 @@ structure Cap68225RBlk where
 def cap68225RBlkDef : Cap68225RBlk := ⟨0, 0, 0, 1, 0, (0, 0, 0, 0), 0⟩
 
 def cap68225RBlks_0 : List Cap68225RBlk := [
-  ⟨0, 2800, 1400, 1400, 0, (0, 0, 2, 12), -18068239882386542541125107888⟩,
-  ⟨2800, 3472, 3136, 336, 0, (0, 0, 2, 12), -5839675974668544100612655174⟩,
-  ⟨3472, 6272, 4872, 1400, 0, (0, 0, 2, 11), -37191897001218957164873828498⟩,
-  ⟨6272, 6972, 6622, 350, 0, (0, 0, 2, 11), -6065418849636677287328489488⟩,
-  ⟨6972, 9772, 8372, 1400, 0, (0, 0, 2, 10), 22681982519246341554160194873108⟩,
-  ⟨9772, 10472, 10122, 350, 0, (0, 0, 2, 10), 83556163613437891444746022672521⟩,
-  ⟨10472, 13272, 11872, 1400, 0, (0, 0, 2, 9), 14346695231493573243854727376130453⟩,
-  ⟨13272, 13972, 13622, 350, 0, (0, 0, 2, 9), 24430073268459966618002676893540353⟩,
-  ⟨13972, 16772, 15372, 1400, 0, (0, 0, 2, 8), 1012106252550280460270755252765709194⟩,
-  ⟨16772, 17472, 17122, 350, 0, (0, 0, 2, 8), 1046420649682985877322147068259518657⟩,
-  ⟨17472, 20272, 18872, 1400, 0, (0, 0, 2, 7), 20268779625617875233499086384815889046⟩,
-  ⟨20272, 20972, 20622, 350, 0, (0, 0, 2, 7), 14830489043802939971120832439098998374⟩,
-  ⟨20972, 22545, 21758, 787, 0, (0, 0, 2, 6), 68488111118055327969259744207227903820⟩,
-  ⟨22545, 25345, 23945, 1400, 0, (0, 0, 2, 5), 405726062237903812292648571012816345588⟩,
-  ⟨25345, 26045, 25695, 350, 0, (0, 0, 2, 5), 212013436779813228580976945800075197503⟩,
-  ⟨26045, 28845, 27445, 1400, 0, (0, 0, 2, 4), 1757283100107940022950700469199315065439⟩,
-  ⟨28845, 29545, 29195, 350, 0, (0, 0, 2, 4), 781628870420455691327183920493950296702⟩,
-  ⟨29545, 32345, 30945, 1400, 0, (0, 0, 2, 3), 5440555857773559142168141783221276877174⟩,
-  ⟨32345, 33045, 32695, 350, 0, (0, 0, 2, 3), 2138861719397213064920336687881535876284⟩,
-  ⟨33045, 35845, 34445, 1400, 0, (0, 0, 2, 2), 13093879197954042376491355619540954591206⟩,
-  ⟨35845, 36545, 36195, 350, 0, (0, 0, 2, 2), 4673092554297555068345348781878046502252⟩,
-  ⟨36545, 39345, 37945, 1400, 0, (0, 0, 2, 1), 25945578024900820224736797337234579383887⟩,
-  ⟨39345, 40045, 39695, 350, 0, (0, 0, 2, 1), 8570036973593155678681209989333787602259⟩,
-  ⟨40045, 42617, 41331, 1286, 0, (0, 0, 2, 0), 39859211040963463896701833748017289724894⟩,
-  ⟨42617, 45417, 44017, 1400, 0, (0, 0, 1, 43), 59993909282814062197410906681702061253355⟩,
-  ⟨45417, 45668, 45542, 126, 0, (0, 0, 1, 43), 6276792117260296953561281791169283762235⟩,
-  ⟨45668, 48468, 47068, 1400, 0, (0, 0, 1, 42), 80241194004483071933502294314260851080187⟩,
-  ⟨48468, 49168, 48818, 350, 0, (0, 0, 1, 42), 22963095527149682440658743778334033669316⟩,
-  ⟨49168, 51968, 50568, 1400, 0, (0, 0, 1, 41), 102857755880679224654644621089172965563560⟩,
-  ⟨51968, 52668, 52318, 350, 0, (0, 0, 1, 41), 28297949811228563956239230109365806230023⟩
+  ⟨0, 2800, 1400, 1400, 0, (0, 0, 2, 12), -18300000000000000000000000000⟩,
+  ⟨2800, 3472, 3136, 336, 0, (0, 0, 2, 12), -6200000000000000000000000000⟩,
+  ⟨3472, 6272, 4872, 1400, 0, (0, 0, 2, 11), -37600000000000000000000000000⟩,
+  ⟨6272, 6972, 6622, 350, 0, (0, 0, 2, 11), -6500000000000000000000000000⟩,
+  ⟨6972, 9772, 8372, 1400, 0, (0, 0, 2, 10), 22681600000000000000000000000000⟩,
+  ⟨9772, 10472, 10122, 350, 0, (0, 0, 2, 10), 83555800000000000000000000000000⟩,
+  ⟨10472, 13272, 11872, 1400, 0, (0, 0, 2, 9), 14346694900000000000000000000000000⟩,
+  ⟨13272, 13972, 13622, 350, 0, (0, 0, 2, 9), 24430072900000000000000000000000000⟩,
+  ⟨13972, 16772, 15372, 1400, 0, (0, 0, 2, 8), 1012106252100000000000000000000000000⟩,
+  ⟨16772, 17472, 17122, 350, 0, (0, 0, 2, 8), 1046420649300000000000000000000000000⟩,
+  ⟨17472, 20272, 18872, 1400, 0, (0, 0, 2, 7), 20268779625200000000000000000000000000⟩,
+  ⟨20272, 20972, 20622, 350, 0, (0, 0, 2, 7), 14830489043500000000000000000000000000⟩,
+  ⟨20972, 22545, 21758, 787, 0, (0, 0, 2, 6), 68488111117600000000000000000000000000⟩,
+  ⟨22545, 25345, 23945, 1400, 0, (0, 0, 2, 5), 405726062237500000000000000000000000000⟩,
+  ⟨25345, 26045, 25695, 350, 0, (0, 0, 2, 5), 212013436779400000000000000000000000000⟩,
+  ⟨26045, 28845, 27445, 1400, 0, (0, 0, 2, 4), 1757283100107500000000000000000000000000⟩,
+  ⟨28845, 29545, 29195, 350, 0, (0, 0, 2, 4), 781628870420000000000000000000000000000⟩,
+  ⟨29545, 32345, 30945, 1400, 0, (0, 0, 2, 3), 5440555857773200000000000000000000000000⟩,
+  ⟨32345, 33045, 32695, 350, 0, (0, 0, 2, 3), 2138861719396800000000000000000000000000⟩,
+  ⟨33045, 35845, 34445, 1400, 0, (0, 0, 2, 2), 13093879197953700000000000000000000000000⟩,
+  ⟨35845, 36545, 36195, 350, 0, (0, 0, 2, 2), 4673092554297100000000000000000000000000⟩,
+  ⟨36545, 39345, 37945, 1400, 0, (0, 0, 2, 1), 25945578024900400000000000000000000000000⟩,
+  ⟨39345, 40045, 39695, 350, 0, (0, 0, 2, 1), 8570036973592700000000000000000000000000⟩,
+  ⟨40045, 42617, 41331, 1286, 0, (0, 0, 2, 0), 39859211040962900000000000000000000000000⟩,
+  ⟨42617, 45417, 44017, 1400, 0, (0, 0, 1, 43), 59993909282813500000000000000000000000000⟩,
+  ⟨45417, 45668, 45542, 126, 0, (0, 0, 1, 43), 6276792117259800000000000000000000000000⟩,
+  ⟨45668, 48468, 47068, 1400, 0, (0, 0, 1, 42), 80241194004482700000000000000000000000000⟩,
+  ⟨48468, 49168, 48818, 350, 0, (0, 0, 1, 42), 22963095527149300000000000000000000000000⟩,
+  ⟨49168, 51968, 50568, 1400, 0, (0, 0, 1, 41), 102857755880678700000000000000000000000000⟩,
+  ⟨51968, 52668, 52318, 350, 0, (0, 0, 1, 41), 28297949811228000000000000000000000000000⟩
 ]
 def cap68225RBlks_1 : List Cap68225RBlk := [
-  ⟨52668, 55468, 54068, 1400, 0, (0, 0, 1, 40), 122195368195226031567797587066203760070621⟩,
-  ⟨55468, 56168, 55818, 350, 0, (0, 0, 1, 40), 32535412847767428913120137135811041527174⟩,
-  ⟨56168, 58968, 57568, 1400, 0, (0, 0, 1, 39), 136324568843559682583672390485405845172824⟩,
-  ⟨58968, 59492, 59230, 262, 0, (0, 0, 1, 39), 26396257996656395502445844852563591532063⟩,
-  ⟨59492, 62292, 60892, 1400, 0, (0, 0, 1, 38), 143938261536003711461926682292017473214124⟩,
-  ⟨62292, 62487, 62389, 98, 0, (0, 0, 1, 38), 10136888687517586539564003113765004713032⟩,
-  ⟨62487, 65185, 63836, 1349, 0, (0, 0, 1, 37), 140226128388068324235389311856935171937955⟩,
-  ⟨65185, 67616, 66400, 1216, 0, (0, 0, 1, 36), 123959313772151440820232340596786596037354⟩,
-  ⟨67616, 69806, 68711, 1095, 0, (0, 0, 1, 35), 107137532390906793276710730670539879411899⟩,
-  ⟨69806, 71779, 70792, 987, 0, (0, 0, 1, 34), 91085125216776013436158027767092378043754⟩,
-  ⟨71779, 73556, 72667, 889, 0, (0, 0, 1, 33), 76533356890849178343316897806062487872337⟩,
-  ⟨73556, 75157, 74356, 801, 0, (0, 0, 1, 32), 63856055204711622427981917002720668398945⟩,
-  ⟨75157, 76599, 75878, 721, 0, (0, 0, 1, 31), 53026052208013605089404495212448017948085⟩,
-  ⟨76599, 77898, 77248, 650, 0, (0, 0, 1, 30), 43918005987298932866339232456668113169505⟩,
-  ⟨77898, 79069, 78483, 586, 0, (0, 0, 1, 29), 36321295865314172161235643964236308384362⟩,
-  ⟨79069, 80124, 79596, 528, 0, (0, 0, 1, 28), 29954530955704508609858632202740509040146⟩,
-  ⟨80124, 81074, 80599, 475, 0, (0, 0, 1, 27), 24627179370012392396496111878583010899921⟩,
-  ⟨81074, 81930, 81502, 428, 0, (0, 0, 1, 26), 20197364352473885372775353064508202097293⟩,
-  ⟨81930, 82701, 82315, 386, 0, (0, 0, 1, 25), 16498457384633718520154020281677430325136⟩,
-  ⟨82701, 83396, 83048, 348, 0, (0, 0, 1, 24), 13434325728744474496554417907925489800868⟩,
-  ⟨83396, 84022, 83709, 313, 0, (0, 0, 1, 23), 10884618948418638108792291167535211344153⟩,
-  ⟨84022, 84586, 84304, 282, 0, (0, 0, 1, 22), 8782887001021252743673744168439058148147⟩,
-  ⟨84586, 84931, 84758, 173, 0, (0, 0, 1, 21), 4880246610322654330047683300917928471638⟩,
-  ⟨84931, 85094, 85012, 82, 1, (0, 0, 1, 21), 2153955179137439846561161916007692348234⟩,
-  ⟨85094, 85162, 85128, 34, 1, (0, 0, 1, 20), 873429034965299889159008900333049340841⟩,
-  ⟨85162, 85552, 85357, 195, 2, (0, 0, 1, 20), -4015873162322605905610709807018706446⟩,
-  ⟨85552, 85964, 85758, 206, 2, (0, 0, 1, 19), -3781641165236430861808312772695747266⟩,
-  ⟨85964, 86335, 86149, 186, 2, (0, 0, 1, 18), -2993605252341135839148064724264433705⟩,
-  ⟨86335, 86670, 86502, 168, 2, (0, 0, 1, 17), -2363458633505074449897630281811581845⟩,
-  ⟨86670, 86971, 86820, 151, 2, (0, 0, 1, 16), -1846006261784263222299562182990727835⟩
+  ⟨52668, 55468, 54068, 1400, 0, (0, 0, 1, 40), 122195368195225500000000000000000000000000⟩,
+  ⟨55468, 56168, 55818, 350, 0, (0, 0, 1, 40), 32535412847767100000000000000000000000000⟩,
+  ⟨56168, 58968, 57568, 1400, 0, (0, 0, 1, 39), 136324568843559100000000000000000000000000⟩,
+  ⟨58968, 59492, 59230, 262, 0, (0, 0, 1, 39), 26396257996656000000000000000000000000000⟩,
+  ⟨59492, 62292, 60892, 1400, 0, (0, 0, 1, 38), 143938261536003200000000000000000000000000⟩,
+  ⟨62292, 62487, 62389, 98, 0, (0, 0, 1, 38), 10136888687517100000000000000000000000000⟩,
+  ⟨62487, 65185, 63836, 1349, 0, (0, 0, 1, 37), 140226128388067600000000000000000000000000⟩,
+  ⟨65185, 67616, 66400, 1216, 0, (0, 0, 1, 36), 123959313772150700000000000000000000000000⟩,
+  ⟨67616, 69806, 68711, 1095, 0, (0, 0, 1, 35), 107137532390906000000000000000000000000000⟩,
+  ⟨69806, 71779, 70792, 987, 0, (0, 0, 1, 34), 91085125216774900000000000000000000000000⟩,
+  ⟨71779, 73556, 72667, 889, 0, (0, 0, 1, 33), 76533356890848000000000000000000000000000⟩,
+  ⟨73556, 75157, 74356, 801, 0, (0, 0, 1, 32), 63856055204710600000000000000000000000000⟩,
+  ⟨75157, 76599, 75878, 721, 0, (0, 0, 1, 31), 53026052208012400000000000000000000000000⟩,
+  ⟨76599, 77898, 77248, 650, 0, (0, 0, 1, 30), 43918005987297800000000000000000000000000⟩,
+  ⟨77898, 79069, 78483, 586, 0, (0, 0, 1, 29), 36321295865313200000000000000000000000000⟩,
+  ⟨79069, 80124, 79596, 528, 0, (0, 0, 1, 28), 29954530955703500000000000000000000000000⟩,
+  ⟨80124, 81074, 80599, 475, 0, (0, 0, 1, 27), 24627179370011400000000000000000000000000⟩,
+  ⟨81074, 81930, 81502, 428, 0, (0, 0, 1, 26), 20197364352473000000000000000000000000000⟩,
+  ⟨81930, 82701, 82315, 386, 0, (0, 0, 1, 25), 16498457384632800000000000000000000000000⟩,
+  ⟨82701, 83396, 83048, 348, 0, (0, 0, 1, 24), 13434325728743600000000000000000000000000⟩,
+  ⟨83396, 84022, 83709, 313, 0, (0, 0, 1, 23), 10884618948417800000000000000000000000000⟩,
+  ⟨84022, 84586, 84304, 282, 0, (0, 0, 1, 22), 8782887001020600000000000000000000000000⟩,
+  ⟨84586, 84931, 84758, 173, 0, (0, 0, 1, 21), 4880246610322000000000000000000000000000⟩,
+  ⟨84931, 85094, 85012, 82, 1, (0, 0, 1, 21), 2153955179137000000000000000000000000000⟩,
+  ⟨85094, 85162, 85128, 34, 1, (0, 0, 1, 20), 873429034964800000000000000000000000000⟩,
+  ⟨85162, 85552, 85357, 195, 2, (0, 0, 1, 20), -4015873162700000000000000000000000000⟩,
+  ⟨85552, 85964, 85758, 206, 2, (0, 0, 1, 19), -3781641165700000000000000000000000000⟩,
+  ⟨85964, 86335, 86149, 186, 2, (0, 0, 1, 18), -2993605252700000000000000000000000000⟩,
+  ⟨86335, 86670, 86502, 168, 2, (0, 0, 1, 17), -2363458633900000000000000000000000000⟩,
+  ⟨86670, 86971, 86820, 151, 2, (0, 0, 1, 16), -1846006262200000000000000000000000000⟩
 ]
 def cap68225RBlks_2 : List Cap68225RBlk := [
-  ⟨86971, 87243, 87107, 136, 2, (0, 0, 1, 15), -1440749996783872193332175079510952131⟩,
-  ⟨87243, 87488, 87365, 123, 2, (0, 0, 1, 14), -1112371524553369734236498810512934899⟩,
-  ⟨87488, 87708, 87598, 110, 2, (0, 0, 1, 13), -849207932202803297167132202604276413⟩,
-  ⟨87708, 87907, 87807, 100, 2, (0, 0, 1, 12), -646649077953634534162907142027606786⟩,
-  ⟨87907, 88086, 87996, 90, 2, (0, 0, 1, 11), -483862261932974916027414074014655551⟩,
-  ⟨88086, 88247, 88166, 81, 2, (0, 0, 1, 10), -357116467054994960113326811757484696⟩,
-  ⟨88247, 88392, 88319, 73, 2, (0, 0, 1, 9), -259540313252406644103171931725571302⟩,
-  ⟨88392, 88523, 88457, 66, 2, (0, 0, 1, 8), -185245499972145387207653064936707695⟩,
-  ⟨88523, 88641, 88582, 59, 2, (0, 0, 1, 7), -128322009744051131155053476299422691⟩,
-  ⟨88641, 88747, 88694, 53, 2, (0, 0, 1, 6), -85677073756533920973142734020966569⟩,
-  ⟨88747, 88843, 88795, 48, 2, (0, 0, 1, 5), -55048149999585746124317425738699159⟩,
-  ⟨88843, 88929, 88886, 43, 2, (0, 0, 1, 4), -32774141128986857339390346008991934⟩,
-  ⟨88929, 89007, 88968, 39, 2, (0, 0, 1, 3), -17908299005644160291415538963051135⟩,
-  ⟨89007, 89077, 89042, 35, 2, (0, 0, 1, 2), -8208501645700285835322198780331694⟩,
-  ⟨89077, 89140, 89108, 32, 2, (0, 0, 1, 1), -2728958975755620765730150484118908⟩,
-  ⟨89140, 89197, 89168, 29, 2, (0, 0, 1, 0), -362339263317828895927478782004863⟩,
+  ⟨86971, 87243, 87107, 136, 2, (0, 0, 1, 15), -1440749997100000000000000000000000000⟩,
+  ⟨87243, 87488, 87365, 123, 2, (0, 0, 1, 14), -1112371524800000000000000000000000000⟩,
+  ⟨87488, 87708, 87598, 110, 2, (0, 0, 1, 13), -849207932600000000000000000000000000⟩,
+  ⟨87708, 87907, 87807, 100, 2, (0, 0, 1, 12), -646649078300000000000000000000000000⟩,
+  ⟨87907, 88086, 87996, 90, 2, (0, 0, 1, 11), -483862262300000000000000000000000000⟩,
+  ⟨88086, 88247, 88166, 81, 2, (0, 0, 1, 10), -357116467500000000000000000000000000⟩,
+  ⟨88247, 88392, 88319, 73, 2, (0, 0, 1, 9), -259540313600000000000000000000000000⟩,
+  ⟨88392, 88523, 88457, 66, 2, (0, 0, 1, 8), -185245500400000000000000000000000000⟩,
+  ⟨88523, 88641, 88582, 59, 2, (0, 0, 1, 7), -128322010200000000000000000000000000⟩,
+  ⟨88641, 88747, 88694, 53, 2, (0, 0, 1, 6), -85677074300000000000000000000000000⟩,
+  ⟨88747, 88843, 88795, 48, 2, (0, 0, 1, 5), -55048150500000000000000000000000000⟩,
+  ⟨88843, 88929, 88886, 43, 2, (0, 0, 1, 4), -32774141500000000000000000000000000⟩,
+  ⟨88929, 89007, 88968, 39, 2, (0, 0, 1, 3), -17908299400000000000000000000000000⟩,
+  ⟨89007, 89077, 89042, 35, 2, (0, 0, 1, 2), -8208502000000000000000000000000000⟩,
+  ⟨89077, 89140, 89108, 32, 2, (0, 0, 1, 1), -2728959400000000000000000000000000⟩,
+  ⟨89140, 89197, 89168, 29, 2, (0, 0, 1, 0), -362339600000000000000000000000000⟩,
   ⟨89197, 91997, 90597, 1400, 2, (0, 0, 0, 0), 0⟩,
   ⟨91997, 94797, 93397, 1400, 2, (0, 0, 0, 0), 0⟩,
   ⟨94797, 97597, 96197, 1400, 2, (0, 0, 0, 0), 0⟩,
@@ -165,219 +166,464 @@ lemma cap68225RBlks_meta :
     (List.range (cap68225RBlks.length - 1)).all (fun i =>
       decide ((cap68225RBlks.getD i cap68225RBlkDef).b = (cap68225RBlks.getD (i + 1) cap68225RBlkDef).a)) = true ∧
     cap68225RBlks.all cap68225BlkMetaOk = true ∧
-    (cap68225RBlks.map (fun b => b.lo)).sum = 1743470200490902782859112440527876314453230 := by
+    (cap68225RBlks.map (fun b => b.lo)).sum = 1743470200490862500000000000000000000000000 := by
   decide +kernel
 
-private lemma cap68225RBlk_chk_0 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (0 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_1 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (2 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_2 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (4 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_3 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (6 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_4 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (8 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_5 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (10 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_6 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (12 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_7 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (14 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_8 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (16 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_9 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (18 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_10 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (20 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_11 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (22 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_12 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (24 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_13 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (26 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_14 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (28 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_15 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (30 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_16 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (32 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_17 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (34 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_18 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (36 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_19 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (38 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_20 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (40 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_21 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (42 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_22 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (44 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_23 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (46 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_24 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (48 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_25 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (50 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_26 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (52 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_27 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (54 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_28 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (56 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_29 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (58 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_30 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (60 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_31 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (62 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_32 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (64 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_33 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (66 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_34 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (68 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_35 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (70 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_36 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (72 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_37 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (74 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_38 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (76 + j) cap68225RBlkDef)) = true := by decide +kernel
-private lemma cap68225RBlk_chk_39 : (List.range 2).all (fun j => cap68225BlkCheck (cap68225RBlks.getD (78 + j) cap68225RBlkDef)) = true := by decide +kernel
+private def cap68225PeC (j : ℕ) : List (ℕ × List CBox) := (cap68225PeMain.drop (j * 14)).take 14
+
+private lemma cap68225PeMain_split8 :
+    cap68225PeMain = cap68225PeC 0 ++ cap68225PeC 1 ++ cap68225PeC 2 ++ cap68225PeC 3 ++
+      cap68225PeC 4 ++ cap68225PeC 5 ++ cap68225PeC 6 ++ cap68225PeC 7 := by
+  have hlen : cap68225PeMain.length ≤ 8 * 14 := by decide +kernel
+  have hdrop : ∀ k, (cap68225PeMain.drop (k * 14)).take 14 ++ cap68225PeMain.drop ((k + 1) * 14) = cap68225PeMain.drop (k * 14) := by
+    intro k
+    have h1 : (k + 1) * 14 = 14 + k * 14 := by ring
+    rw [h1, ← List.drop_drop, List.take_append_drop]
+  have h8 : cap68225PeMain.drop (8 * 14) = [] := List.drop_eq_nil_of_le hlen
+  have h7 := hdrop 7; rw [h8, List.append_nil] at h7
+  have h6 := hdrop 6; rw [← h7] at h6
+  have h5 := hdrop 5; rw [← h6] at h5
+  have h4 := hdrop 4; rw [← h5] at h4
+  have h3 := hdrop 3; rw [← h4] at h3
+  have h2 := hdrop 2; rw [← h3] at h2
+  have h1 := hdrop 1; rw [← h2] at h1
+  have h0 := hdrop 0; rw [← h1] at h0
+  unfold cap68225PeC
+  simpa [List.append_assoc] using h0.symm
+
+private def cap68225ChunkOk (blk : Cap68225RBlk) (j : ℕ) (q : ℤ) : Bool :=
+  let r0 := k0PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.a blk.b blk.rc blk.W 11
+  decide (q * 100000000000000000000000000 ≤ (evalBlockMChunk10Fast blk.a blk.b blk.rc blk.W 11 28 49 (cap68225MaskBox blk.mid) r0.1 r0.2.1 (cap68225PeC j)).lo)
+
+private lemma cap68225BlkCheck_of_8 (blk : Cap68225RBlk) (q0 q1 q2 q3 q4 q5 q6 q7 : ℤ)
+    (h0 : cap68225ChunkOk blk 0 q0 = true)
+    (h1 : cap68225ChunkOk blk 1 q1 = true)
+    (h2 : cap68225ChunkOk blk 2 q2 = true)
+    (h3 : cap68225ChunkOk blk 3 q3 = true)
+    (h4 : cap68225ChunkOk blk 4 q4 = true)
+    (h5 : cap68225ChunkOk blk 5 q5 = true)
+    (h6 : cap68225ChunkOk blk 6 q6 = true)
+    (h7 : cap68225ChunkOk blk 7 q7 = true)
+    (hsum : decide (blk.lo ≤ q0 * 100000000000000000000000000 + q1 * 100000000000000000000000000 + q2 * 100000000000000000000000000 + q3 * 100000000000000000000000000 + q4 * 100000000000000000000000000 + q5 * 100000000000000000000000000 + q6 * 100000000000000000000000000 + q7 * 100000000000000000000000000) = true) :
+    cap68225BlkCheck blk = true := by
+  unfold cap68225BlkCheck
+  dsimp only
+  rw [← evalBlockMChunk10Fast_eq]
+  exact evalBlockMChunk10Fast_lo_ge_8 _ _ _ _ _ _ _ _ _ _ cap68225PeMain
+    (cap68225PeC 0) (cap68225PeC 1) (cap68225PeC 2) (cap68225PeC 3)
+    (cap68225PeC 4) (cap68225PeC 5) (cap68225PeC 6) (cap68225PeC 7)
+    cap68225PeMain_split8 _ _ _ _ _ _ _ _ _ h0 h1 h2 h3 h4 h5 h6 h7 hsum
+
+private lemma cap68225RBlk_chk_0 : cap68225BlkCheck (cap68225RBlks.getD 0 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 359276419 (-358538506) (-745227) 7207 (-75) (-1) 0 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_1 : cap68225BlkCheck (cap68225RBlks.getD 1 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-3145786) 3058718 85826 1148 35 (-2) (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_2 : cap68225BlkCheck (cap68225RBlks.getD 2 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-664716910) 660704886 4047858 (-36208) (-9) 7 0 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_3 : cap68225BlkCheck (cap68225RBlks.getD 3 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-388327231) 386253472 2080327 (-6145) (-471) (-15) (-1) (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_4 : cap68225BlkCheck (cap68225RBlks.getD 4 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-3038197786) 3038374754 (-102579) 150061 2323 44 0 (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_5 : cap68225BlkCheck (cap68225RBlks.getD 5 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-1315874414) 1323423020 (-6702211) (-10186) (-595) (-54) (-2) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_6 : cap68225BlkCheck (cap68225RBlks.getD 6 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-9048903132) 9233784018 (-40987677) (-426042) (-361) 146 (-3) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_7 : cap68225BlkCheck (cap68225RBlks.getD 7 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-3231833302) 3471988295 3975594 164904 5376 (-139) 1 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_8 : cap68225BlkCheck (cap68225RBlks.getD 8 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-4554874365) 14526754345 148500863 701468 (-20133) 351 (-8) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_9 : cap68225BlkCheck (cap68225RBlks.getD 9 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 9062727397 1365786134 36357642 (-672491) 8053 (-255) 14 (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_10 : cap68225BlkCheck (cap68225RBlks.getD 10 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 234940687279 (-32006651188) (-246047907) (-188333) (-4210) 623 (-11) (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_11 : cap68225BlkCheck (cap68225RBlks.getD 11 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 171594445996 (-23145119865) (-146042233) 1630662 (-23879) (-278) 31 1
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_12 : cap68225BlkCheck (cap68225RBlks.getD 12 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 764941734162 (-79873553270) (-188539707) 1424948 46483 (-1380) (-59) (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_13 : cap68225BlkCheck (cap68225RBlks.getD 13 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 4251668396912 (-195301479817) 901709598 (-7932815) (-71626) 120 5 (-2)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_14 : cap68225BlkCheck (cap68225RBlks.getD 14 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 2157449123449 (-37632939153) 316340394 1868130 (-23850) (-1140) (-35) (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_15 : cap68225BlkCheck (cap68225RBlks.getD 15 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 17504262670210 69104867089 (-547408232) 10699558 170634 1852 (-35) (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_16 : cap68225BlkCheck (cap68225RBlks.getD 16 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 7717776016313 99167615035 (-649789308) (-5019518) (-115333) (-3035) 40 6
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_17 : cap68225BlkCheck (cap68225RBlks.getD 17 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 53653512860563 753479422064 (-1423390998) (-10488730) 169916 5009 (-94) 2
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_18 : cap68225BlkCheck (cap68225RBlks.getD 18 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 21139272221432 248797229271 538298430 9375766 74345 (-5461) 193 (-8)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_19 : cap68225BlkCheck (cap68225RBlks.getD 19 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 130058936457455 875855880513 3995287562 4769284 (-423465) 8319 (-128) (-3)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_20 : cap68225BlkCheck (cap68225RBlks.getD 20 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 46615936168691 114601571198 400660666 (-13074604) 223587 (-6829) 269 (-7)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_21 : cap68225BlkCheck (cap68225RBlks.getD 21 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 259761084379485 (-301832798439) (-3476008299) 4841175 (-173327) 8533 (-125) 1
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_22 : cap68225BlkCheck (cap68225RBlks.getD 22 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 85986351848097 (-284655403746) (-1339580854) 13000707 (-123278) (-5163) 151 13
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_23 : cap68225BlkCheck (cap68225RBlks.getD 23 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 400253499310856 (-1659733735019) (-1650247548) (-5421286) 500621 2164 (-154) (-5)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_24 : cap68225BlkCheck (cap68225RBlks.getD 24 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 602467699750381 (-2531435266013) 2845372207 (-16686409) (-336202) (-5718) (-109) (-2)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_25 : cap68225BlkCheck (cap68225RBlks.getD 25 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 63019274088154 (-251636310811) 282668184 717685 8907 450 28 1
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_26 : cap68225BlkCheck (cap68225RBlks.getD 26 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 805503557947601 (-3095125835824) 3498839598 8971623 118850 2942 40 (-3)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_27 : cap68225BlkCheck (cap68225RBlks.getD 27 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 230502121835352 (-872390572906) 1219734684 4224411 49149 816 (-12) (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_28 : cap68225BlkCheck (cap68225RBlks.getD 28 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 1032589401304922 (-4018768671231) 6873295476 52885315 7889 (-16015) 447 (-16)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_29 : cap68225BlkCheck (cap68225RBlks.getD 29 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 284147362161105 (-1169006466670) 1141854652 1275956 (-722756) 10055 (-60) (-2)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_30 : cap68225BlkCheck (cap68225RBlks.getD 30 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 1227460834819795 (-5480851072438) (-25990690153) (-314710638) 3673137 (-69653) 2240 (-35)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_31 : cap68225BlkCheck (cap68225RBlks.getD 31 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 326853418951272 (-1479936565823) (-19353599091) (-1635418) 1335244 (-6137) (-2568) 192
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_32 : cap68225BlkCheck (cap68225RBlks.getD 32 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 1366177645847723 (-2877935130178) (-55071710944) 1061623020 (-12137732) (-62382) 5862 222
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_33 : cap68225BlkCheck (cap68225RBlks.getD 33 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 262936112098991 1008514856287 18006389680 (-60033068) 6818312 (-155030) (-8488) (-124)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_34 : cap68225BlkCheck (cap68225RBlks.getD 34 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 1410470460182800 28600785695018 313971125121 (-2591999841) (-10105062) 449754 12123 119
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_35 : cap68225BlkCheck (cap68225RBlks.getD 35 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 97196932204879 4148843181797 23090420956 27715646 (-6446722) (-193775) (-7218) (-392)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_36 : cap68225BlkCheck (cap68225RBlks.getD 36 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 1304721052674029 97692644416608 (-157683769707) 5209539633 59847521 1141778 30784 30
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_37 : cap68225BlkCheck (cap68225RBlks.getD 37 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 1100823430701188 139584367503289 (-808077588230) (-6471583258) (-108815570) (-2500378) 2896 1570
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_38 : cap68225BlkCheck (cap68225RBlks.getD 38 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 968551872754421 102602475473022 220371150533 459123878 143105803 2414805 (-115580) 2178
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_39 : cap68225BlkCheck (cap68225RBlks.getD 39 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 915793157488770 (-6240644898131) 1287380975994 11475615883 (-115253892) (-1879688) 123812 (-4999)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_40 : cap68225BlkCheck (cap68225RBlks.getD 40 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 894379944970908 (-129609162136753) 573005866760 (-10190666766) (-31537637) 2460536 (-46140) (-2428)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_41 : cap68225BlkCheck (cap68225RBlks.getD 41 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 853170270763975 (-213728841964452) (-871340775233) (-9762979730) 231679815 (-4682876) (-3610) 9217
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_42 : cap68225BlkCheck (cap68225RBlks.getD 42 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 770112432849298 (-238503782281108) (-1358414556062) 10502162525 (-222966220) 6906595 (-23659) (-11245)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_43 : cap68225BlkCheck (cap68225RBlks.getD 43 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 654096779603989 (-214203849197987) (-723958082957) 11172644360 (-79834422) (-5389572) 118400 11167
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_44 : cap68225BlkCheck (cap68225RBlks.getD 44 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 526902168800828 (-163867180327647) 180466838988 (-2704503069) 208994653 (-934739) (-206106) (-9776)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_45 : cap68225BlkCheck (cap68225RBlks.getD 45 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 407397509259544 (-108537105468925) 694374773272 (-9540726763) 66489611 5062238 162508 5550
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_46 : cap68225BlkCheck (cap68225RBlks.getD 46 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 307132083472751 (-61580293896694) 726003834664 (-5877840477) (-121114288) (-782178) 24854 1482
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_47 : cap68225BlkCheck (cap68225RBlks.getD 47 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 229601679649194 (-28124127356850) 495900045349 294627086 (-99963480) (-3339627) (-130721) (-6221)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_48 : cap68225BlkCheck (cap68225RBlks.getD 48 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 172390585629631 (-7638094603413) 228577801286 3500793638 4561503 (-349372) 9933 3122
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_49 : cap68225BlkCheck (cap68225RBlks.getD 49 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 131444441266702 2857668859058 37607765201 3480898445 56703366 1713468 78283 2913
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_50 : cap68225BlkCheck (cap68225RBlks.getD 50 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 102082719026689 6820672557991 (-59311079156) 2061300447 46469198 1194615 16397 (-2003)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_51 : cap68225BlkCheck (cap68225RBlks.getD 51 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 80790276518948 7125830531623 (-87951707492) 698020538 16661366 19112 (-32024) (-1865)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_52 : cap68225BlkCheck (cap68225RBlks.getD 52 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 44812883217768 4045389906381 (-55794811578) (-10523677) (-1330687) (-334871) (-20158) 42
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_53 : cap68225BlkCheck (cap68225RBlks.getD 53 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 19861087419152 1703216236546 (-24666633540) (-82368283) (-2670613) (-185906) (-6258) 272
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_54 : cap68225BlkCheck (cap68225RBlks.getD 54 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 8078524020359 665677082464 (-9864447577) (-44852351) (-1374631) (-76893) (-1863) 140
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_55 : cap68225BlkCheck (cap68225RBlks.getD 55 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-37454402290) (-2747572155) 42955803 278769 7925 320 2 (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_56 : cap68225BlkCheck (cap68225RBlks.getD 56 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-35980619805) (-1870498309) 34383129 315254 7904 177 (-6) (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_57 : cap68225BlkCheck (cap68225RBlks.getD 57 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-29215448767) (-742054912) 21216476 229829 4827 27 (-7) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_58 : cap68225BlkCheck (cap68225RBlks.getD 58 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-23691473490) 44458874 12284174 141831 2309 (-33) (-4) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_59 : cap68225BlkCheck (cap68225RBlks.getD 59 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-18999215718) 532420768 6653936 77567 864 (-38) (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_60 : cap68225BlkCheck (cap68225RBlks.getD 60 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-15204323451) 793421813 3362344 39109 239 (-25) 0 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_61 : cap68225BlkCheck (cap68225RBlks.getD 61 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-12015679625) 890465576 1480501 18274 39 (-13) 0 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_62 : cap68225BlkCheck (cap68225RBlks.getD 62 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-9371046880) 878516879 442849 7826 6 (-5) 0 (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_63 : cap68225BlkCheck (cap68225RBlks.getD 63 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-7276205159) 809821264 (-109627) 2730 12 (-2) 0 (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_64 : cap68225BlkCheck (cap68225RBlks.getD 64 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-5542004192) 703768053 (-386619) 121 16 (-1) 0 (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_65 : cap68225BlkCheck (cap68225RBlks.getD 65 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-4156668717) 586005591 (-500300) (-1261) 13 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_66 : cap68225BlkCheck (cap68225RBlks.getD 66 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-3065321347) 470437723 (-517551) (-1968) 8 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_67 : cap68225BlkCheck (cap68225RBlks.getD 67 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-2216998064) 365024232 (-478939) (-2235) 3 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_68 : cap68225BlkCheck (cap68225RBlks.getD 68 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-1554256520) 271445718 (-407128) (-2172) 1 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_69 : cap68225BlkCheck (cap68225RBlks.getD 69 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-1048990799) 192543007 (-321066) (-1885) 1 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_70 : cap68225BlkCheck (cap68225RBlks.getD 70 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-680549385) 130306193 (-236822) (-1491) 1 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_71 : cap68225BlkCheck (cap68225RBlks.getD 71 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-408707270) 81125155 (-158251) (-1050) 2 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_72 : cap68225BlkCheck (cap68225RBlks.getD 72 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-225047110) 46060021 (-95249) (-657) 2 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_73 : cap68225BlkCheck (cap68225RBlks.getD 73 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-103854327) 21816988 (-47345) (-336) 1 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_74 : cap68225BlkCheck (cap68225RBlks.getD 74 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-34728524) 7455880 (-16827) (-122) 0 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_75 : cap68225BlkCheck (cap68225RBlks.getD 75 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ (-4632496) 1011471 (-2352) (-18) 0 0 (-1) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_76 : cap68225BlkCheck (cap68225RBlks.getD 76 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 0 0 0 0 0 0 0 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_77 : cap68225BlkCheck (cap68225RBlks.getD 77 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 0 0 0 0 0 0 0 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_78 : cap68225BlkCheck (cap68225RBlks.getD 78 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 0 0 0 0 0 0 0 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap68225RBlk_chk_79 : cap68225BlkCheck (cap68225RBlks.getD 79 cap68225RBlkDef) = true :=
+  cap68225BlkCheck_of_8 _ 0 0 0 0 0 0 0 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 lemma cap68225RBlks_all_chk : ∀ blk ∈ cap68225RBlks, cap68225BlkCheck blk = true := by
-  have hlen : cap68225RBlks.length = 80 := by decide
   intro blk hblk
-  rcases List.mem_iff_getElem.mp hblk with ⟨k, hk, rfl⟩
-  rw [← List.getD_eq_getElem cap68225RBlks cap68225RBlkDef hk]
-  by_cases h_0_40 : k < 40
-  · by_cases h_0_20 : k < 20
-    · by_cases h_0_10 : k < 10
-      · by_cases h_0_5 : k < 4
-        · by_cases h_0_2 : k < 2
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_0 (k - 0) (List.mem_range.mpr (by omega))
-            rwa [show 0 + (k - 0) = k by omega] at h
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_1 (k - 2) (List.mem_range.mpr (by omega))
-            rwa [show 2 + (k - 2) = k by omega] at h
-        · by_cases h_2_5 : k < 6
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_2 (k - 4) (List.mem_range.mpr (by omega))
-            rwa [show 4 + (k - 4) = k by omega] at h
-          · by_cases h_3_5 : k < 8
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_3 (k - 6) (List.mem_range.mpr (by omega))
-              rwa [show 6 + (k - 6) = k by omega] at h
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_4 (k - 8) (List.mem_range.mpr (by omega))
-              rwa [show 8 + (k - 8) = k by omega] at h
-      · by_cases h_5_10 : k < 14
-        · by_cases h_5_7 : k < 12
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_5 (k - 10) (List.mem_range.mpr (by omega))
-            rwa [show 10 + (k - 10) = k by omega] at h
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_6 (k - 12) (List.mem_range.mpr (by omega))
-            rwa [show 12 + (k - 12) = k by omega] at h
-        · by_cases h_7_10 : k < 16
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_7 (k - 14) (List.mem_range.mpr (by omega))
-            rwa [show 14 + (k - 14) = k by omega] at h
-          · by_cases h_8_10 : k < 18
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_8 (k - 16) (List.mem_range.mpr (by omega))
-              rwa [show 16 + (k - 16) = k by omega] at h
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_9 (k - 18) (List.mem_range.mpr (by omega))
-              rwa [show 18 + (k - 18) = k by omega] at h
-    · by_cases h_10_20 : k < 30
-      · by_cases h_10_15 : k < 24
-        · by_cases h_10_12 : k < 22
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_10 (k - 20) (List.mem_range.mpr (by omega))
-            rwa [show 20 + (k - 20) = k by omega] at h
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_11 (k - 22) (List.mem_range.mpr (by omega))
-            rwa [show 22 + (k - 22) = k by omega] at h
-        · by_cases h_12_15 : k < 26
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_12 (k - 24) (List.mem_range.mpr (by omega))
-            rwa [show 24 + (k - 24) = k by omega] at h
-          · by_cases h_13_15 : k < 28
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_13 (k - 26) (List.mem_range.mpr (by omega))
-              rwa [show 26 + (k - 26) = k by omega] at h
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_14 (k - 28) (List.mem_range.mpr (by omega))
-              rwa [show 28 + (k - 28) = k by omega] at h
-      · by_cases h_15_20 : k < 34
-        · by_cases h_15_17 : k < 32
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_15 (k - 30) (List.mem_range.mpr (by omega))
-            rwa [show 30 + (k - 30) = k by omega] at h
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_16 (k - 32) (List.mem_range.mpr (by omega))
-            rwa [show 32 + (k - 32) = k by omega] at h
-        · by_cases h_17_20 : k < 36
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_17 (k - 34) (List.mem_range.mpr (by omega))
-            rwa [show 34 + (k - 34) = k by omega] at h
-          · by_cases h_18_20 : k < 38
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_18 (k - 36) (List.mem_range.mpr (by omega))
-              rwa [show 36 + (k - 36) = k by omega] at h
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_19 (k - 38) (List.mem_range.mpr (by omega))
-              rwa [show 38 + (k - 38) = k by omega] at h
-  · by_cases h_20_40 : k < 60
-    · by_cases h_20_30 : k < 50
-      · by_cases h_20_25 : k < 44
-        · by_cases h_20_22 : k < 42
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_20 (k - 40) (List.mem_range.mpr (by omega))
-            rwa [show 40 + (k - 40) = k by omega] at h
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_21 (k - 42) (List.mem_range.mpr (by omega))
-            rwa [show 42 + (k - 42) = k by omega] at h
-        · by_cases h_22_25 : k < 46
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_22 (k - 44) (List.mem_range.mpr (by omega))
-            rwa [show 44 + (k - 44) = k by omega] at h
-          · by_cases h_23_25 : k < 48
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_23 (k - 46) (List.mem_range.mpr (by omega))
-              rwa [show 46 + (k - 46) = k by omega] at h
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_24 (k - 48) (List.mem_range.mpr (by omega))
-              rwa [show 48 + (k - 48) = k by omega] at h
-      · by_cases h_25_30 : k < 54
-        · by_cases h_25_27 : k < 52
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_25 (k - 50) (List.mem_range.mpr (by omega))
-            rwa [show 50 + (k - 50) = k by omega] at h
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_26 (k - 52) (List.mem_range.mpr (by omega))
-            rwa [show 52 + (k - 52) = k by omega] at h
-        · by_cases h_27_30 : k < 56
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_27 (k - 54) (List.mem_range.mpr (by omega))
-            rwa [show 54 + (k - 54) = k by omega] at h
-          · by_cases h_28_30 : k < 58
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_28 (k - 56) (List.mem_range.mpr (by omega))
-              rwa [show 56 + (k - 56) = k by omega] at h
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_29 (k - 58) (List.mem_range.mpr (by omega))
-              rwa [show 58 + (k - 58) = k by omega] at h
-    · by_cases h_30_40 : k < 70
-      · by_cases h_30_35 : k < 64
-        · by_cases h_30_32 : k < 62
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_30 (k - 60) (List.mem_range.mpr (by omega))
-            rwa [show 60 + (k - 60) = k by omega] at h
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_31 (k - 62) (List.mem_range.mpr (by omega))
-            rwa [show 62 + (k - 62) = k by omega] at h
-        · by_cases h_32_35 : k < 66
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_32 (k - 64) (List.mem_range.mpr (by omega))
-            rwa [show 64 + (k - 64) = k by omega] at h
-          · by_cases h_33_35 : k < 68
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_33 (k - 66) (List.mem_range.mpr (by omega))
-              rwa [show 66 + (k - 66) = k by omega] at h
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_34 (k - 68) (List.mem_range.mpr (by omega))
-              rwa [show 68 + (k - 68) = k by omega] at h
-      · by_cases h_35_40 : k < 74
-        · by_cases h_35_37 : k < 72
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_35 (k - 70) (List.mem_range.mpr (by omega))
-            rwa [show 70 + (k - 70) = k by omega] at h
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_36 (k - 72) (List.mem_range.mpr (by omega))
-            rwa [show 72 + (k - 72) = k by omega] at h
-        · by_cases h_37_40 : k < 76
-          · have h := List.all_eq_true.mp cap68225RBlk_chk_37 (k - 74) (List.mem_range.mpr (by omega))
-            rwa [show 74 + (k - 74) = k by omega] at h
-          · by_cases h_38_40 : k < 78
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_38 (k - 76) (List.mem_range.mpr (by omega))
-              rwa [show 76 + (k - 76) = k by omega] at h
-            · have h := List.all_eq_true.mp cap68225RBlk_chk_39 (k - 78) (List.mem_range.mpr (by omega))
-              rwa [show 78 + (k - 78) = k by omega] at h
-
-def cap68225RBd32List : List (List ℤ) := [
-  [41493381733038015781, 1298043755421376506185, 17868704175362753148521, 45461676579871609355835, 83674031286917101559023, 50937990852503413676192, 42774668361576891120404, 67488109164867296676392, 148729728105048334001092, 50845821695145087388802, 71558802104740145747151],
-  [1298043755421376506185, 60886461746400319878067, 548843555216037771975481, 1450544303927350070676608, 3198944184486792473211993, 1604235587154438518656412, 1073754452440344100855423, 2043842161395843699134789, 5789316377729242183650924, 1780634322171386496866799, 3559737152970557439306692],
-  [17868704175362752996924, 548843555216037771851984, 8252669231419081249213292, 21209952645044984513881186, 39735135678005513336762691, 24990144948145672881175038, 20209084843646406602516783, 33707464290417483014875066, 72075803946578964064783661, 27150341255678535743983026, 33178039591537775326837458],
-  [45461676579871608915332, 1450544303927350070346982, 21209952645044984513604032, 54856047379878313352179157, 106433740042046210584595308, 68247313999024626249781110, 51490705578624227392179844, 89810977731316790071335363, 193300891669120071297245235, 75454426415919088116801793, 92702028208522874192959601],
-  [83674031286917100920644, 3198944184486792472721944, 39735135678005513336275193, 106433740042046210584386512, 257023727202841880760720776, 195009965259144277221756538, 91995130219734857189931057, 214988837498901822297216942, 460391067914692754282075190, 221745109829169634546038440, 275910644872653711395810771],
-  [50937990852503413329039, 1604235587154438518384755, 24990144948145672880936253, 68247313999024626249748137, 195009965259144277221873425, 196808340456563502722544498, 64656511196571312814723084, 189026218346190228257783862, 336717306302504003086508761, 216475187426494176167865165, 222473483369514377615490640],
-  [42774668361576890581180, 1073754452440344100437070, 20209084843646406602128165, 51490705578624227391999647, 91995130219734857189930260, 64656511196571312814619064, 52843604780463217010555444, 86616951042645184268241929, 165874250589401409388891732, 68744805775047240137485836, 67793044643376442408422292],
-  [67488109164867295625501, 2043842161395843698281454, 33707464290417483013954580, 89810977731316790070601945, 214988837498901822296614519, 189026218346190228257216920, 86616951042645184267757025, 204639744771357659082622170, 381649950681276535128698003, 212022585663685709088856893, 216861357952782184692294570],
-  [148729728105048332514154, 5789316377729242182479338, 72075803946578964063407671, 193300891669120071296002737, 460391067914692754280946925, 336717306302504003085550649, 165874250589401409387959693, 381649950681276535128218100, 832690841345718835668720457, 391232818790829829165124688, 488217119548448396432207186],
-  [50845821695145086782806, 1780634322171386496386166, 27150341255678535743499074, 75454426415919088116537743, 221745109829169634545930812, 216475187426494176167686388, 68744805775047240137437412, 212022585663685709089299346, 391232818790829829166015319, 249226407662407054384470835, 255425050462750885096620463],
-  [71558802104740145567027, 3559737152970557439190257, 33178039591537775326782040, 92702028208522874193099179, 275910644872653711396094809, 222473483369514377615629371, 67793044643376442408679303, 216861357952782184692994168, 488217119548448396433246222, 255425050462750885096938743, 346880031371736590383422351]
-]
-def cap68225RBd32 (s₁ s₂ : Fin 11) : ℤ := (cap68225RBd32List.getD s₁.1 []).getD s₂.1 0
-
-lemma cap68225RBd32_nn : ∀ s₁ s₂ : Fin 11, 0 ≤ cap68225RBd32 s₁ s₂ := by decide +kernel
-
-private def cap68225L1Sum_0 : List (List ℤ) := [[64839787063767958, 10012604176167452730, 49968352408639387924, 229430908536582302696, 2000869036153080058676, 2671494836294892162517, 112986686170903629008, 1985383287898122918482, 3292307598164497304140, 2991629093126587867057, 3209698857723165003215], [10012604176167452730, 2532660696489139625724, 12554406732582133797423, 50457139287898156511599, 348378622453910977827064, 392831396282984674431966, 16038204263797980117745, 318872707676370021138611, 615025359676021004508688, 483397958728299771140164, 545322820802040687128959], [49968352408639387924, 12554406732582133797423, 62276196393020221405394, 250401336391139497199921, 1730902186140326290855502, 1954186240522418273090061, 79692216363010183390646, 1584970689005371274548070, 3053999660333011975051724, 2402577308925354267113621, 2709848231601295469843647], [229430908536582302696, 50457139287898156511599, 250401336391139497199921, 1047494023845087343757492, 7826355579507558319726068, 9418555419746725547236378, 390910327174629525577556, 7383496067126568584151517, 13469960690640925996664776, 11163912219018528572770563, 12361677612330567668069221], [2000869036153080058676, 348378622453910977827064, 1730902186140326290855502, 7826355579507558319726068, 66583266442728748597910927, 87600158166615159826361517, 3716133862206010494428955, 65594310657308560475181602, 110246466021417567164874434, 98825351466680710401616882, 106564953513130019213764470], [2671494836294892162517, 392831396282984674431966, 1954186240522418273090061, 9418555419746725547236378, 87600158166615159826361517, 121364829674539333868844579, 5203793886418508446846620, 88543439125122966839800280, 141415716182948931452565486, 133089019101168426770901876, 141341785142722882649044333], [112986686170903629008, 16038204263797980117745, 79692216363010183390646, 390910327174629525577556, 3716133862206010494428955, 5203793886418508446846620, 224182284563155161329457, 3778677151074837956278810, 5970777754070547945146120, 5678901565650730661923796, 6006479551860506265613712], [1985383287898122918482, 318872707676370021138611, 1584970689005371274548070, 7383496067126568584151517, 65594310657308560475181602, 88543439125122966839800280, 3778677151074837956278810, 65456648142650213834560831, 107306064993028562139758642, 98517878852769415126991657, 105402059851403081504621734], [3292307598164497304140, 615025359676021004508688, 3053999660333011975051724, 13469960690640925996664776, 110246466021417567164874434, 141415716182948931452565486, 5970777754070547945146120, 107306064993028562139758642, 184769195516040522592775815, 161889821904805977381150800, 175773736629734347513245940], [2991629093126587867057, 483397958728299771140164, 2402577308925354267113621, 11163912219018528572770563, 98825351466680710401616882, 133089019101168426770901876, 5678901565650730661923796, 98517878852769415126991657, 161889821904805977381150800, 148311956635925523145033597, 158743929372187343068460621], [3209698857723165003215, 545322820802040687128959, 2709848231601295469843647, 12361677612330567668069221, 106564953513130019213764470, 141341785142722882649044333, 6006479551860506265613712, 105402059851403081504621734, 175773736629734347513245940, 158743929372187343068460621, 170767372539583901538674899]]
-private lemma cap68225L1Chk_0 : decide (cap68225L1Fold cap68225RBlks_0 = cap68225L1Sum_0) = true := by decide +kernel
-private def cap68225L1Sum_1 : List (List ℤ) := [[41428510143337648293, 1288024707767594684929, 17818639856112661758134, 45231979950151046723745, 81672786264487293159422, 48266290570394561082062, 42661354881193250409498, 65502070982883121881948, 145436527275811595344655, 47853828999058195681242, 68349000828360744049404], [1288024707767594684929, 58351960384033113598565, 536263496407777859034397, 1400015899526203444336245, 2850466557713083797430445, 1211351136879263372396172, 1057627685687734535928004, 1724789409416743030623376, 5174050617153208965771043, 1297140166333911117238225, 3014388814759495074593191], [17818639856112661679836, 536263496407777858979780, 8190030653343699340509397, 20958545245347551608883008, 38002830330361078837626712, 23035203770108338200146662, 20128145150929451073297378, 32119965100341130525590324, 69018412990652332688160097, 24746402088713634332951340, 30467825295725433858205756], [45231979950151046517926, 1400015899526203444198794, 20958545245347551608708119, 53805760174466643448535067, 98603489556531861376127780, 58826663436981273244815643, 51096331440953090169686061, 82420459843349718071474804, 179821515218499728875969373, 64286733736211094588952471, 80339335079180376816316399], [81672786264487292850855, 2850466557713083797218338, 38002830330361078837315147, 98603489556531861376016667, 190435023451706740800809867, 107406878935305724318763395, 88274169398492715891440169, 149384750095558101581304372, 350131475010470236730506028, 122914482517814876787061230, 169344268801028359646492865], [48266290570394560890319, 1211351136879263372268199, 23035203770108338199969583, 58826663436981273244746091, 107406878935305724318764726, 75441932034582541419672433, 59450122476245460841816148, 100477528127251769398105183, 195294530437732595909624045, 83383328014248365459280105, 81130929473832649746224501], [42661354881193250175852, 1057627685687734535766368, 20128145150929451073068828, 51096331440953090169623214, 88274169398492715891467359, 59450122476245460841836296, 52615125476634937927045226, 82829558726511942946549755, 159891794999835883239495036, 63061218220133551765817964, 61785309032999721186289968], [65502070982883121439530, 1724789409416743030316315, 32119965100341130525046986, 82420459843349718071068969, 149384750095558101580922148, 100477528127251769397858536, 82829558726511942946214097, 139165408986323489491494279, 274320208612724153516145247, 113495213255516343958220560, 111456760775514458836196528], [145436527275811594668609, 5174050617153208965308104, 69018412990652332687323988, 179821515218499728875292243, 350131475010470236729833352, 195294530437732595909189462, 159891794999835883238901997, 274320208612724153515974103, 647889904234927723456761805, 229330254952379066366031759, 312439962566186850698222497], [47853828999058195377718, 1297140166333911117035577, 24746402088713634332619647, 64286733736211094588757745, 122914482517814876786909694, 83383328014248365459188249, 63061218220133551765683933, 113495213255516343958382024, 229330254952379066366368213, 100909331358274460347397922, 96679742126939813375704930], [68349000828360743942708, 3014388814759495074527873, 30467825295725433858139927, 80339335079180376816377323, 169344268801028359646637928, 81130929473832649746316156, 61785309032999721186398828, 111456760775514458836549230, 312439962566186850698782624, 96679742126939813375889075, 176112282743838100749920906]]
-private lemma cap68225L1Chk_1 : decide (cap68225L1Fold cap68225RBlks_1 = cap68225L1Sum_1) = true := by decide +kernel
-private def cap68225L1Sum_2 : List (List ℤ) := [[31802636599530, 6443477614368526, 95966841452002463, 265721183980329394, 375986276728340925, 205445813960431613, 326794212737081898, 654894086051875962, 893231072241352297, 363602960303840503, 102418656236694532], [6443477614368526, 1840665878066653778, 25652075677779143661, 71265113248469828764, 99004319797697954484, 53053992190471828274, 88562488811584809674, 180044302730647372802, 240400900012213371193, 96197109175608488410, 25517409021677584542], [95966841451929164, 25652075677779074781, 362381682361687298501, 1006063306293407798257, 1403161504108208280477, 754937514916407938315, 1247476353945345828759, 2528501070981214736672, 3391295593619401571840, 1361858039547143918065, 366064211045998788055], [265721183980094710, 71265113248469636589, 1006063306293407695992, 2793181566582559886598, 3894906006790888741460, 2095142296627457729089, 3463810496507696916227, 7021820840503415709042, 9415759979416424611086, 3780460689464955078759, 1015517011929708573981], [375986276728011113, 99004319797697676542, 1403161504108208104544, 3894906006790888643777, 5437308406391361999982, 2928157223393076631626, 4826959036130804061933, 9776746035160240730968, 13126882804950386694728, 5275844674047357360328, 1422558495332535553436], [205445813960276203, 53053992190471684590, 754937514916407876609, 2095142296627457765668, 2928157223393076747182, 1578747441627434027486, 2594833907343526060316, 5251093815492019878399, 7059681822475724319230, 2840311077383937683184, 768752958845220221806], [326794212736776320, 88562488811584552957, 1247476353945345668691, 3463810496507696798877, 4826959036130804033946, 2594833907343525936148, 4297019265123922180761, 8715165058403365413364, 11677835494978204250576, 4685989262957709744076, 1256058516214956518612], [654894086051267489, 180044302730646826528, 2528501070981214359524, 7021820840503415381459, 9776746035160240510769, 5251093815492019558104, 8715165058403365264118, 17687642383955756567060, 23677075523819472794114, 9493555399950003644676, 2537325864644351476308], [893231072240541405, 240400900012212662546, 3391295593619401031959, 9415759979416424045718, 13126882804950386239139, 7059681822475723795701, 11677835494978203911576, 23677075523819472485355, 31741594750589619182837, 12741933644785417942129, 3420352527198220738749], [363602960303538031, 96197109175608210425, 1361858039547143765806, 3780460689464955009435, 5275844674047357404236, 2840311077383937596263, 4685989262957709829683, 9493555399950003925665, 12741933644785418496306, 5119668207070892039316, 1378963623728652454912], [102418656236621104, 25517409021677533425, 366064211045998798466, 1015517011929708652635, 1422558495332535692411, 768752958845220268882, 1256058516214956666763, 2537325864644351823204, 3420352527198221217658, 1378963623728652589047, 376088314588094826546]]
-private lemma cap68225L1Chk_2 : decide (cap68225L1Fold cap68225RBlks_2 = cap68225L1Sum_2) = true := by decide +kernel
-private lemma cap68225L1Total_ok : (List.finRange 11).all (fun s₁ => (List.finRange 11).all (fun s₂ => decide (cap68225MatGet cap68225L1Sum_0 s₁ s₂ + cap68225MatGet cap68225L1Sum_1 s₁ s₂ + cap68225MatGet cap68225L1Sum_2 s₁ s₂ ≤ cap68225RBd32 s₁ s₂))) = true := by decide +kernel
-
-lemma cap68225RBd32_sum_ok : ∀ s₁ s₂ : Fin 11, (cap68225RBlks.map (fun b => cdivNat (cap68225BlkL1 b s₁ s₂) 1000000000000)).sum ≤ cap68225RBd32 s₁ s₂ := by
-  intro s₁ s₂
-  have htot := of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp cap68225L1Total_ok s₁ (List.mem_finRange s₁)) s₂ (List.mem_finRange s₂))
-  have h0 : cap68225MatGet [] s₁ s₂ = 0 := by simp [cap68225MatGet]
-  have hc0 : (cap68225RBlks_0.map (fun b => cdivNat (cap68225BlkL1 b s₁ s₂) 1000000000000)).sum = cap68225MatGet cap68225L1Sum_0 s₁ s₂ := by
-    have heq := of_decide_eq_true cap68225L1Chk_0
-    have hf := cap68225MatGet_foldl cap68225RBlks_0 [] s₁ s₂
-    unfold cap68225L1Fold at heq; rw [heq, h0, zero_add] at hf; exact hf.symm
-  have hc1 : (cap68225RBlks_1.map (fun b => cdivNat (cap68225BlkL1 b s₁ s₂) 1000000000000)).sum = cap68225MatGet cap68225L1Sum_1 s₁ s₂ := by
-    have heq := of_decide_eq_true cap68225L1Chk_1
-    have hf := cap68225MatGet_foldl cap68225RBlks_1 [] s₁ s₂
-    unfold cap68225L1Fold at heq; rw [heq, h0, zero_add] at hf; exact hf.symm
-  have hc2 : (cap68225RBlks_2.map (fun b => cdivNat (cap68225BlkL1 b s₁ s₂) 1000000000000)).sum = cap68225MatGet cap68225L1Sum_2 s₁ s₂ := by
-    have heq := of_decide_eq_true cap68225L1Chk_2
-    have hf := cap68225MatGet_foldl cap68225RBlks_2 [] s₁ s₂
-    unfold cap68225L1Fold at heq; rw [heq, h0, zero_add] at hf; exact hf.symm
-  unfold cap68225RBlks
-  simp only [List.map_append, List.sum_append]
-  rw [hc0, hc1, hc2]
-  exact htot
+  obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hblk
+  have hlen : cap68225RBlks.length = 80 := by decide
+  have hk' : k < 80 := by omega
+  have hget : cap68225RBlks[k]'hk = cap68225RBlks.getD k cap68225RBlkDef := by
+    rw [List.getD_eq_getElem _ _ hk]
+  rw [hget]
+  match k, hk' with
+  | 0, _ => exact cap68225RBlk_chk_0
+  | 1, _ => exact cap68225RBlk_chk_1
+  | 2, _ => exact cap68225RBlk_chk_2
+  | 3, _ => exact cap68225RBlk_chk_3
+  | 4, _ => exact cap68225RBlk_chk_4
+  | 5, _ => exact cap68225RBlk_chk_5
+  | 6, _ => exact cap68225RBlk_chk_6
+  | 7, _ => exact cap68225RBlk_chk_7
+  | 8, _ => exact cap68225RBlk_chk_8
+  | 9, _ => exact cap68225RBlk_chk_9
+  | 10, _ => exact cap68225RBlk_chk_10
+  | 11, _ => exact cap68225RBlk_chk_11
+  | 12, _ => exact cap68225RBlk_chk_12
+  | 13, _ => exact cap68225RBlk_chk_13
+  | 14, _ => exact cap68225RBlk_chk_14
+  | 15, _ => exact cap68225RBlk_chk_15
+  | 16, _ => exact cap68225RBlk_chk_16
+  | 17, _ => exact cap68225RBlk_chk_17
+  | 18, _ => exact cap68225RBlk_chk_18
+  | 19, _ => exact cap68225RBlk_chk_19
+  | 20, _ => exact cap68225RBlk_chk_20
+  | 21, _ => exact cap68225RBlk_chk_21
+  | 22, _ => exact cap68225RBlk_chk_22
+  | 23, _ => exact cap68225RBlk_chk_23
+  | 24, _ => exact cap68225RBlk_chk_24
+  | 25, _ => exact cap68225RBlk_chk_25
+  | 26, _ => exact cap68225RBlk_chk_26
+  | 27, _ => exact cap68225RBlk_chk_27
+  | 28, _ => exact cap68225RBlk_chk_28
+  | 29, _ => exact cap68225RBlk_chk_29
+  | 30, _ => exact cap68225RBlk_chk_30
+  | 31, _ => exact cap68225RBlk_chk_31
+  | 32, _ => exact cap68225RBlk_chk_32
+  | 33, _ => exact cap68225RBlk_chk_33
+  | 34, _ => exact cap68225RBlk_chk_34
+  | 35, _ => exact cap68225RBlk_chk_35
+  | 36, _ => exact cap68225RBlk_chk_36
+  | 37, _ => exact cap68225RBlk_chk_37
+  | 38, _ => exact cap68225RBlk_chk_38
+  | 39, _ => exact cap68225RBlk_chk_39
+  | 40, _ => exact cap68225RBlk_chk_40
+  | 41, _ => exact cap68225RBlk_chk_41
+  | 42, _ => exact cap68225RBlk_chk_42
+  | 43, _ => exact cap68225RBlk_chk_43
+  | 44, _ => exact cap68225RBlk_chk_44
+  | 45, _ => exact cap68225RBlk_chk_45
+  | 46, _ => exact cap68225RBlk_chk_46
+  | 47, _ => exact cap68225RBlk_chk_47
+  | 48, _ => exact cap68225RBlk_chk_48
+  | 49, _ => exact cap68225RBlk_chk_49
+  | 50, _ => exact cap68225RBlk_chk_50
+  | 51, _ => exact cap68225RBlk_chk_51
+  | 52, _ => exact cap68225RBlk_chk_52
+  | 53, _ => exact cap68225RBlk_chk_53
+  | 54, _ => exact cap68225RBlk_chk_54
+  | 55, _ => exact cap68225RBlk_chk_55
+  | 56, _ => exact cap68225RBlk_chk_56
+  | 57, _ => exact cap68225RBlk_chk_57
+  | 58, _ => exact cap68225RBlk_chk_58
+  | 59, _ => exact cap68225RBlk_chk_59
+  | 60, _ => exact cap68225RBlk_chk_60
+  | 61, _ => exact cap68225RBlk_chk_61
+  | 62, _ => exact cap68225RBlk_chk_62
+  | 63, _ => exact cap68225RBlk_chk_63
+  | 64, _ => exact cap68225RBlk_chk_64
+  | 65, _ => exact cap68225RBlk_chk_65
+  | 66, _ => exact cap68225RBlk_chk_66
+  | 67, _ => exact cap68225RBlk_chk_67
+  | 68, _ => exact cap68225RBlk_chk_68
+  | 69, _ => exact cap68225RBlk_chk_69
+  | 70, _ => exact cap68225RBlk_chk_70
+  | 71, _ => exact cap68225RBlk_chk_71
+  | 72, _ => exact cap68225RBlk_chk_72
+  | 73, _ => exact cap68225RBlk_chk_73
+  | 74, _ => exact cap68225RBlk_chk_74
+  | 75, _ => exact cap68225RBlk_chk_75
+  | 76, _ => exact cap68225RBlk_chk_76
+  | 77, _ => exact cap68225RBlk_chk_77
+  | 78, _ => exact cap68225RBlk_chk_78
+  | 79, _ => exact cap68225RBlk_chk_79
+  | _ + 80, h => omega
 
 end PrimeGap186PhysicalIntegralBounds

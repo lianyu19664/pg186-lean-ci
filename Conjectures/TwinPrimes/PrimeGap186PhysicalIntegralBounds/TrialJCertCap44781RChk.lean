@@ -27,18 +27,18 @@ structure Cap44781RBlk where
 def cap44781RBlkDef : Cap44781RBlk := ⟨0, 0, 0, 1, 0, (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), 0⟩
 
 private def cap44781RBlks_0 : List Cap44781RBlk := [
-  ⟨84931, 85094, 85012, 82, 4, (0, 0, 1, 21), (1, 21, 1, 29), (1, 29, 1, 31), 35746303725250848241916033765843987071⟩,
-  ⟨85094, 85162, 85128, 34, 4, (0, 0, 1, 20), (1, 20, 1, 29), (1, 29, 1, 31), 14717308966748054203749064908378319868⟩,
-  ⟨85162, 85471, 85316, 155, 4, (0, 0, 1, 20), (1, 20, 1, 29), (1, 29, 1, 31), 65419219774229422950920254388704150342⟩,
-  ⟨85471, 85552, 85511, 41, 4, (0, 0, 1, 20), (1, 20, 1, 28), (1, 28, 1, 31), 16751238115267767184578555732971969524⟩,
-  ⟨85552, 85666, 85609, 57, 4, (0, 0, 1, 19), (1, 19, 1, 28), (1, 28, 1, 31), 23294570811563337787797921468228578055⟩,
-  ⟨85666, 85964, 85815, 149, 4, (0, 0, 1, 19), (1, 19, 1, 28), (1, 28, 1, 30), 59332195437960981747663440215879686708⟩,
-  ⟨85964, 86335, 86149, 186, 4, (0, 0, 1, 18), (1, 18, 1, 28), (1, 28, 1, 30), 70691913497583567797005383396745317486⟩,
-  ⟨86335, 86526, 86430, 96, 4, (0, 0, 1, 17), (1, 17, 1, 28), (1, 28, 1, 30), 35013733856763570795186092482626321960⟩,
-  ⟨86526, 86670, 86598, 72, 4, (0, 0, 1, 17), (1, 17, 1, 27), (1, 27, 1, 30), 25775749185538501785616720844361257374⟩,
-  ⟨86670, 86965, 86817, 148, 4, (0, 0, 1, 16), (1, 16, 1, 27), (1, 27, 1, 30), 51132677089171866594737159700628385591⟩,
-  ⟨86965, 86971, 86968, 3, 4, (0, 0, 1, 16), (1, 16, 1, 27), (1, 27, 1, 29), 1016669607518041736625105945209356759⟩,
-  ⟨86971, 87195, 87083, 112, 4, (0, 0, 1, 15), (1, 15, 1, 27), (1, 27, 1, 29), 37290972403582642618404983063748262668⟩
+  ⟨84931, 85094, 85012, 82, 4, (0, 0, 1, 21), (1, 21, 1, 29), (1, 29, 1, 31), 35746303724800000000000000000000000000⟩,
+  ⟨85094, 85162, 85128, 34, 4, (0, 0, 1, 20), (1, 20, 1, 29), (1, 29, 1, 31), 14717308966500000000000000000000000000⟩,
+  ⟨85162, 85471, 85316, 155, 4, (0, 0, 1, 20), (1, 20, 1, 29), (1, 29, 1, 31), 65419219773800000000000000000000000000⟩,
+  ⟨85471, 85552, 85511, 41, 4, (0, 0, 1, 20), (1, 20, 1, 28), (1, 28, 1, 31), 16751238114900000000000000000000000000⟩,
+  ⟨85552, 85666, 85609, 57, 4, (0, 0, 1, 19), (1, 19, 1, 28), (1, 28, 1, 31), 23294570811200000000000000000000000000⟩,
+  ⟨85666, 85964, 85815, 149, 4, (0, 0, 1, 19), (1, 19, 1, 28), (1, 28, 1, 30), 59332195437500000000000000000000000000⟩,
+  ⟨85964, 86335, 86149, 186, 4, (0, 0, 1, 18), (1, 18, 1, 28), (1, 28, 1, 30), 70691913497200000000000000000000000000⟩,
+  ⟨86335, 86526, 86430, 96, 4, (0, 0, 1, 17), (1, 17, 1, 28), (1, 28, 1, 30), 35013733856300000000000000000000000000⟩,
+  ⟨86526, 86670, 86598, 72, 4, (0, 0, 1, 17), (1, 17, 1, 27), (1, 27, 1, 30), 25775749185100000000000000000000000000⟩,
+  ⟨86670, 86965, 86817, 148, 4, (0, 0, 1, 16), (1, 16, 1, 27), (1, 27, 1, 30), 51132677088800000000000000000000000000⟩,
+  ⟨86965, 86971, 86968, 3, 4, (0, 0, 1, 16), (1, 16, 1, 27), (1, 27, 1, 29), 1016669607100000000000000000000000000⟩,
+  ⟨86971, 87195, 87083, 112, 4, (0, 0, 1, 15), (1, 15, 1, 27), (1, 27, 1, 29), 37290972403100000000000000000000000000⟩
 ]
 def cap44781RBlks : List Cap44781RBlk := cap44781RBlks_0
 
@@ -98,62 +98,124 @@ lemma cap44781RBlks_meta :
     (List.range (cap44781RBlks.length - 1)).all (fun i =>
       decide ((cap44781RBlks.getD i cap44781RBlkDef).b = (cap44781RBlks.getD (i + 1) cap44781RBlkDef).a)) = true ∧
     cap44781RBlks.all cap44781BlkMetaOk = true ∧
-    (cap44781RBlks.map (fun b => b.lo)).sum = 436182552471178603444200715913325593406 := by
+    (cap44781RBlks.map (fun b => b.lo)).sum = 436182552466300000000000000000000000000 := by
   decide +kernel
 
-private lemma cap44781RBlk_chk_0_a : cap44781BlkCheck (cap44781RBlks.getD 0 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_0_b : cap44781BlkCheck (cap44781RBlks.getD 1 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_0 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (0 + j) cap44781RBlkDef)) = true := by
-  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  exact ⟨cap44781RBlk_chk_0_a, cap44781RBlk_chk_0_b⟩
-private lemma cap44781RBlk_chk_1_a : cap44781BlkCheck (cap44781RBlks.getD 2 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_1_b : cap44781BlkCheck (cap44781RBlks.getD 3 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_1 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (2 + j) cap44781RBlkDef)) = true := by
-  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  exact ⟨cap44781RBlk_chk_1_a, cap44781RBlk_chk_1_b⟩
-private lemma cap44781RBlk_chk_2_a : cap44781BlkCheck (cap44781RBlks.getD 4 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_2_b : cap44781BlkCheck (cap44781RBlks.getD 5 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_2 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (4 + j) cap44781RBlkDef)) = true := by
-  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  exact ⟨cap44781RBlk_chk_2_a, cap44781RBlk_chk_2_b⟩
-private lemma cap44781RBlk_chk_3_a : cap44781BlkCheck (cap44781RBlks.getD 6 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_3_b : cap44781BlkCheck (cap44781RBlks.getD 7 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_3 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (6 + j) cap44781RBlkDef)) = true := by
-  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  exact ⟨cap44781RBlk_chk_3_a, cap44781RBlk_chk_3_b⟩
-private lemma cap44781RBlk_chk_4_a : cap44781BlkCheck (cap44781RBlks.getD 8 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_4_b : cap44781BlkCheck (cap44781RBlks.getD 9 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_4 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (8 + j) cap44781RBlkDef)) = true := by
-  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  exact ⟨cap44781RBlk_chk_4_a, cap44781RBlk_chk_4_b⟩
-private lemma cap44781RBlk_chk_5_a : cap44781BlkCheck (cap44781RBlks.getD 10 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_5_b : cap44781BlkCheck (cap44781RBlks.getD 11 cap44781RBlkDef) = true := by decide +kernel
-private lemma cap44781RBlk_chk_5 : (List.range 2).all (fun j => cap44781BlkCheck (cap44781RBlks.getD (10 + j) cap44781RBlkDef)) = true := by
-  simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  exact ⟨cap44781RBlk_chk_5_a, cap44781RBlk_chk_5_b⟩
+private def cap44781PeC (j : ℕ) : List (ℕ × List CBox) := (cap44781PeMain.drop (j * 12)).take 12
+
+private lemma cap44781PeMain_split8 :
+    cap44781PeMain = cap44781PeC 0 ++ cap44781PeC 1 ++ cap44781PeC 2 ++ cap44781PeC 3 ++
+      cap44781PeC 4 ++ cap44781PeC 5 ++ cap44781PeC 6 ++ cap44781PeC 7 := by
+  have hlen : cap44781PeMain.length ≤ 8 * 12 := by decide +kernel
+  have hdrop : ∀ k, (cap44781PeMain.drop (k * 12)).take 12 ++ cap44781PeMain.drop ((k + 1) * 12) = cap44781PeMain.drop (k * 12) := by
+    intro k
+    have h1 : (k + 1) * 12 = 12 + k * 12 := by ring
+    rw [h1, ← List.drop_drop, List.take_append_drop]
+  have h8 : cap44781PeMain.drop (8 * 12) = [] := List.drop_eq_nil_of_le hlen
+  have h7 := hdrop 7; rw [h8, List.append_nil] at h7
+  have h6 := hdrop 6; rw [← h7] at h6
+  have h5 := hdrop 5; rw [← h6] at h5
+  have h4 := hdrop 4; rw [← h5] at h4
+  have h3 := hdrop 3; rw [← h4] at h3
+  have h2 := hdrop 2; rw [← h3] at h2
+  have h1 := hdrop 1; rw [← h2] at h1
+  have h0 := hdrop 0; rw [← h1] at h0
+  unfold cap44781PeC
+  simpa [List.append_assoc] using h0.symm
+
+private def cap44781ChunkOk (blk : Cap44781RBlk) (j : ℕ) (q : ℤ) : Bool :=
+  let r012 := k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10
+  decide (q * 100000000000000000000000000 ≤ (evalBlockMChunk10Fast blk.a blk.b blk.rc blk.W 10 16 35 (cap44781MaskBox blk.mid) r012.1 r012.2.1 (cap44781PeC j)).lo)
+
+private lemma cap44781BlkCheck_of_8 (blk : Cap44781RBlk) (q0 q1 q2 q3 q4 q5 q6 q7 : ℤ)
+    (h0 : cap44781ChunkOk blk 0 q0 = true)
+    (h1 : cap44781ChunkOk blk 1 q1 = true)
+    (h2 : cap44781ChunkOk blk 2 q2 = true)
+    (h3 : cap44781ChunkOk blk 3 q3 = true)
+    (h4 : cap44781ChunkOk blk 4 q4 = true)
+    (h5 : cap44781ChunkOk blk 5 q5 = true)
+    (h6 : cap44781ChunkOk blk 6 q6 = true)
+    (h7 : cap44781ChunkOk blk 7 q7 = true)
+    (hsum : decide (blk.lo ≤ q0 * 100000000000000000000000000 + q1 * 100000000000000000000000000 + q2 * 100000000000000000000000000 + q3 * 100000000000000000000000000 + q4 * 100000000000000000000000000 + q5 * 100000000000000000000000000 + q6 * 100000000000000000000000000 + q7 * 100000000000000000000000000) = true) :
+    cap44781BlkCheck blk = true := by
+  unfold cap44781BlkCheck
+  dsimp only
+  exact evalBlockMChunk10Fast_lo_ge_8 _ _ _ _ _ _ _ _ _ _ cap44781PeMain
+    (cap44781PeC 0) (cap44781PeC 1) (cap44781PeC 2) (cap44781PeC 3)
+    (cap44781PeC 4) (cap44781PeC 5) (cap44781PeC 6) (cap44781PeC 7)
+    cap44781PeMain_split8 _ _ _ _ _ _ _ _ _ h0 h1 h2 h3 h4 h5 h6 h7 hsum
+
+private lemma cap44781RBlk_chk_0 : cap44781BlkCheck (cap44781RBlks.getD 0 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 207105180922 150108142498 248148654 1578942 (-14006) 244 (-5) (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_1 : cap44781BlkCheck (cap44781RBlks.getD 1 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 81302995026 65773178499 96010567 912244 (-6780) 114 (-5) 0
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_2 : cap44781BlkCheck (cap44781RBlks.getD 2 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 331925017234 321903440797 357527194 6240772 (-28353) 118 (-27) 3
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_3 : cap44781BlkCheck (cap44781RBlks.getD 3 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 76913423126 90530270713 66357083 2337092 (-6768) (-84) (-15) 2
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_4 : cap44781BlkCheck (cap44781RBlks.getD 4 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 101212105352 131660343674 69316568 3954022 (-11390) (-79) (-40) 5
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_5 : cap44781BlkCheck (cap44781RBlks.getD 5 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 226064926293 367217056885 24548982 15496712 (-76077) 1904 (-357) 33
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_6 : cap44781BlkCheck (cap44781RBlks.getD 6 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 204355622856 502861477028 (-334000340) 36418264 (-398645) 17267 (-1553) 95
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_7 : cap44781BlkCheck (cap44781RBlks.getD 7 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 71834355766 278599508220 (-326248966) 30187340 (-484491) 22149 (-1520) 65
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_8 : cap44781BlkCheck (cap44781RBlks.getD 8 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 38912660278 219115085934 (-299303226) 29583413 (-558388) 25276 (-1480) 44
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_9 : cap44781BlkCheck (cap44781RBlks.getD 9 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 37371028028 474543241032 (-668625516) 82879714 (-1827732) 78936 (-3607) 33
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_10 : cap44781BlkCheck (cap44781RBlks.getD 10 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ 148993726 10028848116 (-13130811) 2031289 (-48169) 1997 (-76) (-1)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+private lemma cap44781RBlk_chk_11 : cap44781BlkCheck (cap44781RBlks.getD 11 cap44781RBlkDef) = true :=
+  cap44781BlkCheck_of_8 _ (-12841922432) 386086789898 (-419683007) 86605370 (-2147960) 84826 (-2579) (-85)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 lemma cap44781RBlks_all_chk : ∀ blk ∈ cap44781RBlks, cap44781BlkCheck blk = true := by
-  have hlen : cap44781RBlks.length = 12 := by decide
   intro blk hblk
-  rcases List.mem_iff_getElem.mp hblk with ⟨k, hk, rfl⟩
-  rw [← List.getD_eq_getElem cap44781RBlks cap44781RBlkDef hk]
-  by_cases h_0_6 : k < 6
-  · by_cases h_0_3 : k < 2
-    · have h := List.all_eq_true.mp cap44781RBlk_chk_0 (k - 0) (List.mem_range.mpr (by omega))
-      rwa [show 0 + (k - 0) = k by omega] at h
-    · by_cases h_1_3 : k < 4
-      · have h := List.all_eq_true.mp cap44781RBlk_chk_1 (k - 2) (List.mem_range.mpr (by omega))
-        rwa [show 2 + (k - 2) = k by omega] at h
-      · have h := List.all_eq_true.mp cap44781RBlk_chk_2 (k - 4) (List.mem_range.mpr (by omega))
-        rwa [show 4 + (k - 4) = k by omega] at h
-  · by_cases h_3_6 : k < 8
-    · have h := List.all_eq_true.mp cap44781RBlk_chk_3 (k - 6) (List.mem_range.mpr (by omega))
-      rwa [show 6 + (k - 6) = k by omega] at h
-    · by_cases h_4_6 : k < 10
-      · have h := List.all_eq_true.mp cap44781RBlk_chk_4 (k - 8) (List.mem_range.mpr (by omega))
-        rwa [show 8 + (k - 8) = k by omega] at h
-      · have h := List.all_eq_true.mp cap44781RBlk_chk_5 (k - 10) (List.mem_range.mpr (by omega))
-        rwa [show 10 + (k - 10) = k by omega] at h
+  obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hblk
+  have hlen : cap44781RBlks.length = 12 := by decide
+  have hk' : k < 12 := by omega
+  have hget : cap44781RBlks[k]'hk = cap44781RBlks.getD k cap44781RBlkDef := by
+    rw [List.getD_eq_getElem _ _ hk]
+  rw [hget]
+  match k, hk' with
+  | 0, _ => exact cap44781RBlk_chk_0
+  | 1, _ => exact cap44781RBlk_chk_1
+  | 2, _ => exact cap44781RBlk_chk_2
+  | 3, _ => exact cap44781RBlk_chk_3
+  | 4, _ => exact cap44781RBlk_chk_4
+  | 5, _ => exact cap44781RBlk_chk_5
+  | 6, _ => exact cap44781RBlk_chk_6
+  | 7, _ => exact cap44781RBlk_chk_7
+  | 8, _ => exact cap44781RBlk_chk_8
+  | 9, _ => exact cap44781RBlk_chk_9
+  | 10, _ => exact cap44781RBlk_chk_10
+  | 11, _ => exact cap44781RBlk_chk_11
+  | _ + 12, h => omega
 
 private def cap44781RBd32List : List (List ℤ) := [
   [8888767574721562, 1222260370563763161, 9497413051751106051, 24907342476215854879, 20175536500414041316, 17767807032729998790, 41991334658589488780, 100576456743984982155, 86458650036538039128, 37858669293418954687, 12128494852426811512],

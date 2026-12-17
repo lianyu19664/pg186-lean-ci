@@ -146,7 +146,7 @@ theorem cap44976_lower : (101198901399 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 87250
     refine Finset.sum_congr rfl fun r hr => ?_
     congr 1
     exact congrArg Complex.ofReal (by unfold jWeight44976; rw [hmeq r hr]; ring)
-  have hmain_sc : (44078338454919668467376299948314700948109 : ℝ) / (iScale : ℝ) ≤
+  have hmain_sc : (44078338454913300000000000000000000000000 : ℝ) / (iScale : ℝ) ≤
       ∑ m ∈ Finset.range 110, (if m = 0 then (1 : ℝ) else 2) *
         (jFreqTerm (2 * jH) (7 / 20000) 87250 (fun j => 8 * normWeight 44976 j)
           (fun s₁ s₂ r => jWeight44976 s₁ s₂ r / (10 : ℝ) ^ 20) m).re := by
@@ -163,7 +163,7 @@ theorem cap44976_lower : (101198901399 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 87250
         rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hl
         rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_map]; exact hl)
       hblk_re
-    have hsum_eq : ((cap44976RBlks.map (fun blk => (blk.a, blk.b, blk.lo))).map (fun b => b.2.2)).sum = 44078338454919668467376299948314700948109 := by
+    have hsum_eq : ((cap44976RBlks.map (fun blk => (blk.a, blk.b, blk.lo))).map (fun b => b.2.2)).sum = 44078338454913300000000000000000000000000 := by
       simpa [List.map_map] using hmeta.2.2.2.2.2
     rwa [hsum_eq] at h1
   have hblk_l1 : ∀ b ∈ cap44976RBlks.map (fun blk => (blk.a, blk.b, cap44976BlkL1 blk)), ∀ s₁ s₂ : Fin 11,
@@ -226,7 +226,7 @@ theorem cap44976_lower : (101198901399 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 87250
   have hal : ((evalAliasBoundBox cap44976RBd32).hi : ℝ) / (iScale : ℝ) ≤ (158648805676 : ℝ) / (iScale : ℝ) :=
     div_le_div_of_nonneg_right (Int.cast_le.mpr cap44976Alias_ok) iScale_pos.le
   have hnum : (101198901399 : ℝ) / (10 : ℝ) ^ 9 ≤
-      (1 / ((2 * jH : ℕ) : ℝ)) * (((10 : ℝ) ^ 20 / (8 : ℝ) ^ 39) * ((44078338454919668467376299948314700948109 : ℝ) / (iScale : ℝ))) -
+      (1 / ((2 * jH : ℕ) : ℝ)) * (((10 : ℝ) ^ 20 / (8 : ℝ) ^ 39) * ((44078338454913300000000000000000000000000 : ℝ) / (iScale : ℝ))) -
       (1 / ((2 * jH : ℕ) : ℝ)) * (2 * ((39326725066606533 : ℤ) : ℝ) / (iScale : ℝ)) -
       (37377562798 : ℝ) / (iScale : ℝ) -
       (150535150858 : ℝ) / (iScale : ℝ) -
