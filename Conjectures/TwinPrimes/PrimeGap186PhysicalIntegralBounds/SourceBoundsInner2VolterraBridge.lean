@@ -1470,7 +1470,7 @@ private lemma evalInner2RadBlockQuad2Fast_loop_eq (blk : Inner2RadBlk) (K_oct Nt
   subst hexpRc hfactNt
   refine foldl_congr_mem_i2 freqG _ _ (fun acc entry _ => ?_) _
   dsimp only
-  refine congrArg (acc.add ·) (congrArg (fun x => x.mulFast (IBox2.ofInt (if entry.1 = 0 then 1 else 2))) ?_)
+  refine congrArg (acc.add ·) (congrArg (fun x : IBox2 => x.mulFast (IBox2.ofInt (if entry.1 = 0 then 1 else 2))) ?_)
   refine foldl_congr_mem_i2 (List.finRange 11) _ _ (fun acc1 s₁ _ => ?_) _
   refine foldl_congr_mem_i2 (List.finRange 11) _ _ (fun acc2 s₂ _ => ?_) _
   by_cases hle : s₁.1 ≤ s₂.1
