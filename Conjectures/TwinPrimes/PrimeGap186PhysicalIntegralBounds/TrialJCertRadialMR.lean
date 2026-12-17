@@ -1,5 +1,7 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMRBase
 
+set_option Elab.async false
+
 open scoped BigOperators
 open Real
 
@@ -979,6 +981,10 @@ private lemma shellKernelErrAcc_mem_mr (s : Fin 11) (bm : IBox30) (errs : ℕ �
         exact IBox30.mem_add ih (IBox30.mem_mulFast (IBox30.mem_pow hbm n) (hq_mem n))
   exact houter 7
 
+private lemma list_finRange_map_getD {α : Type*} (n : ℕ) (f : Fin n → α) (s : Fin n) (d : α) :
+    ((List.finRange n).map f).getD s.1 d = f s := by
+  rw [List.getD_eq_getElem _ _ (by simp [s.2]), List.getElem_map, List.getElem_finRange]
+
 theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ}
     (hAB : A_sh ≤ B_sh) (hB : B_sh ≤ 98264) (hW_r : 0 < W_r) (hL : 0 < L) (hL27 : L ≤ 27)
     (hdist : ∀ r ∈ Finset.Ico a b, |(r : ℝ) - (rc : ℝ)| ≤ (W_r : ℝ))
@@ -1129,8 +1135,8 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
       let err := IBox30.errToIBox ((shellKernelErrAcc s bm (fun q => (mpDiffs.getD q ([], 0)).2)).hi + res.2)
       (pBox, err, (pBox.map IBox.absHi).sum + err) := by
     intro s
-    unfold shellPolyTruncBoxDataMR; dsimp only
-    rw [List.getD_eq_getElem _ _ (by simp [s.2]), List.getElem_map, List.getElem_finRange]; rfl
+    unfold shellPolyTruncBoxDataMR
+    exact list_finRange_map_getD 11 _ s ([], 0, 0)
   have hbm_hi_nn : 0 ≤ bm.hi := by
     have huA_m : uA.mem (radialU a - (trialMesh : ℝ) / 2) := by
       have h1 := IBox30.mem_ofRat (5 * (2 * (a : ℤ) + 39) * 2742997 - 9 * 258046918656)
