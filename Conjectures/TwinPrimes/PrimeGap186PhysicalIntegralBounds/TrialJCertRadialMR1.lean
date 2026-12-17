@@ -57,7 +57,9 @@ private lemma prefixIntegratePoly30MR_eq (mp0 : IBox30) (W : ℕ) (cs : List IBo
   dsimp only
   refine foldl_congr_mem_mr (List.range cs.length) _ _ (fun acc k hk => ?_) _
   have hk' : k < 26 := by have := List.mem_range.mp hk; omega
-  rw [List.getD_eq_getElem _ _ (by simp only [List.length_map, List.length_range]; exact hk'),
+  have hftlen : (faulhaberTable30MR W).length = 26 := by
+    unfold faulhaberTable30MR; dsimp only; simp only [List.length_map, List.length_range]
+  rw [List.getD_eq_getElem _ _ (by unfold faulhaberTable30MR at hftlen; dsimp only at hftlen; omega),
       List.getElem_map, List.getElem_range, faulhaberScaled30MR_eq hk']
 
 private lemma p30Add_len_le (p q : List IBox30) : (p30Add p q).length = max p.length q.length := by
@@ -90,7 +92,8 @@ private lemma prefixIntegratePoly30_len_le (mp0 : IBox30) (W : ℕ) (cs : List I
         omega
   have h := haux cs.length [mp0]
   simp only [List.length_singleton] at h
-  omega
+  rw [Nat.max_eq_right (by omega : 1 ≤ cs.length + 1)] at h
+  exact h
 
 private def midPowTable30MRAux (lin : List IBox30) : ℕ → List IBox30 → List (List IBox30)
   | 0, _ => []
@@ -341,7 +344,7 @@ lemma mem_mpRadialEvalMRList {shId tag idx X a b rc W_r L q : ℕ}
                 (((blk.2 - blk.1 : ℕ) : ℝ) * (iScale30 : ℝ)))
               ≤ ((blk.2 - blk.1 : ℕ) : ℝ) * (((margLtCBlockPoly30 blk.1 (blk.2 - blk.1) q).2 : ℝ) /
                 (((blk.2 - blk.1 : ℕ) : ℝ) * (iScale30 : ℝ))) :=
-                mul_le_mul_of_nonneg_right hle (by positivity)
+                mul_le_mul_of_nonneg_right hle (div_nonneg he_nn (mul_nonneg hWbr.le iScale30_real_pos.le))
             _ = ((margLtCBlockPoly30 blk.1 (blk.2 - blk.1) q).2 : ℝ) / (iScale30 : ℝ) := by field_simp [hWbr.ne']
         exact hps.trans hbd
       have h2 := hpOutApp (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)) hv
@@ -458,7 +461,7 @@ lemma mem_mpRadialEvalMRList {shId tag idx X a b rc W_r L q : ℕ}
                   (((blk.2.1 - blk.1 : ℕ) : ℝ) * (iScale30 : ℝ)))
                 ≤ ((blk.2.1 - blk.1 : ℕ) : ℝ) * ((blkPoly.2 : ℝ) /
                   (((blk.2.1 - blk.1 : ℕ) : ℝ) * (iScale30 : ℝ))) :=
-                  mul_le_mul_of_nonneg_right hle (by positivity)
+                  mul_le_mul_of_nonneg_right hle (div_nonneg he_nn (mul_nonneg hWbr.le iScale30_real_pos.le))
               _ = (blkPoly.2 : ℝ) / (iScale30 : ℝ) := by field_simp [hWbr.ne']
           exact hps.trans hbd
         have h2 := hpOutApp (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)) hv
