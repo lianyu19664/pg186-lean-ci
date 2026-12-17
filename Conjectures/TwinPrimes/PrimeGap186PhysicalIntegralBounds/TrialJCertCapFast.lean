@@ -2418,6 +2418,8 @@ private lemma mr_hpsi_of_hPsi {PsiVal : Fin 11 → Fin 11 → ℂ} {psiMat : Lis
   rw [hps_elem]
   exact ⟨hre.1, hre.2, him.1, him.2, hPn_nn, hPn_le⟩
 
+set_option trace.profiler true in
+set_option trace.profiler.threshold 100 in
 private lemma mem_evalHankelReMR_of_psiPairs {a b rc W L m : ℕ}
     {maskVal : ℝ} {maskBox maskAbsGeom : IBox} (hmask : maskBox.mem maskVal)
     (hmag : maskAbsGeom.mem (((maskBox.absHi : ℝ) / (iScale : ℝ)) * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ)))))
