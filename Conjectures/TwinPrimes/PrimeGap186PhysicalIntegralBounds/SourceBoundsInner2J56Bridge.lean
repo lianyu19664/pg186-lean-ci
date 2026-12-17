@@ -346,7 +346,7 @@ lemma kind2Density_one_eq_integral {a c : ℝ} (_ha : 0 < a) (hac : a ≤ c) (x 
     kind2Density a c 1 x = ∫ t in a..c, dickmanRho ((x - t) / c) / t := by
   unfold kind2Density
   rw [intervalIntegral.integral_of_le hac]
-  simp only [Nat.cast_zero, zero_add, div_one, one_mul, kind2Density]
+  simp only [Nat.cast_one, div_one, one_mul]
   refine setIntegral_congr_fun measurableSet_Ioc (fun t _ => by ring)
 
 /-- Exact formula `kind2Density a c 1 x = log(x / a)` on `[a, c]`. -/
@@ -372,7 +372,8 @@ lemma kind2Density_one_eq_log {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c) (hax : 
     (hii.mono_set (Set.uIcc_subset_uIcc_right (by rw [Set.uIcc_of_le hac]; exact ⟨hax, hxc⟩)))]
   have h1 : ∫ t in a..x, dickmanRho ((x - t) / c) / t = ∫ t in a..x, (1 : ℝ) / t := by
     refine intervalIntegral.integral_congr_ae ?_
-    filter_upwards [ae_iff.mpr (measure_singleton x)] with t htx ht
+    have hne : ∀ᵐ t ∂volume, t ≠ x := by rw [ae_iff]; simp
+    filter_upwards [hne] with t htx ht
     rw [Set.uIoc_of_le hax] at ht
     have hxt : 0 < x - t := sub_pos.mpr (lt_of_le_of_ne ht.2 htx)
     rw [dickmanRho_of_Ioc_zero_one (div_pos hxt hc)
@@ -393,7 +394,8 @@ lemma kind2Density_one_eq_const {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c)
   rw [kind2Density_one_eq_integral ha hac x]
   have h1 : ∫ t in a..c, dickmanRho ((x - t) / c) / t = ∫ t in a..c, (1 : ℝ) / t := by
     refine intervalIntegral.integral_congr_ae ?_
-    filter_upwards [ae_iff.mpr (measure_singleton x)] with t htx ht
+    have hne : ∀ᵐ t ∂volume, t ≠ x := by rw [ae_iff]; simp
+    filter_upwards [hne] with t htx ht
     rw [Set.uIoc_of_le hac] at ht
     have hxt : 0 < x - t := sub_pos.mpr (lt_of_le_of_ne (by linarith [ht.2]) htx)
     rw [dickmanRho_of_Ioc_zero_one (div_pos hxt hc)
@@ -448,7 +450,8 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
         ((div_le_iff₀ hc).mpr (by linarith [ht.1])), sub_div]
     have h2 : ∫ t in (y - c)..c, dickmanRho ((y - t) / c) / t = ∫ t in (y - c)..c, (1 : ℝ) / t := by
       refine intervalIntegral.integral_congr_ae ?_
-      filter_upwards [ae_iff.mpr (measure_singleton y)] with t hty ht
+      have hne : ∀ᵐ t ∂volume, t ≠ y := by rw [ae_iff]; simp
+      filter_upwards [hne] with t hty ht
       rw [Set.uIoc_of_le hyr] at ht
       have hyt : 0 < y - t := sub_pos.mpr (lt_of_le_of_ne (by linarith [ht.2]) hty)
       rw [dickmanRho_of_Ioc_zero_one (div_pos hyt hc)
@@ -495,10 +498,10 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
         ← Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith [hu.2] : u - c ≤ x - c)),
         ← setIntegral_indicator measurableSet_Ioc]
       refine setIntegral_congr_fun measurableSet_Ioc (fun t ht => ?_)
-      by_cases htu : t ≤ u - c <;> simp [F, S_tri, hu, ht.1, htu]
+      by_cases htu : t ≤ u - c <;> simp [F, S_tri, hu.1, hu.2, ht.1, htu]
     rw [hinner, integral_inv_mul_sub ha hau.le (by linarith)]
     have h1 : u - (u - c) = c := by ring
-    rw [h1, ← Real.log_inv (a / (u - a)), inv_div, sub_neg_eq_add]
+    rw [h1, sub_eq_add_neg, ← Real.log_inv (a / (u - a)), inv_div]
   have hlhs : ∫ t in Set.Ioc a (x - c), ∫ u in Set.Ioc x₀ x, F (t, u) =
       (∫ t in a..(x - c), Real.log ((x - t) / c) / t) -
       (∫ t in a..(x₀ - c), Real.log ((x₀ - t) / c) / t) := by
@@ -515,16 +518,16 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
         refine setIntegral_congr_fun measurableSet_Ioc (fun u hu => ?_)
         by_cases hulo : lo < u
         · have htu : t ≤ u - c := by linarith [le_max_right x₀ (t + c)]
-          simp [F, S_tri, hu, ht.1, htu, hulo]
+          simp [F, S_tri, hu.1, hu.2, ht.1, htu, hulo]
         · have hnot : ¬ t ≤ u - c := by
-            have : u ≤ max x₀ (t + c) := not_lt.mp hulo
-            rcases max_cases x₀ (t + c) with ⟨_, _⟩ | ⟨_, _⟩ <;> linarith [hu.1]
-          simp [F, S_tri, hu, hnot, hulo]
+            have hle : u ≤ max x₀ (t + c) := not_lt.mp hulo
+            rcases max_cases x₀ (t + c) with ⟨hmax, _⟩ | ⟨hmax, _⟩ <;> linarith [hu.1]
+          simp [F, S_tri, hu.1, hu.2, hnot, hulo]
       rw [hinner]
       have hfact : ∫ u in lo..x, (1 : ℝ) / ((u - t) * t) =
           (∫ u in lo..x, (1 : ℝ) / (u - t)) / t := by
         rw [← intervalIntegral.integral_div]
-        refine intervalIntegral.integral_congr (fun u _ => ?_); ring
+        refine intervalIntegral.integral_congr (fun u _ => ?_); rw [div_div]
       rw [hfact]
       have hshift : ∫ u in lo..x, (1 : ℝ) / (u - t) = ∫ v in (lo - t)..(x - t), (1 : ℝ) / v := by
         simpa using intervalIntegral.integral_comp_sub_right (fun v : ℝ => (1 : ℝ) / v) t (a := lo) (b := x)
@@ -544,25 +547,28 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
       refine ContinuousOn.intervalIntegrable ?_
       refine (ContinuousOn.log ((continuousOn_const.sub continuousOn_id).div_const c) ?_).div
         continuousOn_id ?_
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (div_pos (by linarith [ht.2]) hc).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; dsimp only [Pi.sub_apply, id_eq]; exact (div_pos (by linarith [ht.2]) hc).ne'
       · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (lt_of_lt_of_le ha ht.1).ne'
     have h2 : IntervalIntegrable (fun t : ℝ => Real.log ((x₀ - t) / c) / t) volume a (x₀ - c) := by
       refine ContinuousOn.intervalIntegrable ?_
       refine (ContinuousOn.log ((continuousOn_const.sub continuousOn_id).div_const c) ?_).div
         continuousOn_id ?_
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (div_pos (by linarith [ht.2]) hc).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; dsimp only [Pi.sub_apply, id_eq]; exact (div_pos (by linarith [ht.2]) hc).ne'
       · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (lt_of_lt_of_le ha ht.1).ne'
     have hsub_eq : Set.EqOn
         (fun t : ℝ => (if t ≤ x₀ - c then Real.log ((x₀ - t) / c) else 0) / t)
         ((Set.Ioc a (x₀ - c)).indicator (fun t : ℝ => Real.log ((x₀ - t) / c) / t))
         (Set.Ioc a (x - c)) := by
       intro t ht; by_cases htx0 : t ≤ x₀ - c <;> simp [ht.1, htx0]
-    have h2_ind : IntegrableOn (fun t : ℝ => (if t ≤ x₀ - c then Real.log ((x₀ - t) / c) else 0) / t)
+    have h2_ind' : IntegrableOn
+        ((Set.Ioc a (x₀ - c)).indicator (fun t : ℝ => Real.log ((x₀ - t) / c) / t))
         (Set.Ioc a (x - c)) := by
-      refine IntegrableOn.congr_fun ?_ hsub_eq.symm measurableSet_Ioc
       rw [integrableOn_indicator_iff measurableSet_Ioc,
         Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith))]
       exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h2
+    have h2_ind : IntegrableOn (fun t : ℝ => (if t ≤ x₀ - c then Real.log ((x₀ - t) / c) else 0) / t)
+        (Set.Ioc a (x - c)) :=
+      h2_ind'.congr_fun hsub_eq.symm measurableSet_Ioc
     simp_rw [sub_div]
     rw [integral_sub ((intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h1) h2_ind,
       intervalIntegral.integral_of_le (by linarith), intervalIntegral.integral_of_le (by linarith),
@@ -582,7 +588,7 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
 lemma kind2Density_succ_eq_integral {a c : ℝ} (ha : 0 < a) (hac : a ≤ c) (m : ℕ) (x : ℝ) :
     kind2Density a c (m + 1) x =
       (1 / ((m + 1 : ℕ) : ℝ)) * ∫ t in a..c, kind2Density a c m (x - t) / t := by
-  unfold kind2Density
+  conv_lhs => unfold kind2Density
   rw [intervalIntegral.integral_of_le hac]
   congr 1
   refine setIntegral_congr_fun measurableSet_Ioc (fun t _ => by ring)
@@ -622,7 +628,7 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
       · simp
       · filter_upwards with t ht
         rw [Set.uIoc_of_le hyr] at ht
-        rw [kind2Density_eq_zero_of_le ha hac 1 (by linarith [ht.1]), zero_div]
+        rw [kind2Density_eq_zero_of_le ha hac 1 (by push_cast; linarith [ht.1]), zero_div]
     rw [h2, add_zero]
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards with t ht
@@ -665,10 +671,10 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
         ← Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith [hu.2] : u - a ≤ x - a)),
         ← setIntegral_indicator measurableSet_Ioc]
       refine setIntegral_congr_fun measurableSet_Ioc (fun t ht => ?_)
-      by_cases htu : t ≤ u - a <;> simp [F, S_tri, hu, ht.1, htu]
+      by_cases htu : t ≤ u - a <;> simp [F, S_tri, hu.1, hu.2, ht.1, htu]
     rw [hinner, integral_inv_mul_sub ha hau.le (by linarith)]
     have h1 : u - (u - a) = a := by ring
-    rw [h1, ← Real.log_inv (a / (u - a)), inv_div, sub_neg_eq_add]; ring
+    rw [h1, sub_eq_add_neg, ← Real.log_inv (a / (u - a)), inv_div]; ring
   have hlhs : ∫ t in Set.Ioc a (x - a), ∫ u in Set.Ioc x₀ x, F (t, u) =
       (∫ t in a..(x - a), Real.log ((x - t) / a) / t) -
       (∫ t in a..(x₀ - a), Real.log ((x₀ - t) / a) / t) := by
@@ -685,16 +691,16 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
         refine setIntegral_congr_fun measurableSet_Ioc (fun u hu => ?_)
         by_cases hulo : lo < u
         · have htu : t ≤ u - a := by linarith [le_max_right x₀ (t + a)]
-          simp [F, S_tri, hu, ht.1, htu, hulo]
+          simp [F, S_tri, hu.1, hu.2, ht.1, htu, hulo]
         · have hnot : ¬ t ≤ u - a := by
-            have : u ≤ max x₀ (t + a) := not_lt.mp hulo
-            rcases max_cases x₀ (t + a) with ⟨_, _⟩ | ⟨_, _⟩ <;> linarith [hu.1]
-          simp [F, S_tri, hu, hnot, hulo]
+            have hle : u ≤ max x₀ (t + a) := not_lt.mp hulo
+            rcases max_cases x₀ (t + a) with ⟨hmax, _⟩ | ⟨hmax, _⟩ <;> linarith [hu.1]
+          simp [F, S_tri, hu.1, hu.2, hnot, hulo]
       rw [hinner]
       have hfact : ∫ u in lo..x, (1 : ℝ) / ((u - t) * t) =
           (∫ u in lo..x, (1 : ℝ) / (u - t)) / t := by
         rw [← intervalIntegral.integral_div]
-        refine intervalIntegral.integral_congr (fun u _ => ?_); ring
+        refine intervalIntegral.integral_congr (fun u _ => ?_); rw [div_div]
       rw [hfact]
       have hshift : ∫ u in lo..x, (1 : ℝ) / (u - t) = ∫ v in (lo - t)..(x - t), (1 : ℝ) / v := by
         simpa using intervalIntegral.integral_comp_sub_right (fun v : ℝ => (1 : ℝ) / v) t (a := lo) (b := x)
@@ -714,25 +720,28 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
       refine ContinuousOn.intervalIntegrable ?_
       refine (ContinuousOn.log ((continuousOn_const.sub continuousOn_id).div_const a) ?_).div
         continuousOn_id ?_
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (div_pos (by linarith [ht.2]) ha).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; dsimp only [Pi.sub_apply, id_eq]; exact (div_pos (by linarith [ht.2]) ha).ne'
       · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (lt_of_lt_of_le ha ht.1).ne'
     have h2 : IntervalIntegrable (fun t : ℝ => Real.log ((x₀ - t) / a) / t) volume a (x₀ - a) := by
       refine ContinuousOn.intervalIntegrable ?_
       refine (ContinuousOn.log ((continuousOn_const.sub continuousOn_id).div_const a) ?_).div
         continuousOn_id ?_
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (div_pos (by linarith [ht.2]) ha).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; dsimp only [Pi.sub_apply, id_eq]; exact (div_pos (by linarith [ht.2]) ha).ne'
       · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (lt_of_lt_of_le ha ht.1).ne'
     have hsub_eq : Set.EqOn
         (fun t : ℝ => (if t ≤ x₀ - a then Real.log ((x₀ - t) / a) else 0) / t)
         ((Set.Ioc a (x₀ - a)).indicator (fun t : ℝ => Real.log ((x₀ - t) / a) / t))
         (Set.Ioc a (x - a)) := by
       intro t ht; by_cases htx0 : t ≤ x₀ - a <;> simp [ht.1, htx0]
-    have h2_ind : IntegrableOn (fun t : ℝ => (if t ≤ x₀ - a then Real.log ((x₀ - t) / a) else 0) / t)
+    have h2_ind' : IntegrableOn
+        ((Set.Ioc a (x₀ - a)).indicator (fun t : ℝ => Real.log ((x₀ - t) / a) / t))
         (Set.Ioc a (x - a)) := by
-      refine IntegrableOn.congr_fun ?_ hsub_eq.symm measurableSet_Ioc
       rw [integrableOn_indicator_iff measurableSet_Ioc,
         Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith))]
       exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h2
+    have h2_ind : IntegrableOn (fun t : ℝ => (if t ≤ x₀ - a then Real.log ((x₀ - t) / a) else 0) / t)
+        (Set.Ioc a (x - a)) :=
+      h2_ind'.congr_fun hsub_eq.symm measurableSet_Ioc
     simp_rw [sub_div]
     rw [integral_sub ((intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h1) h2_ind,
       intervalIntegral.integral_of_le (by linarith), intervalIntegral.integral_of_le (by linarith),
@@ -792,7 +801,7 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
         refine (ContinuousOn.log (continuousOn_const.div (continuousOn_const.sub continuousOn_id) ?_) ?_).div
           continuousOn_id ?_
         · intro t ht; rw [Set.uIcc_of_le hyr] at ht; exact (by linarith [ht.2] : 0 < y - t).ne'
-        · intro t ht; rw [Set.uIcc_of_le hyr] at ht; dsimp only [Pi.sub_apply, id_eq]; exact (div_pos hc (by linarith [ht.2])).ne'
+        · intro t ht; rw [Set.uIcc_of_le hyr] at ht; exact (div_pos hc (by linarith [ht.2])).ne'
         · intro t ht; rw [Set.uIcc_of_le hyr] at ht; exact (by linarith [ht.1] : 0 < t).ne'
       rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub hint_inv hint_lg]
       refine intervalIntegral.integral_congr_ae ?_
@@ -850,14 +859,17 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
     have huc : u - c ≤ c := by linarith [hu.2]
     have hinner : ∫ t in Set.Ioc (x₀ - c) c, F (t, u) =
         ∫ t in (u - c)..c, (1 : ℝ) / ((u - t) * t) := by
-      rw [intervalIntegral.integral_of_le huc, ← MeasureTheory.integral_Icc_eq_integral_Ioc,
-        ← Set.inter_eq_right.mpr (Set.Icc_subset_Ioc_left (by linarith [hu.1] : x₀ - c < u - c)),
+      rw [intervalIntegral.integral_of_le huc]
+      conv_rhs => rw [← MeasureTheory.integral_Icc_eq_integral_Ioc]
+      rw [← Set.inter_eq_right.mpr (Set.Icc_subset_Ioc_left (by linarith [hu.1] : x₀ - c < u - c)),
         ← setIntegral_indicator measurableSet_Icc]
       refine setIntegral_congr_fun measurableSet_Ioc (fun t ht => ?_)
-      by_cases htu : u - c ≤ t <;> simp [F, S_tri, hu, ht.2, htu]
+      by_cases htu : u - c ≤ t <;> simp [F, S_tri, hu.1, hu.2, ht.2, htu]
     rw [hinner, integral_inv_mul_sub (by linarith [hu.1]) huc (by linarith [hu.1])]
     have h1 : u - (u - c) = c := by ring
-    rw [h1, ← Real.log_inv (c / (u - c)), inv_div]; ring
+    have hlg : Real.log (c / (u - c)) = -Real.log ((u - c) / c) := by
+      rw [← Real.log_inv, inv_div]
+    rw [h1, hlg]; ring
   have hlhs : ∫ t in Set.Ioc (x₀ - c) c, ∫ u in Set.Ioc x₀ x, F (t, u) =
       (∫ t in (x₀ - c)..c, Real.log (c / (x₀ - t)) / t) -
       (∫ t in (x - c)..c, Real.log (c / (x - t)) / t) := by
@@ -874,16 +886,16 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
         refine setIntegral_congr_fun measurableSet_Ioc (fun u hu => ?_)
         by_cases huhi : u ≤ hi
         · have htu : u - c ≤ t := by linarith [huhi.trans (min_le_right x (t + c))]
-          simp [F, S_tri, hu, ht.2, htu, huhi]
+          simp [F, S_tri, hu.1, hu.2, ht.2, htu, huhi]
         · have hnot : ¬ u - c ≤ t := by
-            have : min x (t + c) < u := not_le.mp huhi
-            rcases min_cases x (t + c) with ⟨_, _⟩ | ⟨_, _⟩ <;> linarith [hu.2]
-          simp [F, S_tri, hu, hnot, huhi]
+            have hlt : min x (t + c) < u := not_le.mp huhi
+            rcases min_cases x (t + c) with ⟨hmin, _⟩ | ⟨hmin, _⟩ <;> linarith [hu.2]
+          simp [F, S_tri, hu.1, hu.2, hnot, huhi]
       rw [hinner]
       have hfact : ∫ u in x₀..hi, (1 : ℝ) / ((u - t) * t) =
           (∫ u in x₀..hi, (1 : ℝ) / (u - t)) / t := by
         rw [← intervalIntegral.integral_div]
-        refine intervalIntegral.integral_congr (fun u _ => ?_); ring
+        refine intervalIntegral.integral_congr (fun u _ => ?_); rw [div_div]
       rw [hfact]
       have hshift : ∫ u in x₀..hi, (1 : ℝ) / (u - t) = ∫ v in (x₀ - t)..(hi - t), (1 : ℝ) / v := by
         simpa using intervalIntegral.integral_comp_sub_right (fun v : ℝ => (1 : ℝ) / v) t (a := x₀) (b := hi)
@@ -892,8 +904,8 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
       by_cases hxt : x - c < t
       · have hhi_eq : hi = x := min_eq_left (by linarith)
         rw [if_pos hxt, hhi_eq,
-          ← Real.log_div (div_pos hc (by linarith [ht.2])).ne' (div_pos hc (by linarith)).ne']
-        congr 1; field_simp [hc.ne', (by linarith [ht.2] : x₀ - t ≠ 0), (by linarith : x - t ≠ 0)]
+          ← Real.log_div (div_pos hc (by linarith [ht.2, hx₀, ha])).ne' (div_pos hc (by linarith [ht.2, hx₀, hxx, ha])).ne']
+        congr 1; field_simp [hc.ne', (by linarith [ht.2, hx₀, ha] : x₀ - t ≠ 0), (by linarith [ht.2, hx₀, hxx, ha] : x - t ≠ 0)]
       · have hhi_eq : hi = t + c := min_eq_right (by linarith)
         rw [if_neg hxt, sub_zero, hhi_eq]
         have : t + c - t = c := by ring
@@ -903,27 +915,30 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
       refine ContinuousOn.intervalIntegrable ?_
       refine (ContinuousOn.log (continuousOn_const.div (continuousOn_const.sub continuousOn_id) ?_) ?_).div
         continuousOn_id ?_
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (by linarith [ht.2] : 0 < x₀ - t).ne'
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (div_pos hc (by linarith [ht.2])).ne'
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (by linarith [ht.1] : 0 < t).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (by linarith [ht.2, hx₀, ha] : 0 < x₀ - t).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (div_pos hc (by linarith [ht.2, hx₀, ha])).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (by linarith [ht.1, hx₀, ha] : 0 < t).ne'
     have h2 : IntervalIntegrable (fun t : ℝ => Real.log (c / (x - t)) / t) volume (x - c) c := by
       refine ContinuousOn.intervalIntegrable ?_
       refine (ContinuousOn.log (continuousOn_const.div (continuousOn_const.sub continuousOn_id) ?_) ?_).div
         continuousOn_id ?_
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (by linarith [ht.2] : 0 < x - t).ne'
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (div_pos hc (by linarith [ht.2])).ne'
-      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (by linarith [ht.1] : 0 < t).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (by linarith [ht.2, hx₀, hxx, ha] : 0 < x - t).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (div_pos hc (by linarith [ht.2, hx₀, hxx, ha])).ne'
+      · intro t ht; rw [Set.uIcc_of_le (by linarith)] at ht; exact (by linarith [ht.1, hx₀, hxx, ha] : 0 < t).ne'
     have hsub_eq : Set.EqOn
         (fun t : ℝ => (if x - c < t then Real.log (c / (x - t)) else 0) / t)
         ((Set.Ioc (x - c) c).indicator (fun t : ℝ => Real.log (c / (x - t)) / t))
         (Set.Ioc (x₀ - c) c) := by
       intro t ht; by_cases hxt : x - c < t <;> simp [ht.2, hxt]
-    have h2_ind : IntegrableOn (fun t : ℝ => (if x - c < t then Real.log (c / (x - t)) else 0) / t)
+    have h2_ind' : IntegrableOn
+        ((Set.Ioc (x - c) c).indicator (fun t : ℝ => Real.log (c / (x - t)) / t))
         (Set.Ioc (x₀ - c) c) := by
-      refine IntegrableOn.congr_fun ?_ hsub_eq.symm measurableSet_Ioc
       rw [integrableOn_indicator_iff measurableSet_Ioc,
         Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_left (by linarith))]
       exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h2
+    have h2_ind : IntegrableOn (fun t : ℝ => (if x - c < t then Real.log (c / (x - t)) else 0) / t)
+        (Set.Ioc (x₀ - c) c) :=
+      h2_ind'.congr_fun hsub_eq.symm measurableSet_Ioc
     simp_rw [sub_div]
     rw [integral_sub ((intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h1) h2_ind,
       intervalIntegral.integral_of_le (by linarith), intervalIntegral.integral_of_le (by linarith),
@@ -971,7 +986,7 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
       · simp
       · filter_upwards with t ht
         rw [Set.uIoc_of_le hyr] at ht
-        rw [kind2Density_eq_zero_of_le ha hac 2 (by linarith [ht.1]), zero_div]
+        rw [kind2Density_eq_zero_of_le ha hac 2 (by push_cast; linarith [ht.1]), zero_div]
     rw [h2, add_zero]
   rw [hrep3]
   -- Rewrite `f_2(x - t) = ∫ v in (2*a)..(x - t), log((v - a)/a)/v`, shift `u = v + t`, and swap integrals!
@@ -979,7 +994,7 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
       kind2Density a c 2 y = ∫ v in (2 * a)..y, Real.log ((v - a) / a) / v := by
     intro y hy1 hy2
     have h := kind2Density_two_sub_eq_integral_lo ha hac le_rfl hy1 hy2
-    rw [kind2Density_eq_zero_of_le ha hac 2 (by linarith), sub_zero] at h
+    rw [kind2Density_eq_zero_of_le ha hac 2 (x := 2 * a) (by push_cast; linarith), sub_zero] at h
     exact h
   set S_tri : Set (ℝ × ℝ) := {p | p.2 ∈ Set.Ioc (3 * a) x ∧ p.1 ∈ Set.Ioc a (p.2 - 2 * a)}
   set F : ℝ × ℝ → ℝ := fun p =>
@@ -1027,17 +1042,16 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
       · have hle : t ≤ u - 2 * a := by linarith
         simp only [F, S_tri, Set.mem_setOf_eq, hu, ht.1, hle, true_and, Set.mem_Ioc, and_self,
           ite_true, Set.indicator_of_mem, htu, hu.2]
-        ring
-      · have hnot : ¬ t ≤ u - 2 * a := by linarith
-        by_cases heq : t = u - 2 * a
+        rw [div_div]
+      · by_cases heq : t = u - 2 * a
         · subst heq
           have h0 : Real.log ((u - (u - 2 * a) - a) / a) = 0 := by
             have : (u - (u - 2 * a) - a) / a = 1 := by field_simp [ha.ne']; ring
             rw [this, Real.log_one]
-          simp [F, S_tri, hu, htu, h0]
+          simp [F, S_tri, hu.1, hu.2, htu, h0]
         · have hnot' : ¬ t ≤ u - 2 * a := by
             push_neg; exact lt_of_le_of_ne (by linarith) (Ne.symm heq)
-          simp [F, S_tri, hu, hnot', htu]
+          simp [F, S_tri, hu.1, hu.2, hnot', htu]
     rw [hinner, hf2_eq (x - t) (by linarith [ht.2]) (by linarith [ht.1])]
     congr 1
     have hshift := intervalIntegral.integral_comp_sub_right
@@ -1057,19 +1071,19 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
         ← Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith [hu.2] : u - 2 * a ≤ x - 2 * a)),
         ← setIntegral_indicator measurableSet_Ioc]
       refine setIntegral_congr_fun measurableSet_Ioc (fun t ht => ?_)
-      by_cases htu : t ≤ u - 2 * a <;> simp [F, S_tri, hu, ht.1, htu]
+      by_cases htu : t ≤ u - 2 * a <;> simp [F, S_tri, hu.1, hu.2, ht.1, htu]
     rw [hinner]
     have hint1 : IntervalIntegrable (fun t : ℝ => Real.log ((u - t - a) / a) / t) volume a (u - 2 * a) := by
       refine ContinuousOn.intervalIntegrable ?_
       refine (ContinuousOn.log (((continuousOn_const.sub continuousOn_id).sub continuousOn_const).div_const a) ?_).div
         continuousOn_id ?_
-      · intro t ht; rw [Set.uIcc_of_le hau] at ht; exact (div_pos (by linarith [ht.2]) ha).ne'
+      · intro t ht; rw [Set.uIcc_of_le hau] at ht; dsimp only [Pi.sub_apply, id_eq]; exact (div_pos (by linarith [ht.2]) ha).ne'
       · intro t ht; rw [Set.uIcc_of_le hau] at ht; exact (lt_of_lt_of_le ha ht.1).ne'
     have hint2 : IntervalIntegrable (fun t : ℝ => Real.log ((u - t - a) / a) / (u - t)) volume a (u - 2 * a) := by
       refine ContinuousOn.intervalIntegrable ?_
       refine (ContinuousOn.log (((continuousOn_const.sub continuousOn_id).sub continuousOn_const).div_const a) ?_).div
         (continuousOn_const.sub continuousOn_id) ?_
-      · intro t ht; rw [Set.uIcc_of_le hau] at ht; exact (div_pos (by linarith [ht.2]) ha).ne'
+      · intro t ht; rw [Set.uIcc_of_le hau] at ht; dsimp only [Pi.sub_apply, id_eq]; exact (div_pos (by linarith [ht.2]) ha).ne'
       · intro t ht; rw [Set.uIcc_of_le hau] at ht; exact (by linarith [ht.2] : 0 < u - t).ne'
     have hpf : ∫ t in a..(u - 2 * a), Real.log ((u - t - a) / a) / ((u - t) * t) =
         ((∫ t in a..(u - 2 * a), Real.log ((u - t - a) / a) / t) +
@@ -1111,7 +1125,7 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
         · simp
         · filter_upwards with t ht
           rw [Set.uIoc_of_le hyr] at ht
-          rw [kind2Density_eq_zero_of_le ha hac 1 (by linarith [ht.1]), zero_div]
+          rw [kind2Density_eq_zero_of_le ha hac 1 (by push_cast; linarith [ht.1]), zero_div]
       rw [hzero, add_zero] at h2eq
       have hcongr : ∫ t in a..(u - a - a), kind2Density a c 1 (u - a - t) / t =
           ∫ t in a..(u - 2 * a), Real.log ((u - t - a) / a) / t := by
@@ -1132,7 +1146,7 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
       rw [h1] at hsub
       rw [hsub, hf2_eq (u - a) (by linarith [hu.1]) (by linarith [hu.2])]
     rw [hterm1, hterm2]; ring
-  rw [← hlhs, hswap, hrhs]; ring
+  rw [← hlhs, ← hswap, hrhs]; ring
 
 /-- FTC difference identity for `kind2Density a c 3` on `[3 * a, 2 * a + c]`. -/
 theorem kind2Density_three_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : a ≤ c)
@@ -1218,17 +1232,10 @@ theorem mem_buildShellMomBlk2 {a b jc W P Dp : ℕ}
       (sq_nonneg _)) (havg_nn j hj)
   have h0 : (blk.moms[0]'(by rw [hlen']; exact hP)).mem
       (∑ j ∈ Finset.Ico a b, g j * (((j : ℝ) - (jc : ℝ)) / (W : ℝ)) ^ 0) := hmoms 0 hP
-  have hl1 := l1_le_of_nonneg_mom0 hg_nn h0
-  have hget0 : blk.moms.getD 0 (IBox2.ofInt 0) = blk.moms[0]'(by rw [hlen']; exact hP) :=
-    List.getD_eq_getElem _ _ (by rw [hlen']; exact hP)
-  have hle_max : ((blk.moms[0]'(by rw [hlen']; exact hP)).hi : ℝ) / (iScale2 : ℝ) ≤
-      (blk.l1Hi : ℝ) / (iScale2 : ℝ) := by
-    refine div_le_div_of_nonneg_right ?_ (by positivity)
-    show ((blk.moms[0]'(by rw [hlen']; exact hP)).hi : ℝ) ≤
-      ((max 0 (blk.moms.getD 0 (IBox2.ofInt 0)).hi : ℤ) : ℝ)
-    rw [hget0]
-    exact_mod_cast le_max_right (0 : ℤ) (blk.moms[0]'(by rw [hlen']; exact hP)).hi
-  exact hl1.trans hle_max
+  refine l1_le_of_nonneg_mom0 hg_nn h0 ?_
+  show (blk.moms[0]'(by rw [hlen']; exact hP)).hi ≤ max 0 (blk.moms.getD 0 (IBox2.ofInt 0)).hi
+  rw [List.getD_eq_getElem _ _ (by rw [hlen']; exact hP)]
+  exact le_max_right (0 : ℤ) _
 
 /-- Soundness of `buildSingleCellBlk2` for a single boundary cell `[j, j + 1)`. -/
 theorem mem_buildSingleCellBlk2 {j P : ℕ} (hP : 1 ≤ P) {g : ℕ → ℝ} {gBox : IBox2}
@@ -1249,7 +1256,7 @@ theorem mem_buildSingleCellBlk2 {j P : ℕ} (hP : 1 ≤ P) {g : ℕ → ℝ} {gB
         simpa using IBox2.mem_ofInt 0
   · simp only [blk, buildSingleCellBlk2, Nat.Ico_succ_singleton, Finset.sum_singleton,
       abs_of_nonneg hg_nn]
-    exact hg_mem.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr (le_max_right (0 : ℤ) gBox.hi)) (by positivity))
+    exact hg_mem.2.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr (le_max_right (0 : ℤ) gBox.hi)) iScale2_pos.le)
 
 end ShellMomBlkAndHhiWrappers
 
@@ -1375,9 +1382,10 @@ theorem inner2_abel_tail_39_damped_sound {K_oct K_freq D : ℕ}
     have hre : ((Real.exp (-σ * (j : ℝ)) : ℝ) : ℂ) = Complex.exp (((j : ℕ) : ℂ) * (-(σ : ℂ))) := by
       rw [Complex.ofReal_exp]; congr 1; push_cast; ring
     rw [Complex.ofReal_mul, hre]; ring
-  have hmain := inner2_abel_tail_39_sound hK_oct hK1 hKH hpref_nn hden hsig_nn S_d C_G hCG_nn
+  have hmain := inner2_abel_tail_39_sound (D := D) hK_oct hK1 hKH hpref_nn hden hsig_nn S_d C_G hCG_nn
     (fun m hmK hmH s₁ s₂ => by
       have h1 := hG_abel m hmK hmH s₁ s₂
+      dsimp only at h1 ⊢
       rw [hgen_eq s₁ s₂ m] at h1
       simpa only [Complex.ofReal_zero, neg_zero, Complex.exp_zero, one_mul] using h1)
     hC_tail hhi_check
