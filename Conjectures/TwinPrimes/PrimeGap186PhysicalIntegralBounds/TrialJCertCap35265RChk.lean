@@ -112,106 +112,159 @@ lemma cap35265RBlks_meta :
     (cap35265RBlks.map (fun b => b.lo)).sum = 306045135999200000000000000000000000000 := by
   decide +kernel
 
-def cap35265PeC0 : List (ℕ × List CBox) := cap35265PeMain.take 24
-def cap35265PeC1 : List (ℕ × List CBox) := (cap35265PeMain.drop 24).take 24
-def cap35265PeC2 : List (ℕ × List CBox) := (cap35265PeMain.drop 48).take 24
-def cap35265PeC3 : List (ℕ × List CBox) := cap35265PeMain.drop 72
-
-lemma cap35265PeMain_chunks_eq :
-    cap35265PeC0 ++ cap35265PeC1 ++ cap35265PeC2 ++ cap35265PeC3 = cap35265PeMain := by
-  unfold cap35265PeC0 cap35265PeC1 cap35265PeC2 cap35265PeC3
-  rw [List.append_assoc, List.append_assoc]
-  have h23 : (cap35265PeMain.drop 48).take 24 ++ cap35265PeMain.drop 72 = cap35265PeMain.drop 48 := by
-    have h72 : cap35265PeMain.drop 72 = (cap35265PeMain.drop 48).drop 24 := by
-      rw [List.drop_drop]
-    rw [h72, List.take_append_drop]
-  have h123 : (cap35265PeMain.drop 24).take 24 ++ cap35265PeMain.drop 48 = cap35265PeMain.drop 24 := by
-    have h48 : cap35265PeMain.drop 48 = (cap35265PeMain.drop 24).drop 24 := by
-      rw [List.drop_drop]
-    rw [h48, List.take_append_drop]
-  rw [h23, h123, List.take_append_drop]
-
-private def cap35265LoC0 : List ℤ := [7673212556691893311084269737962214062, 36384840352190204651839031658945676808, 1834932424491293670569967548030008845, 32956239621007022516888978580335449661, 28679168500737858990368427365435997128, 24861725777547801085275787863703959507, 6784059109651089034572528189413945391, 14806913178993519394012068157512671800, 11099912256513760785958687409813024744, 7709331541448890036675575986180310797, 16465957165040085144402881882933678115, 14396621934096449546387534995899603438, 12575619444799161980510388092158659299, 11093854156381986193759734498946814652, 9696994708938550697298167201327787116, 8595693549717131383842010115522625528, 7551201590841207681344514567806356136, 2765221985228900840819179880022269872, 3898037029902957865975349138266288639, 5301258776751203428574820534059703832, 618193837337935013950061303738278628, 32014334431789105581237813961482730910]
-private def cap35265LoC1 : List ℤ := [-4105785420718614589698439409564138, 5778162930954520822097459033136202, 1772083613735434960721819789544398, 68227745760195913138885966875892469, 138120040036067776439608826800689922, 209312909660862291419658876658494421, 76013372564382945278263005953002347, 200395148514506681008910686643052713, 186009999122555637041284922173303752, 150027289087741031864597728911876211, 387012796912611439812397862704752493, 426080155449734519120895469545973021, 452724670749666824017490405200242767, 472761993520022868418888404371175938, 478316772235358291124264455189332099, 481717398295655489088847466709294005, 473381763449690074794524013373939325, 186132443992385626451818480289182087, 274796873685518969475870114256455810, 398347423350041135623937437399965592, 48386127165811872725945904716341314, 3171467811837009458287459527118833838]
-private def cap35265LoC2 : List ℤ := [-53103930422723960463515885997437, -302745427926190034231102830996228, -17549801809184177093376205566320, -351706370463410626413898909150696, -355832064281981500430046371567235, -332177344958765589105983265573020, -91827700260579655902826176079130, -197847868841890777621455805599575, -142467102589067532995424759031951, -93837123067154720628494400580062, -178809613645262805077591074740700, -121080549733709531609537494216083, -67365654607454153509240870781784, -20330612409637593814537509718627, 19618186785951221264764303888237, 52333593523022270498375325338482, 77491767669601851260519823318746, 36576399783856199368368002614899, 59630106591624952340811926012832, 97258594127541517170383033164009, 12618933549557336104544627350771, 1098527291353355752689246240059248]
-private def cap35265LoC3 : List ℤ := [-47780539526024891837745612325, -135050827116111169960270249006, -1258782487249258149322273390, 115647202997759841621742902288, 380425424861589692959949210343, 605371739940423131306405635264, 215141159936811490281829755944, 547191166428147501770127254477, 479413458842643961569342409137, 366436761220179191576504491698, 865299576493947070538564802786, 829441921127198140219431477377, 755133672433635024357707546468, 665548412696278396798315045345, 559886547366930933452284910085, 461129824380176122765725737290, 363177489082200208163787186724, 120326489742789572527564375361, 156036351306207323236254120962, 183041849755291229825700644931, 18895718153874972868422668699, -3682776466519023530529870354]
-
 def cap35265PrecompMR (blk : Cap35265RBlk) : BlockPrecompMR :=
   let rData := k012PolyBoxData blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10
   mkBlockPrecompMR blk.a blk.b blk.rc blk.W 10 16 35 (cap35265MaskBox blk.mid) rData
 
-private lemma cap35265C0_ok :
-    (List.zipWith (fun lo ev => decide (lo ≤ ev.lo)) cap35265LoC0
-      (evalBlocksByFreqMR (cap35265RBlks.map cap35265PrecompMR) cap35265PeC0)).all id = true := by
+def cap35265EvalBlkMR (blk : Cap35265RBlk) : IBox :=
+  cap35265PeMain.foldl (fun acc pair =>
+    acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)
+
+private lemma cap35265BlkOk_0 :
+    (cap35265RBlks.getD 0 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 0 cap35265RBlkDef)).lo := by
   decide +kernel
 
-private lemma cap35265C1_ok :
-    (List.zipWith (fun lo ev => decide (lo ≤ ev.lo)) cap35265LoC1
-      (evalBlocksByFreqMR (cap35265RBlks.map cap35265PrecompMR) cap35265PeC1)).all id = true := by
+private lemma cap35265BlkOk_1 :
+    (cap35265RBlks.getD 1 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 1 cap35265RBlkDef)).lo := by
   decide +kernel
 
-private lemma cap35265C2_ok :
-    (List.zipWith (fun lo ev => decide (lo ≤ ev.lo)) cap35265LoC2
-      (evalBlocksByFreqMR (cap35265RBlks.map cap35265PrecompMR) cap35265PeC2)).all id = true := by
+private lemma cap35265BlkOk_2 :
+    (cap35265RBlks.getD 2 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 2 cap35265RBlkDef)).lo := by
   decide +kernel
 
-private lemma cap35265C3_ok :
-    (List.zipWith (fun lo ev => decide (lo ≤ ev.lo)) cap35265LoC3
-      (evalBlocksByFreqMR (cap35265RBlks.map cap35265PrecompMR) cap35265PeC3)).all id = true := by
+private lemma cap35265BlkOk_3 :
+    (cap35265RBlks.getD 3 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 3 cap35265RBlkDef)).lo := by
   decide +kernel
 
-private lemma cap35265LoSum_ok :
-    (List.range cap35265RBlks.length).all (fun k =>
-      decide ((cap35265RBlks.getD k cap35265RBlkDef).lo ≤
-        cap35265LoC0.getD k 0 + cap35265LoC1.getD k 0 + cap35265LoC2.getD k 0 + cap35265LoC3.getD k 0)) = true := by
+private lemma cap35265BlkOk_4 :
+    (cap35265RBlks.getD 4 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 4 cap35265RBlkDef)).lo := by
   decide +kernel
 
-private lemma cap35265Chunk_get (los : List ℤ) (ms : List (ℕ × List CBox))
-    (hlen_lo : los.length = cap35265RBlks.length)
-    (hok : (List.zipWith (fun lo ev => decide (lo ≤ ev.lo)) los
-      (evalBlocksByFreqMR (cap35265RBlks.map cap35265PrecompMR) ms)).all id = true)
-    (k : ℕ) (hk : k < cap35265RBlks.length) :
-    los.getD k 0 ≤
-      (ms.foldl (fun acc pair =>
-        acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR (cap35265RBlks[k]'hk)) pair.1
-          (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).lo := by
-  have hpre_len : (cap35265RBlks.map cap35265PrecompMR).length = cap35265RBlks.length := List.length_map ..
-  have hev_len : (evalBlocksByFreqMR (cap35265RBlks.map cap35265PrecompMR) ms).length = cap35265RBlks.length := by
-    rw [evalBlocksByFreqMR_len, hpre_len]
-  have hz_len : (List.zipWith (fun lo ev => decide (lo ≤ ev.lo)) los
-      (evalBlocksByFreqMR (cap35265RBlks.map cap35265PrecompMR) ms)).length = cap35265RBlks.length := by
-    simp [List.length_zipWith, hlen_lo, hev_len]
-  have hall := List.all_eq_true.mp hok
-  have hzk : (List.zipWith (fun lo ev => decide (lo ≤ ev.lo)) los
-      (evalBlocksByFreqMR (cap35265RBlks.map cap35265PrecompMR) ms))[k]'(by omega) = true := by
-    simpa using hall _ (List.getElem_mem (by omega))
-  rw [List.getElem_zipWith, decide_eq_true_eq] at hzk
-  have hget := evalBlocksByFreqMR_getD (cap35265RBlks.map cap35265PrecompMR) ms k (by omega)
-  rw [List.getD_eq_getElem _ _ (by omega)] at hget
-  rw [hget] at hzk
-  have hpre_k : (cap35265RBlks.map cap35265PrecompMR)[k]'(by omega) = cap35265PrecompMR (cap35265RBlks[k]'hk) := by
-    simp [List.getElem_map]
-  rw [hpre_k] at hzk
-  rw [List.getD_eq_getElem _ _ (by omega)]
-  exact hzk
+private lemma cap35265BlkOk_5 :
+    (cap35265RBlks.getD 5 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 5 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_6 :
+    (cap35265RBlks.getD 6 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 6 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_7 :
+    (cap35265RBlks.getD 7 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 7 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_8 :
+    (cap35265RBlks.getD 8 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 8 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_9 :
+    (cap35265RBlks.getD 9 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 9 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_10 :
+    (cap35265RBlks.getD 10 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 10 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_11 :
+    (cap35265RBlks.getD 11 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 11 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_12 :
+    (cap35265RBlks.getD 12 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 12 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_13 :
+    (cap35265RBlks.getD 13 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 13 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_14 :
+    (cap35265RBlks.getD 14 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 14 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_15 :
+    (cap35265RBlks.getD 15 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 15 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_16 :
+    (cap35265RBlks.getD 16 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 16 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_17 :
+    (cap35265RBlks.getD 17 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 17 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_18 :
+    (cap35265RBlks.getD 18 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 18 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_19 :
+    (cap35265RBlks.getD 19 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 19 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_20 :
+    (cap35265RBlks.getD 20 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 20 cap35265RBlkDef)).lo := by
+  decide +kernel
+
+private lemma cap35265BlkOk_21 :
+    (cap35265RBlks.getD 21 cap35265RBlkDef).lo ≤
+      (cap35265EvalBlkMR (cap35265RBlks.getD 21 cap35265RBlkDef)).lo := by
+  decide +kernel
 
 lemma cap35265RBlks_mr_chk : ∀ blk ∈ cap35265RBlks,
-    blk.lo ≤
-      (cap35265PeC0.foldl (fun acc pair => acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).lo +
-      (cap35265PeC1.foldl (fun acc pair => acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).lo +
-      (cap35265PeC2.foldl (fun acc pair => acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).lo +
-      (cap35265PeC3.foldl (fun acc pair => acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).lo := by
+    blk.lo ≤ (cap35265EvalBlkMR blk).lo := by
   intro blk hblk
-  obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hblk
-  have h0 := cap35265Chunk_get cap35265LoC0 cap35265PeC0 (by decide) cap35265C0_ok k hk
-  have h1 := cap35265Chunk_get cap35265LoC1 cap35265PeC1 (by decide) cap35265C1_ok k hk
-  have h2 := cap35265Chunk_get cap35265LoC2 cap35265PeC2 (by decide) cap35265C2_ok k hk
-  have h3 := cap35265Chunk_get cap35265LoC3 cap35265PeC3 (by decide) cap35265C3_ok k hk
-  have hsum := of_decide_eq_true (List.all_eq_true.mp cap35265LoSum_ok k (List.mem_range.mpr hk))
-  rw [List.getD_eq_getElem _ _ hk] at hsum
-  linarith
+  rw [List.mem_iff_getElem] at hblk
+  rcases hblk with ⟨k, hk, rfl⟩
+  have hlen : cap35265RBlks.length = 22 := by decide
+  have hk22 : k < 22 := by omega
+  have hget : cap35265RBlks[k]'hk = cap35265RBlks.getD k cap35265RBlkDef := by
+    rw [List.getD_eq_getElem _ _ hk]
+  rw [hget]
+  interval_cases k
+  · exact cap35265BlkOk_0
+  · exact cap35265BlkOk_1
+  · exact cap35265BlkOk_2
+  · exact cap35265BlkOk_3
+  · exact cap35265BlkOk_4
+  · exact cap35265BlkOk_5
+  · exact cap35265BlkOk_6
+  · exact cap35265BlkOk_7
+  · exact cap35265BlkOk_8
+  · exact cap35265BlkOk_9
+  · exact cap35265BlkOk_10
+  · exact cap35265BlkOk_11
+  · exact cap35265BlkOk_12
+  · exact cap35265BlkOk_13
+  · exact cap35265BlkOk_14
+  · exact cap35265BlkOk_15
+  · exact cap35265BlkOk_16
+  · exact cap35265BlkOk_17
+  · exact cap35265BlkOk_18
+  · exact cap35265BlkOk_19
+  · exact cap35265BlkOk_20
+  · exact cap35265BlkOk_21
 
-private def cap35265RBd32List : List (List ℤ) := [
+def cap35265RBd32List : List (List ℤ) := [
   [97558197426565182, 7094090099245122614, 29174421193715667901, 77078770673290860152, 32240580256307687075, 28838120536878566616, 172210537741990423501, 475124294726279905920, 285106945141905001558, 115332289874084383385, 119493407473793222229],
   [7094090099245092391, 524892442432853189795, 2224956961143219323139, 5879587420887961700898, 2408943139622740095348, 2309116537137070681198, 12919126541311024737664, 35413740421580586371982, 21664710528890008669913, 8787751035841506855409, 8690371557443788224057],
   [29174421193715539448, 2224956961143219225993, 9917535386472507221641, 26215974115534011300713, 10492615775395836659600, 11076119691624816103446, 56062079175140377634316, 152015465178164401401119, 96006184314378737828170, 39116568254770658373641, 35752689634026003122734],
