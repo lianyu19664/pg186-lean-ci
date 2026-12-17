@@ -2297,10 +2297,9 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
             (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
           PsiVal s₁ s₂).re)
     (herr_sum :
-      let Pnorm : Fin 11 → Fin 11 → ℝ := fun s₁ s₂ =>
-        if s₁ = s₂ then ‖PsiVal s₁ s₂‖ else ‖PsiVal s₁ s₂‖ + ‖PsiVal s₂ s₁‖
       ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖ =
-        (U.map (fun idx => Eerr idx.1 idx.2 * Pnorm idx.1 idx.2)).sum)
+        (U.map (fun idx => Eerr idx.1 idx.2 *
+          (if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖))).sum)
     (eReM eReR eImM eImR : List ℤ)
     (heReM : eReM.length = 2 * L - 1) (heReR : eReR.length = 2 * L - 1)
     (heImM : eImM.length = 2 * L - 1) (heImR : eImR.length = 2 * L - 1)
@@ -2447,11 +2446,13 @@ private lemma mem_evalHankelReMR_of_psiPairs {a b rc W L m : ℕ}
           (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
         PsiVal s₁ s₂).re := by
   have hE2 := mr_hERe_of_hE hE_len hE
+  have hmain := @mr_hankel_main_eq a b rc W L m maskVal cFn hcSym PsiVal
+  have herr := sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym
   unfold evalHankelReMR
-  exact mem_evalHankelReMR_inner upperPairs11 hmask hmag hEerr_nn happrox
-    hpairs_len hpairs_ok hpsi_len hpsi_ok
-    (mr_hankel_main_eq maskVal cFn hcSym PsiVal)
-    (sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym)
+  exact @mem_evalHankelReMR_inner a b rc W L m upperPairs11
+    maskVal maskBox maskAbsGeom hmask hmag pairFn cFn Eerr hEerr_nn happrox
+    pairs hpairs_len hpairs_ok PsiVal psiPairs hpsi_len hpsi_ok
+    hmain herr
     (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
     (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
     (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len])
