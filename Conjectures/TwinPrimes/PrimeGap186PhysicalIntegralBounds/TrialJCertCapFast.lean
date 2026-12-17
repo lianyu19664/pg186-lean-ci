@@ -2249,6 +2249,7 @@ private lemma mem_evalHankelReMR_combine {maskVal mainVal targetVal errSum geomV
   have hrad_mem := IBox.mem_mulFast hmag herr_box_mem
   exact IBox.mem_widen hmask_main (hdiff.trans hrad_mem.2)
 
+set_option diagnostics true in
 private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
     (U : List (Fin 11 × Fin 11))
     {maskVal : ℝ} {maskBox maskAbsGeom : IBox} (hmask : maskBox.mem maskVal)
