@@ -22,7 +22,7 @@ private lemma genPoly_kind0_eq_foldl (f0 f1 : ℕ → ℝ) (s₁ s₂ : Fin 11) 
       ((expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
         (p.1 : ℝ) * oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2 r)).sum := by
     intro r
-    unfold expandSignature
+    rw [expandSignature_eq_map_nat]
     simp [List.map_map]
   simp_rw [hsum_eq]
   suffices ∀ (L : List (ℕ × List ℕ)) (accF : ℕ → ℝ) (accC : ℂ),
@@ -84,14 +84,14 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
         (List.finRange 11).foldl (fun acc1 s₁ =>
           (List.finRange 11).foldl (fun acc2 s₂ =>
             let coeff := (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl
-              (fun a p => a + p.1) 0
+              (fun a p => a + p.1) (0 : ℕ)
             acc2.add ((imatGet2 L1 s₁ s₂).mulFast ((IBox2.ofInt (coeff : ℤ)).mulFast blkTV)))
             acc1) (IBox2.ofInt 0)
       let cTailBox78 := cTailBox.mulFast (IBox2.ofRat 1 ((10 : ℤ) ^ (39 - E_G)))
       (abelTail39HiBox2Scaled K_oct K_freq sigNum sigDen prefBox cTailBox78).hi ≤ hiScaled) :
     2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -101,7 +101,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
               p.1 * oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2 r)).sum)
             (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -113,12 +113,12 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
         (hiScaled : ℝ) / (iScale2 : ℝ) := by
   set v0 : ℝ := (tv0.hi : ℝ) / (iScale2 : ℝ)
   set v1 : ℝ := (tv1.hi : ℝ) / (iScale2 : ℝ)
-  have hv0_nn : 0 ≤ v0 := div_nonneg (by exact_mod_cast htv_ok.1) (by positivity)
-  have hv1_nn : 0 ≤ v1 := div_nonneg (by exact_mod_cast htv_ok.2.2.1) (by positivity)
+  have hv0_nn : 0 ≤ v0 := div_nonneg (by exact_mod_cast htv_ok.1) iScale2_pos.le
+  have hv1_nn : 0 ≤ v1 := div_nonneg (by exact_mod_cast htv_ok.2.2.1) iScale2_pos.le
   set blkVal : ℝ := (39 : ℝ) * v0 ^ 38 * v1
   have hblk_nn : 0 ≤ blkVal := by positivity
   set coeffNat : Fin 11 → Fin 11 → ℕ := fun s₁ s₂ =>
-    (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl (fun a p => a + p.1) 0
+    (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl (fun a p => a + p.1) (0 : ℕ)
   set C_G : Fin 11 → Fin 11 → ℝ := fun s₁ s₂ =>
     ((10 : ℝ) ^ E_G / (10 : ℝ) ^ 117) * ((coeffNat s₁ s₂ : ℝ) * blkVal)
   set L1 := inner2RadL1Mat sigRadNum sigRadDen
@@ -421,7 +421,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
       (abelTail39HiBox2Scaled K_oct K_freq sigRadNum sigRadDen prefBox cTailBox78).hi ≤ hiScaled) :
     2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -431,7 +431,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
               inner2Kind1BinSeq (w00 b) (w10 b) (w01 b) (w11 b) s₁ s₂ n)
             (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -449,10 +449,10 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
   set blkVal : Fin N_bins → ℝ := fun b =>
     (39 : ℝ) * (v00 b ^ 38 * v11 b) + (1482 : ℝ) * (v00 b ^ 37 * (v10 b * v01 b))
   have hblk_nn : ∀ b, 0 ≤ blkVal b := fun b => by
-    have h00 : 0 ≤ v00 b := div_nonneg (by exact_mod_cast (htv_ok b).1) (by positivity)
-    have h10 : 0 ≤ v10 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.1) (by positivity)
-    have h01 : 0 ≤ v01 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.2.2.1) (by positivity)
-    have h11 : 0 ≤ v11 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.2.2.2.2.1) (by positivity)
+    have h00 : 0 ≤ v00 b := div_nonneg (by exact_mod_cast (htv_ok b).1) iScale2_pos.le
+    have h10 : 0 ≤ v10 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.1) iScale2_pos.le
+    have h01 : 0 ≤ v01 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.2.2.1) iScale2_pos.le
+    have h11 : 0 ≤ v11 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.2.2.2.2.1) iScale2_pos.le
     positivity
   set sumCoeff : Fin N_bins → Fin 11 → Fin 11 → ℝ := fun b s₁ s₂ =>
     (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl
@@ -992,7 +992,7 @@ lemma mul_one_sub_q_genPoly (N : ℕ) (a : ℕ → ℝ) (q : ℝ) (z : ℂ) :
         z * genPoly N (fun j => a (j + 1) - q * a j) z := by
   induction N with
   | zero =>
-      simp only [genPoly, Finset.range_one, Finset.sum_singleton, pow_zero, mul_one,
+      simp only [genPoly, Nat.zero_add, Finset.range_one, Finset.sum_singleton, pow_zero, mul_one,
         Finset.range_zero, Finset.sum_empty, mul_zero, add_zero, pow_one]
       ring
   | succ n ih =>
@@ -1033,7 +1033,7 @@ theorem genPoly_norm_le_q_abel2 {N : ℕ} (hN : 1 ≤ N) (a : ℕ → ℝ) {q δ
     calc ‖(a 0 : ℂ) - (q : ℂ) * (a N : ℂ) * z ^ (N + 1) + z * genPoly N b z‖
         ≤ ‖(a 0 : ℂ) - (q : ℂ) * (a N : ℂ) * z ^ (N + 1)‖ + ‖z * genPoly N b z‖ := norm_add_le _ _
       _ ≤ (‖(a 0 : ℂ)‖ + ‖(q : ℂ) * (a N : ℂ) * z ^ (N + 1)‖) + ‖z‖ * ‖genPoly N b z‖ := by
-          gcongr; exact norm_sub_le _ _
+          exact add_le_add (norm_sub_le _ _) (norm_mul_le _ _)
       _ = |a 0| + q * |a N| + ‖genPoly N b z‖ := by
           rw [norm_mul, norm_mul, norm_pow, hz, one_pow, mul_one, one_mul,
             Complex.norm_real, Complex.norm_real, Complex.norm_real,
@@ -1085,7 +1085,7 @@ theorem genPoly_norm_le_abel3 {N : ℕ} (hN : 2 ≤ N) (a : ℕ → ℝ) {δ : �
     calc ‖(a 0 : ℂ) - (a N : ℂ) * z ^ (N + 1) + z * genPoly N d1 z‖
         ≤ ‖(a 0 : ℂ) - (a N : ℂ) * z ^ (N + 1)‖ + ‖z * genPoly N d1 z‖ := norm_add_le _ _
       _ ≤ (‖(a 0 : ℂ)‖ + ‖(a N : ℂ) * z ^ (N + 1)‖) + ‖z‖ * ‖genPoly N d1 z‖ := by
-          gcongr; exact norm_sub_le _ _
+          exact add_le_add (norm_sub_le _ _) (norm_mul_le _ _)
       _ = |a 0| + |a N| + ‖genPoly N d1 z‖ := by
           rw [norm_mul, norm_pow, hz, one_pow, mul_one, one_mul,
             Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs]
@@ -1103,7 +1103,7 @@ theorem inner2_hhi_split_mid_band {K_oct K_freq K_mid D : ℕ}
     {midHi hiTail hiScaled : ℤ}
     (hmid : ∑ m ∈ Finset.Ico K_freq K_mid,
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -1112,14 +1112,14 @@ theorem inner2_hhi_split_mid_band {K_oct K_freq K_mid D : ℕ}
       (midHi : ℝ) / (iScale2 : ℝ))
     (htail : 2 * ∑ m ∈ Finset.Ico K_mid (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) *
           genPoly D (S s₁ s₂) (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -1129,14 +1129,14 @@ theorem inner2_hhi_split_mid_band {K_oct K_freq K_mid D : ℕ}
     (hsum : 2 * midHi + hiTail ≤ hiScaled) :
     2 * ∑ m ∈ Finset.Ico K_freq (4 * K_oct),
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
               (rootOfUnity (8 * K_oct) ^ (-(r : ℤ))) ^ m) *
           genPoly D (S s₁ s₂) (Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m)‖ +
         ‖∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Icc 84931 87233,
+          (∑ r ∈ Finset.Icc (84931 : ℕ) 87233,
             ((prefVal * Real.exp (((sigRadNum : ℝ) / (sigRadDen : ℝ)) * (r : ℝ)) *
               (trialKernel012 s₁ r / (10000000000 : ℝ)) *
               (trialKernel012 s₂ r / (10000000000 : ℝ)) : ℝ) : ℂ) *
@@ -1198,10 +1198,10 @@ structure VolterraPiece2 where
   t1Den : ℤ
   Q : List IBox2
 
+open Classical in
 /-- Evaluate a list of `VolterraPiece2` pieces as a real function on `ℝ`:
 `0` for `x ≤ 0`, `exp(-θ * x)` for `0 < x ≤ a`, and the midpoint polynomial of the first
 matching piece `(t0, t1]` for `x > a`. -/
-open Classical in
 noncomputable def evalVolterraPiecesR (a θ : ℝ) (pcs : List VolterraPiece2) (x : ℝ) : ℝ :=
   if x ≤ 0 then 0
   else if x ≤ a then Real.exp (-θ * x)
@@ -1233,9 +1233,10 @@ def addConstErrToPoly2 (Q : List IBox2) (errHi : ℤ) : List IBox2 :=
   | c0 :: cs => ⟨c0.lo - errHi, c0.hi + errHi⟩ :: cs
 
 lemma mem_addConstErrToPoly2 {Q : List IBox2} {errHi : ℤ} {q : List ℝ}
-    (hQ : Q.length = q.length ∧ ∀ i (hi : i < q.length), (Q[i]'(by omega)).mem (q[i]'hi))
+    (hQlen : Q.length = q.length)
+    (hQ : ∀ i (hi : i < q.length), (Q[i]'(by omega)).mem (q[i]'hi))
     {u val : ℝ} (hval : |val - evalPoly q u| ≤ (errHi : ℝ) / (iScale2 : ℝ)) :
-    ∃ q' : List ℝ, (addConstErrToPoly2 Q errHi).length = q'.length ∧
+    ∃ q' : List ℝ, ∃ hlen : (addConstErrToPoly2 Q errHi).length = q'.length,
       (∀ i (hi : i < q'.length), ((addConstErrToPoly2 Q errHi)[i]'(by omega)).mem (q'[i]'hi)) ∧
       evalPoly q' u = val := by
   have hsc : (0 : ℝ) < (iScale2 : ℝ) := by norm_num [iScale2]
@@ -1250,18 +1251,18 @@ lemma mem_addConstErrToPoly2 {Q : List IBox2} {errHi : ℤ} {q : List ℝ}
           simp only [addConstErrToPoly2, List.getElem_cons_zero, evalPoly, sub_zero] at hval ⊢
           rw [abs_le] at hval
           exact ⟨by rw [Int.cast_neg, neg_div]; exact hval.1, hval.2⟩
-      | cons _ _ => simp at hQ
+      | cons _ _ => simp at hQlen
   | cons c0 cs =>
       cases q with
-      | nil => simp at hQ
+      | nil => simp at hQlen
       | cons a0 as =>
           refine ⟨(a0 + (val - evalPoly (a0 :: as) u)) :: as, ?_, ?_, ?_⟩
-          · simp [addConstErrToPoly2]; exact hQ.1
+          · simp [addConstErrToPoly2]; exact Nat.succ.inj hQlen
           · intro i hi
             cases i with
             | zero =>
                 simp only [addConstErrToPoly2, List.getElem_cons_zero]
-                have h0 := hQ.2 0 (by simp)
+                have h0 := hQ 0 (by simp)
                 simp only [List.getElem_cons_zero] at h0
                 rw [abs_le] at hval
                 constructor
@@ -1269,7 +1270,7 @@ lemma mem_addConstErrToPoly2 {Q : List IBox2} {errHi : ℤ} {q : List ℝ}
                 · push_cast; rw [add_div]; linarith [h0.2, hval.2]
             | succ k =>
                 simp only [addConstErrToPoly2, List.getElem_cons_succ]
-                exact hQ.2 (k + 1) hi
+                exact hQ (k + 1) hi
           · simp [evalPoly]; ring
 
 /-- Direct-Taylor piecewise enclosure of `kind0ScaledDensity a c θ` from `checkUniformVolterra2_sound`:
