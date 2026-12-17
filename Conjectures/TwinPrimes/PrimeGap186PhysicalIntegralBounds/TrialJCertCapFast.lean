@@ -2098,8 +2098,131 @@ private lemma mem_evalHankelFold66Aux (eReM eReR eImM eImR : List ℤ) {M : ℕ}
             exact h)
         simpa [add_assoc] using hrec
 
-private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W) (hb : b ≤ 98264)
-    (hL : 1 ≤ L)
+private lemma mr_hankel_main_eq {a b rc W L m : ℕ} (maskVal : ℝ)
+    (cFn : Fin 11 → Fin 11 → ℕ → ℝ) (hcSym : ∀ s₁ s₂ d, cFn s₂ s₁ d = cFn s₁ s₂ d)
+    (PsiVal : Fin 11 → Fin 11 → ℂ) :
+    let EVal : ℕ → ℂ := fun d =>
+      ∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+        (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))
+    let PVal : Fin 11 → Fin 11 → ℂ := fun s₁ s₂ =>
+      if s₁ = s₂ then PsiVal s₁ s₂ else PsiVal s₁ s₂ + PsiVal s₂ s₁
+    maskVal * (upperPairs11.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum =
+      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+        (∑ r ∈ Finset.Ico a b,
+          ((maskVal * ∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
+        PsiVal s₁ s₂).re := by
+  intro EVal PVal
+  have hmain_eq : (upperPairs11.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum =
+      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+        (∑ r ∈ Finset.Ico a b,
+          ((∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
+        PsiVal s₁ s₂).re := by
+    have hre_list : ∀ (l : List ℂ), l.sum.re = (l.map Complex.re).sum := by
+      intro l; induction l with | nil => simp | cons x xs ih => simp [ih]
+    have hFsym : ∀ s₁ s₂,
+        (∑ d ∈ Finset.range (2 * L - 1), (cFn s₂ s₁ d : ℂ) * EVal d) =
+        (∑ d ∈ Finset.range (2 * L - 1), (cFn s₁ s₂ d : ℂ) * EVal d) := by
+      intro s₁ s₂; refine Finset.sum_congr rfl fun d _ => by rw [hcSym s₁ s₂ d]
+    have hsym := sum_fin11_upperPairs11_complex (fun s₁ s₂ => ∑ d ∈ Finset.range (2 * L - 1), (cFn s₁ s₂ d : ℂ) * EVal d) PsiVal hFsym
+    have hre_sym := congrArg Complex.re hsym
+    rw [hre_list, List.map_map] at hre_sym
+    have hmap_eq : upperPairs11.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re) =
+        upperPairs11.map (Complex.re ∘ fun idx => (∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) *
+          (if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1)) :=
+      List.map_congr_left fun _ _ => rfl
+    rw [hmap_eq, ← hre_sym]
+    refine congrArg Complex.re (Finset.sum_congr rfl fun s₁ _ => Finset.sum_congr rfl fun s₂ _ => ?_)
+    congr 1
+    dsimp only [EVal]
+    trans ∑ d ∈ Finset.range (2 * L - 1), ∑ r ∈ Finset.Ico a b,
+        (cFn s₁ s₂ d : ℂ) * (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))
+    · refine Finset.sum_congr rfl fun d _ => ?_
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r _ => by ring
+    · rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun r _ => ?_
+      push_cast; rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun d _ => by push_cast; ring
+  rw [hmain_eq]
+  have hcmul : ((maskVal : ℂ) * ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+      (∑ r ∈ Finset.Ico a b,
+        ((∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+        (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
+      PsiVal s₁ s₂).re = maskVal * _ := by
+    rw [Complex.mul_re]; simp
+  rw [← hcmul]
+  refine congrArg Complex.re ?_
+  rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s₁ _ => ?_
+  rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s₂ _ => ?_
+  rw [← mul_assoc, Finset.mul_sum]
+  congr 1; refine Finset.sum_congr rfl fun r _ => by push_cast; ring
+
+private lemma mr_hankel_diff_le {a b rc W L m : ℕ}
+    {maskVal : ℝ} {maskBox : IBox} (hmask : maskBox.mem maskVal)
+    {pairFn : Fin 11 → Fin 11 → ℕ → ℝ}
+    {cFn : Fin 11 → Fin 11 → ℕ → ℝ}
+    {Eerr : Fin 11 → Fin 11 → ℝ} (hEerr_nn : ∀ s₁ s₂, 0 ≤ Eerr s₁ s₂)
+    (happrox : ∀ s₁ s₂, ∀ r ∈ Finset.Ico a b,
+      |pairFn s₁ s₂ r - ∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d| ≤
+        Eerr s₁ s₂)
+    (PsiVal : Fin 11 → Fin 11 → ℂ) :
+    |(∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+        (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
+        PsiVal s₁ s₂).re -
+      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+        (∑ r ∈ Finset.Ico a b,
+          ((maskVal * ∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
+        PsiVal s₁ s₂).re| ≤
+      ((maskBox.absHi : ℝ) / (iScale : ℝ)) * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ))) *
+        (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
+  have herr_nn_sum : 0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖ :=
+    Finset.sum_nonneg fun s₁ _ => Finset.sum_nonneg fun s₂ _ => mul_nonneg (hEerr_nn s₁ s₂) (norm_nonneg _)
+  have hre_le : ∀ z₁ z₂ : ℂ, |z₁.re - z₂.re| ≤ ‖z₁ - z₂‖ := fun z₁ z₂ => by
+    rw [← Complex.sub_re]; exact Complex.abs_re_le_norm (z₁ - z₂)
+  refine (hre_le _ _).trans ?_
+  rw [← Finset.sum_sub_distrib]
+  calc ‖∑ s₁ : Fin 11, _‖
+      ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+          ‖(∑ r ∈ Finset.Ico a b,
+            ((maskVal * (pairFn s₁ s₂ r - ∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d) : ℝ) : ℂ) *
+            (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
+          PsiVal s₁ s₂‖ := by
+        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun s₁ _ => ?_)
+        rw [← Finset.sum_sub_distrib]
+        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun s₂ _ => le_of_eq ?_)
+        congr 1; rw [← sub_mul, ← Finset.sum_sub_distrib]
+        congr 1; refine Finset.sum_congr rfl fun r _ => by push_cast; ring
+    _ ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+          (|maskVal| * Eerr s₁ s₂ * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ)))) * ‖PsiVal s₁ s₂‖ := by
+        refine Finset.sum_le_sum fun s₁ _ => Finset.sum_le_sum fun s₂ _ => ?_
+        rw [norm_mul]
+        refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+        refine (norm_sum_le _ _).trans ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_le_sum fun r hr => ?_
+        rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul, Complex.norm_exp]
+        have hroot : ‖rootOfUnity jM ^ (-((m * r : ℕ) : ℤ))‖ = 1 := by
+          rw [norm_zpow, norm_rootOfUnity_eq_one (by decide : 0 < jM), one_zpow]
+        have hre_exp : (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)).re = (7 / 20000 : ℝ) * (r : ℝ) := by simp
+        rw [hroot, mul_one, hre_exp]
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (happrox s₁ s₂ r hr) (abs_nonneg _))
+          (Real.exp_nonneg _)
+    _ = |maskVal| * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ))) *
+          (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s₁ _ => ?_
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s₂ _ => by ring
+    _ ≤ ((maskBox.absHi : ℝ) / (iScale : ℝ)) * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ))) *
+          (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (IBox.abs_le_absHi hmask)
+            (Finset.sum_nonneg fun _ _ => Real.exp_nonneg _)) herr_nn_sum
+
+private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ} (hab : a ≤ b) (hb : b ≤ 98264)
     {maskVal : ℝ} {maskBox : IBox} (hmask : maskBox.mem maskVal)
     {pairFn : Fin 11 → Fin 11 → ℕ → ℝ}
     {cFn : Fin 11 → Fin 11 → ℕ → ℝ} (hcSym : ∀ s₁ s₂ d, cFn s₂ s₁ d = cFn s₁ s₂ d)
@@ -2184,151 +2307,29 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ} (hab : a ≤ b) (hW 
     have h1 := hfold.1
     rw [← iScaleNat_cast_real] at h1
     exact ibox_of_scaled_err iScaleNat_pos h1
-  have hmain_eq : (upperPairs11.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum =
-      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-        (∑ r ∈ Finset.Ico a b,
-          ((∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-        PsiVal s₁ s₂).re := by
-    have hre_list : ∀ (l : List ℂ), l.sum.re = (l.map Complex.re).sum := by
-      intro l; induction l with | nil => simp | cons x xs ih => simp [ih]
-    have hFsym : ∀ s₁ s₂,
-        (∑ d ∈ Finset.range (2 * L - 1), (cFn s₂ s₁ d : ℂ) * EVal d) =
-        (∑ d ∈ Finset.range (2 * L - 1), (cFn s₁ s₂ d : ℂ) * EVal d) := by
-      intro s₁ s₂; refine Finset.sum_congr rfl fun d _ => by rw [hcSym s₁ s₂ d]
-    have hsym := sum_fin11_upperPairs11_complex (fun s₁ s₂ => ∑ d ∈ Finset.range (2 * L - 1), (cFn s₁ s₂ d : ℂ) * EVal d) PsiVal hFsym
-    have hre_sym := congrArg Complex.re hsym
-    rw [hre_list, List.map_map] at hre_sym
-    have hmap_eq : upperPairs11.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re) =
-        upperPairs11.map (Complex.re ∘ fun idx => (∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) *
-          (if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1)) :=
-      List.map_congr_left fun _ _ => rfl
-    rw [hmap_eq, ← hre_sym]
-    refine congrArg Complex.re (Finset.sum_congr rfl fun s₁ _ => Finset.sum_congr rfl fun s₂ _ => ?_)
-    congr 1
-    dsimp only [EVal]
-    trans ∑ d ∈ Finset.range (2 * L - 1), ∑ r ∈ Finset.Ico a b,
-        (cFn s₁ s₂ d : ℂ) * (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))
-    · refine Finset.sum_congr rfl fun d _ => ?_
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r _ => by ring
-    · rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun r _ => ?_
-      push_cast; rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun d _ => by push_cast; ring
-  rw [hmain_eq] at hmain_re
   have hmask_main := IBox.mem_mulFast hmask hmain_re
-  have hmask_eq : maskVal * (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-      (∑ r ∈ Finset.Ico a b,
-        ((∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-        (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-      PsiVal s₁ s₂).re =
-      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-        (∑ r ∈ Finset.Ico a b,
-          ((maskVal * ∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-        PsiVal s₁ s₂).re := by
-    have hcmul : ((maskVal : ℂ) * ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-        (∑ r ∈ Finset.Ico a b,
-          ((∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-        PsiVal s₁ s₂).re = maskVal * _ := by
-      rw [Complex.mul_re]; simp
-    rw [← hcmul]
-    refine congrArg Complex.re ?_
-    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s₁ _ => ?_
-    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s₂ _ => ?_
-    rw [← mul_assoc, Finset.mul_sum]
-    congr 1; refine Finset.sum_congr rfl fun r _ => by push_cast; ring
-  rw [hmask_eq] at hmask_main
+  rw [mr_hankel_main_eq maskVal cFn hcSym PsiVal] at hmask_main
   have herr_sum_eq : ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖ =
       (upperPairs11.map (fun idx => Eerr idx.1 idx.2 * Pnorm idx.1 idx.2)).sum := by
     rw [sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym]
     exact congrArg List.sum (List.map_congr_left fun _ _ => rfl)
   have herr_nn_sum : 0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖ :=
     Finset.sum_nonneg fun s₁ _ => Finset.sum_nonneg fun s₂ _ => mul_nonneg (hEerr_nn s₁ s₂) (norm_nonneg _)
-  have herr_cdiv : (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) ≤
-      ((cdivNat res.2.2 iScaleNat : ℤ) : ℝ) / (iScale : ℝ) := by
+  have herr_box_mem : (IBox.mk 0 (cdivNat res.2.2 iScaleNat)).mem
+      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
+    refine ⟨by simpa using herr_nn_sum, ?_⟩
     rw [herr_sum_eq]
     refine hfold.2.trans ?_
     have hc := real_le_cdivNat res.2.2 iScaleNat_pos
     rw [iScaleNat_cast_real] at hc
     have hc2 := div_le_div_of_nonneg_right hc iScale_pos.le
     rwa [div_div] at hc2
-  have herr_box_mem : (IBox.mk 0 (cdivNat res.2.2 iScaleNat)).mem
-      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
-    constructor
-    · simpa using herr_nn_sum
-    · exact herr_cdiv
   have hmask_nn : (0 : ℤ) ≤ maskBox.absHi := by
     have h1 := (abs_nonneg maskVal).trans (IBox.abs_le_absHi hmask)
     rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
-  have hgeom_mem := mem_geomSumPosBox hab hb
   have hrad_mem := IBox.mem_mulFast
-    (IBox.mem_mulFast (mr_mem_mk_zero_hi hmask_nn) hgeom_mem) herr_box_mem
-  have hdiff : |(∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-        (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
-          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-        PsiVal s₁ s₂).re -
-      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-        (∑ r ∈ Finset.Ico a b,
-          ((maskVal * ∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-        PsiVal s₁ s₂).re| ≤
-      ((((IBox.mk 0 maskBox.absHi).mulFast (geomSumPosBox a b)).mulFast
-        (IBox.mk 0 (cdivNat res.2.2 iScaleNat))).hi : ℝ) / (iScale : ℝ) := by
-    have hre_le : ∀ z₁ z₂ : ℂ, |z₁.re - z₂.re| ≤ ‖z₁ - z₂‖ := fun z₁ z₂ => by
-      rw [← Complex.sub_re]; exact Complex.abs_re_le_norm (z₁ - z₂)
-    refine (hre_le _ _).trans ?_
-    rw [← Finset.sum_sub_distrib]
-    have hnorm_le : ‖∑ s₁ : Fin 11, ((∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
-            (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-          PsiVal s₁ s₂) -
-        (∑ s₂ : Fin 11,
-          (∑ r ∈ Finset.Ico a b,
-            ((maskVal * ∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
-            (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-          PsiVal s₁ s₂))‖ ≤
-        ((maskBox.absHi : ℝ) / (iScale : ℝ)) * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ))) *
-          (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
-      calc ‖∑ s₁ : Fin 11, _‖
-          ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-              ‖(∑ r ∈ Finset.Ico a b,
-                ((maskVal * (pairFn s₁ s₂ r - ∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d) : ℝ) : ℂ) *
-                (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-              PsiVal s₁ s₂‖ := by
-            refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun s₁ _ => ?_)
-            rw [← Finset.sum_sub_distrib]
-            refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun s₂ _ => le_of_eq ?_)
-            congr 1; rw [← sub_mul, ← Finset.sum_sub_distrib]
-            congr 1; refine Finset.sum_congr rfl fun r _ => by push_cast; ring
-        _ ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
-              (|maskVal| * Eerr s₁ s₂ * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ)))) * ‖PsiVal s₁ s₂‖ := by
-            refine Finset.sum_le_sum fun s₁ _ => Finset.sum_le_sum fun s₂ _ => ?_
-            rw [norm_mul]
-            refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-            refine (norm_sum_le _ _).trans ?_
-            rw [Finset.mul_sum]
-            refine Finset.sum_le_sum fun r hr => ?_
-            rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul, Complex.norm_exp]
-            have hroot : ‖rootOfUnity jM ^ (-((m * r : ℕ) : ℤ))‖ = 1 := by
-              rw [norm_zpow, norm_rootOfUnity_eq_one (by decide : 0 < jM), one_zpow]
-            have hre_exp : (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)).re = (7 / 20000 : ℝ) * (r : ℝ) := by simp
-            rw [hroot, mul_one, hre_exp]
-            exact mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left (happrox s₁ s₂ r hr) (abs_nonneg _))
-              (Real.exp_nonneg _)
-        _ = |maskVal| * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ))) *
-              (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
-            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s₁ _ => ?_
-            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s₂ _ => by ring
-        _ ≤ ((maskBox.absHi : ℝ) / (iScale : ℝ)) * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ))) *
-              (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
-            exact mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_right (IBox.abs_le_absHi hmask)
-                (Finset.sum_nonneg fun _ _ => Real.exp_nonneg _)) herr_nn_sum
-    exact hnorm_le.trans hrad_mem.2
+    (IBox.mem_mulFast (mr_mem_mk_zero_hi hmask_nn) (mem_geomSumPosBox hab hb)) herr_box_mem
+  have hdiff := (mr_hankel_diff_le hmask hEerr_nn happrox PsiVal).trans hrad_mem.2
   change ((maskBox.mulFast (IBox.mk (fdivNat (res.1 - res.2.1) iScaleNat) (cdivNat (res.1 + res.2.1) iScaleNat))).widen
     ((((IBox.mk 0 maskBox.absHi).mulFast (geomSumPosBox a b)).mulFast
       (IBox.mk 0 (cdivNat res.2.2 iScaleNat))).hi)).mem _
@@ -2363,7 +2364,7 @@ private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (hW :
         (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
           (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
         PsiVal s₁ s₂).re := by
-  refine mem_evalHankelReMR_inner hab hW hb hL hmask hcSym hEsym hEerr_nn happrox
+  refine mem_evalHankelReMR_inner hab hb hmask hcSym hEsym hEerr_nn happrox
     hpairs_len hpairs_ok (by unfold mkPsiPairs66; exact List.length_map ..) ?_ hE_len hE
   intro k hk
   set idx := upperPairs11[k]'hk
@@ -2390,7 +2391,7 @@ private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (hW :
     · have hb1 : (idx.1 == idx.2) = true := beq_iff_eq.mpr he
       simpa [he, hb1] using CBox.norm_le_normL1Hi (hPsi idx.1 idx.2)
     · have hb1 : (idx.1 == idx.2) = false := beq_false_of_ne he
-      simp only [if_neg he, hb1, Bool.false_eq_true, ↓reduceIte, Int.cast_add, add_div]
+      simp only [he, hb1, Bool.false_eq_true, ↓reduceIte, Int.cast_add, add_div]
       exact add_le_add (CBox.norm_le_normL1Hi (hPsi idx.1 idx.2)) (CBox.norm_le_normL1Hi (hPsi idx.2 idx.1))
   have hre := iboxMid_rad_bounds hPmem.1
   have him := iboxMid_rad_bounds hPmem.2
@@ -2520,7 +2521,7 @@ lemma evalBlocksByFreqMR_getD (blks : List BlockPrecompMR) (ms : List (ℕ × Li
       acc.add (evalOneBlockAtFreqMR (blks[k]'hk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0) := by
   unfold evalBlocksByFreqMR
   rw [evalBlocksByFreqMR_aux blks ms _ (by simp) k hk]
-  simp [List.getD_eq_getElem, hk]
+  simp [hk]
 
 theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
     (hab : a ≤ b) (hW : 0 < W) (hb : b ≤ 98264) (hW_le : W ≤ 1400) (hL : 1 ≤ L)
@@ -2716,8 +2717,14 @@ theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
         refine congrArg Complex.re (Finset.sum_congr rfl fun s₁ _ => Finset.sum_congr rfl fun s₂ _ => ?_)
         congr 1; refine Finset.sum_congr rfl fun r _ => by congr 1; exact congrArg Complex.ofReal (by ring)
       rw [hterm_eq] at hterm
+      set termVal : ℝ := (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+          (∑ r ∈ Finset.Ico a b, ((maskVal * K s₁ r * K s₂ r : ℝ) : ℂ) *
+            (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((pair.1 * r : ℕ) : ℤ)))) *
+          (((pairTuples39 s₁ s₂).map (fun q =>
+            (q.1 : ℂ) * blockGenPoly39 N_tr (fun j => 8 * f j) q.2
+              (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re
       have hone : (evalOneBlockAtFreqMR pre pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2))).mem
-          ((if pair.1 = 0 then (1 : ℝ) else 2) * _) := by
+          ((if pair.1 = 0 then (1 : ℝ) else 2) * termVal) := by
         unfold evalOneBlockAtFreqMR
         by_cases h0 : pair.1 = 0
         · have hb0 : (pair.1 == 0) = true := beq_iff_eq.mpr h0
