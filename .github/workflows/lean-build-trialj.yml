@@ -117,7 +117,7 @@ jobs:
           trap "kill $WD_PID 2>/dev/null || true" EXIT
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          for mod in TrialJCertRadialMRBase TrialJCertRadialMR TrialJCertCapFast TrialJCertCap35265PeA; do
+          for mod in TrialJCertRadialMRBase TrialJCertRadialMR1 TrialJCertRadialMR TrialJCertCapFast TrialJCertCap35265PeA; do
             echo "=== Building $mod ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0,1 lake build "${PREFIX}.${mod}"
           done
