@@ -117,58 +117,53 @@ jobs:
           trap "kill $WD_PID 2>/dev/null || true" EXIT
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          for mod in TrialJCertCapFast TrialJCertCap35265PeA TrialJCertCap35265PeB; do
-            lake build "${PREFIX}.${mod}"
+          for mod in TrialJCertRadialMRBase TrialJCertRadialMR TrialJCertCapFast TrialJCertCap35265PeA; do
+            echo "=== Building $mod ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 600 taskset -c 0,1 lake build "${PREFIX}.${mod}"
           done
 
           python3 - << 'PYEOF'
           from pathlib import Path
-          Path("/tmp/Diag1.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
+          Path("/tmp/Diag1.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
           set_option Elab.async false
-          open PrimeGap186 PrimeGap186PhysicalIntegralBounds
-          def d1 : ℤ := (k012PolyBoxData 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10).foldl (fun acc x => acc + x.2.1 + x.2.2) 0
+          open PrimeGap186
+          def d1 : ℤ := (k012PolyBoxDataMR 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10).foldl (fun acc x => acc + x.2.1 + x.2.2) 0
           lemma test1 : 0 ≤ d1 := by decide +kernel
           '''.replace("          ", ""))
-          Path("/tmp/Diag2.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
+          Path("/tmp/Diag2.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
+          import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
           set_option Elab.async false
           open PrimeGap186 PrimeGap186PhysicalIntegralBounds
           def d2 : ℤ :=
-            let rData := k012PolyBoxData 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10
+            let rData := k012PolyBoxDataMR 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10
             let pre := mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box rData
             pre.pairs.foldl (fun acc p => acc + p.e12) 0
           lemma test2 : 0 ≤ d2 := by decide +kernel
           '''.replace("          ", ""))
-          Path("/tmp/Diag3.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
-          import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap35265PeA
-          set_option Elab.async false
-          open PrimeGap186 PrimeGap186PhysicalIntegralBounds
-          def d3 : ℤ :=
-            let pair := cap35265PeMainA.getD 0 (0, [])
-            (mkPsiPairs66 (evalPsiMat10Fast pair.2)).foldl (fun acc p => acc + p.absHi) 0
-          lemma test3 : 0 ≤ d3 := by decide +kernel
-          '''.replace("          ", ""))
-          Path("/tmp/Diag4.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
+          Path("/tmp/Diag4.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
+          import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
           import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap35265PeA
           set_option Elab.async false
           open PrimeGap186 PrimeGap186PhysicalIntegralBounds
           def pre0 : BlockPrecompMR :=
-            let rData := k012PolyBoxData 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10
+            let rData := k012PolyBoxDataMR 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10
             mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box rData
           lemma test4 : -10000000000000000000000000000000000000000 ≤ (evalBlockWithPreMR pre0 (cap35265PeMainA.take 1)).lo := by decide +kernel
           '''.replace("          ", ""))
-          Path("/tmp/Diag5.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
+          Path("/tmp/Diag5.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
+          import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
           import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap35265PeA
           set_option Elab.async false
           open PrimeGap186 PrimeGap186PhysicalIntegralBounds
           def pre0 : BlockPrecompMR :=
-            let rData := k012PolyBoxData 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10
+            let rData := k012PolyBoxDataMR 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10
             mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box rData
           lemma test5 : -10000000000000000000000000000000000000000 ≤ (evalBlockWithPreMR pre0 (cap35265PeMainA.take 24)).lo := by decide +kernel
           '''.replace("          ", ""))
           PYEOF
 
-          for i in 1 2 3 4 5; do
-            echo "=== Building Diag${i} ==="
+          for i in 1 2 4 5; do
+            echo "=== Building Diag${i}MR ==="
             /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 180 lake env lean "/tmp/Diag${i}.lean" || true
           done
 
