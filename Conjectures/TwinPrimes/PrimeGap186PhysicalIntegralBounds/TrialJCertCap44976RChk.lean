@@ -144,50 +144,118 @@ private lemma cap44976BlkCheck_of_8 (blk : Cap44976RBlk) (q0 q1 q2 q3 q4 q5 q6 q
     (cap44976PeC 4) (cap44976PeC 5) (cap44976PeC 6) (cap44976PeC 7)
     cap44976PeMain_split8 _ _ _ _ _ _ _ _ _ h0 h1 h2 h3 h4 h5 h6 h7 hsum
 
+private abbrev C44976 (k j : ℕ) (q : ℤ) : Bool := cap44976ChunkOk (cap44976RBlks.getD k cap44976RBlkDef) j q
+
+private lemma h0_0 : C44976 0 0 92299868971805 = true := by decide +kernel
+private lemma h0_1 : C44976 0 1 (-19247817246567) = true := by decide +kernel
+private lemma h0_2 : C44976 0 2 8405193225 = true := by decide +kernel
+private lemma h0_3 : C44976 0 3 (-61399667) = true := by decide +kernel
+private lemma h0_4 : C44976 0 4 (-725064) = true := by decide +kernel
+private lemma h0_5 : C44976 0 5 (-6927) = true := by decide +kernel
+private lemma h0_6 : C44976 0 6 400 = true := by decide +kernel
+private lemma h0_7 : C44976 0 7 22 = true := by decide +kernel
 private lemma cap44976RBlk_chk_0 : cap44976BlkCheck (cap44976RBlks.getD 0 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 92299868971805 (-19247817246567) 8405193225 (-61399667) (-725064) (-6927) 400 22
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h0_0 h0_1 h0_2 h0_3 h0_4 h0_5 h0_6 h0_7 (by decide +kernel)
+private lemma h1_0 : C44976 1 0 23924652732750 = true := by decide +kernel
+private lemma h1_1 : C44976 1 1 (-5218649823589) = true := by decide +kernel
+private lemma h1_2 : C44976 1 2 1924202392 = true := by decide +kernel
+private lemma h1_3 : C44976 1 3 (-30771348) = true := by decide +kernel
+private lemma h1_4 : C44976 1 4 (-425079) = true := by decide +kernel
+private lemma h1_5 : C44976 1 5 (-4903) = true := by decide +kernel
+private lemma h1_6 : C44976 1 6 283 = true := by decide +kernel
+private lemma h1_7 : C44976 1 7 14 = true := by decide +kernel
 private lemma cap44976RBlk_chk_1 : cap44976BlkCheck (cap44976RBlks.getD 1 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 23924652732750 (-5218649823589) 1924202392 (-30771348) (-425079) (-4903) 283 14
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h1_0 h1_1 h1_2 h1_3 h1_4 h1_5 h1_6 h1_7 (by decide +kernel)
+private lemma h2_0 : C44976 2 0 33469921917243 = true := by decide +kernel
+private lemma h2_1 : C44976 2 1 (-7456745088492) = true := by decide +kernel
+private lemma h2_2 : C44976 2 2 2456961197 = true := by decide +kernel
+private lemma h2_3 : C44976 2 3 (-57023091) = true := by decide +kernel
+private lemma h2_4 : C44976 2 4 (-826011) = true := by decide +kernel
+private lemma h2_5 : C44976 2 5 (-8627) = true := by decide +kernel
+private lemma h2_6 : C44976 2 6 665 = true := by decide +kernel
+private lemma h2_7 : C44976 2 7 24 = true := by decide +kernel
 private lemma cap44976RBlk_chk_2 : cap44976BlkCheck (cap44976RBlks.getD 2 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 33469921917243 (-7456745088492) 2456961197 (-57023091) (-826011) (-8627) 665 24
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h2_0 h2_1 h2_2 h2_3 h2_4 h2_5 h2_6 h2_7 (by decide +kernel)
+private lemma h3_0 : C44976 3 0 86311774857650 = true := by decide +kernel
+private lemma h3_1 : C44976 3 1 (-20053692204342) = true := by decide +kernel
+private lemma h3_2 : C44976 3 2 5096499406 = true := by decide +kernel
+private lemma h3_3 : C44976 3 3 (-243410248) = true := by decide +kernel
+private lemma h3_4 : C44976 3 4 (-3636016) = true := by decide +kernel
+private lemma h3_5 : C44976 3 5 (-16530) = true := by decide +kernel
+private lemma h3_6 : C44976 3 6 4207 = true := by decide +kernel
+private lemma h3_7 : C44976 3 7 33 = true := by decide +kernel
 private lemma cap44976RBlk_chk_3 : cap44976BlkCheck (cap44976RBlks.getD 3 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 86311774857650 (-20053692204342) 5096499406 (-243410248) (-3636016) (-16530) 4207 33
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h3_0 h3_1 h3_2 h3_3 h3_4 h3_5 h3_6 h3_7 (by decide +kernel)
+private lemma h4_0 : C44976 4 0 104873762259840 = true := by decide +kernel
+private lemma h4_1 : C44976 4 1 (-25928993627827) = true := by decide +kernel
+private lemma h4_2 : C44976 4 2 5836216990 = true := by decide +kernel
+private lemma h4_3 : C44976 4 3 (-534790860) = true := by decide +kernel
+private lemma h4_4 : C44976 4 4 (-7090534) = true := by decide +kernel
+private lemma h4_5 : C44976 4 5 95768 = true := by decide +kernel
+private lemma h4_6 : C44976 4 6 12136 = true := by decide +kernel
+private lemma h4_7 : C44976 4 7 (-352) = true := by decide +kernel
 private lemma cap44976RBlk_chk_4 : cap44976BlkCheck (cap44976RBlks.getD 4 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 104873762259840 (-25928993627827) 5836216990 (-534790860) (-7090534) 95768 12136 (-352)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h4_0 h4_1 h4_2 h4_3 h4_4 h4_5 h4_6 h4_7 (by decide +kernel)
+private lemma h5_0 : C44976 5 0 52802077380663 = true := by decide +kernel
+private lemma h5_1 : C44976 5 1 (-13702733311334) = true := by decide +kernel
+private lemma h5_2 : C44976 5 2 5229861504 = true := by decide +kernel
+private lemma h5_3 : C44976 5 3 (-374078341) = true := by decide +kernel
+private lemma h5_4 : C44976 5 4 (-3644394) = true := by decide +kernel
+private lemma h5_5 : C44976 5 5 171568 = true := by decide +kernel
+private lemma h5_6 : C44976 5 6 8219 = true := by decide +kernel
+private lemma h5_7 : C44976 5 7 (-509) = true := by decide +kernel
 private lemma cap44976RBlk_chk_5 : cap44976BlkCheck (cap44976RBlks.getD 5 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 52802077380663 (-13702733311334) 5229861504 (-374078341) (-3644394) 171568 8219 (-509)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h5_0 h5_1 h5_2 h5_3 h5_4 h5_5 h5_6 h5_7 (by decide +kernel)
+private lemma h6_0 : C44976 6 0 39261235286032 = true := by decide +kernel
+private lemma h6_1 : C44976 6 1 (-10480359743302) = true := by decide +kernel
+private lemma h6_2 : C44976 6 2 6517049071 = true := by decide +kernel
+private lemma h6_3 : C44976 6 3 (-313385731) = true := by decide +kernel
+private lemma h6_4 : C44976 6 4 (-1900858) = true := by decide +kernel
+private lemma h6_5 : C44976 6 5 212359 = true := by decide +kernel
+private lemma h6_6 : C44976 6 6 5596 = true := by decide +kernel
+private lemma h6_7 : C44976 6 7 (-541) = true := by decide +kernel
 private lemma cap44976RBlk_chk_6 : cap44976BlkCheck (cap44976RBlks.getD 6 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 39261235286032 (-10480359743302) 6517049071 (-313385731) (-1900858) 212359 5596 (-541)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h6_0 h6_1 h6_2 h6_3 h6_4 h6_5 h6_6 h6_7 (by decide +kernel)
+private lemma h7_0 : C44976 7 0 78982127286606 = true := by decide +kernel
+private lemma h7_1 : C44976 7 1 (-21900786530656) = true := by decide +kernel
+private lemma h7_2 : C44976 7 2 25950644281 = true := by decide +kernel
+private lemma h7_3 : C44976 7 3 (-653994311) = true := by decide +kernel
+private lemma h7_4 : C44976 7 4 1445473 = true := by decide +kernel
+private lemma h7_5 : C44976 7 5 697019 = true := by decide +kernel
+private lemma h7_6 : C44976 7 6 3585 = true := by decide +kernel
+private lemma h7_7 : C44976 7 7 (-1311) = true := by decide +kernel
 private lemma cap44976RBlk_chk_7 : cap44976BlkCheck (cap44976RBlks.getD 7 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 78982127286606 (-21900786530656) 25950644281 (-653994311) 1445473 697019 3585 (-1311)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h7_0 h7_1 h7_2 h7_3 h7_4 h7_5 h7_6 h7_7 (by decide +kernel)
+private lemma h8_0 : C44976 8 0 1586856411400 = true := by decide +kernel
+private lemma h8_1 : C44976 8 1 (-452163744496) = true := by decide +kernel
+private lemma h8_2 : C44976 8 2 772683860 = true := by decide +kernel
+private lemma h8_3 : C44976 8 3 (-12460276) = true := by decide +kernel
+private lemma h8_4 : C44976 8 4 139327 = true := by decide +kernel
+private lemma h8_5 : C44976 8 5 17854 = true := by decide +kernel
+private lemma h8_6 : C44976 8 6 (-110) = true := by decide +kernel
+private lemma h8_7 : C44976 8 7 (-26) = true := by decide +kernel
 private lemma cap44976RBlk_chk_8 : cap44976BlkCheck (cap44976RBlks.getD 8 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 1586856411400 (-452163744496) 772683860 (-12460276) 139327 17854 (-110) (-26)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h8_0 h8_1 h8_2 h8_3 h8_4 h8_5 h8_6 h8_7 (by decide +kernel)
+private lemma h9_0 : C44976 9 0 71186022852749 = true := by decide +kernel
+private lemma h9_1 : C44976 9 1 (-20850816217463) = true := by decide +kernel
+private lemma h9_2 : C44976 9 2 49838993516 = true := by decide +kernel
+private lemma h9_3 : C44976 9 3 (-456161187) = true := by decide +kernel
+private lemma h9_4 : C44976 9 4 12998563 = true := by decide +kernel
+private lemma h9_5 : C44976 9 5 933243 = true := by decide +kernel
+private lemma h9_6 : C44976 9 6 (-16345) = true := by decide +kernel
+private lemma h9_7 : C44976 9 7 (-802) = true := by decide +kernel
 private lemma cap44976RBlk_chk_9 : cap44976BlkCheck (cap44976RBlks.getD 9 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 71186022852749 (-20850816217463) 49838993516 (-456161187) 12998563 933243 (-16345) (-802)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h9_0 h9_1 h9_2 h9_3 h9_4 h9_5 h9_6 h9_7 (by decide +kernel)
+private lemma h10_0 : C44976 10 0 1813845522575 = true := by decide +kernel
+private lemma h10_1 : C44976 10 1 (-547017793668) = true := by decide +kernel
+private lemma h10_2 : C44976 10 2 1732360227 = true := by decide +kernel
+private lemma h10_3 : C44976 10 3 (-7789978) = true := by decide +kernel
+private lemma h10_4 : C44976 10 4 533829 = true := by decide +kernel
+private lemma h10_5 : C44976 10 5 26440 = true := by decide +kernel
+private lemma h10_6 : C44976 10 6 (-755) = true := by decide +kernel
+private lemma h10_7 : C44976 10 7 (-8) = true := by decide +kernel
 private lemma cap44976RBlk_chk_10 : cap44976BlkCheck (cap44976RBlks.getD 10 cap44976RBlkDef) = true :=
-  cap44976BlkCheck_of_8 _ 1813845522575 (-547017793668) 1732360227 (-7789978) 533829 26440 (-755) (-8)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  cap44976BlkCheck_of_8 _ _ _ _ _ _ _ _ _ h10_0 h10_1 h10_2 h10_3 h10_4 h10_5 h10_6 h10_7 (by decide +kernel)
 
 lemma cap44976RBlks_all_chk : ∀ blk ∈ cap44976RBlks, cap44976BlkCheck blk = true := by
   intro blk hblk
