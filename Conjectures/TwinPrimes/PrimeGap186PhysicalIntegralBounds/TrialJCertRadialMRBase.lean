@@ -45,12 +45,8 @@ private lemma real_le_fdivNat_add_one_mr (a : ℤ) {d : ℕ} (hd : 0 < d) :
 private lemma real_le_cdivNat_mr (a : ℤ) {d : ℕ} (hd : 0 < d) :
     (a : ℝ) / (d : ℝ) ≤ ((cdivNat a d : ℤ) : ℝ) := by
   rw [cdivNat_eq_intDivCeil a hd]
-  have hdr : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
-  rw [div_le_iff₀ hdr]
-  have h1 : a ≤ intDivCeil a (d : ℤ) * (d : ℤ) := by
-    have hmul := mul_le_intDivCeil_mul a (by omega : (0 : ℤ) < (d : ℤ))
-    linarith
-  exact_mod_cast h1
+  have h := le_intDivCeil a (by omega : (0 : ℤ) < (d : ℤ))
+  simpa using h
 
 lemma cdivNat_nonneg_mr {a : ℤ} (ha : 0 ≤ a) {d : ℕ} (hd : 0 < d) :
     0 ≤ cdivNat a d := by
@@ -80,6 +76,7 @@ private lemma pascalRowMR_len : ∀ n, (pascalRowMR n).length = n + 1
       | cons a t =>
           have hlen := pascalRowMR_len n
           rw [hr] at hlen
+          simp only [List.length_cons] at hlen
           simp only [List.length_cons, List.length_zipWith, List.length_append, List.length_singleton]
           omega
 
@@ -116,11 +113,9 @@ lemma pascalRowMR_getD : ∀ n k, (pascalRowMR n).getD k 0 = Nat.choose n k
                     rw [hr, List.getD_cons_succ, List.getD_eq_getElem _ _ (by omega : k < t.length)] at this
                     exact this
                   · have hkeq : k = n := by omega
-                    subst hkeq
-                    rw [List.getElem_append_right (by omega)]
+                    rw [hkeq, List.getElem_append_right (by omega)]
                     simp [hlen, Nat.choose_eq_zero_of_lt (by omega : n < n + 1)]
                 rw [h1, h2, Nat.choose_succ_succ]
-                omega
               · have hzl : (List.zipWith (· + ·) (a :: t) (t ++ [0])).length = n + 1 := by
                   simp [hlen]
                 rw [List.getD_eq_default _ _ (by omega)]
@@ -214,30 +209,41 @@ lemma ibox30ToMR_mem {b : IBox30} {x : ℝ} (hb : b.mem x) : mr30Mem (ibox30ToMR
     have : (b.lo : ℝ) ≤ (b.hi : ℝ) := hlo.trans hhi
     exact_mod_cast this
   have hr_nn : 0 ≤ cdivNat (b.hi - b.lo + 1) 2 := cdivNat_nonneg_mr (by omega) (by decide)
+  dsimp only
   refine ⟨hr_nn, ?_⟩
-  have hm_lo := fdivNat_le_real_mr (b.lo + b.hi) (by decide : 0 < 2)
-  have hm_hi := real_le_fdivNat_add_one_mr (b.lo + b.hi) (by decide : 0 < 2)
-  have hr_ge := real_le_cdivNat_mr (b.hi - b.lo + 1) (by decide : 0 < 2)
-  push_cast at hm_lo hm_hi hr_ge
+  have hm_eq : fdivNat (b.lo + b.hi) 2 = (b.lo + b.hi) / (2 : ℤ) :=
+    fdivNat_eq_ediv (b.lo + b.hi) (by decide : 0 < 2)
+  have hmod_nn : 0 ≤ (b.lo + b.hi) % (2 : ℤ) := Int.emod_nonneg (b.lo + b.hi) (by decide)
+  have hmod_lt : (b.lo + b.hi) % (2 : ℤ) < 2 := Int.emod_lt_of_pos (b.lo + b.hi) (by decide)
+  have hdiv_eq : (2 : ℤ) * ((b.lo + b.hi) / 2) + (b.lo + b.hi) % 2 = b.lo + b.hi :=
+    Int.mul_ediv_add_emod (b.lo + b.hi) 2
+  have hr_ge_r := real_le_cdivNat_mr (b.hi - b.lo + 1) (by decide : 0 < 2)
+  have hr_ge_z : b.hi - b.lo + 1 ≤ 2 * cdivNat (b.hi - b.lo + 1) 2 := by
+    have h1 : ((b.hi - b.lo + 1 : ℤ) : ℝ) ≤ (2 : ℝ) * ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ) := by
+      have h2 := (div_le_iff₀ (by norm_num : (0 : ℝ) < (2 : ℝ))).mp (by simpa using hr_ge_r)
+      linarith
+    exact_mod_cast h1
+  have hlo_z : fdivNat (b.lo + b.hi) 2 - cdivNat (b.hi - b.lo + 1) 2 ≤ b.lo := by omega
+  have hhi_z : b.hi ≤ fdivNat (b.lo + b.hi) 2 + cdivNat (b.hi - b.lo + 1) 2 := by omega
+  have hlo_r : ((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) - ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ) ≤ (b.lo : ℝ) := by
+    exact_mod_cast hlo_z
+  have hhi_r : (b.hi : ℝ) ≤ ((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) + ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ) := by
+    exact_mod_cast hhi_z
   rw [abs_le]
   constructor
-  · rw [le_sub_iff_add_le, ← neg_div, div_le_iff₀ hs]
-    have : ((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) - ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ) ≤ (b.lo : ℝ) := by
-      linarith
-    have hmul : (-(cdivNat (b.hi - b.lo + 1) 2 : ℝ) / (iScale30 : ℝ) +
-        (fdivNat (b.lo + b.hi) 2 : ℝ) / (iScale30 : ℝ)) * (iScale30 : ℝ) ≤ (b.lo : ℝ) := by
-      field_simp [hs.ne']; linarith
-    exact (le_div_iff₀ hs).mpr (hmul.trans hlo) |> fun h => by
-      simpa [div_mul_cancel₀ _ hs.ne'] using (div_le_iff₀ hs).mp h
-  · rw [sub_le_iff_le_add]
-    have : (b.hi : ℝ) ≤ ((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) + ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ) := by
-      linarith
-    have hx : x ≤ (b.hi : ℝ) / (iScale30 : ℝ) := hb.2
-    have h2 : (b.hi : ℝ) / (iScale30 : ℝ) ≤
-        ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ) / (iScale30 : ℝ) +
-        ((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) / (iScale30 : ℝ) := by
-      rw [← add_div]; exact div_le_div_of_nonneg_right (by linarith) hs.le
-    exact hx.trans h2
+  · have h1 : (((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) - ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ)) / (iScale30 : ℝ) ≤
+        (b.lo : ℝ) / (iScale30 : ℝ) := div_le_div_of_nonneg_right hlo_r hs.le
+    have h2 : (((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) - ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ)) / (iScale30 : ℝ) =
+        ((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) / (iScale30 : ℝ) - ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ) / (iScale30 : ℝ) :=
+      sub_div _ _ _
+    linarith [hb.1]
+  · have h1 : (b.hi : ℝ) / (iScale30 : ℝ) ≤
+        (((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) + ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ)) / (iScale30 : ℝ) :=
+      div_le_div_of_nonneg_right hhi_r hs.le
+    have h2 : (((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) + ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ)) / (iScale30 : ℝ) =
+        ((fdivNat (b.lo + b.hi) 2 : ℤ) : ℝ) / (iScale30 : ℝ) + ((cdivNat (b.hi - b.lo + 1) 2 : ℤ) : ℝ) / (iScale30 : ℝ) :=
+      add_div _ _ _
+    linarith [hb.2]
 
 def mr30ToIBox (p : ℤ × ℤ) : IBox :=
   ⟨fdivNat (p.1 - p.2) 1000000000000, cdivNat (p.1 + p.2) 1000000000000⟩
@@ -274,8 +280,9 @@ def mr30ScaleNat (c : ℕ) (a : ℤ × ℤ) : ℤ × ℤ := ((c : ℤ) * a.1, (c
 
 lemma mr30Add_mem {a b : ℤ × ℤ} {x y : ℝ} (ha : mr30Mem a x) (hb : mr30Mem b y) :
     mr30Mem (mr30Add a b) (x + y) := by
+  unfold mr30Add mr30Mem
+  dsimp only
   refine ⟨by have := ha.1; have := hb.1; omega, ?_⟩
-  unfold mr30Add
   have h1 : (x + y) - ((a.1 + b.1 : ℤ) : ℝ) / (iScale30 : ℝ) =
       (x - (a.1 : ℝ) / (iScale30 : ℝ)) + (y - (b.1 : ℝ) / (iScale30 : ℝ)) := by
     push_cast; ring
@@ -287,8 +294,9 @@ lemma mr30Add_mem {a b : ℤ × ℤ} {x y : ℝ} (ha : mr30Mem a x) (hb : mr30Me
 
 lemma mr30Sub_mem {a b : ℤ × ℤ} {x y : ℝ} (ha : mr30Mem a x) (hb : mr30Mem b y) :
     mr30Mem (mr30Sub a b) (x - y) := by
+  unfold mr30Sub mr30Mem
+  dsimp only
   refine ⟨by have := ha.1; have := hb.1; omega, ?_⟩
-  unfold mr30Sub
   have h1 : (x - y) - ((a.1 - b.1 : ℤ) : ℝ) / (iScale30 : ℝ) =
       (x - (a.1 : ℝ) / (iScale30 : ℝ)) - (y - (b.1 : ℝ) / (iScale30 : ℝ)) := by
     push_cast; ring
@@ -567,6 +575,7 @@ lemma mr30IntDot10_mem {cs : List ℤ} {xs : List (ℤ × ℤ)} {f : ℕ → ℝ
   have hs := iScale30_real_pos
   have hc_nn : 0 ≤ cdivNat (mr30IntDot10Aux cs xs 0 0).2 10000000000 := cdivNat_nonneg_mr h.1 hd
   unfold mr30IntDot10 mr30Mem
+  dsimp only
   refine ⟨by omega, ?_⟩
   have hsum_eq : (∑ i ∈ Finset.range n, ((cs.getD i 0 : ℝ) / 10000000000) * f i) =
       (∑ i ∈ Finset.range n, (cs.getD i 0 : ℝ) * f i) / 10000000000 := by
@@ -637,13 +646,14 @@ lemma ListMR30.of_polyMem30 {psB : List IBox30} {rs : List ℝ} (h : PolyMem30 p
   rw [List.getElem_map]
   exact ibox30ToMR_mem (hmem i hi')
 
-lemma ListMR30.to_polyMem {ps : List (ℤ × ℤ)} {rs : List ℝ} (h : ListMR30 ps rs) :
-    PolyMem (ps.map mr30ToIBox) rs := by
-  rcases h with ⟨hlen, hmem⟩
-  refine ⟨by simpa using hlen, fun i hi => ?_⟩
-  have hi' : i < ps.length := by simpa using hi
-  rw [List.getElem_map]
-  exact mr30ToIBox_mem (hmem i hi')
+lemma ListMR30.to_polyMem : ∀ {ps : List (ℤ × ℤ)} {rs : List ℝ}, ListMR30 ps rs →
+    PolyMem (ps.map mr30ToIBox) rs
+  | [], [], _ => trivial
+  | p :: ps, r :: rs, ⟨hlen, hmem⟩ => by
+      refine ⟨mr30ToIBox_mem (hmem 0 (by simp)), ListMR30.to_polyMem ⟨by simpa using hlen, fun i hi => ?_⟩⟩
+      simpa using hmem (i + 1) (by simp; omega)
+  | _ :: _, [], ⟨hlen, _⟩ => by simp at hlen
+  | [], _ :: _, ⟨hlen, _⟩ => by simp at hlen
 
 def mr30PolyAdd (p q : List (ℤ × ℤ)) : List (ℤ × ℤ) := List.zipWith mr30Add p q
 def mr30PolySub (p q : List (ℤ × ℤ)) : List (ℤ × ℤ) := List.zipWith mr30Sub p q
@@ -656,7 +666,7 @@ lemma mr30PolyAdd_mem {p q : List (ℤ × ℤ)} {pR qR : List ℝ}
   rcases hq with ⟨hqL, hqM⟩
   refine ⟨List.zipWith (· + ·) pR qR, ?_, fun x => ?_⟩
   · refine ⟨by simp [mr30PolyAdd, hpL, hqL, hlen], fun i hi => ?_⟩
-    have hiP : i < p.length := by simp [mr30PolyAdd, hlen] at hi; exact hi
+    have hiP : i < p.length := by simp [mr30PolyAdd] at hi; omega
     have hiQ : i < q.length := hlen ▸ hiP
     simp only [mr30PolyAdd, List.getElem_zipWith]
     exact mr30Add_mem (hpM i hiP) (hqM i hiQ)
@@ -680,7 +690,7 @@ lemma mr30PolySub_mem {p q : List (ℤ × ℤ)} {pR qR : List ℝ}
   rcases hq with ⟨hqL, hqM⟩
   refine ⟨List.zipWith (· - ·) pR qR, ?_, fun x => ?_⟩
   · refine ⟨by simp [mr30PolySub, hpL, hqL, hlen], fun i hi => ?_⟩
-    have hiP : i < p.length := by simp [mr30PolySub, hlen] at hi; exact hi
+    have hiP : i < p.length := by simp [mr30PolySub] at hi; omega
     have hiQ : i < q.length := hlen ▸ hiP
     simp only [mr30PolySub, List.getElem_zipWith]
     exact mr30Sub_mem (hpM i hiP) (hqM i hiQ)
@@ -962,10 +972,14 @@ lemma applyAffineMatMR_mem {c0 c1 : ℤ × ℤ} {c0R c1R : ℝ} {D L : ℕ}
           ((iScale30 : ℝ) * (iScale30 : ℝ)) := by
       rw [Int.cast_sum, Finset.sum_div]
       exact Finset.sum_le_sum fun u hu => (hterm u hu).2
-    have hce := real_le_cdivNat_mr _ iScale30Nat_pos
+    set sZ : ℤ := ∑ u ∈ Finset.range (t + 1),
+      ((((pascalTableMR D).getD (L + t) []).getD (L + u) 0 : ℕ) : ℤ) *
+        ((intPowTable30 (mr30AbsHi c0) (D + 1)).getD (L + t - (L + u)) 0) *
+        ((intPowTable30 (mr30AbsHi c1) (D + 1)).getD (L + u) 0)
+    have hce := real_le_cdivNat_mr sZ iScale30Nat_pos
     have hcast : ((iScale30Nat : ℕ) : ℝ) = (iScale30 : ℝ) := by exact_mod_cast iScale30Nat_cast_int
     rw [hcast] at hce
-    have hdiv : _ ≤ _ := div_le_div_of_nonneg_right hce iScale30_real_pos.le
+    have hdiv := div_le_div_of_nonneg_right hce iScale30_real_pos.le
     rw [div_div] at hdiv
     exact hsum_le.trans hdiv
   have htailW_len : mat.tailW.length = D + 1 - L := by simp [mat, mkAffineMatMR]
@@ -1054,10 +1068,8 @@ lemma applyAffineMatMR_mem {c0 c1 : ℤ × ℤ} {c0R c1R : ℝ} {D L : ℕ}
       · simp only [hk, ↓reduceIte, ← mul_sub]
         congr 1
         have hmin : min L (k + 1) = L := Nat.min_eq_left (by omega)
-        rw [hmin, ← Finset.sum_Ico_add' _ 0 L (k + 1)]
-        have h0 : Finset.Ico 0 L = Finset.range L := Nat.Ico_zero_eq_range
-        have h1 : Finset.Ico 0 (k + 1) = Finset.range (k + 1) := Nat.Ico_zero_eq_range
-        rw [h0, h1]; ring
+        rw [hmin, ← Finset.sum_range_add_sum_Ico _ (by omega : L ≤ k + 1)]
+        ring
       · simp only [hk, ↓reduceIte]
         have hmin : min L (k + 1) = k + 1 := Nat.min_eq_right (by omega)
         rw [hmin, sub_self]
@@ -1135,13 +1147,13 @@ def mr30PolyMulTrunc (L : ℕ) (p q : List (ℤ × ℤ)) : List (ℤ × ℤ) × 
   let coeffs := (List.range L).map (fun d =>
     mr30PolyConvAux p q d (min (d + 1) pLen) 0 0)
   let tailSum := (List.range pLen).foldl (fun acc i =>
-    let ai := mr30AbsHi (p.getD i mr30Zero)
-    if L ≤ i then
-      acc + ai * ((List.range qLen).foldl (fun s j => s + mr30AbsHi (q.getD j mr30Zero)) 0)
-    else
-      let j0 := L - i
-      if qLen ≤ j0 then acc
-      else acc + ai * ((List.range (qLen - j0)).foldl (fun s t => s + mr30AbsHi (q.getD (j0 + t) mr30Zero)) 0)) 0
+    acc + (let ai := mr30AbsHi (p.getD i mr30Zero)
+      if L ≤ i then
+        ai * ((List.range qLen).foldl (fun s j => s + mr30AbsHi (q.getD j mr30Zero)) 0)
+      else
+        let j0 := L - i
+        if qLen ≤ j0 then 0
+        else ai * ((List.range (qLen - j0)).foldl (fun s t => s + mr30AbsHi (q.getD (j0 + t) mr30Zero)) 0))) 0
   (coeffs, cdivNat tailSum iScale30Nat)
 
 lemma mr30PolyMulTrunc_mem {L : ℕ} {p q : List (ℤ × ℤ)} {pR qR : List ℝ}
@@ -1172,7 +1184,8 @@ lemma mr30PolyMulTrunc_mem {L : ℕ} {p q : List (ℤ × ℤ)} {pR qR : List ℝ
             ((iScale30 : ℝ) * (iScale30 : ℝ)) := by
       intro i hi
       have hi' := Finset.mem_range.mp hi
-      have hp_i := hp.getD_mem (by omega)
+      simp only [lt_min_iff] at hi'
+      have hp_i := hp.getD_mem hi'.2
       have hq_i := hq.getD_mem (by omega : d - i < q.length)
       refine ⟨?_, mr30_prod_err hp_i hq_i⟩
       have := mr30Abs_nonneg (p.getD i mr30Zero).1
@@ -1284,13 +1297,13 @@ lemma mr30PolyMulTrunc_mem {L : ℕ} {p q : List (ℤ × ℤ)} {pR qR : List ℝ
     unfold mr30PolyMulTrunc
     dsimp only
     set tailSum := (List.range p.length).foldl (fun acc i =>
-      let ai := mr30AbsHi (p.getD i mr30Zero)
-      if L ≤ i then
-        acc + ai * ((List.range q.length).foldl (fun s j => s + mr30AbsHi (q.getD j mr30Zero)) 0)
-      else
-        let j0 := L - i
-        if q.length ≤ j0 then acc
-        else acc + ai * ((List.range (q.length - j0)).foldl (fun s t => s + mr30AbsHi (q.getD (j0 + t) mr30Zero)) 0)) 0
+      acc + (let ai := mr30AbsHi (p.getD i mr30Zero)
+        if L ≤ i then
+          ai * ((List.range q.length).foldl (fun s j => s + mr30AbsHi (q.getD j mr30Zero)) 0)
+        else
+          let j0 := L - i
+          if q.length ≤ j0 then 0
+          else ai * ((List.range (q.length - j0)).foldl (fun s t => s + mr30AbsHi (q.getD (j0 + t) mr30Zero)) 0))) 0
     have hts : (∑ i ∈ Finset.range p.length,
         |pR.getD i 0| * ∑ j ∈ (Finset.range L).filter (fun j => L ≤ i + j), |qR.getD j 0|) ≤
         (tailSum : ℝ) / ((iScale30 : ℝ) * (iScale30 : ℝ)) := by
