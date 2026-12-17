@@ -712,12 +712,121 @@ lemma k012PolyBoxData_getD (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b 
   rw [addKernelPolyData_getD (k01PolyBoxData_len ..) (shellPolyTruncBoxData_len ..) s]
   rw [k01PolyBoxData_getD, shellPolyTruncBoxData_getD]
 
-/-- Materialized `rData` version of `evalBlockMChunk10Fast`. -/
+/-- Structural-recursion `powSumRec` (zero `WellFounded.fix` in kernel). -/
+private def powSumRecFast (P : ℕ) : ℕ → ℕ → List ℕ
+  | 0, L => powSumRec P L
+  | fuel + 1, L =>
+      match L with
+      | 0 => List.replicate (P + 1) 0
+      | L' + 1 =>
+          let n := L' + 1
+          if Nat.beq (n % 2) 0 then
+            powSumStep P (n / 2) (powSumRecFast P fuel (n / 2))
+          else
+            powSumAddOne P (n - 1) (powSumRecFast P fuel (n - 1))
+
+private lemma powSumRecFast_eq (P : ℕ) : ∀ fuel L, powSumRecFast P fuel L = powSumRec P L
+  | 0, _ => rfl
+  | fuel + 1, 0 => rfl
+  | fuel + 1, L' + 1 => by
+      unfold powSumRecFast
+      conv_rhs => unfold powSumRec
+      dsimp only
+      rw [powSumRecFast_eq P fuel ((L' + 1) / 2), powSumRecFast_eq P fuel L']
+      by_cases h : (L' + 1) % 2 = 0
+      · have hbeq : Nat.beq ((L' + 1) % 2) 0 = true := by rw [h]; rfl
+        simp [h, hbeq]
+      · have hbeq : Nat.beq ((L' + 1) % 2) 0 = false := by
+          cases hm : (L' + 1) % 2 with
+          | zero => exact absurd hm h
+          | succ _ => rfl
+        simp [h, hbeq]
+
+def shiftedPowSumsFast (a b jc P : ℕ) : List ℤ :=
+  let ps := powSumRecFast P 25 (b - a)
+  let delta : ℤ := (a : ℤ) - (jc : ℤ)
+  (List.range (P + 1)).map (fun p =>
+    (List.range (p + 1)).foldl
+      (fun acc r => acc + (Nat.choose p r : ℤ) * (delta ^ (p - r)) * ((ps.getD r 0 : ℕ) : ℤ)) 0)
+
+lemma shiftedPowSumsFast_eq (a b jc P : ℕ) :
+    shiftedPowSumsFast a b jc P = shiftedPowSums a b jc P := by
+  unfold shiftedPowSumsFast shiftedPowSums
+  rw [powSumRecFast_eq]
+
+/-- Structural-recursion `IBox2.pow` (zero `WellFounded.fix` in kernel). -/
+private def ibox2PowFast (a : IBox2) : ℕ → ℕ → IBox2
+  | 0, n => a.pow n
+  | fuel + 1, n =>
+      match n with
+      | 0 => IBox2.ofInt 1
+      | 1 => a
+      | k + 2 =>
+          let h := ibox2PowFast a fuel ((k + 2) / 2)
+          let sq := h.mulFast h
+          if Nat.beq ((k + 2) % 2) 0 then sq else sq.mulFast a
+
+private lemma ibox2PowFast_eq (a : IBox2) : ∀ fuel n, ibox2PowFast a fuel n = a.pow n
+  | 0, _ => rfl
+  | fuel + 1, 0 => rfl
+  | fuel + 1, 1 => rfl
+  | fuel + 1, k + 2 => by
+      unfold ibox2PowFast
+      conv_rhs => unfold IBox2.pow
+      dsimp only
+      rw [ibox2PowFast_eq a fuel ((k + 2) / 2)]
+      by_cases h : (k + 2) % 2 = 0
+      · have hbeq : Nat.beq ((k + 2) % 2) 0 = true := by rw [h]; rfl
+        simp [h, hbeq]
+      · have hbeq : Nat.beq ((k + 2) % 2) 0 = false := by
+          cases hm : (k + 2) % 2 with
+          | zero => exact absurd hm h
+          | succ _ => rfl
+        simp [h, hbeq]
+
+def expSplit2Fast (num den : ℤ) : IBox2 :=
+  let n : ℤ := (2 * num + den) / (2 * den)
+  let r : ℤ := num - n * den
+  let ep := (IBox2.ofRat r den).expPoly18
+  if intLeB 0 n then
+    (ibox2PowFast IBox2.e 20 n.toNat).mulFast ep
+  else
+    (ibox2PowFast IBox2.eInv 20 (-n).toNat).mulFast ep
+
+lemma expSplit2Fast_eq (num den : ℤ) : expSplit2Fast num den = IBox2.expSplit2 num den := by
+  unfold expSplit2Fast IBox2.expSplit2
+  simp only [ibox2PowFast_eq]
+
+private def evalRBlockPowListBoxFast2 (W L Nt m rc : ℕ) (r2 : IBox2) (uRe expRcBa : IBox)
+    (scaledMoms : List IBox) : List CBox :=
+  let zeroI := IBox.ofInt 0
+  let cs := IBox2.cosSinOctant2 32768 (m * rc)
+  let expRc : CBox := ⟨toIBox2 (r2.mulFast cs.1), toIBox2 (r2.mulFast cs.2.neg)⟩
+  let uBox := expArgPosBox jM m W jSigmaNum jSigmaDen
+  let basis := evalCBasis uBox Nt
+  let uIm := IBox.pi.mulFast (IBox.ofRat (2 * (W : ℤ) * (m : ℤ)) (jM : ℤ))
+  let uHi := uRe.add uIm
+  let expU := uHi.expHalve 13
+  let remBox := (powDivFactBox uHi Nt).mulFast expU
+  let errInt := (expRcBa.mulFast remBox).hi
+  (List.range (2 * L)).map (fun d =>
+    let moms := (List.range Nt).map (fun n => scaledMoms.getD (d + n) zeroI)
+    evalBlockFromBasis expRc moms basis errInt)
+
+private lemma evalRBlockPowListBoxFast2_eq (W L Nt m rc : ℕ) (uRe expRcBa : IBox)
+    (scaledMoms : List IBox) :
+    evalRBlockPowListBoxFast2 W L Nt m rc (expSplit2Fast (7 * (rc : ℤ)) 20000) uRe expRcBa scaledMoms =
+    evalRBlockPowListBoxFast W L Nt m rc uRe expRcBa scaledMoms := by
+  unfold evalRBlockPowListBoxFast2 evalRBlockPowListBoxFast cbExpPosConjRootTight2
+  rw [expSplit2Fast_eq]
+
+/-- Materialized `rData` version of `evalBlockMChunk10Fast` (zero `WellFounded.fix`). -/
 def evalBlockMChunk10FastData (a b rc W L Nt P : ℕ) (maskBox : IBox)
     (rData : List (List IBox × ℤ × ℤ)) (ms : List (ℕ × List CBox)) : IBox :=
-  let sps := shiftedPowSums a b rc P
+  let sps := shiftedPowSumsFast a b rc P
   let uRe := IBox.ofRat (7 * (W : ℤ)) 20000
-  let expRcBa := (toIBox2 (IBox2.expSplit2 (7 * (rc : ℤ)) 20000)).mulFast (IBox.ofInt ((b - a : ℕ) : ℤ))
+  let r2 := expSplit2Fast (7 * (rc : ℤ)) 20000
+  let expRcBa := (toIBox2 r2).mulFast (IBox.ofInt ((b - a : ℕ) : ℤ))
   let scaledMoms := (List.range (2 * L + Nt)).map (fun k => IBox.ofRat (sps.getD k 0) ((W : ℤ) ^ k))
   let pList := rData.map Prod.fst
   let eList := rData.map (fun x => x.2.1)
@@ -732,7 +841,7 @@ def evalBlockMChunk10FastData (a b rc W L Nt P : ℕ) (maskBox : IBox)
     let m := pair.1
     let Q := pair.2
     let psiMat := evalPsiMat10Fast Q
-    let EBox := evalRBlockPowListBoxFast W L Nt m rc uRe expRcBa scaledMoms
+    let EBox := evalRBlockPowListBoxFast2 W L Nt m rc r2 uRe expRcBa scaledMoms
     let term := evalHankelBlockBoxFast L maskBox maskAbs geomBox pList e12Mat (psiMatLookup psiMat) EBox
     let coeff := if m == 0 then IBox.ofInt 1 else IBox.ofInt 2
     acc.add (coeff.mulFast term.re)) (IBox.ofInt 0)
@@ -758,6 +867,7 @@ lemma evalBlockMChunk10FastData_eq (a b rc W L Nt P : ℕ) (maskBox : IBox)
     simpa [List.getElem_map, List.getElem_finRange] using h
   unfold evalBlockMChunk10FastData evalBlockMChunk10Fast
   dsimp only
-  rw [hp, he]
+  refine foldl_congr_mem ms _ _ (fun acc pair _ => ?_) _
+  rw [evalRBlockPowListBoxFast2_eq, shiftedPowSumsFast_eq, expSplit2Fast_eq, hp, he]
 
 end PrimeGap186PhysicalIntegralBounds
