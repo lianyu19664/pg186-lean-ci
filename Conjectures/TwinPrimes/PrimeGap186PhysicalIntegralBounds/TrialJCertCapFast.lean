@@ -2223,6 +2223,32 @@ private lemma mr_hankel_diff_le {a b rc W L m : ℕ}
           (mul_le_mul_of_nonneg_right (IBox.abs_le_absHi hmask)
             (Finset.sum_nonneg fun _ _ => Real.exp_nonneg _)) herr_nn_sum
 
+private lemma mem_evalHankelReMR_combine {maskVal mainVal targetVal errSum geomVal : ℝ}
+    {maskBox maskAbsGeom : IBox} {res : ℤ × ℤ × ℤ}
+    (hmask : maskBox.mem maskVal)
+    (hmag : maskAbsGeom.mem (((maskBox.absHi : ℝ) / (iScale : ℝ)) * geomVal))
+    (herr_nn : 0 ≤ errSum)
+    (hres1 : |mainVal - (res.1 : ℝ) / ((iScale : ℝ) * (iScale : ℝ))| ≤ (res.2.1 : ℝ) / ((iScale : ℝ) * (iScale : ℝ)))
+    (hres2 : errSum ≤ (res.2.2 : ℝ) / ((iScale : ℝ) * (iScale : ℝ)))
+    (hdiff : |targetVal - maskVal * mainVal| ≤ ((maskBox.absHi : ℝ) / (iScale : ℝ)) * geomVal * errSum) :
+    ((maskBox.mulFast (IBox.mk (fdivNat (res.1 - res.2.1) iScaleNat) (cdivNat (res.1 + res.2.1) iScaleNat))).widen
+      ((maskAbsGeom.mulFast (IBox.mk 0 (cdivNat res.2.2 iScaleNat))).hi)).mem targetVal := by
+  have h1 : |mainVal - (res.1 : ℝ) / ((iScale : ℝ) * (iScaleNat : ℝ))| ≤
+      (res.2.1 : ℝ) / ((iScale : ℝ) * (iScaleNat : ℝ)) := by
+    rw [iScaleNat_cast_real]; exact hres1
+  have hmain_re : (IBox.mk (fdivNat (res.1 - res.2.1) iScaleNat) (cdivNat (res.1 + res.2.1) iScaleNat)).mem mainVal :=
+    ibox_of_scaled_err iScaleNat_pos h1
+  have hmask_main := IBox.mem_mulFast hmask hmain_re
+  have herr_box_mem : (IBox.mk 0 (cdivNat res.2.2 iScaleNat)).mem errSum := by
+    refine ⟨by simpa using herr_nn, ?_⟩
+    refine hres2.trans ?_
+    have hc := real_le_cdivNat res.2.2 iScaleNat_pos
+    rw [iScaleNat_cast_real] at hc
+    have hc2 := div_le_div_of_nonneg_right hc iScale_pos.le
+    rwa [div_div] at hc2
+  have hrad_mem := IBox.mem_mulFast hmag herr_box_mem
+  exact IBox.mem_widen hmask_main (hdiff.trans hrad_mem.2)
+
 private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
     (U : List (Fin 11 × Fin 11))
     {maskVal : ℝ} {maskBox maskAbsGeom : IBox} (hmask : maskBox.mem maskVal)
@@ -2318,34 +2344,23 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
       exact ⟨hp.1, hp.2.1, hp.2.2.1, hEerr_nn (U[k]'hk).1 (U[k]'hk).2,
         hp.2.2.2, hps.1, hps.2.1, hps.2.2.1, hps.2.2.2.1, hps.2.2.2.2.1, hps.2.2.2.2.2⟩)
   rw [zero_add, zero_add] at hfold
-  set res := evalHankelFold66Aux
-    (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
-    (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
-    pairs psiPairs 0 0 0
-  have hmain_re : (IBox.mk (fdivNat (res.1 - res.2.1) iScaleNat) (cdivNat (res.1 + res.2.1) iScaleNat)).mem
-      (U.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum := by
-    have h1 : |(U.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum -
-        (res.1 : ℝ) / ((iScale : ℝ) * (iScaleNat : ℝ))| ≤
-        (res.2.1 : ℝ) / ((iScale : ℝ) * (iScaleNat : ℝ)) := by
-      rw [iScaleNat_cast_real]; exact hfold.1
-    exact ibox_of_scaled_err iScaleNat_pos h1
-  have hmask_main := IBox.mem_mulFast hmask hmain_re
-  rw [hmain_sum] at hmask_main
   have herr_nn_sum : 0 ≤ ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖ :=
     Finset.sum_nonneg fun s₁ _ => Finset.sum_nonneg fun s₂ _ => mul_nonneg (hEerr_nn s₁ s₂) (norm_nonneg _)
-  have herr_box_mem : (IBox.mk 0 (cdivNat res.2.2 iScaleNat)).mem
-      (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
-    refine ⟨by simpa using herr_nn_sum, ?_⟩
-    rw [herr_sum]
-    refine hfold.2.trans ?_
-    have hc := real_le_cdivNat res.2.2 iScaleNat_pos
-    rw [iScaleNat_cast_real] at hc
-    have hc2 := div_le_div_of_nonneg_right hc iScale_pos.le
-    rwa [div_div] at hc2
-  have hrad_mem := IBox.mem_mulFast hmag herr_box_mem
-  have hdiff := (mr_hankel_diff_le hmask hEerr_nn happrox PsiVal).trans hrad_mem.2
-  unfold evalHankelReMR
-  exact IBox.mem_widen hmask_main hdiff
+  have hres2 : ∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖ ≤
+      ((evalHankelFold66Aux (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
+        (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
+        pairs psiPairs 0 0 0).2.2 : ℝ) / ((iScale : ℝ) * (iScale : ℝ)) := by
+    rw [herr_sum]; exact hfold.2
+  have hdiff : |(∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+        (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
+          (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
+        PsiVal s₁ s₂).re -
+      maskVal * (U.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum| ≤
+      ((maskBox.absHi : ℝ) / (iScale : ℝ)) * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ))) *
+        (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
+    rw [hmain_sum]
+    exact mr_hankel_diff_le hmask hEerr_nn happrox PsiVal
+  exact mem_evalHankelReMR_combine hmask hmag herr_nn_sum hfold.1 hres2 hdiff
 
 private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW : 0 < W) (hb : b ≤ 98264)
     (_hL : 1 ≤ L)
@@ -2767,11 +2782,12 @@ theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
         rw [hbox_eq]
         by_cases h0 : pair.1 = 0
         · have hb0 : (pair.1 == 0) = true := beq_iff_eq.mpr h0
-          simp only [h0, hb0, ↓reduceIte, one_mul]
+          rw [if_pos h0, hb0, if_pos rfl, one_mul]
           exact hterm
         · have hb0 : (pair.1 == 0) = false := beq_false_of_ne h0
           have h2 := IBox.mem_add hterm hterm
-          simp only [h0, hb0, Bool.false_eq_true, ↓reduceIte]
+          rw [if_neg h0, hb0]
+          simp only [Bool.false_eq_true, ↓reduceIte]
           rw [two_mul]; exact h2
       have hadd := IBox.mem_add hinit hone
       have hrec := ih _ _ (fun q hq => hl q (List.mem_cons_of_mem _ hq)) hadd
