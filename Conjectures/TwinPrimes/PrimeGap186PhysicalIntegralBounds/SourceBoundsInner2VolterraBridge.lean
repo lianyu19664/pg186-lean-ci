@@ -51,6 +51,144 @@ private lemma genPoly_kind0_eq_foldl (f0 f1 : ℕ → ℝ) (s₁ s₂ : Fin 11) 
         Complex.ofReal_natCast, mul_assoc, ← Finset.mul_sum]
       rw [hacc]
 
+private lemma ibox2_list_foldl_mem {α : Type*} (xs : List α) (gB : α → IBox2) (gR : α → ℝ)
+    (hg : ∀ x ∈ xs, (gB x).mem (gR x)) :
+    ∀ (accB : IBox2) (accR : ℝ), accB.mem accR →
+      (xs.foldl (fun a x => a.add (gB x)) accB).mem (accR + (xs.map gR).sum) := by
+  induction xs with
+  | nil => intro accB accR h; simpa using h
+  | cons x rest ih =>
+      intro accB accR h; simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+      have hs := ih (fun y hy => hg y (List.mem_cons_of_mem x hy)) _ _ (IBox2.mem_add h (hg x List.mem_cons_self))
+      have heq : accR + gR x + (rest.map gR).sum = accR + (gR x + (rest.map gR).sum) := by ring
+      rwa [heq] at hs
+
+private lemma ibox2_fin11_foldl_mem (fB : Fin 11 → Fin 11 → IBox2) (fR : Fin 11 → Fin 11 → ℝ)
+    (hf : ∀ s₁ s₂, (fB s₁ s₂).mem (fR s₁ s₂)) :
+    ((List.finRange 11).foldl (fun acc1 s₁ =>
+      (List.finRange 11).foldl (fun acc2 s₂ => acc2.add (fB s₁ s₂)) acc1)
+      (IBox2.ofInt 0)).mem (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, fR s₁ s₂) := by
+  have hout : ∀ (xs : List (Fin 11)) (accB : IBox2) (accR : ℝ), accB.mem accR →
+      (xs.foldl (fun acc1 s₁ => (List.finRange 11).foldl (fun acc2 s₂ => acc2.add (fB s₁ s₂)) acc1)
+        accB).mem (accR + (xs.map (fun s₁ => ∑ s₂ : Fin 11, fR s₁ s₂)).sum) := by
+    intro xs; induction xs with
+    | nil => intro accB accR h; simpa using h
+    | cons s₁ rest ih =>
+        intro accB accR h; simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+        have hin := ibox2_list_foldl_mem (List.finRange 11) (fB s₁) (fR s₁) (fun s₂ _ => hf s₁ s₂) accB accR h
+        rw [← Fin.sum_univ_def] at hin
+        have hs := ih _ _ hin
+        have heq : accR + (∑ s₂ : Fin 11, fR s₁ s₂) + (rest.map (fun s => ∑ s₂ : Fin 11, fR s s₂)).sum =
+            accR + ((∑ s₂ : Fin 11, fR s₁ s₂) + (rest.map (fun s => ∑ s₂ : Fin 11, fR s s₂)).sum) := by ring
+        rwa [heq] at hs
+  have h0 := hout (List.finRange 11) (IBox2.ofInt 0) 0 (by simpa using IBox2.mem_ofInt 0)
+  rw [zero_add, ← Fin.sum_univ_def] at h0; exact h0
+
+private lemma cjet11_foldl_norm_le (jets : ℕ → CJet11) {a0 a1 a2 a3 : ℝ}
+    (ha0 : 0 ≤ a0) (ha1 : 0 ≤ a1) (ha2 : 0 ≤ a2) (ha3 : 0 ≤ a3)
+    (hg00 : ∀ e < 13, ‖(jets e).c0‖ ≤ a0)
+    (hg10 : ∀ e < 13, ‖(jets e).c1‖ ≤ a1)
+    (hg01 : ∀ e < 13, ‖(jets e).c2‖ ≤ a2)
+    (hg11 : ∀ e < 13, ‖(jets e).c12‖ ≤ a3) :
+    ∀ (k : ℕ) (xs : List ℕ), (∀ e ∈ xs, e < 13) → xs.length = k →
+      let P := xs.foldl (fun acc e => acc.mul (jets e)) CJet11.one
+      ‖P.c0‖ ≤ a0 ^ k ∧
+      ‖P.c1‖ ≤ (k : ℝ) * a0 ^ (k - 1) * a1 ∧
+      ‖P.c2‖ ≤ (k : ℝ) * a0 ^ (k - 1) * a2 ∧
+      ‖P.c12‖ ≤ (k : ℝ) * a0 ^ (k - 1) * a3 +
+        ((k * (k - 1) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
+  intro k xs
+  induction xs using List.reverseRecOn generalizing k with
+  | nil => intro _ hk; subst hk; simp [CJet11.one]
+  | append_singleton ys e ih =>
+      intro hlt hk
+      have hyl : ys.length = k - 1 := by simp at hk; omega
+      have hk1 : 1 ≤ k := by simp at hk; omega
+      obtain ⟨h0, h1, h2, h3⟩ := ih (k - 1) (fun y hy => hlt y (List.mem_append_left _ hy)) hyl
+      have he : e < 13 := hlt e (List.mem_append_right _ List.mem_cons_self)
+      set P := ys.foldl (fun acc x => acc.mul (jets x)) CJet11.one
+      have hfold : (ys ++ [e]).foldl (fun acc x => acc.mul (jets x)) CJet11.one = P.mul (jets e) := by simp [P]
+      rw [hfold]
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · show ‖P.c0 * (jets e).c0‖ ≤ a0 ^ k
+        rw [norm_mul, show k = (k - 1) + 1 by omega, pow_succ]
+        exact mul_le_mul h0 (hg00 e he) (norm_nonneg _) (pow_nonneg ha0 _)
+      · show ‖P.c0 * (jets e).c1 + P.c1 * (jets e).c0‖ ≤ (k : ℝ) * a0 ^ (k - 1) * a1
+        refine (norm_add_le _ _).trans ?_; rw [norm_mul, norm_mul]
+        have t1 := mul_le_mul h0 (hg10 e he) (norm_nonneg _) (pow_nonneg ha0 _)
+        have t2 : ‖P.c1‖ * ‖(jets e).c0‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a1 := by
+          have hm := mul_le_mul h1 (hg00 e he) (norm_nonneg _) (by positivity)
+          cases k with | zero => omega | succ m =>
+            cases m with
+            | zero => simp at h1 ⊢; simp [h1]
+            | succ m' =>
+                have : a0 ^ m' * a0 = a0 ^ (m' + 1) := by rw [← pow_succ]
+                simp only [Nat.add_sub_cancel] at hm ⊢
+                exact hm.trans_eq (by rw [← this]; ring)
+        have hcast : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by rw [Nat.cast_sub hk1]; ring
+        exact (add_le_add t1 t2).trans_eq (by rw [← hcast]; ring)
+      · show ‖P.c0 * (jets e).c2 + P.c2 * (jets e).c0‖ ≤ (k : ℝ) * a0 ^ (k - 1) * a2
+        refine (norm_add_le _ _).trans ?_; rw [norm_mul, norm_mul]
+        have t1 := mul_le_mul h0 (hg01 e he) (norm_nonneg _) (pow_nonneg ha0 _)
+        have t2 : ‖P.c2‖ * ‖(jets e).c0‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a2 := by
+          have hm := mul_le_mul h2 (hg00 e he) (norm_nonneg _) (by positivity)
+          cases k with | zero => omega | succ m =>
+            cases m with
+            | zero => simp at h2 ⊢; simp [h2]
+            | succ m' =>
+                have : a0 ^ m' * a0 = a0 ^ (m' + 1) := by rw [← pow_succ]
+                simp only [Nat.add_sub_cancel] at hm ⊢
+                exact hm.trans_eq (by rw [← this]; ring)
+        have hcast : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by rw [Nat.cast_sub hk1]; ring
+        exact (add_le_add t1 t2).trans_eq (by rw [← hcast]; ring)
+      · show ‖P.c0 * (jets e).c12 + P.c1 * (jets e).c2 + P.c2 * (jets e).c1 + P.c12 * (jets e).c0‖ ≤
+          (k : ℝ) * a0 ^ (k - 1) * a3 + ((k * (k - 1) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2)
+        refine ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
+          (add_le_add (norm_add_le _ _) le_rfl)) le_rfl)).trans ?_
+        rw [norm_mul, norm_mul, norm_mul, norm_mul]
+        have t1 := mul_le_mul h0 (hg11 e he) (norm_nonneg _) (pow_nonneg ha0 _)
+        have t2 : ‖P.c1‖ * ‖(jets e).c2‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
+          have hm := mul_le_mul h1 (hg01 e he) (norm_nonneg _) (by positivity)
+          have : k - 1 - 1 = k - 2 := by omega
+          rw [this] at hm; exact hm.trans_eq (by ring)
+        have t3 : ‖P.c2‖ * ‖(jets e).c1‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
+          have hm := mul_le_mul h2 (hg10 e he) (norm_nonneg _) (by positivity)
+          have : k - 1 - 1 = k - 2 := by omega
+          rw [this] at hm; exact hm.trans_eq (by ring)
+        have t4 : ‖P.c12‖ * ‖(jets e).c0‖ ≤
+            ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a3 +
+            (((k - 1) * (k - 2) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
+          have hm := mul_le_mul h3 (hg00 e he) (norm_nonneg _) (by positivity)
+          cases k with | zero => omega | succ m =>
+            cases m with
+            | zero => simp at h3 ⊢; simp [h3]
+            | succ m1 =>
+                cases m1 with
+                | zero => simp at hm ⊢; exact hm.trans_eq (by ring)
+                | succ m2 =>
+                    have hp1 : a0 ^ (m2 + 1) * a0 = a0 ^ (m2 + 2) := by rw [← pow_succ]
+                    have hp2 : a0 ^ m2 * a0 = a0 ^ (m2 + 1) := by rw [← pow_succ]
+                    have hs1 : m2 + 3 - 1 = m2 + 2 := by omega
+                    have hs2 : m2 + 3 - 2 = m2 + 1 := by omega
+                    have hs3 : m2 + 2 - 1 = m2 + 1 := by omega
+                    have hs4 : m2 + 2 - 2 = m2 := by omega
+                    simp only [hs1, hs2, hs3, hs4] at hm ⊢
+                    exact hm.trans_eq (by rw [add_mul, ← hp1, ← hp2]; ring)
+        have hcast1 : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by rw [Nat.cast_sub hk1]; ring
+        have hcast2 : (((k - 1) * (k - 2) : ℕ) : ℝ) + 2 * ((k - 1 : ℕ) : ℝ) = ((k * (k - 1) : ℕ) : ℝ) := by
+          cases k with | zero => omega | succ m =>
+            cases m with | zero => simp | succ m' =>
+              have hs1 : m' + 2 - 1 = m' + 1 := by omega
+              have hs2 : m' + 2 - 2 = m' := by omega
+              simp only [hs1, hs2, Nat.cast_mul, Nat.cast_add, Nat.cast_one]; ring
+        calc ‖P.c0‖ * ‖(jets e).c12‖ + ‖P.c1‖ * ‖(jets e).c2‖ + ‖P.c2‖ * ‖(jets e).c1‖ + ‖P.c12‖ * ‖(jets e).c0‖
+            ≤ a0 ^ (k - 1) * a3 + ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) +
+              ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) +
+              (((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a3 + (((k - 1) * (k - 2) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2)) := by linarith
+          _ = (((k - 1 : ℕ) : ℝ) + 1) * a0 ^ (k - 1) * a3 +
+              ((((k - 1) * (k - 2) : ℕ) : ℝ) + 2 * ((k - 1 : ℕ) : ℝ)) * a0 ^ (k - 2) * (a1 * a2) := by ring
+          _ = (k : ℝ) * a0 ^ (k - 1) * a3 + ((k * (k - 1) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by rw [hcast1, hcast2]
+
 /-- Uniform-TV `kind = 0` (`j = 0..4`) `hhi` certifier: from two `10^3`-scaled scalar TV bounds
 `tv0, tv1` valid across all `e < 13`, discharges `hhi` of `certify_inner2_kind0_row_scaled`
 via `inner2_abel_tail_39_sound` and `abelTail39_le_of_hi_scaled`. -/
@@ -193,7 +331,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
             (mul_le_mul (mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)) hpB
               (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (div_nonneg hv1_nn hsc_pos.le)))
             (pow_le_pow_left₀ (norm_nonneg _) h0 _)
-            (norm_nonneg _) (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (div_nonneg hv1_nn hsc_pos.le))
+            (pow_nonneg (norm_nonneg _) _) (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (div_nonneg hv1_nn hsc_pos.le))
               (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) _))
           refine hmul.trans_eq ?_
           have hre : ((39 - p.2.length : ℕ) : ℝ) * (v1 / sc) * (v0 / sc) ^ p.2.length * (v0 / sc) ^ (39 - 1 - p.2.length) =
@@ -224,7 +362,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
           have hmul := mul_le_mul
             (mul_le_mul h1 hpB (norm_nonneg _) (div_nonneg hv1_nn hsc_pos.le))
             (pow_le_pow_left₀ (norm_nonneg _) h0 _)
-            (norm_nonneg _) (mul_nonneg (div_nonneg hv1_nn hsc_pos.le) (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) _))
+            (pow_nonneg (norm_nonneg _) _) (mul_nonneg (div_nonneg hv1_nn hsc_pos.le) (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) _))
           refine hmul.trans_eq ?_
           have hre : (v1 / sc) * (v0 / sc) ^ (p.2.length - 1) * (v0 / sc) ^ (39 - p.2.length) =
               ((v0 / sc) ^ (p.2.length - 1) * (v0 / sc) ^ (39 - p.2.length)) * (v1 / sc) := by ring
@@ -246,7 +384,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
       refine ((norm_add_le _ _).trans (add_le_add ht1 ht2)).trans_eq ?_
       have hsum39 : ((39 - p.2.length : ℕ) : ℝ) + (p.2.length : ℝ) = 39 := by
         rw [Nat.cast_sub hlen]; ring
-      simp only [blkVal]; rw [← add_mul, ← add_mul, hsum39]; field_simp [hsc_pos.ne']; ring
+      simp only [blkVal]; rw [← add_mul, ← add_mul, hsum39]; field_simp [hsc_pos.ne']
     have hpull : genPoly (39 * 87234 + 1) (fun r => (10 : ℝ) ^ E_G *
         ((expandSignature 39 (trialAngularList s₁ ++ trialAngularList s₂)).map (fun p =>
           p.1 * oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2 r)).sum) z =
@@ -301,38 +439,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
         (IBox2.ofInt 0)).mem
         (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (((imatGet2 L1 s₁ s₂).hi : ℝ) / (iScale2 : ℝ)) * ((coeffNat s₁ s₂ : ℝ) * blkVal)) := by
-      have hfold_fin : ∀ (fB : Fin 11 → Fin 11 → IBox2) (fR : Fin 11 → Fin 11 → ℝ),
-          (∀ s₁ s₂, (fB s₁ s₂).mem (fR s₁ s₂)) →
-          ((List.finRange 11).foldl (fun acc1 s₁ =>
-            (List.finRange 11).foldl (fun acc2 s₂ => acc2.add (fB s₁ s₂)) acc1)
-            (IBox2.ofInt 0)).mem (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, fR s₁ s₂) := by
-        intro fB fR hf
-        have hfl : ∀ {α : Type*} (xs : List α) (gB : α → IBox2) (gR : α → ℝ),
-            (∀ x ∈ xs, (gB x).mem (gR x)) → ∀ (accB : IBox2) (accR : ℝ), accB.mem accR →
-            (xs.foldl (fun a x => a.add (gB x)) accB).mem (accR + (xs.map gR).sum) := by
-          intro α xs gB gR hg; induction xs with
-          | nil => intro accB accR h; simpa using h
-          | cons x rest ih =>
-              intro accB accR h; simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-              have hs := ih (fun y hy => hg y (List.mem_cons_of_mem x hy)) _ _ (IBox2.mem_add h (hg x List.mem_cons_self))
-              have heq : accR + gR x + (rest.map gR).sum = accR + (gR x + (rest.map gR).sum) := by ring
-              rwa [heq] at hs
-        have hout : ∀ (xs : List (Fin 11)) (accB : IBox2) (accR : ℝ), accB.mem accR →
-            (xs.foldl (fun acc1 s₁ => (List.finRange 11).foldl (fun acc2 s₂ => acc2.add (fB s₁ s₂)) acc1)
-              accB).mem (accR + (xs.map (fun s₁ => ∑ s₂ : Fin 11, fR s₁ s₂)).sum) := by
-          intro xs; induction xs with
-          | nil => intro accB accR h; simpa using h
-          | cons s₁ rest ih =>
-              intro accB accR h; simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-              have hin := hfl (List.finRange 11) (fB s₁) (fR s₁) (fun s₂ _ => hf s₁ s₂) accB accR h
-              rw [← Fin.sum_univ_def] at hin
-              have hs := ih _ _ hin
-              have heq : accR + (∑ s₂ : Fin 11, fR s₁ s₂) + (rest.map (fun s => ∑ s₂ : Fin 11, fR s s₂)).sum =
-                  accR + ((∑ s₂ : Fin 11, fR s₁ s₂) + (rest.map (fun s => ∑ s₂ : Fin 11, fR s s₂)).sum) := by ring
-              rwa [heq] at hs
-        have h0 := hout (List.finRange 11) (IBox2.ofInt 0) 0 (by simpa using IBox2.mem_ofInt 0)
-        rw [zero_add, ← Fin.sum_univ_def] at h0; exact h0
-      exact hfold_fin _ _ (fun s₁ s₂ =>
+      exact ibox2_fin11_foldl_mem _ _ (fun s₁ s₂ =>
         IBox2.mem_mulFast (IBox2.mem_hi_div (hL1_ok s₁ s₂))
           (IBox2.mem_mulFast (by simpa using IBox2.mem_ofInt (coeffNat s₁ s₂ : ℤ)) hblk_mem))
     have hrat : (IBox2.ofRat 1 ((10 : ℤ) ^ (39 - E_G))).mem (1 / (10 : ℝ) ^ (39 - E_G)) := by
@@ -514,113 +621,10 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
          genPoly 87234 (fun j => truncSeq 87234 (w10 b) j * (trialCellMidpoint j : ℝ) ^ e) z,
          genPoly 87234 (fun j => truncSeq 87234 (w01 b) j * (trialCellMidpoint j : ℝ) ^ e) z,
          genPoly 87234 (fun j => truncSeq 87234 (w11 b) j * (trialCellMidpoint j : ℝ) ^ e) z⟩
-      have hjet_mul : ∀ (k : ℕ) (xs : List ℕ), (∀ e ∈ xs, e < 13) → xs.length = k →
-          let P := xs.foldl (fun acc e => acc.mul (jets e)) CJet11.one
-          ‖P.c0‖ ≤ (v00 b / sc) ^ k ∧
-          ‖P.c1‖ ≤ (k : ℝ) * (v00 b / sc) ^ (k - 1) * (v10 b / sc) ∧
-          ‖P.c2‖ ≤ (k : ℝ) * (v00 b / sc) ^ (k - 1) * (v01 b / sc) ∧
-          ‖P.c12‖ ≤ (k : ℝ) * (v00 b / sc) ^ (k - 1) * (v11 b / sc) +
-            ((k * (k - 1) : ℕ) : ℝ) * (v00 b / sc) ^ (k - 2) * ((v10 b / sc) * (v01 b / sc)) := by
-        intro k xs
-        induction xs using List.reverseRecOn generalizing k with
-        | nil => intro _ hk; subst hk; simp [CJet11.one]
-        | append_singleton ys e ih =>
-            intro hlt hk
-            have hyl : ys.length = k - 1 := by simp at hk; omega
-            have hk1 : 1 ≤ k := by simp at hk; omega
-            obtain ⟨h0, h1, h2, h3⟩ := ih (k - 1) (fun y hy => hlt y (List.mem_append_left _ hy)) hyl
-            have he : e < 13 := hlt e (List.mem_append_right _ List.mem_cons_self)
-            set P := ys.foldl (fun acc x => acc.mul (jets x)) CJet11.one
-            have hfold : (ys ++ [e]).foldl (fun acc x => acc.mul (jets x)) CJet11.one = P.mul (jets e) := by simp [P]
-            rw [hfold]
-            set a0 := v00 b / sc; set a1 := v10 b / sc; set a2 := v01 b / sc; set a3 := v11 b / sc
-            have ha0 : 0 ≤ a0 := div_nonneg hv00_nn hsc_pos.le
-            have ha1 : 0 ≤ a1 := div_nonneg hv10_nn hsc_pos.le
-            have ha2 : 0 ≤ a2 := div_nonneg hv01_nn hsc_pos.le
-            have ha3 : 0 ≤ a3 := div_nonneg hv11_nn hsc_pos.le
-            have hkp : k = (k - 1) + 1 := by omega
-            refine ⟨?_, ?_, ?_, ?_⟩
-            · show ‖P.c0 * (jets e).c0‖ ≤ a0 ^ k
-              rw [norm_mul, hkp, pow_succ]
-              exact mul_le_mul h0 (hg00 e he) (norm_nonneg _) (pow_nonneg ha0 _)
-            · show ‖P.c0 * (jets e).c1 + P.c1 * (jets e).c0‖ ≤ (k : ℝ) * a0 ^ (k - 1) * a1
-              refine (norm_add_le _ _).trans ?_; rw [norm_mul, norm_mul]
-              have t1 := mul_le_mul h0 (hg10 e he) (norm_nonneg _) (pow_nonneg ha0 _)
-              have t2 : ‖P.c1‖ * ‖(jets e).c0‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a1 := by
-                have hm := mul_le_mul h1 (hg00 e he) (norm_nonneg _) (by positivity)
-                cases k with | zero => omega | succ m =>
-                  cases m with
-                  | zero =>
-                      simp at h1 ⊢
-                      have hP0 : ‖P.c1‖ = 0 := le_antisymm h1 (norm_nonneg _)
-                      simp [hP0]
-                  | succ m' =>
-                      have : a0 ^ m' * a0 = a0 ^ (m' + 1) := by rw [pow_succ]
-                      simp only [Nat.add_sub_cancel] at hm ⊢
-                      exact hm.trans_eq (by rw [← this]; ring)
-              have hcast : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by rw [Nat.cast_sub hk1]; ring
-              exact (add_le_add t1 t2).trans_eq (by rw [← hcast]; ring)
-            · show ‖P.c0 * (jets e).c2 + P.c2 * (jets e).c0‖ ≤ (k : ℝ) * a0 ^ (k - 1) * a2
-              refine (norm_add_le _ _).trans ?_; rw [norm_mul, norm_mul]
-              have t1 := mul_le_mul h0 (hg01 e he) (norm_nonneg _) (pow_nonneg ha0 _)
-              have t2 : ‖P.c2‖ * ‖(jets e).c0‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a2 := by
-                have hm := mul_le_mul h2 (hg00 e he) (norm_nonneg _) (by positivity)
-                cases k with | zero => omega | succ m =>
-                  cases m with
-                  | zero =>
-                      simp at h2 ⊢
-                      have hP0 : ‖P.c2‖ = 0 := le_antisymm h2 (norm_nonneg _)
-                      simp [hP0]
-                  | succ m' =>
-                      have : a0 ^ m' * a0 = a0 ^ (m' + 1) := by rw [pow_succ]
-                      simp only [Nat.add_sub_cancel] at hm ⊢
-                      exact hm.trans_eq (by rw [← this]; ring)
-              have hcast : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by rw [Nat.cast_sub hk1]; ring
-              exact (add_le_add t1 t2).trans_eq (by rw [← hcast]; ring)
-            · show ‖P.c0 * (jets e).c12 + P.c1 * (jets e).c2 + P.c2 * (jets e).c1 + P.c12 * (jets e).c0‖ ≤
-                (k : ℝ) * a0 ^ (k - 1) * a3 + ((k * (k - 1) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2)
-              refine ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
-                (add_le_add (norm_add_le _ _) le_rfl)) le_rfl)).trans ?_
-              rw [norm_mul, norm_mul, norm_mul, norm_mul]
-              have t1 := mul_le_mul h0 (hg11 e he) (norm_nonneg _) (pow_nonneg ha0 _)
-              have t2 : ‖P.c1‖ * ‖(jets e).c2‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
-                have hm := mul_le_mul h1 (hg01 e he) (norm_nonneg _) (by positivity)
-                have : k - 1 - 1 = k - 2 := by omega
-                rw [this] at hm; exact hm.trans_eq (by ring)
-              have t3 : ‖P.c2‖ * ‖(jets e).c1‖ ≤ ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
-                have hm := mul_le_mul h2 (hg10 e he) (norm_nonneg _) (by positivity)
-                have : k - 1 - 1 = k - 2 := by omega
-                rw [this] at hm; exact hm.trans_eq (by ring)
-              have t4 : ‖P.c12‖ * ‖(jets e).c0‖ ≤
-                  ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a3 +
-                  (((k - 1) * (k - 2) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by
-                have hm := mul_le_mul h3 (hg00 e he) (norm_nonneg _) (by positivity)
-                cases k with | zero => omega | succ m =>
-                  cases m with
-                  | zero =>
-                      simp at h3 ⊢
-                      have hP0 : ‖P.c12‖ = 0 := le_antisymm h3 (norm_nonneg _)
-                      simp [hP0]
-                  | succ m1 =>
-                      cases m1 with
-                      | zero => simp at hm ⊢; exact hm.trans_eq (by ring)
-                      | succ m2 =>
-                          have hp1 : a0 ^ (m2 + 1) * a0 = a0 ^ (m2 + 2) := by rw [pow_succ]
-                          have hp2 : a0 ^ m2 * a0 = a0 ^ (m2 + 1) := by rw [pow_succ]
-                          simp only [Nat.add_sub_cancel] at hm ⊢
-                          exact hm.trans_eq (by rw [add_mul, ← hp1, ← hp2]; ring)
-              have hcast1 : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by rw [Nat.cast_sub hk1]; ring
-              have hcast2 : (((k - 1) * (k - 2) : ℕ) : ℝ) + 2 * ((k - 1 : ℕ) : ℝ) = ((k * (k - 1) : ℕ) : ℝ) := by
-                cases k with | zero => omega | succ m =>
-                  cases m with | zero => simp | succ m' =>
-                    simp only [Nat.add_sub_cancel, Nat.cast_mul, Nat.cast_add, Nat.cast_one]; ring
-              calc ‖P.c0‖ * ‖(jets e).c12‖ + ‖P.c1‖ * ‖(jets e).c2‖ + ‖P.c2‖ * ‖(jets e).c1‖ + ‖P.c12‖ * ‖(jets e).c0‖
-                  ≤ a0 ^ (k - 1) * a3 + ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) +
-                    ((k - 1 : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) +
-                    (((k - 1 : ℕ) : ℝ) * a0 ^ (k - 1) * a3 + (((k - 1) * (k - 2) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2)) := by linarith
-                _ = (((k - 1 : ℕ) : ℝ) + 1) * a0 ^ (k - 1) * a3 +
-                    ((((k - 1) * (k - 2) : ℕ) : ℝ) + 2 * ((k - 1 : ℕ) : ℝ)) * a0 ^ (k - 2) * (a1 * a2) := by ring
-                _ = (k : ℝ) * a0 ^ (k - 1) * a3 + ((k * (k - 1) : ℕ) : ℝ) * a0 ^ (k - 2) * (a1 * a2) := by rw [hcast1, hcast2]
+      have hjet_mul := cjet11_foldl_norm_le jets
+        (div_nonneg (hv00_nn b) hsc_pos.le) (div_nonneg (hv10_nn b) hsc_pos.le)
+        (div_nonneg (hv01_nn b) hsc_pos.le) (div_nonneg (hv11_nn b) hsc_pos.le)
+        hg00 hg10 hg01 hg11
       -- Rewrite `genPoly ... (inner2Kind1BinSeq ...)` as `expandSignatureNat` foldl of `evalCJet11Block`:
       have hfold_gen : genPoly (39 * 87234 + 1) (inner2Kind1BinSeq (w00 b) (w10 b) (w01 b) (w11 b) s₁ s₂) z =
           (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl
@@ -629,17 +633,17 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
         suffices ∀ (L : List (ℕ × List ℕ)), (∀ p ∈ L, p.2.length ≤ 39) →
             ∀ (accF : ℕ → ℝ) (accC : ℂ), genPoly (39 * 87234 + 1) accF z = accC →
             genPoly (39 * 87234 + 1) (fun n => accF n + (L.map (fun p => (p.1 : ℝ) *
-              (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) p.2).s11 n)).sum) z =
+              (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) p.2).2.2.2 n)).sum) z =
             L.foldl (fun acc p => acc + (p.1 : ℂ) * evalCJet11Block 39 jets p.2) accC by
           simpa using this _ (fun p hp => (expandSignatureNat_all_ok s₁ s₂ p hp).1) (fun _ => 0) 0 (by simp [genPoly])
         intro L hL; induction L with
         | nil => intro accF accC hacc; simpa using hacc
         | cons p ps ih =>
             intro accF accC hacc; simp only [List.map_cons, List.sum_cons, List.foldl_cons]
-            have hadd_fn : (fun n => accF n + ((p.1 : ℝ) * (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) p.2).s11 n +
-                (ps.map (fun q => (q.1 : ℝ) * (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) q.2).s11 n)).sum)) =
-                (fun n => (accF n + (p.1 : ℝ) * (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) p.2).s11 n) +
-                (ps.map (fun q => (q.1 : ℝ) * (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) q.2).s11 n)).sum) := by
+            have hadd_fn : (fun n => accF n + ((p.1 : ℝ) * (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) p.2).2.2.2 n +
+                (ps.map (fun q => (q.1 : ℝ) * (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) q.2).2.2.2 n)).sum)) =
+                (fun n => (accF n + (p.1 : ℝ) * (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) p.2).2.2.2 n) +
+                (ps.map (fun q => (q.1 : ℝ) * (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) q.2).2.2.2 n)).sum) := by
               ext n; ring
             rw [hadd_fn]; refine ih (fun q hq => hL q (List.mem_cons_of_mem p hq)) _ _ ?_
             have hp_eq := evalCJet11Block_eq_genPoly (d := 39) (N := 87234) (w00 b) (w10 b) (w01 b) (w11 b) p.2
@@ -656,8 +660,10 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
         set xs := List.replicate (39 - p.2.length) 0 ++ p.2
         have hxs_len : xs.length = 39 := by simp [xs]; omega
         have hxs_lt : ∀ e ∈ xs, e < 13 := by
-          intro e he; simp only [xs, List.mem_append, List.mem_replicate] at he
-          rcases he with ⟨_, rfl⟩ | h2; · omega; · exact hlt e h2
+          intro e he
+          rcases List.mem_append.mp he with h1 | h2
+          · have h0 := (List.mem_replicate.mp h1).2; omega
+          · exact hlt e h2
         have heq_blk : evalCJet11Block 39 jets p.2 = (xs.foldl (fun acc e => acc.mul (jets e)) CJet11.one).c12 := by
           unfold evalCJet11Block; simp only [xs, List.foldl_append]
           have hrep : ∀ k : ℕ, (List.replicate k 0).foldl (fun acc e => acc.mul (jets e)) CJet11.one =
@@ -745,25 +751,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
         | cons p ps ih =>
             intro accB accR h
             exact ih _ _ (IBox2.mem_add h (IBox2.mem_mulFast (by simpa using IBox2.mem_ofInt (p.1 : ℤ)) hblk_mem))
-      have hout : ∀ (xs : List (Fin 11)) (accB : IBox2) (accR : ℝ), accB.mem accR →
-          (xs.foldl (fun acc1 s₁ => (List.finRange 11).foldl (fun acc2 s₂ =>
-            acc2.add ((imatGet2 L1 s₁ s₂).mulFast
-              (evalInner2Kind1BinTVEntry2 (tv00 b) (tv10 b) (tv01 b) (tv11 b) s₁ s₂))) acc1) accB).mem
-          (accR + (xs.map (fun s₁ => ∑ s₂ : Fin 11, (((imatGet2 L1 s₁ s₂).hi : ℝ) / (iScale2 : ℝ)) * sumCoeff b s₁ s₂)).sum) := by
-        intro xs; induction xs with
-        | nil => intro accB accR h; simpa using h
-        | cons s₁ rest ih =>
-            intro accB accR h; simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-            have hin := hfl (List.finRange 11) _ _ (fun s₂ _ => hpair s₁ s₂) accB accR h
-            rw [← Fin.sum_univ_def] at hin
-            have hs := ih _ _ hin
-            have heq : accR + (∑ s₂ : Fin 11, (((imatGet2 L1 s₁ s₂).hi : ℝ) / (iScale2 : ℝ)) * sumCoeff b s₁ s₂) +
-                (rest.map (fun s => ∑ s₂ : Fin 11, (((imatGet2 L1 s s₂).hi : ℝ) / (iScale2 : ℝ)) * sumCoeff b s s₂)).sum =
-                accR + ((∑ s₂ : Fin 11, (((imatGet2 L1 s₁ s₂).hi : ℝ) / (iScale2 : ℝ)) * sumCoeff b s₁ s₂) +
-                (rest.map (fun s => ∑ s₂ : Fin 11, (((imatGet2 L1 s s₂).hi : ℝ) / (iScale2 : ℝ)) * sumCoeff b s s₂)).sum) := by ring
-            rwa [heq] at hs
-      have h0 := hout (List.finRange 11) (IBox2.ofInt 0) 0 (by simpa using IBox2.mem_ofInt 0)
-      rw [zero_add, ← Fin.sum_univ_def] at h0; exact h0
+      exact ibox2_fin11_foldl_mem _ _ hpair
     have hct_mem : ((List.finRange N_bins).foldl (fun acc b =>
         acc.add ((wBinB b).mulFast
           (evalInner2Kind1BinCTail2 sigRadNum sigRadDen (tv00 b) (tv10 b) (tv01 b) (tv11 b))))
