@@ -1962,13 +1962,15 @@ def evalHankelFold66Aux (eReM eReR eImM eImR : List ℤ) :
       evalHankelFold66Aux eReM eReR eImM eImR prs pss (accV + vRe) (accE + eRe) (accErr + pr.e12 * ps.absHi)
   | _, _, accV, accE, accErr => (accV, accE, accErr)
 
-def evalHankelReMRCore (maskBox maskAbsGeom : IBox) (pairs : List PairConvPre)
-    (psiPairs : List PsiPairPre) (eReM eReR eImM eImR : List ℤ) : IBox :=
-  let res := evalHankelFold66Aux eReM eReR eImM eImR pairs psiPairs 0 0 0
+def finishHankelReMR (maskBox maskAbsGeom : IBox) (res : ℤ × ℤ × ℤ) : IBox :=
   let mainRe := IBox.mk (fdivNat (res.1 - res.2.1) iScaleNat) (cdivNat (res.1 + res.2.1) iScaleNat)
   let errSumBox := IBox.mk 0 (cdivNat res.2.2 iScaleNat)
   let errRad := (maskAbsGeom.mulFast errSumBox).hi
   (maskBox.mulFast mainRe).widen errRad
+
+def evalHankelReMRCore (maskBox maskAbsGeom : IBox) (pairs : List PairConvPre)
+    (psiPairs : List PsiPairPre) (eReM eReR eImM eImR : List ℤ) : IBox :=
+  finishHankelReMR maskBox maskAbsGeom (evalHankelFold66Aux eReM eReR eImM eImR pairs psiPairs 0 0 0)
 
 def evalHankelReMR (maskBox maskAbsGeom : IBox) (pairs : List PairConvPre)
     (psiPairs : List PsiPairPre) (EBox : List CBox) : IBox :=
@@ -2352,7 +2354,7 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
         (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, Eerr s₁ s₂ * ‖PsiVal s₁ s₂‖) := by
     rw [hmain_sum]
     exact mr_hankel_diff_le hmask hEerr_nn happrox PsiVal
-  unfold evalHankelReMRCore
+  unfold evalHankelReMRCore finishHankelReMR
   exact mem_evalHankelReMR_combine hmask hmag herr_nn_sum hfold.1 hres2 hdiff
 
 private lemma mr_hERe_of_hE {M : ℕ} {EVal : ℕ → ℂ} {EBox : List CBox}
@@ -2455,15 +2457,19 @@ private lemma mem_evalHankelReMR_of_psiPairs {a b rc W L m : ℕ}
   have hE2 := mr_hERe_of_hE hE_len hE
   have hmain := @mr_hankel_main_eq a b rc W L m maskVal cFn hcSym PsiVal
   have herr := sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym
-  rw [evalHankelReMR_eq_core]
-  exact @mem_evalHankelReMR_inner a b rc W L m upperPairs11
-    maskVal maskBox maskAbsGeom hmask hmag pairFn cFn Eerr hEerr_nn happrox
-    pairs hpairs_len hpairs_ok PsiVal psiPairs hpsi_len hpsi_ok
-    hmain herr
-    (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
-    (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
-    (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len]) (by simp [hE_len])
-    hE2.1 hE2.2
+  have hlen1 : (EBox.map (fun z => iboxMid z.re)).length = 2 * L - 1 := by rw [List.length_map]; exact hE_len
+  have hlen2 : (EBox.map (fun z => iboxRad z.re)).length = 2 * L - 1 := by rw [List.length_map]; exact hE_len
+  have hlen3 : (EBox.map (fun z => iboxMid z.im)).length = 2 * L - 1 := by rw [List.length_map]; exact hE_len
+  have hlen4 : (EBox.map (fun z => iboxRad z.im)).length = 2 * L - 1 := by rw [List.length_map]; exact hE_len
+  exact (evalHankelReMR_eq_core maskBox maskAbsGeom pairs psiPairs EBox).symm ▸
+    @mem_evalHankelReMR_inner a b rc W L m upperPairs11
+      maskVal maskBox maskAbsGeom hmask hmag pairFn cFn Eerr hEerr_nn happrox
+      pairs hpairs_len hpairs_ok PsiVal psiPairs hpsi_len hpsi_ok
+      hmain herr
+      (EBox.map (fun z => iboxMid z.re)) (EBox.map (fun z => iboxRad z.re))
+      (EBox.map (fun z => iboxMid z.im)) (EBox.map (fun z => iboxRad z.im))
+      hlen1 hlen2 hlen3 hlen4
+      hE2.1 hE2.2
 
 private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW : 0 < W) (hb : b ≤ 98264)
     (_hL : 1 ≤ L)
