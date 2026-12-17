@@ -24,6 +24,104 @@ lemma outerShellPrefix_two_eq_kernel' (y : Fin 39 → ℕ) :
   refine congr_arg₂ (· * ·) rfl (Finset.sum_congr rfl (fun s _ => by ring))
 
 /-- Reindexing identity discharging `hS_bound` in `certify_inner2_kind1_cell_row_scaled` (`j = 5`). -/
+private lemma shift_coord_fin39_sum_eq (r dq : ℕ) (hdq : dq ≤ r)
+    (F G : (Fin 39 → ℕ) → ℝ) :
+    (∑ idx : Fin 39 → Fin (r - dq + 1),
+      if (∑ l : Fin 39, (idx l).val) = r - dq then
+        ∑ k : Fin 39,
+          F (fun l => if l = k then (idx l).val + dq else (idx l).val) *
+          G (fun l => (idx l).val)
+      else 0) =
+    ∑ k : Fin 39, ∑ idx : Fin 39 → Fin (r + 1),
+      if (∑ l : Fin 39, (idx l).val) = r ∧ dq ≤ (idx k).val then
+        F (fun l => (idx l).val) *
+        G (fun l => if l = k then (idx l).val - dq else (idx l).val)
+      else 0 := by
+  have hswap : (∑ idx : Fin 39 → Fin (r - dq + 1),
+      if (∑ l : Fin 39, (idx l).val) = r - dq then
+        ∑ k : Fin 39,
+          F (fun l => if l = k then (idx l).val + dq else (idx l).val) *
+          G (fun l => (idx l).val)
+      else 0) =
+      ∑ k : Fin 39, ∑ idx : Fin 39 → Fin (r - dq + 1),
+        if (∑ l : Fin 39, (idx l).val) = r - dq then
+          F (fun l => if l = k then (idx l).val + dq else (idx l).val) *
+          G (fun l => (idx l).val)
+        else 0 := by
+    have h1 : ∀ idx : Fin 39 → Fin (r - dq + 1),
+        (if (∑ l : Fin 39, (idx l).val) = r - dq then
+          ∑ k : Fin 39,
+            F (fun l => if l = k then (idx l).val + dq else (idx l).val) *
+            G (fun l => (idx l).val)
+        else 0) =
+        ∑ k : Fin 39, if (∑ l : Fin 39, (idx l).val) = r - dq then
+          F (fun l => if l = k then (idx l).val + dq else (idx l).val) *
+          G (fun l => (idx l).val)
+        else 0 := fun _ => by split_ifs <;> simp
+    simp_rw [h1]; exact Finset.sum_comm
+  rw [hswap]
+  refine Finset.sum_congr rfl (fun k _ => ?_)
+  rw [← Finset.sum_filter, ← Finset.sum_filter]
+  refine Finset.sum_nbij
+    (fun idx l => if l = k then ⟨(idx l).val + dq, by have := (idx l).isLt; omega⟩
+      else ⟨(idx l).val, by have := (idx l).isLt; omega⟩) ?_ ?_ ?_ ?_
+  · intro idx hidx
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hidx ⊢
+    refine ⟨?_, by simp⟩
+    have hsum_add : (∑ l : Fin 39, (if l = k then (⟨(idx l).val + dq, by have := (idx l).isLt; omega⟩ : Fin (r + 1))
+        else ⟨(idx l).val, by have := (idx l).isLt; omega⟩).val) =
+        (∑ l : Fin 39, (idx l).val) + dq := by
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k),
+        ← Finset.add_sum_erase Finset.univ (fun l => (idx l).val) (Finset.mem_univ k)]
+      have herase : (∑ l ∈ Finset.univ.erase k,
+          (if l = k then (⟨(idx l).val + dq, by have := (idx l).isLt; omega⟩ : Fin (r + 1))
+            else ⟨(idx l).val, by have := (idx l).isLt; omega⟩).val) =
+          ∑ l ∈ Finset.univ.erase k, (idx l).val := by
+        refine Finset.sum_congr rfl (fun l hl => ?_)
+        simp [(Finset.mem_erase.mp hl).1]
+      rw [herase]; simp; omega
+    rw [hsum_add, hidx]; omega
+  · intro idx1 _ idx2 _ heq
+    funext l
+    have hl := congrArg (fun f => (f l).val) heq
+    by_cases hlk : l = k
+    · subst hlk; simp at hl; exact Fin.ext hl
+    · simp [hlk] at hl; exact Fin.ext hl
+  · intro y hy
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hy
+    have hle_y : ∀ l : Fin 39, (if l = k then (y l).val - dq else (y l).val) < r - dq + 1 := by
+      intro l
+      have hle_sum : (y l).val ≤ ∑ j : Fin 39, (y j).val :=
+        Finset.single_le_sum (fun j _ => Nat.zero_le _) (Finset.mem_univ l)
+      by_cases hlk : l = k
+      · subst hlk; simp; omega
+      · have hpair : (y l).val + (y k).val ≤ ∑ j : Fin 39, (y j).val := by
+          have := Finset.add_sum_erase Finset.univ (fun j => (y j).val) (Finset.mem_univ k)
+          have hle' : (y l).val ≤ ∑ j ∈ Finset.univ.erase k, (y j).val :=
+            Finset.single_le_sum (fun j _ => Nat.zero_le _) (Finset.mem_erase.mpr ⟨hlk, Finset.mem_univ l⟩)
+          omega
+        simp [hlk]; omega
+    refine ⟨fun l => ⟨if l = k then (y l).val - dq else (y l).val, hle_y l⟩, ?_, ?_⟩
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k)]
+      have hy_sum := Finset.add_sum_erase Finset.univ (fun j => (y j).val) (Finset.mem_univ k)
+      have herase : (∑ l ∈ Finset.univ.erase k, (if l = k then (y l).val - dq else (y l).val)) =
+          ∑ l ∈ Finset.univ.erase k, (y l).val := by
+        refine Finset.sum_congr rfl (fun l hl => ?_)
+        simp [(Finset.mem_erase.mp hl).1]
+      simp only [↓reduceIte]
+      rw [herase]; omega
+    · funext l
+      by_cases hlk : l = k
+      · subst hlk; apply Fin.ext; simp; omega
+      · apply Fin.ext; simp [hlk]
+  · intro idx _
+    refine congr_arg₂ (· * ·) ?_ ?_
+    · refine congrArg F ?_
+      funext l; by_cases hlk : l = k <;> simp [hlk]
+    · refine congrArg G ?_
+      funext l; by_cases hlk : l = k <;> simp [hlk]
+
 theorem inner2_kind1_hS_bound (N_bins : ℕ) (t : ℕ → ℝ) :
     let thr : ℝ := (physicalSourceGroup 2).threshold
     let ord : ℝ := (physicalSourceGroup 2).order
@@ -328,107 +426,13 @@ theorem inner2_kind1_hS_bound (N_bins : ℕ) (t : ℕ → ℝ) :
   rw [hpush_dq]
   refine Finset.sum_congr rfl (fun dq _ => ?_)
   split_ifs with hdq_r
-  · have hswap_k : (∑ idx : Fin 39 → Fin (r - dq + 1),
-        if (∑ l : Fin 39, (idx l).val) = r - dq then
-          ∑ k : Fin 39,
-            outerShellPrefix 2 (fun l => if l = k then (idx l).val + dq else (idx l).val) ^ 2 *
-            ∑ i : Fin 39, ∏ l : Fin 39,
-              if l = i then
-                (trialCellWeight (t (m + 1)) (idx l).val -
-                  trialCellWeight ((thr - t (m + 1)) / ord) (idx l).val)
-              else trialCellWeight (t (m + 1)) (idx l).val
-        else 0) =
-        ∑ k : Fin 39, ∑ idx : Fin 39 → Fin (r - dq + 1),
-          if (∑ l : Fin 39, (idx l).val) = r - dq then
-            outerShellPrefix 2 (fun l => if l = k then (idx l).val + dq else (idx l).val) ^ 2 *
-            ∑ i : Fin 39, ∏ l : Fin 39,
-              if l = i then
-                (trialCellWeight (t (m + 1)) (idx l).val -
-                  trialCellWeight ((thr - t (m + 1)) / ord) (idx l).val)
-              else trialCellWeight (t (m + 1)) (idx l).val
-          else 0 := by
-      have h1 : ∀ idx : Fin 39 → Fin (r - dq + 1),
-          (if (∑ l : Fin 39, (idx l).val) = r - dq then
-            ∑ k : Fin 39,
-              outerShellPrefix 2 (fun l => if l = k then (idx l).val + dq else (idx l).val) ^ 2 *
-              ∑ i : Fin 39, ∏ l : Fin 39,
-                if l = i then
-                  (trialCellWeight (t (m + 1)) (idx l).val -
-                    trialCellWeight ((thr - t (m + 1)) / ord) (idx l).val)
-                else trialCellWeight (t (m + 1)) (idx l).val
-          else 0) =
-          ∑ k : Fin 39, if (∑ l : Fin 39, (idx l).val) = r - dq then
-            outerShellPrefix 2 (fun l => if l = k then (idx l).val + dq else (idx l).val) ^ 2 *
-            ∑ i : Fin 39, ∏ l : Fin 39,
-              if l = i then
-                (trialCellWeight (t (m + 1)) (idx l).val -
-                  trialCellWeight ((thr - t (m + 1)) / ord) (idx l).val)
-              else trialCellWeight (t (m + 1)) (idx l).val
-          else 0 := fun _ => by split_ifs <;> simp
-      simp_rw [h1]; exact Finset.sum_comm
-    rw [hswap_k]
-    refine Finset.sum_congr rfl (fun k _ => ?_)
-    rw [← Finset.sum_filter, ← Finset.sum_filter]
-    refine Finset.sum_nbij
-      (fun idx l => if l = k then ⟨(idx l).val + dq, by have := (idx l).isLt; omega⟩
-        else ⟨(idx l).val, by have := (idx l).isLt; omega⟩) ?_ ?_ ?_ ?_
-    · intro idx hidx
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hidx ⊢
-      refine ⟨?_, by simp⟩
-      have hsum_add : (∑ l : Fin 39, (if l = k then (⟨(idx l).val + dq, by have := (idx l).isLt; omega⟩ : Fin (r + 1))
-          else ⟨(idx l).val, by have := (idx l).isLt; omega⟩).val) =
-          (∑ l : Fin 39, (idx l).val) + dq := by
-        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k),
-          ← Finset.add_sum_erase Finset.univ (fun l => (idx l).val) (Finset.mem_univ k)]
-        have herase : (∑ l ∈ Finset.univ.erase k,
-            (if l = k then (⟨(idx l).val + dq, by have := (idx l).isLt; omega⟩ : Fin (r + 1))
-              else ⟨(idx l).val, by have := (idx l).isLt; omega⟩).val) =
-            ∑ l ∈ Finset.univ.erase k, (idx l).val := by
-          refine Finset.sum_congr rfl (fun l hl => ?_)
-          have hne : l ≠ k := (Finset.mem_erase.mp hl).1
-          simp [hne]
-        rw [herase]; simp; omega
-      rw [hsum_add, hidx]; omega
-    · intro idx1 _ idx2 _ heq
-      funext l
-      have hl := congrArg (fun f => (f l).val) heq
-      by_cases hlk : l = k
-      · subst hlk; simp at hl; exact Fin.ext hl
-      · simp [hlk] at hl; exact Fin.ext hl
-    · intro y hy
-      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hy
-      have hle_y : ∀ l : Fin 39, (if l = k then (y l).val - dq else (y l).val) < r - dq + 1 := by
-        intro l
-        have hle_sum : (y l).val ≤ ∑ j : Fin 39, (y j).val :=
-          Finset.single_le_sum (fun j _ => Nat.zero_le _) (Finset.mem_univ l)
-        by_cases hlk : l = k
-        · subst hlk; simp; omega
-        · have hpair : (y l).val + (y k).val ≤ ∑ j : Fin 39, (y j).val := by
-            have := Finset.add_sum_erase Finset.univ (fun j => (y j).val) (Finset.mem_univ k)
-            have hle' : (y l).val ≤ ∑ j ∈ Finset.univ.erase k, (y j).val :=
-              Finset.single_le_sum (fun j _ => Nat.zero_le _) (Finset.mem_erase.mpr ⟨hlk, Finset.mem_univ l⟩)
-            omega
-          simp [hlk]; omega
-      refine ⟨fun l => ⟨if l = k then (y l).val - dq else (y l).val, hle_y l⟩, ?_, ?_⟩
-      · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k)]
-        have hy_sum := Finset.add_sum_erase Finset.univ (fun j => (y j).val) (Finset.mem_univ k)
-        have herase : (∑ l ∈ Finset.univ.erase k, (if l = k then (y l).val - dq else (y l).val)) =
-            ∑ l ∈ Finset.univ.erase k, (y l).val := by
-          refine Finset.sum_congr rfl (fun l hl => ?_)
-          simp [(Finset.mem_erase.mp hl).1]
-        simp only [↓reduceIte]
-        rw [herase]; omega
-      · funext l
-        by_cases hlk : l = k
-        · subst hlk; apply Fin.ext; simp; omega
-        · apply Fin.ext; simp [hlk]
-    · intro idx _
-      refine congr_arg₂ (· * ·) ?_ ?_
-      · refine congrArg (fun f => outerShellPrefix 2 f ^ 2) ?_
-        funext l; by_cases hlk : l = k <;> simp [hlk]
-      · refine Finset.sum_congr rfl (fun i _ => Finset.prod_congr rfl (fun l _ => ?_))
-        by_cases hlk : l = k <;> simp [hlk]
+  · exact shift_coord_fin39_sum_eq r dq hdq_r
+      (fun f => outerShellPrefix 2 f ^ 2)
+      (fun f => ∑ i : Fin 39, ∏ l : Fin 39,
+        if l = i then
+          (trialCellWeight (t (m + 1)) (f l) -
+            trialCellWeight ((thr - t (m + 1)) / ord) (f l))
+        else trialCellWeight (t (m + 1)) (f l))
   · rfl
 
 /-- Exact identity discharging `hS_bound` in `certify_inner2_kind2_row_scaled` (`j = 6`). -/
@@ -1642,6 +1646,8 @@ theorem inner2_kind2_hhi_of_tv {K_oct K_freq E_G : ℕ}
       rw [hpull]; refine congrArg ((((10 : ℝ) ^ E_G : ℝ) : ℂ) * ·) ?_
       -- `genPoly (39 * 87234 + 1) (inner2Kind2Seq ...)` equals the `expandSignatureNat` foldl of `evalCJet3Block`
       unfold inner2Kind2Seq
+      simp_rw [expandSignature_eq_map_nat, List.map_map]
+      dsimp only [Function.comp_def]
       have hfold_gen : ∀ (L : List (ℕ × List ℕ)),
           (∀ p ∈ L, p.2.length ≤ 39) →
           genPoly (39 * 87234 + 1) (fun n => (L.map (fun p => (p.1 : ℝ) *
