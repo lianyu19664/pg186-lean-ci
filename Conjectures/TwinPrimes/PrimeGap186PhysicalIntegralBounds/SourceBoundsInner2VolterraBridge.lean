@@ -23,7 +23,7 @@ private lemma genPoly_kind0_eq_foldl (f0 f1 : ℕ → ℝ) (s₁ s₂ : Fin 11) 
         (p.1 : ℝ) * oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2 r)).sum := by
     intro r
     rw [expandSignature_eq_map_nat]
-    simp [List.map_map]
+    simp [List.map_map]; rfl
   simp_rw [hsum_eq]
   suffices ∀ (L : List (ℕ × List ℕ)) (accF : ℕ → ℝ) (accC : ℂ),
       genPoly (39 * 87234 + 1) accF z = accC →
@@ -140,17 +140,17 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
     have hg0 : ∀ e < 13, ‖genPoly 87234 (fun j => truncSeq 87234 f0 j * (trialCellMidpoint j : ℝ) ^ e) z‖ ≤ v0 / sc := by
       intro e he
       refine (genPoly_norm_le_tv_div (by omega : 1 ≤ 87234) _ hz_le hz_ne).trans ?_
-      rw [div_le_div_iff₀ h1z_pos hsc_pos]; have := htv0 e he; simp only [sc, v0]; nlinarith
+      have h0 := htv0 e he; rw [div_le_div_iff₀ h1z_pos hsc_pos]; dsimp only [sc, v0]; rw [← mul_assoc, mul_comm _ ((10 : ℝ) ^ 3)]; exact mul_le_mul_of_nonneg_right h0 h1z_pos.le
     have hg1 : ∀ e < 13, ‖genPoly 87234 (fun j => truncSeq 87234 f1 j * (trialCellMidpoint j : ℝ) ^ e) z‖ ≤ v1 / sc := by
       intro e he
       refine (genPoly_norm_le_tv_div (by omega : 1 ≤ 87234) _ hz_le hz_ne).trans ?_
-      rw [div_le_div_iff₀ h1z_pos hsc_pos]; have := htv1 e he; simp only [sc, v1]; nlinarith
+      have h0 := htv1 e he; rw [div_le_div_iff₀ h1z_pos hsc_pos]; dsimp only [sc, v1]; rw [← mul_assoc, mul_comm _ ((10 : ℝ) ^ 3)]; exact mul_le_mul_of_nonneg_right h0 h1z_pos.le
     have hblk_norm : ∀ p ∈ expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂),
         ‖genPoly (39 * 87234 + 1)
           (oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2) z‖ ≤ blkVal / sc ^ 39 := by
       intro p hp
       obtain ⟨hlen, hlt⟩ := expandSignatureNat_all_ok s₁ s₂ p hp
-      rw [genPoly_oneMarkedBlockConv_eq (d := 39) (N := 87234) (by omega) hlen]
+      rw [oneMarkedBlockConv_genPoly_eq (d := 39) (N := 87234) (by omega) hlen]
       have hprod_le : ∀ (L : List ℕ) (fC : ℕ → ℂ) (B : ℝ), 0 ≤ B → (∀ e ∈ L, ‖fC e‖ ≤ B) →
           ‖L.foldl (fun acc e => acc * fC e) (1 : ℂ)‖ ≤ B ^ L.length := by
         intro L fC B hB hle
@@ -277,6 +277,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
               p.1 * oneMarkedBlockConv 39 (truncSeq 87234 f0) (truncSeq 87234 f1) p.2 r)).sum) z := by
         unfold genPoly; rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun r _ => by push_cast; ring)
       rw [h1, genPoly_kind0_eq_foldl]
+    dsimp only
     rw [hpull, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     have hfold_norm : ‖(expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl
         (fun acc p => acc + (p.1 : ℂ) * genPoly (39 * 87234 + 1)
@@ -322,7 +323,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
             (IBox2.ofInt 0)).mem (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, fR s₁ s₂) := by
         intro fB fR hf
         have hfl : ∀ {α : Type*} (xs : List α) (gB : α → IBox2) (gR : α → ℝ),
-            (∀ x ∈ xs, (gB x).mem (gR x)) → ∀ accB accR, accB.mem accR →
+            (∀ x ∈ xs, (gB x).mem (gR x)) → ∀ (accB : IBox2) (accR : ℝ), accB.mem accR →
             (xs.foldl (fun a x => a.add (gB x)) accB).mem (accR + (xs.map gR).sum) := by
           intro α xs gB gR hg; induction xs with
           | nil => intro accB accR h; simpa using h
@@ -367,7 +368,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
           rw [← pow_add, Nat.add_sub_cancel' hEG]
         have h117 : (10 : ℝ) ^ 117 = (10 : ℝ) ^ 78 * (10 : ℝ) ^ 39 := by norm_num
         have h10 : (10 : ℝ) ≠ 0 := by norm_num
-        rw [h117, ← hpow]; field_simp [h10]; ring
+        rw [h117, ← hpow]; field_simp [h10]
       rwa [heq] at hmul
     exact abelTail39_le_of_hi_scaled hK1 hsden hpref hct_mem hhi_ok
 
@@ -490,36 +491,39 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
           genPoly (39 * 87234 + 1) (inner2Kind1BinSeq (w00 b) (w10 b) (w01 b) (w11 b) s₁ s₂) z := by
       unfold genPoly
       rw [Finset.mul_sum]
-      simp_rw [Finset.mul_sum, Complex.ofReal_mul, Complex.ofReal_sum, Finset.sum_mul, mul_assoc]
+      conv_rhs =>
+        arg 2; ext b
+        rw [Finset.mul_sum, Finset.mul_sum]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl (fun r _ => ?_)
-      rw [← Finset.mul_sum]; congr 1
+      simp only [Complex.ofReal_mul, Complex.ofReal_sum, Finset.mul_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl (fun b _ => by ring)
+    dsimp only
     rw [hlin_bin, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     have hbin_norm : ∀ b : Fin N_bins,
         ‖genPoly (39 * 87234 + 1) (inner2Kind1BinSeq (w00 b) (w10 b) (w01 b) (w11 b) s₁ s₂) z‖ ≤
           sumCoeff b s₁ s₂ / sc ^ 39 := by
       intro b
-      have hv00_nn : 0 ≤ v00 b := div_nonneg (by exact_mod_cast (htv_ok b).1) (by positivity)
-      have hv10_nn : 0 ≤ v10 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.1) (by positivity)
-      have hv01_nn : 0 ≤ v01 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.2.2.1) (by positivity)
-      have hv11_nn : 0 ≤ v11 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.2.2.2.2.1) (by positivity)
+      have hv00_nn : 0 ≤ v00 b := div_nonneg (by exact_mod_cast (htv_ok b).1) iScale2_pos.le
+      have hv10_nn : 0 ≤ v10 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.1) iScale2_pos.le
+      have hv01_nn : 0 ≤ v01 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.2.2.1) iScale2_pos.le
+      have hv11_nn : 0 ≤ v11 b := div_nonneg (by exact_mod_cast (htv_ok b).2.2.2.2.2.2.1) iScale2_pos.le
       have hg00 : ∀ e < 13, ‖genPoly 87234 (fun j => truncSeq 87234 (w00 b) j * (trialCellMidpoint j : ℝ) ^ e) z‖ ≤ v00 b / sc := by
         intro e he
         refine (genPoly_norm_le_tv_div (by omega : 1 ≤ 87234) _ hz_le hz_ne).trans ?_
-        rw [div_le_div_iff₀ h1z_pos hsc_pos]; have := htv00 b e he; simp only [sc, v00]; nlinarith
+        have h0 := htv00 b e he; rw [div_le_div_iff₀ h1z_pos hsc_pos]; dsimp only [sc, v00]; rw [← mul_assoc, mul_comm _ ((10 : ℝ) ^ 3)]; exact mul_le_mul_of_nonneg_right h0 h1z_pos.le
       have hg10 : ∀ e < 13, ‖genPoly 87234 (fun j => truncSeq 87234 (w10 b) j * (trialCellMidpoint j : ℝ) ^ e) z‖ ≤ v10 b / sc := by
         intro e he
         refine (genPoly_norm_le_tv_div (by omega : 1 ≤ 87234) _ hz_le hz_ne).trans ?_
-        rw [div_le_div_iff₀ h1z_pos hsc_pos]; have := htv10 b e he; simp only [sc, v10]; nlinarith
+        have h0 := htv10 b e he; rw [div_le_div_iff₀ h1z_pos hsc_pos]; dsimp only [sc, v10]; rw [← mul_assoc, mul_comm _ ((10 : ℝ) ^ 3)]; exact mul_le_mul_of_nonneg_right h0 h1z_pos.le
       have hg01 : ∀ e < 13, ‖genPoly 87234 (fun j => truncSeq 87234 (w01 b) j * (trialCellMidpoint j : ℝ) ^ e) z‖ ≤ v01 b / sc := by
         intro e he
         refine (genPoly_norm_le_tv_div (by omega : 1 ≤ 87234) _ hz_le hz_ne).trans ?_
-        rw [div_le_div_iff₀ h1z_pos hsc_pos]; have := htv01 b e he; simp only [sc, v01]; nlinarith
+        have h0 := htv01 b e he; rw [div_le_div_iff₀ h1z_pos hsc_pos]; dsimp only [sc, v01]; rw [← mul_assoc, mul_comm _ ((10 : ℝ) ^ 3)]; exact mul_le_mul_of_nonneg_right h0 h1z_pos.le
       have hg11 : ∀ e < 13, ‖genPoly 87234 (fun j => truncSeq 87234 (w11 b) j * (trialCellMidpoint j : ℝ) ^ e) z‖ ≤ v11 b / sc := by
         intro e he
         refine (genPoly_norm_le_tv_div (by omega : 1 ≤ 87234) _ hz_le hz_ne).trans ?_
-        rw [div_le_div_iff₀ h1z_pos hsc_pos]; have := htv11 b e he; simp only [sc, v11]; nlinarith
+        have h0 := htv11 b e he; rw [div_le_div_iff₀ h1z_pos hsc_pos]; dsimp only [sc, v11]; rw [← mul_assoc, mul_comm _ ((10 : ℝ) ^ 3)]; exact mul_le_mul_of_nonneg_right h0 h1z_pos.le
       set jets : ℕ → CJet11 := fun e =>
         ⟨genPoly 87234 (fun j => truncSeq 87234 (w00 b) j * (trialCellMidpoint j : ℝ) ^ e) z,
          genPoly 87234 (fun j => truncSeq 87234 (w10 b) j * (trialCellMidpoint j : ℝ) ^ e) z,
@@ -731,7 +735,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
                 (IBox2.mem_hi_div (htv_ok b).2.2.2.2.2.1))))
       unfold evalInner2Kind1BinCTail2
       have hfl : ∀ {α : Type*} (xs : List α) (gB : α → IBox2) (gR : α → ℝ),
-          (∀ x ∈ xs, (gB x).mem (gR x)) → ∀ accB accR, accB.mem accR →
+          (∀ x ∈ xs, (gB x).mem (gR x)) → ∀ (accB : IBox2) (accR : ℝ), accB.mem accR →
           (xs.foldl (fun a x => a.add (gB x)) accB).mem (accR + (xs.map gR).sum) := by
         intro α xs gB gR hg; induction xs with
         | nil => intro accB accR h; simpa using h
@@ -779,7 +783,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
         acc.add ((wBinB b).mulFast
           (evalInner2Kind1BinCTail2 sigRadNum sigRadDen (tv00 b) (tv10 b) (tv01 b) (tv11 b))))
         (IBox2.ofInt 0)).mem ((10 : ℝ) ^ 78 * C_tail) := by
-      have hfl : ∀ (xs : List (Fin N_bins)) accB accR, accB.mem accR →
+      have hfl : ∀ (xs : List (Fin N_bins)) (accB : IBox2) (accR : ℝ), accB.mem accR →
           (xs.foldl (fun acc b => acc.add ((wBinB b).mulFast
             (evalInner2Kind1BinCTail2 sigRadNum sigRadDen (tv00 b) (tv10 b) (tv01 b) (tv11 b)))) accB).mem
           (accR + (xs.map (fun b => wBin b * ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
@@ -1150,7 +1154,8 @@ theorem inner2_hhi_split_mid_band {K_oct K_freq K_mid D : ℕ}
     Finset.Ico_disjoint_Ico_consecutive K_freq K_mid (4 * K_oct)
   rw [hsplit, Finset.sum_union hdisj, mul_add, add_assoc]
   have hsc_pos : (0 : ℝ) < (iScale2 : ℝ) := by norm_num [iScale2]
-  have hsumR : (2 * (midHi : ℝ) + (hiTail : ℝ)) / (iScale2 : ℝ) ≤ (hiScaled : ℝ) / (iScale2 : ℝ) := by
+  have hsumR : 2 * ((midHi : ℝ) / (iScale2 : ℝ)) + (hiTail : ℝ) / (iScale2 : ℝ) ≤ (hiScaled : ℝ) / (iScale2 : ℝ) := by
+    rw [← mul_div_assoc, ← add_div]
     refine div_le_div_of_nonneg_right ?_ hsc_pos.le
     exact_mod_cast hsum
   linarith [mul_le_mul_of_nonneg_left hmid (by norm_num : (0 : ℝ) ≤ 2)]
