@@ -1475,7 +1475,7 @@ private lemma evalInner2RadBlockQuad2Fast_loop_eq (blk : Inner2RadBlk) (K_oct Nt
   refine foldl_congr_mem_i2 (List.finRange 11) _ _ (fun acc2 s₂ _ => ?_) _
   by_cases hle : s₁.1 ≤ s₂.1
   · simp only [if_pos hle]
-    refine congrArg (acc2.add ·) (congrArg CBox2.re (congrArg (fun q => q.mulFast _) ?_))
+    refine congrArg (acc2.add ·) (congrArg CBox2.re (congrArg (fun q : CBox2 => q.mulFast _) ?_))
     rw [expPosConjRoot2_eq_fast, hmoms s₁ s₂ hle, herr entry.1 s₁ s₂ hle]
   · simp only [if_neg hle]
 
