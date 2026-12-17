@@ -190,6 +190,37 @@ def margMidRadialMRList (mpRow : List IBox30) (C_sh N₀ N₁ X rc W_r L : ℕ) 
     let comp := applyAffineMatMR mat L (pref.map ibox30ToMR)
     (comp.1, errHi + comp.2))
 
+private lemma margLtCRadialMRList_getD (mpRow : List IBox30) (N₀ N₁ X rc W_r L q : ℕ) (hq : q < 13) :
+    (margLtCRadialMRList mpRow N₀ N₁ X rc W_r L).getD q ([], 0) =
+      let c0 := ibox30ToMR (IBox30.ofRat ((X : ℤ) - (rc : ℤ) - (N₀ : ℤ)) ((N₁ - N₀ : ℕ) : ℤ))
+      let c1 := ibox30ToMR (IBox30.ofRat (-(W_r : ℤ)) ((N₁ - N₀ : ℕ) : ℤ))
+      let pref := prefixIntegratePoly30 (mpRow.getD q (IBox30.ofInt 0)) (N₁ - N₀)
+        (margLtCBlockPoly30 N₀ (N₁ - N₀) q).1
+      let comp := applyAffineMatMR (mkAffineMatMR c0 c1 26 L) L (pref.map ibox30ToMR)
+      (comp.1, (margLtCBlockPoly30 N₀ (N₁ - N₀) q).2 + comp.2) := by
+  unfold margLtCRadialMRList margLtCBlockPoly30
+  dsimp only
+  rw [List.getD_eq_getElem _ _ (by simp only [List.length_map, List.length_range]; exact hq),
+      List.getElem_map, List.getElem_range]
+  rw [midPowTable30MR_getD _ _ q hq, ibox30PowTable13MR_getD _ q hq]
+  rw [prefixIntegratePoly30MR_eq _ _ _ (by simp [List.length_take])]
+
+private lemma margMidRadialMRList_getD (mpRow : List IBox30) (C_sh N₀ N₁ X rc W_r L q : ℕ)
+    (logA : IBox30) (hq : q < 13) :
+    (margMidRadialMRList mpRow C_sh N₀ N₁ X rc W_r L logA).getD q ([], 0) =
+      let c0 := ibox30ToMR (IBox30.ofRat ((X : ℤ) - (rc : ℤ) - (N₀ : ℤ)) ((N₁ - N₀ : ℕ) : ℤ))
+      let c1 := ibox30ToMR (IBox30.ofRat (-(W_r : ℤ)) ((N₁ - N₀ : ℕ) : ℤ))
+      let pref := prefixIntegratePoly30 (mpRow.getD q (IBox30.ofInt 0)) (N₁ - N₀)
+        (margMidBlockPoly30 C_sh N₀ (N₁ - N₀) logA q).1
+      let comp := applyAffineMatMR (mkAffineMatMR c0 c1 26 L) L (pref.map ibox30ToMR)
+      (comp.1, (margMidBlockPoly30 C_sh N₀ (N₁ - N₀) logA q).2 + comp.2) := by
+  unfold margMidRadialMRList margMidBlockPoly30
+  dsimp only
+  rw [List.getD_eq_getElem _ _ (by simp only [List.length_map, List.length_range]; exact hq),
+      List.getElem_map, List.getElem_range]
+  rw [midPowTable30MR_getD _ _ q hq]
+  rw [prefixIntegratePoly30MR_eq _ _ _ (by unfold p30ProdTrunc; simp [List.length_take])]
+
 def mpRadialEvalMRList (shId tag idx X rc W_r L : ℕ) : List (List (ℤ × ℤ) × ℤ) :=
   if tag == 0 then
     List.replicate 13 (List.replicate L mr30Zero, 0)
@@ -266,27 +297,15 @@ lemma mem_mpRadialEvalMRList {shId tag idx X a b rc W_r L q : ℕ}
         apply ibox30ToMR_mem
         have h1 := IBox30.mem_ofRat (-(W_r : ℤ)) (by omega : (0 : ℤ) < ((blk.2 - blk.1 : ℕ) : ℤ))
         convert h1 using 1; dsimp [c1r]; push_cast; ring
-      -- Unfold margLtCRadialMRList at q and match with margLtCBlockPoly30 + prefixIntegratePoly30
-      have hget : (margLtCRadialMRList (mpCommonEnds30.getD idx []) blk.1 blk.2 X rc W_r L).getD q ([], 0) =
-          let c0 := ibox30ToMR (IBox30.ofRat ((X : ℤ) - (rc : ℤ) - (blk.1 : ℤ)) ((blk.2 - blk.1 : ℕ) : ℤ))
-          let c1 := ibox30ToMR (IBox30.ofRat (-(W_r : ℤ)) ((blk.2 - blk.1 : ℕ) : ℤ))
-          let pref := prefixIntegratePoly30 ((mpCommonEnds30.getD idx []).getD q (IBox30.ofInt 0)) (blk.2 - blk.1)
-            (margLtCBlockPoly30 blk.1 (blk.2 - blk.1) q).1
-          let comp := applyAffineMatMR (mkAffineMatMR c0 c1 26 L) L (pref.map ibox30ToMR)
-          (comp.1, (margLtCBlockPoly30 blk.1 (blk.2 - blk.1) q).2 + comp.2) := by
-        unfold margLtCRadialMRList margLtCBlockPoly30
-        dsimp only
-        rw [List.getD_eq_getElem _ _ (by simp [hq]), List.getElem_map, List.getElem_range]
-        rw [midPowTable30MR_getD _ _ q hq, ibox30PowTable13MR_getD _ q hq]
-        rw [prefixIntegratePoly30MR_eq _ _ _ (by simp [List.length_take])]
-      rw [hget]
+      rw [margLtCRadialMRList_getD _ _ _ _ _ _ _ _ hq]
       dsimp only
       have hpref_len : (prefixIntegratePoly30 ((mpCommonEnds30.getD idx []).getD q (IBox30.ofInt 0)) (blk.2 - blk.1)
           (margLtCBlockPoly30 blk.1 (blk.2 - blk.1) q).1).length ≤ 27 :=
         (prefixIntegratePoly30_len_le ..).trans (by omega)
-      have hcomp := applyAffineMatMR_mem hc0 hc1 (ListMR30.of_polyMem30 hpInt) (by simpa [List.length_map] using hpref_len) hL27
+      have hcomp := applyAffineMatMR_mem (D := 26) hc0 hc1 (ListMR30.of_polyMem30 hpInt)
+        (by rw [List.length_map]; exact hpref_len) hL27
       rcases hcomp with ⟨hcomp_len, hcomp_nn, pOutR, hpOutMR, hpOutApp⟩
-      refine ⟨hcomp_len, by omega, pOutR, hpOutMR, fun r hr => ?_⟩
+      refine ⟨hcomp_len, add_nonneg herr_nn hcomp_nn, pOutR, hpOutMR, fun r hr => ?_⟩
       have hv := hv_le r hr
       have htri := abs_add_le
         (margPref (shellCapOfId shId) q (X - r) -
@@ -333,7 +352,8 @@ lemma mem_mpRadialEvalMRList {shId tag idx X a b rc W_r L q : ℕ}
           (evalPoly (prefixIntegratePolyReal (margPref (shellCapOfId shId) q blk.1) (blk.2 - blk.1) cs)
               (c0r + c1r * (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))) -
             evalPoly pOutR (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))) := by ring
-      rw [hsub]; push_cast; rw [add_div]; linarith
+      rw [hsub, Int.cast_add, add_div]
+      exact htri.trans (add_le_add h1 h2)
     · simp only [ht1, Bool.false_eq_true, ↓reduceIte] at hok ⊢
       by_cases ht2 : (tag == 2) = true
       · simp only [ht2, ↓reduceIte] at hok ⊢
@@ -390,25 +410,19 @@ lemma mem_mpRadialEvalMRList {shId tag idx X a b rc W_r L q : ℕ}
             (comp.1, blkPoly.2 + comp.2) := by
           by_cases hleC : blk.2.1 ≤ C_sh
           · simp only [hleC, ↓reduceIte, blkPoly]
-            unfold margLtCRadialMRList margLtCBlockPoly30
-            dsimp only
-            rw [List.getD_eq_getElem _ _ (by simp [hq]), List.getElem_map, List.getElem_range]
-            rw [midPowTable30MR_getD _ _ q hq, ibox30PowTable13MR_getD _ q hq]
-            rw [prefixIntegratePoly30MR_eq _ _ _ (by simp [List.length_take])]
+            exact margLtCRadialMRList_getD _ _ _ _ _ _ _ _ hq
           · simp only [hleC, ↓reduceIte, blkPoly]
-            unfold margMidRadialMRList margMidBlockPoly30
-            dsimp only
-            rw [List.getD_eq_getElem _ _ (by simp [hq]), List.getElem_map, List.getElem_range]
-            rw [midPowTable30MR_getD _ _ q hq]
-            rw [prefixIntegratePoly30MR_eq _ _ _ (by unfold p30ProdTrunc; simp [List.length_take])]
+            exact margMidRadialMRList_getD _ _ _ _ _ _ _ _ _ _ hq
         rw [hget]
+        clear hget
         dsimp only
         have hpref_len : (prefixIntegratePoly30 (((shellTailEnds30 shId).getD idx []).getD q (IBox30.ofInt 0))
             (blk.2.1 - blk.1) blkPoly.1).length ≤ 27 :=
           (prefixIntegratePoly30_len_le ..).trans (by omega)
-        have hcomp := applyAffineMatMR_mem hc0 hc1 (ListMR30.of_polyMem30 hpInt) (by simpa [List.length_map] using hpref_len) hL27
+        have hcomp := applyAffineMatMR_mem (D := 26) hc0 hc1 (ListMR30.of_polyMem30 hpInt)
+          (by rw [List.length_map]; exact hpref_len) hL27
         rcases hcomp with ⟨hcomp_len, hcomp_nn, pOutR, hpOutMR, hpOutApp⟩
-        refine ⟨hcomp_len, by omega, pOutR, hpOutMR, fun r hr => ?_⟩
+        refine ⟨hcomp_len, add_nonneg herr_nn hcomp_nn, pOutR, hpOutMR, fun r hr => ?_⟩
         have hv := hv_le r hr
         have htri := abs_add_le
           (margPref C_sh q (X - r) -
@@ -455,7 +469,8 @@ lemma mem_mpRadialEvalMRList {shId tag idx X a b rc W_r L q : ℕ}
             (evalPoly (prefixIntegratePolyReal (margPref C_sh q blk.1) (blk.2.1 - blk.1) cs)
                 (c0r + c1r * (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))) -
               evalPoly pOutR (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))) := by ring
-        rw [hsub]; push_cast; rw [add_div]; linarith
+        rw [hsub, Int.cast_add, add_div]
+        exact htri.trans (add_le_add h1 h2)
       · simp only [ht2, Bool.false_eq_true, ↓reduceIte] at hok ⊢
         have h3 := mem_mpRadialEval30 hW_r hq (by
           unfold checkMpRadialEval
