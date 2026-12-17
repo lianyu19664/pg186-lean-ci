@@ -268,7 +268,7 @@ private lemma shellKernelPolyMR_mem (s : Fin 11) {rc W_r L : ℕ} (hW_r : 0 < W_
           have hprod := mr30PolyMulTrunc_mem (L := L) huR hqSumMR (by simp [qSum])
           rcases hprod with ⟨hpLen, hpErr_nn, prodR, hprodMR, hprodApp⟩
           rcases mr30PolyAdd_mem hpR1 hprodMR (by omega) with ⟨sumR, hsumMR, hsumEv⟩
-          refine ⟨by simp [mr30PolyAdd, hL1, hpLen], by omega, sumR, hsumMR, fun r hv => ?_⟩
+          refine ⟨by simp only [mr30PolyAdd, List.length_zipWith]; rw [show st.1.length = L from hL1, hpLen, min_self], by omega, sumR, hsumMR, fun r hv => ?_⟩
           rw [Finset.sum_range_succ, hsumEv]
           have h2 := hprodApp (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)) hv
           rw [huEv r, hqSumEv] at h2
