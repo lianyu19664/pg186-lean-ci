@@ -51,7 +51,7 @@ private lemma genPoly_kind0_eq_foldl (f0 f1 : ℕ → ℝ) (s₁ s₂ : Fin 11) 
         Complex.ofReal_natCast, mul_assoc, ← Finset.mul_sum]
       rw [hacc]
 
-private lemma ibox2_list_foldl_mem {α : Type*} (xs : List α) (gB : α → IBox2) (gR : α → ℝ)
+private lemma ibox2_list_foldl_mem {α : Type} (xs : List α) (gB : α → IBox2) (gR : α → ℝ)
     (hg : ∀ x ∈ xs, (gB x).mem (gR x)) :
     ∀ (accB : IBox2) (accR : ℝ), accB.mem accR →
       (xs.foldl (fun a x => a.add (gB x)) accB).mem (accR + (xs.map gR).sum) := by
@@ -328,11 +328,12 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
           have hpB := hprod_le p.2 hlt
           have hexp : p.2.length + (39 - 1 - p.2.length) = 38 := by omega
           have hmul := mul_le_mul
-            (mul_le_mul (mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)) hpB
-              (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (div_nonneg hv1_nn hsc_pos.le)))
-            (pow_le_pow_left₀ (norm_nonneg _) h0 _)
-            (pow_nonneg (norm_nonneg _) _) (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (div_nonneg hv1_nn hsc_pos.le))
-              (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) _))
+            (mul_le_mul (mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (39 - p.2.length))) hpB
+              (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg (39 - p.2.length)) (div_nonneg hv1_nn hsc_pos.le)))
+            (pow_le_pow_left₀ (norm_nonneg _) h0 (39 - 1 - p.2.length))
+            (pow_nonneg (norm_nonneg _) (39 - 1 - p.2.length))
+            (mul_nonneg (mul_nonneg (Nat.cast_nonneg (39 - p.2.length)) (div_nonneg hv1_nn hsc_pos.le))
+              (pow_nonneg (div_nonneg hv0_nn hsc_pos.le) p.2.length))
           refine hmul.trans_eq ?_
           have hre : ((39 - p.2.length : ℕ) : ℝ) * (v1 / sc) * (v0 / sc) ^ p.2.length * (v0 / sc) ^ (39 - 1 - p.2.length) =
               ((39 - p.2.length : ℕ) : ℝ) * ((v0 / sc) ^ p.2.length * (v0 / sc) ^ (39 - 1 - p.2.length)) * (v1 / sc) := by ring
@@ -622,8 +623,8 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
          genPoly 87234 (fun j => truncSeq 87234 (w01 b) j * (trialCellMidpoint j : ℝ) ^ e) z,
          genPoly 87234 (fun j => truncSeq 87234 (w11 b) j * (trialCellMidpoint j : ℝ) ^ e) z⟩
       have hjet_mul := cjet11_foldl_norm_le jets
-        (div_nonneg (hv00_nn b) hsc_pos.le) (div_nonneg (hv10_nn b) hsc_pos.le)
-        (div_nonneg (hv01_nn b) hsc_pos.le) (div_nonneg (hv11_nn b) hsc_pos.le)
+        (div_nonneg hv00_nn hsc_pos.le) (div_nonneg hv10_nn hsc_pos.le)
+        (div_nonneg hv01_nn hsc_pos.le) (div_nonneg hv11_nn hsc_pos.le)
         hg00 hg10 hg01 hg11
       -- Rewrite `genPoly ... (inner2Kind1BinSeq ...)` as `expandSignatureNat` foldl of `evalCJet11Block`:
       have hfold_gen : genPoly (39 * 87234 + 1) (inner2Kind1BinSeq (w00 b) (w10 b) (w01 b) (w11 b) s₁ s₂) z =
@@ -635,7 +636,10 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
             genPoly (39 * 87234 + 1) (fun n => accF n + (L.map (fun p => (p.1 : ℝ) *
               (seqJet11Block 39 87234 (w00 b) (w10 b) (w01 b) (w11 b) p.2).2.2.2 n)).sum) z =
             L.foldl (fun acc p => acc + (p.1 : ℂ) * evalCJet11Block 39 jets p.2) accC by
-          simpa using this _ (fun p hp => (expandSignatureNat_all_ok s₁ s₂ p hp).1) (fun _ => 0) 0 (by simp [genPoly])
+          have h0 := this (expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂))
+            (fun p hp => (expandSignatureNat_all_ok s₁ s₂ p hp).1) (fun _ => 0) 0 (by simp [genPoly])
+          rw [expandSignature_eq_map_nat]
+          simpa only [List.map_map, Function.comp_def, zero_add] using h0
         intro L hL; induction L with
         | nil => intro accF accC hacc; simpa using hacc
         | cons p ps ih =>
@@ -651,7 +655,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
             unfold genPoly at hacc hp_eq ⊢
             simp_rw [Complex.ofReal_add, add_mul, Finset.sum_add_distrib, Complex.ofReal_mul,
               Complex.ofReal_natCast, mul_assoc, ← Finset.mul_sum]
-            rw [hacc, hp_eq]
+            rw [hacc, ← hp_eq]; rfl
       rw [hfold_gen]
       have hblk_norm : ∀ p ∈ expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂),
           ‖evalCJet11Block 39 jets p.2‖ ≤ blkVal b / sc ^ 39 := by
@@ -787,7 +791,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
         refine Finset.sum_congr rfl (fun b _ => ?_)
         have h117 : (10 : ℝ) ^ 117 = (10 : ℝ) ^ 78 * (10 : ℝ) ^ 39 := by norm_num
         have h10 : (10 : ℝ) ≠ 0 := by norm_num
-        rw [h117]; field_simp [h10]; ring
+        rw [h117]; field_simp [h10]
       rwa [heq] at h0
     exact abelTail39_le_of_hi_scaled hK1 hden hpref hct_mem hhi_ok
 
