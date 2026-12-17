@@ -189,7 +189,7 @@ private lemma shellKernelPolyMR_mem (s : Fin 11) {rc W_r L : ℕ} (hW_r : 0 < W_
     | succ n ih =>
         rcases ih (by omega) with ⟨hL1, he1, pR1, hpR1, happ1⟩
         dsimp only
-        rw [List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil]
+        rw [@List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil]
         dsimp only
         set st := (List.range n).foldl (fun st a =>
           let coeffs := (List.range 13).map (fun q => shellKernelCoeff s a q)
@@ -367,9 +367,9 @@ private lemma shellKernelErrAcc_hi_nonneg (s : Fin 11) (bm : IBox30) (errs : ℕ
           have hrat : 0 ≤ (IBox30.ofRat ca 10000000000).lo ∧ 0 ≤ (IBox30.ofRat ca 10000000000).hi := by
             unfold IBox30.ofRat; dsimp only
             have hprod : 0 ≤ ca * iScale30 := mul_nonneg hca iScale30_pos.le
-            exact ⟨by rw [fdivNat_eq_ediv _ (by decide : 0 < 10000000000)]; exact Int.ediv_nonneg hprod (by decide),
-                   cdivNat_nonneg_mr hprod (by decide : 0 < 10000000000)⟩
-          have hm := ibox30_mulFast_nonneg_mr hrat.1 hrat.2 le_rfl (herrQ_nn n (by omega))
+            exact ⟨Int.ediv_nonneg hprod (by decide), Int.ediv_nonneg (by omega) (by decide)⟩
+          have hb2 : 0 ≤ (IBox30.mk 0 (errs n)).lo ∧ 0 ≤ (IBox30.mk 0 (errs n)).hi := ⟨le_rfl, herrQ_nn n (by omega)⟩
+          have hm := ibox30_mulFast_nonneg_mr hrat.1 hrat.2 hb2.1 hb2.2
           unfold IBox30.add; dsimp only; exact ⟨add_nonneg h1 hm.1, add_nonneg h2 hm.2⟩
     exact haux 13 le_rfl
   have houter : ∀ n, 0 ≤ ((List.range n).foldl (fun acc k =>
@@ -390,7 +390,7 @@ private lemma shellKernelErrAcc_hi_nonneg (s : Fin 11) (bm : IBox30) (errs : ℕ
         change 0 ≤ (IBox30.ofInt 0).lo ∧ 0 ≤ (IBox30.ofInt 0).hi
         unfold IBox30.ofInt; dsimp only; exact ⟨by simp, by simp⟩
     | succ n ih =>
-        simp only [List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil]
+        rw [@List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil]; dsimp only
         have hm := ibox30_mulFast_nonneg_mr (hpow_nn n).1 (hpow_nn n).2 (hq_nn n).1 (hq_nn n).2
         unfold IBox30.add; dsimp only; exact ⟨add_nonneg ih.1 hm.1, add_nonneg ih.2 hm.2⟩
   exact (houter 7).2
@@ -482,7 +482,7 @@ private lemma shellKernelErrAcc_mem_mr (s : Fin 11) (bm : IBox30) (errs : ℕ �
     induction n with
     | zero => simpa using IBox30.mem_ofInt 0
     | succ n ih =>
-        rw [List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil, Finset.sum_range_succ]
+        rw [@List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil, Finset.sum_range_succ]
         dsimp only
         exact IBox30.mem_add ih (IBox30.mem_mulFast (IBox30.mem_pow hbm n) (hq_mem n))
   exact houter 7
@@ -542,7 +542,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
           List.getD_eq_getElem _ _ (by rw [hlenD]; exact hq)]
     rw [hgetP, hgetD]
     dsimp only
-    refine ⟨dR, by simp [mr30PolySub, hBL, hAL], hdR, add_nonneg hBe hAe, fun r hr => ?_⟩
+    refine ⟨dR, by simp only [mr30PolySub, List.length_zipWith]; rw [show (bList.getD q ([], 0)).1.length = L from hBL, show (aList.getD q ([], 0)).1.length = L from hAL, min_self], hdR, add_nonneg hBe hAe, fun r hr => ?_⟩
     rw [hdEv]
     have hrew : (margPref (shellCapOfId shId) q (B_sh - r) - margPref (shellCapOfId shId) q (A_sh - r)) -
         (evalPoly pB (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)) - evalPoly pA (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))) =
