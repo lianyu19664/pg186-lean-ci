@@ -92,17 +92,17 @@ private lemma shift_coord_fin_sum_eq {n : ℕ} (r dq : ℕ) (hdq : dq ≤ r)
     have hle_y : ∀ l : Fin n, (if l = k then (y l).val - dq else (y l).val) < r - dq + 1 := by
       intro l
       have hle_sum : (y l).val ≤ ∑ j : Fin n, (y j).val :=
-        Finset.single_le_sum (fun j _ => Nat.zero_le _) (Finset.mem_univ l)
+        Finset.single_le_sum (f := fun j => (y j).val) (fun j _ => Nat.zero_le _) (Finset.mem_univ l)
       by_cases hlk : l = k
       · subst hlk; simp; omega
       · have hpair : (y l).val + (y k).val ≤ ∑ j : Fin n, (y j).val := by
           have := Finset.add_sum_erase Finset.univ (fun j => (y j).val) (Finset.mem_univ k)
           have hle' : (y l).val ≤ ∑ j ∈ Finset.univ.erase k, (y j).val :=
-            Finset.single_le_sum (fun j _ => Nat.zero_le _) (Finset.mem_erase.mpr ⟨hlk, Finset.mem_univ l⟩)
+            Finset.single_le_sum (f := fun j => (y j).val) (fun j _ => Nat.zero_le _) (Finset.mem_erase.mpr ⟨hlk, Finset.mem_univ l⟩)
           omega
         simp [hlk]; omega
     refine ⟨fun l => ⟨if l = k then (y l).val - dq else (y l).val, hle_y l⟩, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    · simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
       rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k)]
       have hy_sum := Finset.add_sum_erase Finset.univ (fun j => (y j).val) (Finset.mem_univ k)
       have herase : (∑ l ∈ Finset.univ.erase k, (if l = k then (y l).val - dq else (y l).val)) =
