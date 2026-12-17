@@ -2223,9 +2223,10 @@ private lemma mr_hankel_diff_le {a b rc W L m : ℕ}
           (mul_le_mul_of_nonneg_right (IBox.abs_le_absHi hmask)
             (Finset.sum_nonneg fun _ _ => Real.exp_nonneg _)) herr_nn_sum
 
-private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ} (hab : a ≤ b) (hb : b ≤ 98264)
+private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ}
     (U : List (Fin 11 × Fin 11))
-    {maskVal : ℝ} {maskBox : IBox} (hmask : maskBox.mem maskVal)
+    {maskVal : ℝ} {maskBox maskAbsGeom : IBox} (hmask : maskBox.mem maskVal)
+    (hmag : maskAbsGeom.mem (((maskBox.absHi : ℝ) / (iScale : ℝ)) * (∑ r ∈ Finset.Ico a b, Real.exp ((7 / 20000 : ℝ) * (r : ℝ)))))
     {pairFn : Fin 11 → Fin 11 → ℕ → ℝ}
     {cFn : Fin 11 → Fin 11 → ℕ → ℝ}
     {Eerr : Fin 11 → Fin 11 → ℝ}
@@ -2271,7 +2272,7 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ} (hab : a ≤ b) (hb 
     (hE : ∀ d < 2 * L - 1, (EBox.getD d (CBox.ofIBox (IBox.ofInt 0))).mem
       (∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
         (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ))))) :
-    (evalHankelReMR maskBox ((IBox.mk 0 maskBox.absHi).mulFast (geomSumPosBox a b))
+    (evalHankelReMR maskBox maskAbsGeom
       pairs psiPairs EBox).mem
       (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
@@ -2341,15 +2342,9 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ} (hab : a ≤ b) (hb 
     rw [iScaleNat_cast_real] at hc
     have hc2 := div_le_div_of_nonneg_right hc iScale_pos.le
     rwa [div_div] at hc2
-  have hmask_nn : (0 : ℤ) ≤ maskBox.absHi := by
-    have h1 := (abs_nonneg maskVal).trans (IBox.abs_le_absHi hmask)
-    rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
-  have hrad_mem := IBox.mem_mulFast
-    (IBox.mem_mulFast (mr_mem_mk_zero_hi hmask_nn) (mem_geomSumPosBox hab hb)) herr_box_mem
+  have hrad_mem := IBox.mem_mulFast hmag herr_box_mem
   have hdiff := (mr_hankel_diff_le hmask hEerr_nn happrox PsiVal).trans hrad_mem.2
-  change ((maskBox.mulFast (IBox.mk (fdivNat (res.1 - res.2.1) iScaleNat) (cdivNat (res.1 + res.2.1) iScaleNat))).widen
-    ((((IBox.mk 0 maskBox.absHi).mulFast (geomSumPosBox a b)).mulFast
-      (IBox.mk 0 (cdivNat res.2.2 iScaleNat))).hi)).mem _
+  unfold evalHankelReMR
   exact IBox.mem_widen hmask_main hdiff
 
 private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW : 0 < W) (hb : b ≤ 98264)
@@ -2381,7 +2376,11 @@ private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW 
         (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
           (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
         PsiVal s₁ s₂).re := by
-  refine mem_evalHankelReMR_inner hab hb upperPairs11 hmask hEerr_nn happrox
+  have hmask_nn : (0 : ℤ) ≤ maskBox.absHi := by
+    have h1 := (abs_nonneg maskVal).trans (IBox.abs_le_absHi hmask)
+    rw [le_div_iff₀ iScale_pos, zero_mul] at h1; exact_mod_cast h1
+  have hmag := IBox.mem_mulFast (mr_mem_mk_zero_hi hmask_nn) (mem_geomSumPosBox hab hb)
+  refine mem_evalHankelReMR_inner upperPairs11 hmask hmag hEerr_nn happrox
     hpairs_len hpairs_ok (by unfold mkPsiPairs66; exact List.length_map ..) ?_
     (mr_hankel_main_eq maskVal cFn hcSym PsiVal)
     (sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym)
@@ -2752,7 +2751,15 @@ theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
               ((toIBox2 (expSplit2Fast (7 * (rc : ℤ)) 20000)).mulFast (IBox.ofInt ((b - a : ℕ) : ℤ)))
               (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxMid)
               (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxRad)) := by
-        dsimp only [pre, mkBlockPrecompMR]
+        have h1 : pre.maskBox = maskBox := rfl
+        have h2 : pre.maskAbsGeom = (IBox.mk 0 maskBox.absHi).mulFast (geomSumPosBox a b) := rfl
+        have h3 : evalRBlockPowListBoxMR pre.W pre.L pre.Nt pair.1 pre.rc pre.r2 pre.uRe pre.expRcBa pre.smM pre.smR =
+            evalRBlockPowListBoxMR W L Nt pair.1 rc (expSplit2Fast (7 * (rc : ℤ)) 20000)
+              (IBox.ofRat (7 * (W : ℤ)) 20000)
+              ((toIBox2 (expSplit2Fast (7 * (rc : ℤ)) 20000)).mulFast (IBox.ofInt ((b - a : ℕ) : ℤ)))
+              (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxMid)
+              (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxRad) := rfl
+        rw [h1, h2, h3]
       have hone : (evalOneBlockAtFreqMR pre pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2))).mem
           ((if pair.1 = 0 then (1 : ℝ) else 2) * termVal) := by
         unfold evalOneBlockAtFreqMR
