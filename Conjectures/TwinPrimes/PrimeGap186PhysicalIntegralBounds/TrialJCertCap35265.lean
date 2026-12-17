@@ -162,15 +162,49 @@ theorem cap35265_lower : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
     unfold cap35265BlkMetaOk at hm_ok
     simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hm_ok
     rcases hm_ok with ⟨hab, hW, hb98, hWle, hrc1, hrc2, hmask, hsh0A, hsh0B, hsh1A, hsh1B, hsh2A, hsh2B⟩
-    have hchk := of_decide_eq_true (cap35265RBlks_all_chk blk hblk)
-    unfold cap35265BlkCheck at hchk
-    dsimp only at hchk
-    rw [evalBlockMChunk10Fast_eq] at hchk
+    have hchk := cap35265RBlks_mr_chk blk hblk
     have hdist := dist_le_of_bounds hrc1 hrc2
     have hmeq := cap35265Mask_eq blk.mid blk.a blk.b hmask
     rcases mem_k012PolyBox hW hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨p012, hlen012, hp012, herr012, _, hk012, _⟩
-    have hev := mem_evalBlockMChunk10Tight (N_tr := 89525) hab hW hb98 hWle (by decide) hdist (cap35265Mask_mem blk.mid) hlen012 hp012 herr012 hk012 cap35265PeMain cap35265PeMain_mem
-    have hlo_le := (div_le_div_of_nonneg_right (Int.cast_le.mpr hchk) iScale_pos.le).trans hev.1
+    have hmem_c : ∀ ms : List (ℕ × List CBox), (∀ pair ∈ ms, pair ∈ cap35265PeMain) →
+        (ms.foldl (fun acc pair => acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).mem
+          ((ms.map (fun pair =>
+            (if pair.1 = 0 then (1 : ℝ) else 2) *
+            (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+              (∑ r ∈ Finset.Ico blk.a blk.b, (((cap35265MaskVal blk.mid * k012Val s₁ r * k012Val s₂ r : ℝ) : ℂ) *
+                (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((pair.1 * r : ℕ) : ℤ))))) *
+              (((pairTuples39 s₁ s₂).map (fun q =>
+                (q.1 : ℂ) * blockGenPoly39 89525 (fun j => 8 * normWeightLo 35265 j) q.2
+                  (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re)).sum) := fun ms hsub =>
+      mem_evalBlockMChunk10MR (N_tr := 89525) hab hW hb98 hWle (by decide) (by decide) hdist
+        (cap35265Mask_mem blk.mid) (k012PolyBoxData_len ..) (fun s => k012PolyBoxData_getD _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ s)
+        hlen012 hp012 herr012 hk012 ms (fun pair hp => cap35265PeMain_mem pair (hsub pair hp))
+    have hc_sub : ∀ ms : List (ℕ × List CBox),
+        (ms = cap35265PeC0 ∨ ms = cap35265PeC1 ∨ ms = cap35265PeC2 ∨ ms = cap35265PeC3) →
+        ∀ pair ∈ ms, pair ∈ cap35265PeMain := by
+      intro ms hms pair hp
+      rw [← cap35265PeMain_chunks_eq]
+      rcases hms with rfl | rfl | rfl | rfl <;> simp [hp]
+    have hev0 := (hmem_c cap35265PeC0 (hc_sub _ (Or.inl rfl))).1
+    have hev1 := (hmem_c cap35265PeC1 (hc_sub _ (Or.inr (Or.inl rfl)))).1
+    have hev2 := (hmem_c cap35265PeC2 (hc_sub _ (Or.inr (Or.inr (Or.inl rfl))))).1
+    have hev3 := (hmem_c cap35265PeC3 (hc_sub _ (Or.inr (Or.inr (Or.inr rfl))))).1
+    have hsum_chunks :
+        ((cap35265PeC0.map (fun pair => (if pair.1 = 0 then (1 : ℝ) else 2) * (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, (∑ r ∈ Finset.Ico blk.a blk.b, (((cap35265MaskVal blk.mid * k012Val s₁ r * k012Val s₂ r : ℝ) : ℂ) * (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((pair.1 * r : ℕ) : ℤ))))) * (((pairTuples39 s₁ s₂).map (fun q => (q.1 : ℂ) * blockGenPoly39 89525 (fun j => 8 * normWeightLo 35265 j) q.2 (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re)).sum) +
+        ((cap35265PeC1.map (fun pair => (if pair.1 = 0 then (1 : ℝ) else 2) * (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, (∑ r ∈ Finset.Ico blk.a blk.b, (((cap35265MaskVal blk.mid * k012Val s₁ r * k012Val s₂ r : ℝ) : ℂ) * (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((pair.1 * r : ℕ) : ℤ))))) * (((pairTuples39 s₁ s₂).map (fun q => (q.1 : ℂ) * blockGenPoly39 89525 (fun j => 8 * normWeightLo 35265 j) q.2 (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re)).sum) +
+        ((cap35265PeC2.map (fun pair => (if pair.1 = 0 then (1 : ℝ) else 2) * (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, (∑ r ∈ Finset.Ico blk.a blk.b, (((cap35265MaskVal blk.mid * k012Val s₁ r * k012Val s₂ r : ℝ) : ℂ) * (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((pair.1 * r : ℕ) : ℤ))))) * (((pairTuples39 s₁ s₂).map (fun q => (q.1 : ℂ) * blockGenPoly39 89525 (fun j => 8 * normWeightLo 35265 j) q.2 (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re)).sum) +
+        ((cap35265PeC3.map (fun pair => (if pair.1 = 0 then (1 : ℝ) else 2) * (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, (∑ r ∈ Finset.Ico blk.a blk.b, (((cap35265MaskVal blk.mid * k012Val s₁ r * k012Val s₂ r : ℝ) : ℂ) * (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((pair.1 * r : ℕ) : ℤ))))) * (((pairTuples39 s₁ s₂).map (fun q => (q.1 : ℂ) * blockGenPoly39 89525 (fun j => 8 * normWeightLo 35265 j) q.2 (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re)).sum) =
+        (cap35265PeMain.map (fun pair => (if pair.1 = 0 then (1 : ℝ) else 2) * (∑ s₁ : Fin 11, ∑ s₂ : Fin 11, (∑ r ∈ Finset.Ico blk.a blk.b, (((cap35265MaskVal blk.mid * k012Val s₁ r * k012Val s₂ r : ℝ) : ℂ) * (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((pair.1 * r : ℕ) : ℤ))))) * (((pairTuples39 s₁ s₂).map (fun q => (q.1 : ℂ) * blockGenPoly39 89525 (fun j => 8 * normWeightLo 35265 j) q.2 (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re)).sum := by
+      rw [← cap35265PeMain_chunks_eq]
+      simp only [List.map_append, List.sum_append]
+    have hchk_r : (blk.lo : ℝ) / (iScale : ℝ) ≤
+        ((cap35265PeC0.foldl (fun acc pair => acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).lo : ℝ) / (iScale : ℝ) +
+        ((cap35265PeC1.foldl (fun acc pair => acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).lo : ℝ) / (iScale : ℝ) +
+        ((cap35265PeC2.foldl (fun acc pair => acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).lo : ℝ) / (iScale : ℝ) +
+        ((cap35265PeC3.foldl (fun acc pair => acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)).lo : ℝ) / (iScale : ℝ) := by
+      have h1 := div_le_div_of_nonneg_right (Int.cast_le.mpr hchk) iScale_pos.le
+      push_cast at h1; simpa only [add_div] using h1
+    have hlo_le : (blk.lo : ℝ) / (iScale : ℝ) ≤ _ := by linarith [hchk_r, hev0, hev1, hev2, hev3, hsum_chunks]
     refine hlo_le.trans_eq (congrArg List.sum (List.map_congr_left fun pair _ => ?_))
     congr 1
     refine congrArg Complex.re (Finset.sum_congr rfl fun s₁ _ => Finset.sum_congr rfl fun s₂ _ => ?_)
