@@ -79,7 +79,7 @@ lemma kind2Density_measurable {a c : ℝ} (ha : 0 < a) : ∀ m, Measurable (kind
       refine measurable_const.mul ?_
       have hpair : Measurable (fun p : ℝ × ℝ => (1 / p.2) * kind2Density a c m (p.1 - p.2)) :=
         (measurable_const.div measurable_snd).mul (ih.comp (measurable_fst.sub measurable_snd))
-      exact hpair.integral_prod_right'
+      exact hpair.stronglyMeasurable.integral_prod_right'.measurable
 
 lemma kind2Density_le_pow {a c : ℝ} (ha : 0 < a) (hac : a ≤ c) :
     ∀ m x, kind2Density a c m x ≤ (Real.log (c / a)) ^ m / (Nat.factorial m : ℝ)
@@ -326,7 +326,7 @@ lemma integral_inv_mul_sub {x u v : ℝ} (hu : 0 < u) (huv : u ≤ v) (hvx : v <
     intro t ht
     obtain ⟨ht0, hxt0⟩ := hsub t ht
     have hsub_d : HasDerivAt (fun s : ℝ => x - s) (-1) t := by
-      convert (hasDerivAt_const t x).sub (hasDerivAt_id t) using 1; ring
+      simpa only [zero_sub] using (hasDerivAt_const t x).sub (hasDerivAt_id t)
     have hq : HasDerivAt (fun s : ℝ => s / (x - s))
         ((1 * (x - t) - t * (-1)) / (x - t) ^ 2) t :=
       (hasDerivAt_id t).div hsub_d hxt0.ne'
@@ -530,7 +530,7 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
         · have hlt : u < lo := lt_of_le_of_ne (not_lt.mp hulo) hune
           have hnot : ¬ t ≤ u - c := by
             rcases max_cases x₀ (t + c) with ⟨hmax, _⟩ | ⟨hmax, _⟩ <;> linarith [hu.1]
-          rw [Set.indicator_of_notMem (fun h => hulo h.1)]
+          rw [Set.indicator_of_notMem (show u ∉ Set.Ioc lo x from fun h => hulo h.1)]
           simp [F, S_tri, hu.1, hu.2, hnot]
       rw [hinner]
       have hfact : ∫ u in lo..x, (1 : ℝ) / ((u - t) * t) =
@@ -572,7 +572,7 @@ theorem kind2Density_one_sub_eq_integral {a c x₀ x : ℝ} (ha : 0 < a) (hac : 
     have h2_ind' : IntegrableOn
         ((Set.Ioc a (x₀ - c)).indicator (fun t : ℝ => Real.log ((x₀ - t) / c) / t))
         (Set.Ioc a (x - c)) := by
-      rw [integrableOn_indicator_iff (s := Set.Ioc a (x₀ - c)) measurableSet_Ioc,
+      rw [integrableOn_indicator_iff (s := Set.Ioc a (x₀ - c)) measurableSet_Ioc.nullMeasurableSet,
         Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith))]
       exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h2
     have h2_ind : IntegrableOn (fun t : ℝ => (if t ≤ x₀ - c then Real.log ((x₀ - t) / c) else 0) / t)
@@ -707,7 +707,7 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
         · have hlt : u < lo := lt_of_le_of_ne (not_lt.mp hulo) hune
           have hnot : ¬ t ≤ u - a := by
             rcases max_cases x₀ (t + a) with ⟨hmax, _⟩ | ⟨hmax, _⟩ <;> linarith [hu.1]
-          rw [Set.indicator_of_notMem (fun h => hulo h.1)]
+          rw [Set.indicator_of_notMem (show u ∉ Set.Ioc lo x from fun h => hulo h.1)]
           simp [F, S_tri, hu.1, hu.2, hnot]
       rw [hinner]
       have hfact : ∫ u in lo..x, (1 : ℝ) / ((u - t) * t) =
@@ -749,7 +749,7 @@ theorem kind2Density_two_sub_eq_integral_lo {a c x₀ x : ℝ} (ha : 0 < a) (hac
     have h2_ind' : IntegrableOn
         ((Set.Ioc a (x₀ - a)).indicator (fun t : ℝ => Real.log ((x₀ - t) / a) / t))
         (Set.Ioc a (x - a)) := by
-      rw [integrableOn_indicator_iff (s := Set.Ioc a (x₀ - a)) measurableSet_Ioc,
+      rw [integrableOn_indicator_iff (s := Set.Ioc a (x₀ - a)) measurableSet_Ioc.nullMeasurableSet,
         Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_right (by linarith))]
       exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h2
     have h2_ind : IntegrableOn (fun t : ℝ => (if t ≤ x₀ - a then Real.log ((x₀ - t) / a) else 0) / t)
@@ -878,9 +878,9 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
         ← setIntegral_indicator measurableSet_Icc]
       refine setIntegral_congr_fun measurableSet_Ioc (fun t ht => ?_)
       by_cases htu : u - c ≤ t
-      · rw [Set.indicator_of_mem ⟨htu, ht.2⟩]
+      · rw [Set.indicator_of_mem (show t ∈ Set.Icc (u - c) c from ⟨htu, ht.2⟩)]
         simp [F, S_tri, hu.1, hu.2, ht.2, htu]
-      · rw [Set.indicator_of_notMem (fun h => htu h.1)]
+      · rw [Set.indicator_of_notMem (show t ∉ Set.Icc (u - c) c from fun h => htu h.1)]
         simp [F, S_tri, hu.1, hu.2, htu]
     rw [hinner, integral_inv_mul_sub (by linarith [hu.1]) huc (by linarith [hu.1])]
     have h1 : u - (u - c) = c := by ring
@@ -903,12 +903,13 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
         refine setIntegral_congr_fun measurableSet_Ioc (fun u hu => ?_)
         by_cases huhi : u ≤ hi
         · have htu : u - c ≤ t := by linarith [huhi.trans (min_le_right x (t + c))]
+          have htu' : u ≤ t + c := by linarith
           rw [Set.indicator_of_mem (show u ∈ Set.Ioc x₀ hi from ⟨hu.1, huhi⟩)]
-          simp [F, S_tri, hu.1, hu.2, ht.2, htu]
+          simp [F, S_tri, hu.1, hu.2, ht.2, htu, htu']
         · have hnot : ¬ u - c ≤ t := by
             have hlt : min x (t + c) < u := not_le.mp huhi
             rcases min_cases x (t + c) with ⟨hmin, _⟩ | ⟨hmin, _⟩ <;> linarith [hu.2]
-          rw [Set.indicator_of_notMem (fun h => huhi h.2)]
+          rw [Set.indicator_of_notMem (show u ∉ Set.Ioc x₀ hi from fun h => huhi h.2)]
           simp [F, S_tri, hu.1, hu.2, hnot]
       rw [hinner]
       have hfact : ∫ u in x₀..hi, (1 : ℝ) / ((u - t) * t) =
@@ -952,7 +953,7 @@ theorem kind2Density_two_sub_eq_integral_hi {a c x₀ x : ℝ} (ha : 0 < a) (hac
     have h2_ind' : IntegrableOn
         ((Set.Ioc (x - c) c).indicator (fun t : ℝ => Real.log (c / (x - t)) / t))
         (Set.Ioc (x₀ - c) c) := by
-      rw [integrableOn_indicator_iff (s := Set.Ioc (x - c) c) measurableSet_Ioc,
+      rw [integrableOn_indicator_iff (s := Set.Ioc (x - c) c) measurableSet_Ioc.nullMeasurableSet,
         Set.inter_eq_right.mpr (Set.Ioc_subset_Ioc_left (by linarith))]
       exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp h2
     have h2_ind : IntegrableOn (fun t : ℝ => (if x - c < t then Real.log (c / (x - t)) else 0) / t)
@@ -1060,9 +1061,9 @@ theorem kind2Density_three_eq_integral {a c x : ℝ} (ha : 0 < a) (hac : a ≤ c
       by_cases htu : t + 2 * a < u
       · have hle : t ≤ u - 2 * a := by linarith
         rw [Set.indicator_of_mem (show u ∈ Set.Ioc (t + 2 * a) x from ⟨htu, hu.2⟩)]
-        simp only [F, S_tri, Set.mem_setOf_eq, hu, ht.1, hle, true_and, Set.mem_Ioc, and_self, ite_true]
+        simp [F, S_tri, hu.1, hu.2, ht.1, hle]
         rw [div_div]
-      · rw [Set.indicator_of_notMem (fun h => htu h.1)]
+      · rw [Set.indicator_of_notMem (show u ∉ Set.Ioc (t + 2 * a) x from fun h => htu h.1)]
         by_cases heq : t = u - 2 * a
         · subst heq
           have h0 : Real.log ((u - (u - 2 * a) - a) / a) = 0 := by

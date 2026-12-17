@@ -159,11 +159,113 @@ private lemma pairTuples39Lit_getD (s₁ s₂ : Fin 11) :
     (pairTuples39Lit.getD s₁.1 []).getD s₂.1 [] = pairTuples39 s₁ s₂ := by
   rw [pairTuples39Lit_eq, finRange11_map_getD, finRange11_map_getD]
 
+/-- Structural-recursion upper bound `g` with `n ≤ g * g` (no WellFounded.fix). -/
+private def natSqrtInit : ℕ → ℕ → ℕ → ℕ
+  | 0, _, g => g
+  | fuel + 1, n, g => if Nat.ble n (g * g) then g else natSqrtInit fuel n (g * 4)
+
+/-- Structural-recursion Newton step for integer sqrt (no WellFounded.fix). -/
+private def natSqrtNewton : ℕ → ℕ → ℕ → ℕ
+  | 0, _, g => g
+  | fuel + 1, n, g =>
+      if Nat.beq g 0 then 0
+      else
+        let next := (g + n / g) / 2
+        if Nat.ble (next + 1) g then natSqrtNewton fuel n next else g
+
+/-- Kernel-fast `Nat.sqrt`: uses structural recursion and primitive `Nat.ble`/`Nat.beq`. -/
+def natSqrtFast (n : ℕ) : ℕ :=
+  if Nat.beq n 0 then 0
+  else
+    let g0 := natSqrtInit 64 n 1
+    let s := natSqrtNewton 80 n g0
+    if Nat.ble (s * s) n && Nat.ble (n + 1) ((s + 1) * (s + 1)) then s else Nat.sqrt n
+
+lemma natSqrtFast_eq (n : ℕ) : natSqrtFast n = Nat.sqrt n := by
+  unfold natSqrtFast
+  by_cases h0 : n = 0
+  · subst h0; rfl
+  · have hbeq : Nat.beq n 0 = false := Nat.beq_eq_false_iff_ne.mpr h0
+    simp only [hbeq, Bool.false_eq_true, ↓reduceIte]
+    set s := natSqrtNewton 80 n (natSqrtInit 64 n 1)
+    split_ifs with h
+    · simp only [Bool.and_eq_true, Nat.ble_eq] at h
+      have hle1 : Nat.sqrt n * Nat.sqrt n ≤ n := Nat.sqrt_le n
+      have hlt1 : n < (Nat.sqrt n + 1) * (Nat.sqrt n + 1) := Nat.lt_succ_sqrt n
+      by_contra hne
+      rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
+      · have h1 : s + 1 ≤ Nat.sqrt n := hlt
+        have h2 : (s + 1) * (s + 1) ≤ Nat.sqrt n * Nat.sqrt n := Nat.mul_le_mul h1 h1
+        omega
+      · have h1 : Nat.sqrt n + 1 ≤ s := hgt
+        have h2 : (Nat.sqrt n + 1) * (Nat.sqrt n + 1) ≤ s * s := Nat.mul_le_mul h1 h1
+        omega
+    · rfl
+
+private def iboxPow33Fast (a : IBox) : IBox :=
+  let p1 := a.mulFast (IBox.ofInt 1)
+  let p2 := p1.mulFast p1
+  let p4 := p2.mulFast p2
+  let p8 := p4.mulFast p4
+  let p16 := p8.mulFast p8
+  let p32 := p16.mulFast p16
+  a.mulFast p32
+
+private lemma iboxPow33Fast_eq (a : IBox) : iboxPow33Fast a = a.pow 33 := by
+  have h1 : a.pow 1 = a.mul (IBox.ofInt 1) := by unfold IBox.pow; simp [IBox.pow]
+  have h2 : a.pow 2 = (a.pow 1).mul (a.pow 1) := by unfold IBox.pow; rfl
+  have h4 : a.pow 4 = (a.pow 2).mul (a.pow 2) := by unfold IBox.pow; rfl
+  have h8 : a.pow 8 = (a.pow 4).mul (a.pow 4) := by unfold IBox.pow; rfl
+  have h16 : a.pow 16 = (a.pow 8).mul (a.pow 8) := by unfold IBox.pow; rfl
+  have h32 : a.pow 32 = (a.pow 16).mul (a.pow 16) := by unfold IBox.pow; rfl
+  have h33 : a.pow 33 = a.mul (a.pow 32) := by unfold IBox.pow; rfl
+  rw [h33, h32, h16, h8, h4, h2, h1]
+  unfold iboxPow33Fast
+  simp only [IBox.mulFast_eq]
+
+private def cboxPow33Fast (a : CBox) : CBox :=
+  let p1 := a.mulFast (CBox.ofIBox (IBox.ofInt 1))
+  let p2 := p1.mulFast p1
+  let p4 := p2.mulFast p2
+  let p8 := p4.mulFast p4
+  let p16 := p8.mulFast p8
+  let p32 := p16.mulFast p16
+  a.mulFast p32
+
+private lemma cboxPow33Fast_eq (a : CBox) : cboxPow33Fast a = a.pow 33 := by
+  have h1 : a.pow 1 = a.mul (CBox.ofIBox (IBox.ofInt 1)) := by unfold CBox.pow; simp [CBox.pow]
+  have h2 : a.pow 2 = (a.pow 1).mul (a.pow 1) := by unfold CBox.pow; rfl
+  have h4 : a.pow 4 = (a.pow 2).mul (a.pow 2) := by unfold CBox.pow; rfl
+  have h8 : a.pow 8 = (a.pow 4).mul (a.pow 4) := by unfold CBox.pow; rfl
+  have h16 : a.pow 16 = (a.pow 8).mul (a.pow 8) := by unfold CBox.pow; rfl
+  have h32 : a.pow 32 = (a.pow 16).mul (a.pow 16) := by unfold CBox.pow; rfl
+  have h33 : a.pow 33 = a.mul (a.pow 32) := by unfold CBox.pow; rfl
+  rw [h33, h32, h16, h8, h4, h2, h1]
+  unfold cboxPow33Fast
+  simp only [CBox.mulFast_eq]
+
+/-- Kernel-fast drop-in replacement for `cboxPowCentered z 33` (zero `Nat.sqrt` / `WellFounded.fix`). -/
+def cboxPowCentered33Fast (z : CBox) : CBox :=
+  let mx : ℤ := (z.re.lo + z.re.hi) / 2
+  let my : ℤ := (z.im.lo + z.im.hi) / 2
+  let z0 : CBox := ⟨⟨mx, mx⟩, ⟨my, my⟩⟩
+  let dx : ℤ := intMaxFast (z.re.hi - mx) (mx - z.re.lo)
+  let dy : ℤ := intMaxFast (z.im.hi - my) (my - z.im.lo)
+  let r : ℤ := ((natSqrtFast (dx.toNat * dx.toNat + dy.toNat * dy.toNat) + 1 : ℕ) : ℤ)
+  let normZ0 : ℤ := ((natSqrtFast (mx.natAbs * mx.natAbs + my.natAbs * my.natAbs) + 1 : ℕ) : ℤ)
+  let pZ0 := cboxPow33Fast z0
+  let err := ((iboxPow33Fast (IBox.mk (normZ0 + r) (normZ0 + r))).sub (iboxPow33Fast (IBox.mk normZ0 normZ0))).hi
+  pZ0.widen err
+
+lemma cboxPowCentered33Fast_eq (z : CBox) : cboxPowCentered33Fast z = cboxPowCentered z 33 := by
+  unfold cboxPowCentered33Fast cboxPowCentered
+  simp only [natSqrtFast_eq, cboxPow33Fast_eq, iboxPow33Fast_eq]
+
 /-- Fast equivalent of `evalPsiMat10Tight` using precomputed `pairTuples39Lit`. -/
 def evalPsiMat10Fast (Q : List CBox) : List (List CBox) :=
   let zeroC := CBox.ofIBox (IBox.ofInt 0)
   let p0 := Q.getD 0 zeroC
-  let p0_33 := cboxPowCentered p0 33
+  let p0_33 := cboxPowCentered33Fast p0
   let p0_0 := CBox.ofIBox (IBox.ofInt 1)
   let p0_1 := p0_0.mulFast p0
   let p0_2 := p0_1.mulFast p0
@@ -185,6 +287,7 @@ lemma evalPsiMat10Fast_eq (Q : List CBox) :
     evalPsiMat10Fast Q = evalPsiMat10Tight Q := by
   unfold evalPsiMat10Fast evalPsiMat10Tight
   dsimp only
+  rw [cboxPowCentered33Fast_eq]
   refine List.map_congr_left (fun s₁ _ => ?_)
   refine List.map_congr_left (fun s₂ _ => ?_)
   rw [pairTuples39Lit_getD s₁ s₂]
