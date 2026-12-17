@@ -113,8 +113,8 @@ lemma pascalRowMR_getD : ∀ n k, (pascalRowMR n).getD k 0 = Nat.choose n k
                     rw [hr, List.getD_cons_succ, List.getD_eq_getElem _ _ (by omega : k < t.length)] at this
                     exact this
                   · have hkeq : k = n := by omega
-                    rw [hkeq, List.getElem_append_right (by omega)]
-                    simp [hlen, Nat.choose_eq_zero_of_lt (by omega : n < n + 1)]
+                    rw [List.getElem_append_right (by omega)]
+                    simp [hkeq, hlen, Nat.choose_eq_zero_of_lt (by omega : n < n + 1)]
                 rw [h1, h2, Nat.choose_succ_succ]
               · have hzl : (List.zipWith (· + ·) (a :: t) (t ++ [0])).length = n + 1 := by
                   simp [hlen]
@@ -651,7 +651,8 @@ lemma ListMR30.to_polyMem : ∀ {ps : List (ℤ × ℤ)} {rs : List ℝ}, ListMR
   | [], [], _ => trivial
   | p :: ps, r :: rs, ⟨hlen, hmem⟩ => by
       refine ⟨mr30ToIBox_mem (hmem 0 (by simp)), ListMR30.to_polyMem ⟨by simpa using hlen, fun i hi => ?_⟩⟩
-      simpa using hmem (i + 1) (by simp; omega)
+      have h1 := hmem (i + 1) (by simp; omega)
+      simpa only [List.getElem_cons_succ] using h1
   | _ :: _, [], ⟨hlen, _⟩ => by simp at hlen
   | [], _ :: _, ⟨hlen, _⟩ => by simp at hlen
 
