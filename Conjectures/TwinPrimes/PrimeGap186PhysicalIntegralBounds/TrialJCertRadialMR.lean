@@ -128,6 +128,7 @@ private lemma shellPolyTruncBoxDataMRCore_getD (uPows : List (List (ℤ × ℤ))
       (pBox, err, (pBox.map IBox.absHi).sum + err) := by
   unfold shellPolyTruncBoxDataMRCore
   rw [List.getD_eq_getElem _ _ (by simp [s.2]), List.getElem_map, List.getElem_finRange]
+  cases s; rfl
 
 def shellPolyTruncBoxDataMR (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
     List (List IBox × ℤ × ℤ) :=
@@ -188,7 +189,7 @@ private lemma shellKernelPolyMR_mem (s : Fin 11) {rc W_r L : ℕ} (hW_r : 0 < W_
     | succ n ih =>
         rcases ih (by omega) with ⟨hL1, he1, pR1, hpR1, happ1⟩
         dsimp only
-        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+        simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
         set st := (List.range n).foldl (fun st a =>
           let coeffs := (List.range 13).map (fun q => shellKernelCoeff s a q)
           if coeffs.all (fun c => c == 0) then st
@@ -326,93 +327,71 @@ private lemma shellKernelErrAcc_hi_nonneg (s : Fin 11) (bm : IBox30) (errs : ℕ
     induction k with
     | zero =>
         change 0 ≤ (IBox30.ofInt 1).lo ∧ 0 ≤ (IBox30.ofInt 1).hi
-        unfold IBox30.ofInt
-        have hs := iScale30_pos
-        exact ⟨by omega, by omega⟩
+        unfold IBox30.ofInt; dsimp only
+        have hs := iScale30_pos.le
+        exact ⟨by simpa using hs, by simpa using hs⟩
     | succ k ih =>
         exact ibox30_mulFast_nonneg_mr ih.1 ih.2 hbm0.1 hbm0.2
-  have hq_nn : ∀ k : ℕ, 0 ≤ ((List.range 13).foldl (fun qAcc q =>
+  have hq_nn : ∀ k : ℕ, 0 ≤ ((List.range 13).foldl (fun acc2 q =>
       let c := shellKernelCoeff s k q
-      if c == 0 then qAcc
-      else
-        let ca := if c < 0 then -c else c
-        qAcc.add ((IBox30.ofRat ca 10000000000).mulFast (IBox30.mk 0 (errs q))))
+      let cAbs : ℤ := if c < 0 then -c else c
+      acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q))))
       (IBox30.ofInt 0)).lo ∧
-      0 ≤ ((List.range 13).foldl (fun qAcc q =>
+      0 ≤ ((List.range 13).foldl (fun acc2 q =>
       let c := shellKernelCoeff s k q
-      if c == 0 then qAcc
-      else
-        let ca := if c < 0 then -c else c
-        qAcc.add ((IBox30.ofRat ca 10000000000).mulFast (IBox30.mk 0 (errs q))))
+      let cAbs : ℤ := if c < 0 then -c else c
+      acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q))))
       (IBox30.ofInt 0)).hi := by
     intro k
-    have haux : ∀ n ≤ 13, 0 ≤ ((List.range n).foldl (fun qAcc q =>
+    have haux : ∀ n ≤ 13, 0 ≤ ((List.range n).foldl (fun acc2 q =>
         let c := shellKernelCoeff s k q
-        if c == 0 then qAcc
-        else
-          let ca := if c < 0 then -c else c
-          qAcc.add ((IBox30.ofRat ca 10000000000).mulFast (IBox30.mk 0 (errs q))))
+        let cAbs : ℤ := if c < 0 then -c else c
+        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q))))
         (IBox30.ofInt 0)).lo ∧
-        0 ≤ ((List.range n).foldl (fun qAcc q =>
+        0 ≤ ((List.range n).foldl (fun acc2 q =>
         let c := shellKernelCoeff s k q
-        if c == 0 then qAcc
-        else
-          let ca := if c < 0 then -c else c
-          qAcc.add ((IBox30.ofRat ca 10000000000).mulFast (IBox30.mk 0 (errs q))))
+        let cAbs : ℤ := if c < 0 then -c else c
+        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q))))
         (IBox30.ofInt 0)).hi := by
       intro n hn
       induction n with
       | zero =>
           change 0 ≤ (IBox30.ofInt 0).lo ∧ 0 ≤ (IBox30.ofInt 0).hi
-          unfold IBox30.ofInt; exact ⟨by omega, by omega⟩
+          unfold IBox30.ofInt; dsimp only; exact ⟨by simp, by simp⟩
       | succ n ih =>
           simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
           rcases ih (by omega) with ⟨h1, h2⟩
-          dsimp only
-          split_ifs with hc
-          · exact ⟨h1, h2⟩
-          · set ca := if shellKernelCoeff s k n < 0 then -(shellKernelCoeff s k n) else shellKernelCoeff s k n
-            have hca : 0 ≤ ca := by dsimp [ca]; split_ifs <;> omega
-            have hrat : 0 ≤ (IBox30.ofRat ca 10000000000).lo ∧ 0 ≤ (IBox30.ofRat ca 10000000000).hi := by
-              unfold IBox30.ofRat
-              dsimp only
-              have hs := iScale30_pos
-              have hprod : 0 ≤ ca * iScale30 := mul_nonneg hca hs.le
-              have hlo_nn : 0 ≤ ca * iScale30 / 10000000000 := Int.ediv_nonneg hprod (by decide)
-              have hhi_nn : 0 ≤ (ca * iScale30 + (10000000000 - 1)) / 10000000000 :=
-                Int.ediv_nonneg (add_nonneg hprod (by decide)) (by decide)
-              exact ⟨hlo_nn, hhi_nn⟩
-            have hm := ibox30_mulFast_nonneg_mr hrat.1 hrat.2 le_rfl (herrQ_nn n (by omega))
-            unfold IBox30.add; dsimp only; exact ⟨by omega, by omega⟩
+          set ca : ℤ := if shellKernelCoeff s k n < 0 then -(shellKernelCoeff s k n) else shellKernelCoeff s k n
+          have hca : 0 ≤ ca := by dsimp [ca]; split_ifs <;> omega
+          have hrat : 0 ≤ (IBox30.ofRat ca 10000000000).lo ∧ 0 ≤ (IBox30.ofRat ca 10000000000).hi := by
+            unfold IBox30.ofRat; dsimp only
+            have hprod : 0 ≤ ca * iScale30 := mul_nonneg hca iScale30_pos.le
+            exact ⟨Int.ediv_nonneg hprod (by decide),
+                   Int.ediv_nonneg (add_nonneg hprod (by decide)) (by decide)⟩
+          have hm := ibox30_mulFast_nonneg_mr hrat.1 hrat.2 le_rfl (herrQ_nn n (by omega))
+          unfold IBox30.add; dsimp only; exact ⟨add_nonneg h1 hm.1, add_nonneg h2 hm.2⟩
     exact haux 13 le_rfl
   have houter : ∀ n, 0 ≤ ((List.range n).foldl (fun acc k =>
-      let qErr := (List.range 13).foldl (fun qAcc q =>
+      let inner := (List.range 13).foldl (fun acc2 q =>
         let c := shellKernelCoeff s k q
-        if c == 0 then qAcc
-        else
-          let ca := if c < 0 then -c else c
-          qAcc.add ((IBox30.ofRat ca 10000000000).mulFast (IBox30.mk 0 (errs q))))
-        (IBox30.ofInt 0)
-      acc.add ((bm.pow k).mulFast qErr)) (IBox30.ofInt 0)).lo ∧
+        let cAbs : ℤ := if c < 0 then -c else c
+        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q)))) (IBox30.ofInt 0)
+      acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)).lo ∧
       0 ≤ ((List.range n).foldl (fun acc k =>
-      let qErr := (List.range 13).foldl (fun qAcc q =>
+      let inner := (List.range 13).foldl (fun acc2 q =>
         let c := shellKernelCoeff s k q
-        if c == 0 then qAcc
-        else
-          let ca := if c < 0 then -c else c
-          qAcc.add ((IBox30.ofRat ca 10000000000).mulFast (IBox30.mk 0 (errs q))))
-        (IBox30.ofInt 0)
-      acc.add ((bm.pow k).mulFast qErr)) (IBox30.ofInt 0)).hi := by
+        let cAbs : ℤ := if c < 0 then -c else c
+        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q)))) (IBox30.ofInt 0)
+      acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)).hi := by
     intro n
     induction n with
     | zero =>
         change 0 ≤ (IBox30.ofInt 0).lo ∧ 0 ≤ (IBox30.ofInt 0).hi
-        unfold IBox30.ofInt; exact ⟨by omega, by omega⟩
+        unfold IBox30.ofInt; dsimp only; exact ⟨by simp, by simp⟩
     | succ n ih =>
         simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-        dsimp only
         have hm := ibox30_mulFast_nonneg_mr (hpow_nn n).1 (hpow_nn n).2 (hq_nn n).1 (hq_nn n).2
-        unfold IBox30.add; dsimp only; exact ⟨by omega, by omega⟩
+        unfold IBox30.add; dsimp only; exact ⟨add_nonneg ih.1 hm.1, add_nonneg ih.2 hm.2⟩
   exact (houter 7).2
 
 private lemma polyMem_absHi_sum_nonneg : ∀ {bs : List IBox} {rs : List ℝ},
@@ -456,22 +435,18 @@ private lemma shellKernelErrAcc_mem_mr (s : Fin 11) (bm : IBox30) (errs : ℕ �
         ∑ q ∈ Finset.range 13, (|(shellKernelCoeff s k q : ℝ)| / 10000000000) *
           ((errs q : ℝ) / (iScale30 : ℝ))) := by
   unfold shellKernelErrAcc
-  have hq_mem : ∀ k : ℕ, ((List.range 13).foldl (fun qAcc q =>
+  have hq_mem : ∀ k : ℕ, ((List.range 13).foldl (fun acc2 q =>
       let c := shellKernelCoeff s k q
-      if c == 0 then qAcc
-      else
-        let ca := if c < 0 then -c else c
-        qAcc.add ((IBox30.ofRat ca 10000000000).mulFast (IBox30.mk 0 (errs q))))
+      let cAbs : ℤ := if c < 0 then -c else c
+      acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q))))
       (IBox30.ofInt 0)).mem
       (∑ q ∈ Finset.range 13, (|(shellKernelCoeff s k q : ℝ)| / 10000000000) *
         ((errs q : ℝ) / (iScale30 : ℝ))) := by
     intro k
-    have haux : ∀ n ≤ 13, ((List.range n).foldl (fun qAcc q =>
+    have haux : ∀ n ≤ 13, ((List.range n).foldl (fun acc2 q =>
         let c := shellKernelCoeff s k q
-        if c == 0 then qAcc
-        else
-          let ca := if c < 0 then -c else c
-          qAcc.add ((IBox30.ofRat ca 10000000000).mulFast (IBox30.mk 0 (errs q))))
+        let cAbs : ℤ := if c < 0 then -c else c
+        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q))))
         (IBox30.ofInt 0)).mem
         (∑ q ∈ Finset.range n, (|(shellKernelCoeff s k q : ℝ)| / 10000000000) *
           ((errs q : ℝ) / (iScale30 : ℝ))) := by
@@ -479,35 +454,26 @@ private lemma shellKernelErrAcc_mem_mr (s : Fin 11) (bm : IBox30) (errs : ℕ �
       induction n with
       | zero => simpa using IBox30.mem_ofInt 0
       | succ n ih =>
-          rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, Finset.sum_range_succ]
-          dsimp only
-          by_cases hc : shellKernelCoeff s k n = 0
-          · have hb : (shellKernelCoeff s k n == 0) = true := beq_iff_eq.mpr hc
-            rw [hb]; simp [hc]; exact ih (by omega)
-          · have hb : (shellKernelCoeff s k n == 0) = false := beq_false_of_ne hc
-            rw [hb]; dsimp only
-            apply IBox30.mem_add (ih (by omega))
-            apply IBox30.mem_mulFast
-            · have h1 := IBox30.mem_ofRat
-                (if shellKernelCoeff s k n < 0 then -(shellKernelCoeff s k n) else shellKernelCoeff s k n)
-                (by decide : (0 : ℤ) < 10000000000)
-              have habs : ((if shellKernelCoeff s k n < 0 then -(shellKernelCoeff s k n) else shellKernelCoeff s k n : ℤ) : ℝ) =
-                  |(shellKernelCoeff s k n : ℝ)| := by
-                split_ifs with hlt
-                · rw [Int.cast_neg, abs_of_neg (by exact_mod_cast hlt)]
-                · rw [abs_of_nonneg (by exact_mod_cast (show 0 ≤ shellKernelCoeff s k n by omega))]
-              simpa [habs] using h1
-            · refine ⟨by simp; exact div_nonneg (by exact_mod_cast herrQ_nn n (by omega)) iScale30_real_pos.le, le_rfl⟩
+          simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, Finset.sum_range_succ]
+          apply IBox30.mem_add (ih (by omega))
+          apply IBox30.mem_mulFast
+          · have h1 := IBox30.mem_ofRat
+              (if shellKernelCoeff s k n < 0 then -(shellKernelCoeff s k n) else shellKernelCoeff s k n)
+              (by decide : (0 : ℤ) < 10000000000)
+            have habs : ((if shellKernelCoeff s k n < 0 then -(shellKernelCoeff s k n) else shellKernelCoeff s k n : ℤ) : ℝ) =
+                |(shellKernelCoeff s k n : ℝ)| := by
+              split_ifs with hlt
+              · rw [Int.cast_neg, abs_of_neg (by exact_mod_cast hlt)]
+              · rw [abs_of_nonneg (by exact_mod_cast (show 0 ≤ shellKernelCoeff s k n by omega))]
+            simpa [habs] using h1
+          · refine ⟨by simp; exact div_nonneg (by exact_mod_cast herrQ_nn n (by omega)) iScale30_real_pos.le, le_rfl⟩
     exact haux 13 le_rfl
   have houter : ∀ n, ((List.range n).foldl (fun acc k =>
-      let qErr := (List.range 13).foldl (fun qAcc q =>
+      let inner := (List.range 13).foldl (fun acc2 q =>
         let c := shellKernelCoeff s k q
-        if c == 0 then qAcc
-        else
-          let ca := if c < 0 then -c else c
-          qAcc.add ((IBox30.ofRat ca 10000000000).mulFast (IBox30.mk 0 (errs q))))
-        (IBox30.ofInt 0)
-      acc.add ((bm.pow k).mulFast qErr)) (IBox30.ofInt 0)).mem
+        let cAbs : ℤ := if c < 0 then -c else c
+        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q)))) (IBox30.ofInt 0)
+      acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)).mem
       (∑ k ∈ Finset.range n, uAbs ^ k *
         ∑ q ∈ Finset.range 13, (|(shellKernelCoeff s k q : ℝ)| / 10000000000) *
           ((errs q : ℝ) / (iScale30 : ℝ))) := by
@@ -515,14 +481,9 @@ private lemma shellKernelErrAcc_mem_mr (s : Fin 11) (bm : IBox30) (errs : ℕ �
     induction n with
     | zero => simpa using IBox30.mem_ofInt 0
     | succ n ih =>
-        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, Finset.sum_range_succ]
-        dsimp only
+        simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, Finset.sum_range_succ]
         exact IBox30.mem_add ih (IBox30.mem_mulFast (IBox30.mem_pow hbm n) (hq_mem n))
   exact houter 7
-
-private lemma list_finRange_map_getD {α : Type*} (n : ℕ) (f : Fin n → α) (s : Fin n) (d : α) :
-    ((List.finRange n).map f).getD s.1 d = f s := by
-  rw [List.getD_eq_getElem _ _ (by simp [s.2]), List.getElem_map, List.getElem_finRange]
 
 theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ}
     (hAB : A_sh ≤ B_sh) (hB : B_sh ≤ 98264) (hW_r : 0 < W_r) (hL : 0 < L) (hL27 : L ≤ 27)
@@ -579,7 +540,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
           List.getD_eq_getElem _ _ (by rw [hlenD]; exact hq)]
     rw [hgetP, hgetD]
     dsimp only
-    refine ⟨dR, by simp [mr30PolySub, hBL, hAL], hdR, by omega, fun r hr => ?_⟩
+    refine ⟨dR, by simp only [mr30PolySub, List.length_zipWith, hBL, hAL, min_self], hdR, add_nonneg hBe hAe, fun r hr => ?_⟩
     rw [hdEv]
     have hrew : (margPref (shellCapOfId shId) q (B_sh - r) - margPref (shellCapOfId shId) q (A_sh - r)) -
         (evalPoly pB (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)) - evalPoly pA (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ))) =
@@ -653,7 +614,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
       refine max_le (h1.trans ?_) (h2.trans ?_)
       · exact div_le_div_of_nonneg_right (by exact_mod_cast le_max_left uA.absHi uB.absHi) iScale30_real_pos.le
       · exact div_le_div_of_nonneg_right (by exact_mod_cast le_max_right uA.absHi uB.absHi) iScale30_real_pos.le
-    exact ⟨by change ((0 : ℤ) : ℝ) / (iScale30 : ℝ) ≤ _; simp [abs_nonneg], habs.trans hmax⟩
+    exact ⟨by dsimp only [bm]; simp [abs_nonneg], habs.trans hmax⟩
   have hsk : ∀ s : Fin 11,
       let res := shellKernelPolyMR s uPows mpDiffPolys L
       res.1.length = L ∧ 0 ≤ res.2 ∧
@@ -687,7 +648,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
         · exact h
         · linarith [iScale30_real_pos]
       exact_mod_cast this
-    change 0 ≤ intMaxFast uA.absHi uB.absHi
+    dsimp only [bm]
     rw [intMaxFast_eq]
     exact le_max_of_le_left h1z
   have herr_nn_all : ∀ s : Fin 11,
@@ -713,8 +674,7 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
         ∑ k ∈ Finset.range 7, |radialU r - (trialMesh : ℝ) / 2| ^ k *
           ∑ q ∈ Finset.range 13, (|(shellKernelCoeff s k q : ℝ)| / 10000000000) *
             (((mpDiffs.getD q ([], 0)).2 : ℝ) / (iScale30 : ℝ)) := by
-      unfold trialShellKernel
-      rw [Finset.sum_div, ← Finset.sum_sub_distrib]
+      rw [trialShellKernel_eq_prefix hAB hB s r, Finset.sum_div, ← Finset.sum_sub_distrib]
       refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
       have hrew : (radialU r - (trialMesh : ℝ) / 2) ^ k *
           (∑ q ∈ Finset.range 13, (shellKernelCoeff s k q : ℝ) *
@@ -796,7 +756,8 @@ theorem mem_shellPolyTruncBoxDataMR {shId A_sh B_sh tagA idxA tagB idxB a b rc W
         evalPoly (pR s) (((r : ℝ) - (rc : ℝ)) / (W_r : ℝ)) =
         trialShellKernel (shellCapOfId shId) A_sh B_sh s r / (10000000000 : ℝ) := by ring
     rw [hcancel] at htri2
-    push_cast; rw [add_div]; linarith
+    rw [Int.cast_add, add_div]
+    exact htri2.trans (add_le_add happ hpBound)
 
 def addKernelPolyDataMR (A B : List (List IBox × ℤ × ℤ)) : List (List IBox × ℤ × ℤ) :=
   List.zipWith (fun x y => (List.zipWith IBox.add x.1 y.1, x.2.1 + y.2.1, x.2.2 + y.2.2)) A B
@@ -840,17 +801,14 @@ lemma k012PolyBoxDataMR_len (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b
 private lemma polyMem_zipWith_add : ∀ {psB qsB : List IBox} {ps qs : List ℝ},
     PolyMem psB ps → PolyMem qsB qs →
     PolyMem (List.zipWith IBox.add psB qsB) (List.zipWith (· + ·) ps qs)
-  | [], [], [], [], _, _ => trivial
+  | [], _, [], _, _, _ => by simp [PolyMem]
+  | _, [], _, [], _, _ => by simp [PolyMem]
   | aB :: psB, bB :: qsB, a :: ps, b :: qs, ha, hb =>
       ⟨IBox.mem_add ha.1 hb.1, polyMem_zipWith_add ha.2 hb.2⟩
-  | [], _ :: _, [], _, _, _ => trivial
-  | _ :: _, [], _, [], _, _ => trivial
-  | [], [], _ :: _, _, h, _ => False.elim h
-  | [], [], [], _ :: _, _, h => False.elim h
+  | [], _, _ :: _, _, h, _ => False.elim h
   | _ :: _, _, [], _, h, _ => False.elim h
+  | _, [], _, _ :: _, _, h => False.elim h
   | _, _ :: _, _, [], _, h => False.elim h
-  | [], _ :: _, _ :: _, _, h, _ => False.elim h
-  | _ :: _, [], _, _ :: _, _, h => False.elim h
 
 lemma mem_addKernelPolyDataMR {A B : List (List IBox × ℤ × ℤ)} {fA fB : Fin 11 → ℕ → ℝ} {a b rc W L : ℕ}
     (hALen : A.length = 11) (hBLen : B.length = 11)
@@ -879,7 +837,7 @@ lemma mem_addKernelPolyDataMR {A B : List (List IBox × ℤ × ℤ)} {fA fB : Fi
   rcases hA with ⟨pA, hAL, hAM, hAe, hAk, hAap, hAbd⟩
   rcases hB with ⟨pB, hBL, hBM, hBe, hBk, hBap, hBbd⟩
   refine ⟨fun s => List.zipWith (· + ·) (pA s) (pB s), ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro s; rw [addKernelPolyDataMR_getD hALen hBLen s]; dsimp only; simp [hAL s, hBL s]
+  · intro s; rw [addKernelPolyDataMR_getD hALen hBLen s]; dsimp only; simp only [List.length_zipWith, hAL s, hBL s, min_self]
   · intro s
     rw [addKernelPolyDataMR_getD hALen hBLen s]; dsimp only
     exact polyMem_zipWith_add (hAM s) (hBM s)
