@@ -2146,11 +2146,12 @@ private lemma mr_hankel_main_eq {a b rc W L m : ℕ} (maskVal : ℝ)
       rw [Complex.ofReal_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun d _ => by push_cast; ring
   rw [hmain_eq]
-  have hcmul : ((maskVal : ℂ) * ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+  set S : ℂ := ∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
       (∑ r ∈ Finset.Ico a b,
         ((∑ d ∈ Finset.range (2 * L - 1), cFn s₁ s₂ d * (((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
         (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
-      PsiVal s₁ s₂).re = maskVal * _ := by
+      PsiVal s₁ s₂
+  have hcmul : ((maskVal : ℂ) * S).re = maskVal * S.re := by
     rw [Complex.mul_re]; simp
   rw [← hcmul]
   refine congrArg Complex.re ?_
@@ -2322,8 +2323,10 @@ private lemma mem_evalHankelReMR_inner {a b rc W L m : ℕ} (hab : a ≤ b) (hb 
     pairs psiPairs 0 0 0
   have hmain_re : (IBox.mk (fdivNat (res.1 - res.2.1) iScaleNat) (cdivNat (res.1 + res.2.1) iScaleNat)).mem
       (U.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum := by
-    have h1 := hfold.1
-    rw [← iScaleNat_cast_real] at h1
+    have h1 : |(U.map (fun idx => ((∑ d ∈ Finset.range (2 * L - 1), (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)).sum -
+        (res.1 : ℝ) / ((iScaleNat : ℝ) * (iScale : ℝ))| ≤
+        (res.2.1 : ℝ) / ((iScaleNat : ℝ) * (iScale : ℝ)) := by
+      rw [iScaleNat_cast_real]; exact hfold.1
     exact ibox_of_scaled_err iScaleNat_pos h1
   have hmask_main := IBox.mem_mulFast hmask hmain_re
   rw [hmain_sum] at hmask_main
@@ -2381,9 +2384,7 @@ private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (_hW 
   refine mem_evalHankelReMR_inner hab hb upperPairs11 hmask hEerr_nn happrox
     hpairs_len hpairs_ok (by unfold mkPsiPairs66; exact List.length_map ..) ?_
     (mr_hankel_main_eq maskVal cFn hcSym PsiVal)
-    (by
-      rw [sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym]
-      exact congrArg List.sum (List.map_congr_left fun _ _ => rfl))
+    (sum_fin11_upperPairs11_real Eerr (fun s₁ s₂ => ‖PsiVal s₁ s₂‖) hEsym)
     hE_len hE
   intro k hk
   set idx := upperPairs11[k]'hk
@@ -2742,9 +2743,22 @@ theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
           (((pairTuples39 s₁ s₂).map (fun q =>
             (q.1 : ℂ) * blockGenPoly39 N_tr (fun j => 8 * f j) q.2
               (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re
+      have hbox_eq : evalHankelReMR pre.maskBox pre.maskAbsGeom pre.pairs (mkPsiPairs66 (evalPsiMat10Fast pair.2))
+          (evalRBlockPowListBoxMR pre.W pre.L pre.Nt pre.rc pre.r2 pre.uRe pre.expRcBa pre.smM pre.smR pair.1) =
+          evalHankelReMR maskBox ((IBox.mk 0 maskBox.absHi).mulFast (geomSumPosBox a b)) pre.pairs
+            (mkPsiPairs66 (evalPsiMat10Fast pair.2))
+            (evalRBlockPowListBoxMR W L Nt rc (expSplit2Fast (7 * (rc : ℤ)) 20000)
+              (IBox.ofRat (7 * (W : ℤ)) 20000)
+              ((toIBox2 (expSplit2Fast (7 * (rc : ℤ)) 20000)).mulFast (IBox.ofInt ((b - a : ℕ) : ℤ)))
+              (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxMid)
+              (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxRad)
+              pair.1) := by
+        dsimp only [pre, mkBlockPrecompMR]
       have hone : (evalOneBlockAtFreqMR pre pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2))).mem
           ((if pair.1 = 0 then (1 : ℝ) else 2) * termVal) := by
         unfold evalOneBlockAtFreqMR
+        dsimp only
+        rw [hbox_eq]
         by_cases h0 : pair.1 = 0
         · have hb0 : (pair.1 == 0) = true := beq_iff_eq.mpr h0
           simp only [h0, hb0, ↓reduceIte, one_mul]
