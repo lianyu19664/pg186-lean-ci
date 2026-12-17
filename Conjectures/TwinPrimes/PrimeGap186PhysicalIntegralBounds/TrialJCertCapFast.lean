@@ -604,15 +604,187 @@ private lemma shellKernelErrAcc_congr (s : Fin 11) (bm : IBox30)
   dsimp only
   rw [hinner]
 
-/-- Materialized `List`-based equivalent of `shellPolyTruncBox`: evaluates `mpRadialEval30`
-only 13 times (once per `q < 13`) and `shellKernelPolyBox30` only 11 times (once per `s : Fin 11`)
-instead of ~1,000 times inside kernel `decide +kernel`. -/
+private def faulhaberTable30 (W : ℕ) : List (List IBox30) :=
+  (List.range 26).map (fun k => faulhaberScaled30 k W)
+
+private def prefixIntegratePoly30Fast (mp0 : IBox30) (W : ℕ) (faul : List (List IBox30))
+    (cs : List IBox30) : List IBox30 :=
+  let wBox := IBox30.ofInt (W : ℤ)
+  (List.range cs.length).foldl (fun acc k =>
+    let ck := cs.getD k (IBox30.ofInt 0)
+    p30Add acc (p30Scale (wBox.mulFast ck) (faul.getD k []))) [mp0]
+
+private lemma prefixIntegratePoly30Fast_eq (mp0 : IBox30) (W : ℕ) (cs : List IBox30)
+    (hlen : cs.length ≤ 26) :
+    prefixIntegratePoly30Fast mp0 W (faulhaberTable30 W) cs = prefixIntegratePoly30 mp0 W cs := by
+  unfold prefixIntegratePoly30Fast prefixIntegratePoly30 faulhaberTable30
+  dsimp only
+  refine foldl_congr_mem (List.range cs.length) _ _ (fun acc k hk => ?_) _
+  have hk' : k < 26 := by have := List.mem_range.mp hk; omega
+  rw [range_map_getD 26 _ _ hk']
+
+private def midPowTable30Aux (lin : List IBox30) : ℕ → List IBox30 → List (List IBox30)
+  | 0, _ => []
+  | n + 1, cur => cur :: midPowTable30Aux lin n (p30Mul cur lin)
+
+private lemma midPowTable30Aux_getD (lin : List IBox30) :
+    ∀ (n q : ℕ) (cur : List IBox30), q < n →
+      (midPowTable30Aux lin n cur).getD q [] = midPowPoly30Aux lin q cur
+  | 0, _, _, h => by omega
+  | n + 1, 0, cur, _ => rfl
+  | n + 1, q + 1, cur, h => by
+      simp only [midPowTable30Aux, List.getD_cons_succ, midPowPoly30Aux]
+      exact midPowTable30Aux_getD lin n q (p30Mul cur lin) (by omega)
+
+private def midPowTable30 (N₀ W : ℕ) : List (List IBox30) :=
+  let t0 := IBox30.ofRat ((2 * (N₀ : ℤ) + 1) * 2742997) (2 * 258046918656)
+  let wh := IBox30.ofRat ((W : ℤ) * 2742997) 258046918656
+  midPowTable30Aux [t0, wh] 13 [IBox30.ofInt 1]
+
+private lemma midPowTable30_getD (N₀ W q : ℕ) (hq : q < 13) :
+    (midPowTable30 N₀ W).getD q [] = midPowPoly30 N₀ W q :=
+  midPowTable30Aux_getD _ 13 q _ hq
+
+private def ibox30PowTableAux (a : IBox30) : ℕ → IBox30 → List IBox30
+  | 0, _ => []
+  | n + 1, cur => cur :: ibox30PowTableAux a n (cur.mulFast a)
+
+private lemma ibox30PowTableAux_getD (a : IBox30) :
+    ∀ (n q k : ℕ), q < n →
+      (ibox30PowTableAux a n (a.pow k)).getD q (IBox30.ofInt 0) = a.pow (k + q)
+  | 0, _, _, h => by omega
+  | n + 1, 0, k, _ => by simp [ibox30PowTableAux]
+  | n + 1, q + 1, k, h => by
+      simp only [ibox30PowTableAux, List.getD_cons_succ]
+      have h1 : (a.pow k).mulFast a = a.pow (k + 1) := rfl
+      rw [h1, ibox30PowTableAux_getD a n q (k + 1) (by omega)]
+      congr 1; omega
+
+private def ibox30PowTable13 (a : IBox30) : List IBox30 :=
+  ibox30PowTableAux a 13 (IBox30.ofInt 1)
+
+private lemma ibox30PowTable13_getD (a : IBox30) (q : ℕ) (hq : q < 13) :
+    (ibox30PowTable13 a).getD q (IBox30.ofInt 0) = a.pow q := by
+  have h := ibox30PowTableAux_getD a 13 q 0 hq
+  simpa [ibox30PowTable13, IBox30.pow] using h
+
+private def margLtCRadialList30 (mpRow : List IBox30) (N₀ N₁ X rc W_r : ℕ) :
+    List (List IBox30 × ℤ) :=
+  let W_b := N₁ - N₀
+  let tm := IBox30.ofRat 2742997 258046918656
+  let pProf := p30Scale tm (profPoly30 N₀ W_b 26)
+  let eProf := (tm.mulFast (profPolyErr30 N₀ W_b 26)).hi
+  let midPows := midPowTable30 N₀ W_b
+  let midEnd := IBox30.ofRat ((2 * ((N₀ + W_b : ℕ) : ℤ) + 1) * 2742997) (2 * 258046918656)
+  let midEndPows := ibox30PowTable13 midEnd
+  let faul := faulhaberTable30 W_b
+  let c0 := IBox30.ofRat ((X : ℤ) - (rc : ℤ) - (N₀ : ℤ)) (W_b : ℤ)
+  let c1 := IBox30.ofRat (-(W_r : ℤ)) (W_b : ℤ)
+  let wBox := IBox30.ofInt (W_b : ℤ)
+  (List.range 13).map (fun q =>
+    let mp0 := mpRow.getD q (IBox30.ofInt 0)
+    let pMid := midPows.getD q []
+    let full := p30Mul pProf pMid
+    let cs := full.take 26
+    let truncHi := p30TruncErrHi full 26
+    let eBox := ((IBox30.mk 0 eProf).mulFast (midEndPows.getD q (IBox30.ofInt 0))).add (IBox30.mk 0 truncHi)
+    let errHi := (wBox.mulFast eBox).hi
+    let pref := prefixIntegratePoly30Fast mp0 W_b faul cs
+    (p30ComposeAffine pref c0 c1, errHi))
+
+private lemma margLtCRadialList30_getD (mpRow : List IBox30) (N₀ N₁ X rc W_r q : ℕ) (hq : q < 13) :
+    (margLtCRadialList30 mpRow N₀ N₁ X rc W_r).getD q ([], 0) =
+      (margPrefOnRadialBox30 (mpRow.getD q (IBox30.ofInt 0)) N₀ N₁ X rc W_r (margLtCBlockPoly30 N₀ (N₁ - N₀) q).1,
+       (margLtCBlockPoly30 N₀ (N₁ - N₀) q).2) := by
+  unfold margLtCRadialList30 margPrefOnRadialBox30 margLtCBlockPoly30
+  dsimp only
+  rw [range_map_getD 13 _ _ hq, midPowTable30_getD _ _ q hq, ibox30PowTable13_getD _ q hq]
+  rw [prefixIntegratePoly30Fast_eq _ _ _ (by simp [List.length_take])]
+
+private def margMidRadialList30 (mpRow : List IBox30) (C_sh N₀ N₁ X rc W_r : ℕ) (logA : IBox30) :
+    List (List IBox30 × ℤ) :=
+  let W_b := N₁ - N₀
+  let tm := IBox30.ofRat 2742997 258046918656
+  let pProf := p30Scale tm (profPoly30 N₀ W_b 26)
+  let eProf := (tm.mulFast (profPolyErr30 N₀ W_b 26)).hi
+  let A := IBox30.ofRat (2 * (N₀ : ℤ) + 1) (2 * (C_sh : ℤ))
+  let B := IBox30.ofRat (W_b : ℤ) (C_sh : ℤ)
+  let pRho0 := oneSubLogCoeffs30 A B logA 26
+  let pEm := p30Scale (IBox30.ofRat 1 6) (invLinSqCoeffs30 (IBox30.ofInt (2 * (N₀ : ℤ) + 1)) (IBox30.ofInt (2 * (W_b : ℤ))) 26)
+  let pRho := p30Add pRho0 pEm
+  let eRho := rhoMidErr30 N₀ W_b 26
+  let rp := p30ProdTrunc pRho pProf eRho eProf 26
+  let midPows := midPowTable30 N₀ W_b
+  let faul := faulhaberTable30 W_b
+  let c0 := IBox30.ofRat ((X : ℤ) - (rc : ℤ) - (N₀ : ℤ)) (W_b : ℤ)
+  let c1 := IBox30.ofRat (-(W_r : ℤ)) (W_b : ℤ)
+  let wBox := IBox30.ofInt (W_b : ℤ)
+  (List.range 13).map (fun q =>
+    let mp0 := mpRow.getD q (IBox30.ofInt 0)
+    let pMid := midPows.getD q []
+    let tot := p30ProdTrunc rp.1 pMid rp.2 0 26
+    let errHi := (wBox.mulFast (IBox30.mk 0 tot.2)).hi
+    let pref := prefixIntegratePoly30Fast mp0 W_b faul tot.1
+    (p30ComposeAffine pref c0 c1, errHi))
+
+private lemma margMidRadialList30_getD (mpRow : List IBox30) (C_sh N₀ N₁ X rc W_r : ℕ) (logA : IBox30)
+    (q : ℕ) (hq : q < 13) :
+    (margMidRadialList30 mpRow C_sh N₀ N₁ X rc W_r logA).getD q ([], 0) =
+      (margPrefOnRadialBox30 (mpRow.getD q (IBox30.ofInt 0)) N₀ N₁ X rc W_r (margMidBlockPoly30 C_sh N₀ (N₁ - N₀) logA q).1,
+       (margMidBlockPoly30 C_sh N₀ (N₁ - N₀) logA q).2) := by
+  unfold margMidRadialList30 margPrefOnRadialBox30 margMidBlockPoly30
+  dsimp only
+  rw [range_map_getD 13 _ _ hq, midPowTable30_getD _ _ q hq]
+  rw [prefixIntegratePoly30Fast_eq _ _ _ (by unfold p30ProdTrunc; simp [List.length_take])]
+
+private def mpRadialEvalList30 (shId tag idx X rc W_r : ℕ) : List (List IBox30 × ℤ) :=
+  if tag == 0 then
+    List.replicate 13 ([IBox30.ofInt 0], 0)
+  else if tag == 1 then
+    let blk := margPrefCommonBlocks.getD idx (0, 0)
+    let mpRow := mpCommonEnds30.getD idx []
+    margLtCRadialList30 mpRow blk.1 blk.2 X rc W_r
+  else if tag == 2 then
+    let C_sh := shellCapOfId shId
+    let blk := (shellTailBlocks30 shId).getD idx (0, 0, 0, 0)
+    let mpRow := (shellTailEnds30 shId).getD idx []
+    if blk.2.1 ≤ C_sh then
+      margLtCRadialList30 mpRow blk.1 blk.2.1 X rc W_r
+    else
+      margMidRadialList30 mpRow C_sh blk.1 blk.2.1 X rc W_r (IBox30.mk blk.2.2.1 blk.2.2.2)
+  else
+    let mpRow := mpTailEnds30_2.getD 14 []
+    (List.range 13).map (fun q => ([mpRow.getD q (IBox30.ofInt 0)], 125000000000000000000000000000))
+
+private lemma mpRadialEvalList30_getD (shId tag idx X rc W_r q : ℕ) (hq : q < 13) :
+    (mpRadialEvalList30 shId tag idx X rc W_r).getD q ([], 0) =
+      mpRadialEval30 shId tag idx X rc W_r q := by
+  unfold mpRadialEvalList30 mpRadialEval30
+  by_cases h0 : (tag == 0) = true
+  · simp only [h0, ↓reduceIte, List.getD_eq_getElem, List.length_replicate, hq, List.getElem_replicate]
+  · simp only [h0, Bool.false_eq_true, ↓reduceIte]
+    by_cases h1 : (tag == 1) = true
+    · simp only [h1, ↓reduceIte]
+      exact margLtCRadialList30_getD _ _ _ _ _ _ q hq
+    · simp only [h1, Bool.false_eq_true, ↓reduceIte]
+      by_cases h2 : (tag == 2) = true
+      · simp only [h2, ↓reduceIte]
+        split_ifs with hle
+        · exact margLtCRadialList30_getD _ _ _ _ _ _ q hq
+        · exact margMidRadialList30_getD _ _ _ _ _ _ _ _ q hq
+      · simp only [h2, Bool.false_eq_true, ↓reduceIte]
+        rw [range_map_getD 13 _ _ hq]
+
+/-- Materialized `List`-based equivalent of `shellPolyTruncBox`: hoists `profPoly30`, `faulhaberScaled30`,
+`midPowPoly30`, and `pRho` out of `q < 13` so each endpoint evaluates them only once instead of 13 times. -/
 def shellPolyTruncBoxData (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
     List (List IBox × ℤ × ℤ) :=
+  let bList := mpRadialEvalList30 shId tagB idxB B_sh rc W_r
+  let aList := mpRadialEvalList30 shId tagA idxA A_sh rc W_r
   let mpDiffs : List (List IBox30 × ℤ) :=
     (List.range 13).map (fun q =>
-      let bRes := mpRadialEval30 shId tagB idxB B_sh rc W_r q
-      let aRes := mpRadialEval30 shId tagA idxA A_sh rc W_r q
+      let bRes := bList.getD q ([], 0)
+      let aRes := aList.getD q ([], 0)
       (p30Sub bRes.1 aRes.1, bRes.2 + aRes.2))
   let uA := IBox30.ofRat (5 * (2 * (a : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656)
   let uB := IBox30.ofRat (5 * (2 * (b : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656)
@@ -639,20 +811,20 @@ lemma shellPolyTruncBoxData_getD (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r 
   rw [finRange11_map_getD]
   have hmp1 : ∀ q < 13,
       (((List.range 13).map (fun q =>
-        let bRes := mpRadialEval30 shId tagB idxB B_sh rc W_r q
-        let aRes := mpRadialEval30 shId tagA idxA A_sh rc W_r q
+        let bRes := (mpRadialEvalList30 shId tagB idxB B_sh rc W_r).getD q ([], 0)
+        let aRes := (mpRadialEvalList30 shId tagA idxA A_sh rc W_r).getD q ([], 0)
         (p30Sub bRes.1 aRes.1, bRes.2 + aRes.2))).getD q ([], 0)).1 =
       p30Sub (mpRadialEval30 shId tagB idxB B_sh rc W_r q).1
              (mpRadialEval30 shId tagA idxA A_sh rc W_r q).1 := fun q hq => by
-    rw [range_map_getD 13 _ _ hq]
+    rw [range_map_getD 13 _ _ hq, mpRadialEvalList30_getD _ _ _ _ _ _ q hq, mpRadialEvalList30_getD _ _ _ _ _ _ q hq]
   have hmp2 : ∀ q < 13,
       (((List.range 13).map (fun q =>
-        let bRes := mpRadialEval30 shId tagB idxB B_sh rc W_r q
-        let aRes := mpRadialEval30 shId tagA idxA A_sh rc W_r q
+        let bRes := (mpRadialEvalList30 shId tagB idxB B_sh rc W_r).getD q ([], 0)
+        let aRes := (mpRadialEvalList30 shId tagA idxA A_sh rc W_r).getD q ([], 0)
         (p30Sub bRes.1 aRes.1, bRes.2 + aRes.2))).getD q ([], 0)).2 =
       (mpRadialEval30 shId tagB idxB B_sh rc W_r q).2 +
       (mpRadialEval30 shId tagA idxA A_sh rc W_r q).2 := fun q hq => by
-    rw [range_map_getD 13 _ _ hq]
+    rw [range_map_getD 13 _ _ hq, mpRadialEvalList30_getD _ _ _ _ _ _ q hq, mpRadialEvalList30_getD _ _ _ _ _ _ q hq]
   rw [shellKernelPolyBox30_congr s rc W_r hmp1, shellKernelErrAcc_congr s _ hmp2]
 
 def addKernelPolyData (A B : List (List IBox × ℤ × ℤ)) : List (List IBox × ℤ × ℤ) :=
