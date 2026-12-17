@@ -119,115 +119,267 @@ def cap35265PrecompMR (blk : Cap35265RBlk) : BlockPrecompMR :=
 def cap35265EvalBlkMR (blk : Cap35265RBlk) : IBox :=
   evalBlockWithPreMR (cap35265PrecompMR blk) cap35265PeMain
 
+private def cap35265PeC (j : ℕ) : List (ℕ × List CBox) := (cap35265PeMain.drop (j * 24)).take 24
+
+private lemma cap35265PeMain_split4 :
+    cap35265PeMain = cap35265PeC 0 ++ cap35265PeC 1 ++ cap35265PeC 2 ++ cap35265PeC 3 := by
+  have hlen : cap35265PeMain.length ≤ 4 * 24 := by decide +kernel
+  have hdrop : ∀ k, (cap35265PeMain.drop (k * 24)).take 24 ++ cap35265PeMain.drop ((k + 1) * 24) = cap35265PeMain.drop (k * 24) := by
+    intro k
+    have h1 : (k + 1) * 24 = 24 + k * 24 := by ring
+    rw [h1, ← List.drop_drop, List.take_append_drop]
+  have h4 : cap35265PeMain.drop (4 * 24) = [] := List.drop_eq_nil_of_le hlen
+  have h3 := hdrop 3; rw [h4, List.append_nil] at h3
+  have h2 := hdrop 2; rw [← h3] at h2
+  have h1 := hdrop 1; rw [← h2] at h1
+  have h0 := hdrop 0; rw [← h1] at h0
+  unfold cap35265PeC
+  simpa [List.append_assoc] using h0.symm
+
+private def cap35265ChunkMR (k j : ℕ) (q : ℤ) : Bool :=
+  decide (q * 10000000000000000000000000 ≤ (evalBlockWithPreMR (cap35265PrecompMR (cap35265RBlks.getD k cap35265RBlkDef)) (cap35265PeC j)).lo)
+
+private lemma c35265_0_0 : cap35265ChunkMR 0 0 (767321255698) = true := by decide +kernel
+private lemma c35265_0_1 : cap35265ChunkMR 0 1 (-410578532) = true := by decide +kernel
+private lemma c35265_0_2 : cap35265ChunkMR 0 2 (-5310389) = true := by decide +kernel
+private lemma c35265_0_3 : cap35265ChunkMR 0 3 (-4774) = true := by decide +kernel
 private lemma cap35265BlkOk_0 :
     (cap35265RBlks.getD 0 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 0 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 0 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (767321255698 * 10000000000000000000000000) (-410578532 * 10000000000000000000000000) (-5310389 * 10000000000000000000000000) (-4774 * 10000000000000000000000000) _
+    c35265_0_0 c35265_0_1 c35265_0_2 c35265_0_3 (by decide)
 
+private lemma c35265_1_0 : cap35265ChunkMR 1 0 (3638484035239) = true := by decide +kernel
+private lemma c35265_1_1 : cap35265ChunkMR 1 1 (577816300) = true := by decide +kernel
+private lemma c35265_1_2 : cap35265ChunkMR 1 2 (-30274540) = true := by decide +kernel
+private lemma c35265_1_3 : cap35265ChunkMR 1 3 (-13502) = true := by decide +kernel
 private lemma cap35265BlkOk_1 :
     (cap35265RBlks.getD 1 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 1 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 1 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (3638484035239 * 10000000000000000000000000) (577816300 * 10000000000000000000000000) (-30274540 * 10000000000000000000000000) (-13502 * 10000000000000000000000000) _
+    c35265_1_0 c35265_1_1 c35265_1_2 c35265_1_3 (by decide)
 
+private lemma c35265_2_0 : cap35265ChunkMR 2 0 (183493242470) = true := by decide +kernel
+private lemma c35265_2_1 : cap35265ChunkMR 2 1 (177208369) = true := by decide +kernel
+private lemma c35265_2_2 : cap35265ChunkMR 2 2 (-1754977) = true := by decide +kernel
+private lemma c35265_2_3 : cap35265ChunkMR 2 3 (-123) = true := by decide +kernel
 private lemma cap35265BlkOk_2 :
     (cap35265RBlks.getD 2 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 2 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 2 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (183493242470 * 10000000000000000000000000) (177208369 * 10000000000000000000000000) (-1754977 * 10000000000000000000000000) (-123 * 10000000000000000000000000) _
+    c35265_2_0 c35265_2_1 c35265_2_2 c35265_2_3 (by decide)
 
+private lemma c35265_3_0 : cap35265ChunkMR 3 0 (3295623962121) = true := by decide +kernel
+private lemma c35265_3_1 : cap35265ChunkMR 3 1 (6822774583) = true := by decide +kernel
+private lemma c35265_3_2 : cap35265ChunkMR 3 2 (-35170634) = true := by decide +kernel
+private lemma c35265_3_3 : cap35265ChunkMR 3 3 (11568) = true := by decide +kernel
 private lemma cap35265BlkOk_3 :
     (cap35265RBlks.getD 3 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 3 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 3 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (3295623962121 * 10000000000000000000000000) (6822774583 * 10000000000000000000000000) (-35170634 * 10000000000000000000000000) (11568 * 10000000000000000000000000) _
+    c35265_3_0 c35265_3_1 c35265_3_2 c35265_3_3 (by decide)
 
+private lemma c35265_4_0 : cap35265ChunkMR 4 0 (2867916850090) = true := by decide +kernel
+private lemma c35265_4_1 : cap35265ChunkMR 4 1 (13812004009) = true := by decide +kernel
+private lemma c35265_4_2 : cap35265ChunkMR 4 2 (-35583204) = true := by decide +kernel
+private lemma c35265_4_3 : cap35265ChunkMR 4 3 (38045) = true := by decide +kernel
 private lemma cap35265BlkOk_4 :
     (cap35265RBlks.getD 4 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 4 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 4 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (2867916850090 * 10000000000000000000000000) (13812004009 * 10000000000000000000000000) (-35583204 * 10000000000000000000000000) (38045 * 10000000000000000000000000) _
+    c35265_4_0 c35265_4_1 c35265_4_2 c35265_4_3 (by decide)
 
+private lemma c35265_5_0 : cap35265ChunkMR 5 0 (2486172577771) = true := by decide +kernel
+private lemma c35265_5_1 : cap35265ChunkMR 5 1 (20931290972) = true := by decide +kernel
+private lemma c35265_5_2 : cap35265ChunkMR 5 2 (-33217732) = true := by decide +kernel
+private lemma c35265_5_3 : cap35265ChunkMR 5 3 (60539) = true := by decide +kernel
 private lemma cap35265BlkOk_5 :
     (cap35265RBlks.getD 5 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 5 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 5 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (2486172577771 * 10000000000000000000000000) (20931290972 * 10000000000000000000000000) (-33217732 * 10000000000000000000000000) (60539 * 10000000000000000000000000) _
+    c35265_5_0 c35265_5_1 c35265_5_2 c35265_5_3 (by decide)
 
+private lemma c35265_6_0 : cap35265ChunkMR 6 0 (678405910992) = true := by decide +kernel
+private lemma c35265_6_1 : cap35265ChunkMR 6 1 (7601337266) = true := by decide +kernel
+private lemma c35265_6_2 : cap35265ChunkMR 6 2 (-9182766) = true := by decide +kernel
+private lemma c35265_6_3 : cap35265ChunkMR 6 3 (21518) = true := by decide +kernel
 private lemma cap35265BlkOk_6 :
     (cap35265RBlks.getD 6 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 6 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 6 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (678405910992 * 10000000000000000000000000) (7601337266 * 10000000000000000000000000) (-9182766 * 10000000000000000000000000) (21518 * 10000000000000000000000000) _
+    c35265_6_0 c35265_6_1 c35265_6_2 c35265_6_3 (by decide)
 
+private lemma c35265_7_0 : cap35265ChunkMR 7 0 (1480691317913) = true := by decide +kernel
+private lemma c35265_7_1 : cap35265ChunkMR 7 1 (20039514856) = true := by decide +kernel
+private lemma c35265_7_2 : cap35265ChunkMR 7 2 (-19784785) = true := by decide +kernel
+private lemma c35265_7_3 : cap35265ChunkMR 7 3 (54721) = true := by decide +kernel
 private lemma cap35265BlkOk_7 :
     (cap35265RBlks.getD 7 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 7 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 7 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (1480691317913 * 10000000000000000000000000) (20039514856 * 10000000000000000000000000) (-19784785 * 10000000000000000000000000) (54721 * 10000000000000000000000000) _
+    c35265_7_0 c35265_7_1 c35265_7_2 c35265_7_3 (by decide)
 
+private lemma c35265_8_0 : cap35265ChunkMR 8 0 (1109991225673) = true := by decide +kernel
+private lemma c35265_8_1 : cap35265ChunkMR 8 1 (18600999920) = true := by decide +kernel
+private lemma c35265_8_2 : cap35265ChunkMR 8 2 (-14246707) = true := by decide +kernel
+private lemma c35265_8_3 : cap35265ChunkMR 8 3 (47945) = true := by decide +kernel
 private lemma cap35265BlkOk_8 :
     (cap35265RBlks.getD 8 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 8 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 8 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (1109991225673 * 10000000000000000000000000) (18600999920 * 10000000000000000000000000) (-14246707 * 10000000000000000000000000) (47945 * 10000000000000000000000000) _
+    c35265_8_0 c35265_8_1 c35265_8_2 c35265_8_3 (by decide)
 
+private lemma c35265_9_0 : cap35265ChunkMR 9 0 (770933154169) = true := by decide +kernel
+private lemma c35265_9_1 : cap35265ChunkMR 9 1 (15002728917) = true := by decide +kernel
+private lemma c35265_9_2 : cap35265ChunkMR 9 2 (-9383709) = true := by decide +kernel
+private lemma c35265_9_3 : cap35265ChunkMR 9 3 (36647) = true := by decide +kernel
 private lemma cap35265BlkOk_9 :
     (cap35265RBlks.getD 9 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 9 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 9 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (770933154169 * 10000000000000000000000000) (15002728917 * 10000000000000000000000000) (-9383709 * 10000000000000000000000000) (36647 * 10000000000000000000000000) _
+    c35265_9_0 c35265_9_1 c35265_9_2 c35265_9_3 (by decide)
 
+private lemma c35265_10_0 : cap35265ChunkMR 10 0 (1646595716522) = true := by decide +kernel
+private lemma c35265_10_1 : cap35265ChunkMR 10 1 (38701279697) = true := by decide +kernel
+private lemma c35265_10_2 : cap35265ChunkMR 10 2 (-17880959) = true := by decide +kernel
+private lemma c35265_10_3 : cap35265ChunkMR 10 3 (86532) = true := by decide +kernel
 private lemma cap35265BlkOk_10 :
     (cap35265RBlks.getD 10 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 10 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 10 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (1646595716522 * 10000000000000000000000000) (38701279697 * 10000000000000000000000000) (-17880959 * 10000000000000000000000000) (86532 * 10000000000000000000000000) _
+    c35265_10_0 c35265_10_1 c35265_10_2 c35265_10_3 (by decide)
 
+private lemma c35265_11_0 : cap35265ChunkMR 11 0 (1439662193427) = true := by decide +kernel
+private lemma c35265_11_1 : cap35265ChunkMR 11 1 (42608015551) = true := by decide +kernel
+private lemma c35265_11_2 : cap35265ChunkMR 11 2 (-12108053) = true := by decide +kernel
+private lemma c35265_11_3 : cap35265ChunkMR 11 3 (82947) = true := by decide +kernel
 private lemma cap35265BlkOk_11 :
     (cap35265RBlks.getD 11 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 11 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 11 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (1439662193427 * 10000000000000000000000000) (42608015551 * 10000000000000000000000000) (-12108053 * 10000000000000000000000000) (82947 * 10000000000000000000000000) _
+    c35265_11_0 c35265_11_1 c35265_11_2 c35265_11_3 (by decide)
 
+private lemma c35265_12_0 : cap35265ChunkMR 12 0 (1257561944492) = true := by decide +kernel
+private lemma c35265_12_1 : cap35265ChunkMR 12 1 (45272467079) = true := by decide +kernel
+private lemma c35265_12_2 : cap35265ChunkMR 12 2 (-6736564) = true := by decide +kernel
+private lemma c35265_12_3 : cap35265ChunkMR 12 3 (75515) = true := by decide +kernel
 private lemma cap35265BlkOk_12 :
     (cap35265RBlks.getD 12 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 12 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 12 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (1257561944492 * 10000000000000000000000000) (45272467079 * 10000000000000000000000000) (-6736564 * 10000000000000000000000000) (75515 * 10000000000000000000000000) _
+    c35265_12_0 c35265_12_1 c35265_12_2 c35265_12_3 (by decide)
 
+private lemma c35265_13_0 : cap35265ChunkMR 13 0 (1109385415656) = true := by decide +kernel
+private lemma c35265_13_1 : cap35265ChunkMR 13 1 (47276199358) = true := by decide +kernel
+private lemma c35265_13_2 : cap35265ChunkMR 13 2 (-2033059) = true := by decide +kernel
+private lemma c35265_13_3 : cap35265ChunkMR 13 3 (66557) = true := by decide +kernel
 private lemma cap35265BlkOk_13 :
     (cap35265RBlks.getD 13 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 13 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 13 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (1109385415656 * 10000000000000000000000000) (47276199358 * 10000000000000000000000000) (-2033059 * 10000000000000000000000000) (66557 * 10000000000000000000000000) _
+    c35265_13_0 c35265_13_1 c35265_13_2 c35265_13_3 (by decide)
 
+private lemma c35265_14_0 : cap35265ChunkMR 14 0 (969699470916) = true := by decide +kernel
+private lemma c35265_14_1 : cap35265ChunkMR 14 1 (47831677231) = true := by decide +kernel
+private lemma c35265_14_2 : cap35265ChunkMR 14 2 (1961822) = true := by decide +kernel
+private lemma c35265_14_3 : cap35265ChunkMR 14 3 (55992) = true := by decide +kernel
 private lemma cap35265BlkOk_14 :
     (cap35265RBlks.getD 14 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 14 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 14 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (969699470916 * 10000000000000000000000000) (47831677231 * 10000000000000000000000000) (1961822 * 10000000000000000000000000) (55992 * 10000000000000000000000000) _
+    c35265_14_0 c35265_14_1 c35265_14_2 c35265_14_3 (by decide)
 
+private lemma c35265_15_0 : cap35265ChunkMR 15 0 (859569354988) = true := by decide +kernel
+private lemma c35265_15_1 : cap35265ChunkMR 15 1 (48171739835) = true := by decide +kernel
+private lemma c35265_15_2 : cap35265ChunkMR 15 2 (5233361) = true := by decide +kernel
+private lemma c35265_15_3 : cap35265ChunkMR 15 3 (46115) = true := by decide +kernel
 private lemma cap35265BlkOk_15 :
     (cap35265RBlks.getD 15 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 15 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 15 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (859569354988 * 10000000000000000000000000) (48171739835 * 10000000000000000000000000) (5233361 * 10000000000000000000000000) (46115 * 10000000000000000000000000) _
+    c35265_15_0 c35265_15_1 c35265_15_2 c35265_15_3 (by decide)
 
+private lemma c35265_16_0 : cap35265ChunkMR 16 0 (755120159101) = true := by decide +kernel
+private lemma c35265_16_1 : cap35265ChunkMR 16 1 (47338176351) = true := by decide +kernel
+private lemma c35265_16_2 : cap35265ChunkMR 16 2 (7749179) = true := by decide +kernel
+private lemma c35265_16_3 : cap35265ChunkMR 16 3 (36320) = true := by decide +kernel
 private lemma cap35265BlkOk_16 :
     (cap35265RBlks.getD 16 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 16 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 16 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (755120159101 * 10000000000000000000000000) (47338176351 * 10000000000000000000000000) (7749179 * 10000000000000000000000000) (36320 * 10000000000000000000000000) _
+    c35265_16_0 c35265_16_1 c35265_16_2 c35265_16_3 (by decide)
 
+private lemma c35265_17_0 : cap35265ChunkMR 17 0 (276522198545) = true := by decide +kernel
+private lemma c35265_17_1 : cap35265ChunkMR 17 1 (18613244407) = true := by decide +kernel
+private lemma c35265_17_2 : cap35265ChunkMR 17 2 (3657643) = true := by decide +kernel
+private lemma c35265_17_3 : cap35265ChunkMR 17 3 (12036) = true := by decide +kernel
 private lemma cap35265BlkOk_17 :
     (cap35265RBlks.getD 17 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 17 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 17 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (276522198545 * 10000000000000000000000000) (18613244407 * 10000000000000000000000000) (3657643 * 10000000000000000000000000) (12036 * 10000000000000000000000000) _
+    c35265_17_0 c35265_17_1 c35265_17_2 c35265_17_3 (by decide)
 
+private lemma c35265_18_0 : cap35265ChunkMR 18 0 (389803703005) = true := by decide +kernel
+private lemma c35265_18_1 : cap35265ChunkMR 18 1 (27479687373) = true := by decide +kernel
+private lemma c35265_18_2 : cap35265ChunkMR 18 2 (5963012) = true := by decide +kernel
+private lemma c35265_18_3 : cap35265ChunkMR 18 3 (15605) = true := by decide +kernel
 private lemma cap35265BlkOk_18 :
     (cap35265RBlks.getD 18 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 18 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 18 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (389803703005 * 10000000000000000000000000) (27479687373 * 10000000000000000000000000) (5963012 * 10000000000000000000000000) (15605 * 10000000000000000000000000) _
+    c35265_18_0 c35265_18_1 c35265_18_2 c35265_18_3 (by decide)
 
+private lemma c35265_19_0 : cap35265ChunkMR 19 0 (530125877692) = true := by decide +kernel
+private lemma c35265_19_1 : cap35265ChunkMR 19 1 (39834742341) = true := by decide +kernel
+private lemma c35265_19_2 : cap35265ChunkMR 19 2 (9725862) = true := by decide +kernel
+private lemma c35265_19_3 : cap35265ChunkMR 19 3 (18306) = true := by decide +kernel
 private lemma cap35265BlkOk_19 :
     (cap35265RBlks.getD 19 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 19 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 19 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (530125877692 * 10000000000000000000000000) (39834742341 * 10000000000000000000000000) (9725862 * 10000000000000000000000000) (18306 * 10000000000000000000000000) _
+    c35265_19_0 c35265_19_1 c35265_19_2 c35265_19_3 (by decide)
 
+private lemma c35265_20_0 : cap35265ChunkMR 20 0 (61819383749) = true := by decide +kernel
+private lemma c35265_20_1 : cap35265ChunkMR 20 1 (4838612722) = true := by decide +kernel
+private lemma c35265_20_2 : cap35265ChunkMR 20 2 (1261895) = true := by decide +kernel
+private lemma c35265_20_3 : cap35265ChunkMR 20 3 (1891) = true := by decide +kernel
 private lemma cap35265BlkOk_20 :
     (cap35265RBlks.getD 20 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 20 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 20 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (61819383749 * 10000000000000000000000000) (4838612722 * 10000000000000000000000000) (1261895 * 10000000000000000000000000) (1891 * 10000000000000000000000000) _
+    c35265_20_0 c35265_20_1 c35265_20_2 c35265_20_3 (by decide)
 
+private lemma c35265_21_0 : cap35265ChunkMR 21 0 (3201433443195) = true := by decide +kernel
+private lemma c35265_21_1 : cap35265ChunkMR 21 1 (317146781189) = true := by decide +kernel
+private lemma c35265_21_2 : cap35265ChunkMR 21 2 (109852731) = true := by decide +kernel
+private lemma c35265_21_3 : cap35265ChunkMR 21 3 (-366) = true := by decide +kernel
 private lemma cap35265BlkOk_21 :
     (cap35265RBlks.getD 21 cap35265RBlkDef).lo ≤
-      (cap35265EvalBlkMR (cap35265RBlks.getD 21 cap35265RBlkDef)).lo := by
-  decide +kernel
+      (cap35265EvalBlkMR (cap35265RBlks.getD 21 cap35265RBlkDef)).lo :=
+  evalBlockWithPreMR_lo_ge_4 _ cap35265PeMain (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
+    cap35265PeMain_split4 (3201433443195 * 10000000000000000000000000) (317146781189 * 10000000000000000000000000) (109852731 * 10000000000000000000000000) (-366 * 10000000000000000000000000) _
+    c35265_21_0 c35265_21_1 c35265_21_2 c35265_21_3 (by decide)
 
 lemma cap35265RBlks_mr_chk : ∀ blk ∈ cap35265RBlks,
     blk.lo ≤ (cap35265EvalBlkMR blk).lo := by

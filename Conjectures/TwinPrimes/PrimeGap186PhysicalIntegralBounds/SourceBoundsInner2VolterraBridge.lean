@@ -1527,10 +1527,8 @@ theorem evalInner2RadBlockQuad2Fast_eq (blk : Inner2RadBlk) (K_oct Nt : ℕ)
   refine evalInner2RadBlockQuad2Fast_loop_eq blk K_oct Nt sigRadNum sigRadDen freqG
     _ _ _ _ _ _ _ _ rfl rfl ?_ ?_
   · intro s₁ s₂ hle
-    dsimp only
     rw [finRange11_getD_eq, finRange11_getD_eq, if_pos hle, hp2 s₁, hp2 s₂]
   · intro m s₁ s₂ hle
-    dsimp only
     rw [finRange11_getD_eq, finRange11_getD_eq, if_pos hle,
         finRange11_getD_eq, finRange11_getD_eq, if_pos hle,
         he1 s₁, he2 s₁, he1 s₂, he2 s₂]

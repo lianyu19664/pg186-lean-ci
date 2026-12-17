@@ -2596,6 +2596,41 @@ lemma evalBlockWithPreMR_eq (pre : BlockPrecompMR) (ms : List (ℕ × List CBox)
       acc.add (evalOneBlockAtFreqMR pre pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0) := by
   cases pre; rfl
 
+private lemma foldl_add_ibox_shift {α : Type} (xs : List α) (f : α → IBox) (init : IBox) :
+    xs.foldl (fun acc x => acc.add (f x)) init =
+    init.add (xs.foldl (fun acc x => acc.add (f x)) (IBox.ofInt 0)) := by
+  induction xs generalizing init with
+  | nil => cases init; simp [IBox.add, IBox.ofInt]
+  | cons x xs ih =>
+      simp only [List.foldl_cons]
+      rw [ih, ih ((IBox.ofInt 0).add (f x))]
+      cases init; cases f x; cases xs.foldl (fun acc x => acc.add (f x)) (IBox.ofInt 0)
+      simp [IBox.add, IBox.ofInt, add_assoc]
+
+lemma evalBlockWithPreMR_append (pre : BlockPrecompMR) (ms₁ ms₂ : List (ℕ × List CBox)) :
+    evalBlockWithPreMR pre (ms₁ ++ ms₂) =
+    (evalBlockWithPreMR pre ms₁).add (evalBlockWithPreMR pre ms₂) := by
+  cases pre
+  unfold evalBlockWithPreMR
+  dsimp only
+  rw [List.foldl_append]
+  exact foldl_add_ibox_shift ms₂ _ _
+
+lemma evalBlockWithPreMR_lo_ge_4 (pre : BlockPrecompMR)
+    (ms c0 c1 c2 c3 : List (ℕ × List CBox))
+    (hsplit : ms = c0 ++ c1 ++ c2 ++ c3)
+    (l0 l1 l2 l3 target : ℤ)
+    (h0 : decide (l0 ≤ (evalBlockWithPreMR pre c0).lo) = true)
+    (h1 : decide (l1 ≤ (evalBlockWithPreMR pre c1).lo) = true)
+    (h2 : decide (l2 ≤ (evalBlockWithPreMR pre c2).lo) = true)
+    (h3 : decide (l3 ≤ (evalBlockWithPreMR pre c3).lo) = true)
+    (hsum : decide (target ≤ l0 + l1 + l2 + l3) = true) :
+    target ≤ (evalBlockWithPreMR pre ms).lo := by
+  rw [hsplit]
+  simp only [decide_eq_true_eq] at h0 h1 h2 h3 hsum
+  simp only [evalBlockWithPreMR_append, IBox.add]
+  omega
+
 def evalBlocksByFreqMR (blks : List BlockPrecompMR) (ms : List (ℕ × List CBox)) : List IBox :=
   ms.foldl (fun accs pair =>
     let m := pair.1
