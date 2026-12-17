@@ -1032,4 +1032,116 @@ lemma evalBlockMChunk10FastData_eq (a b rc W L Nt P : ℕ) (maskBox : IBox)
   refine foldl_congr_mem ms _ _ (fun acc pair _ => ?_) _
   rw [evalRBlockPowListBoxFast2_eq, shiftedPowSumsFast_eq, expSplit2Fast_eq, hp, he]
 
+
+structure BlockPrecomp where
+  W : ℕ
+  L : ℕ
+  Nt : ℕ
+  rc : ℕ
+  maskBox : IBox
+  maskAbs : IBox
+  geomBox : IBox
+  r2 : IBox2
+  uRe : IBox
+  expRcBa : IBox
+  scaledMoms : List IBox
+  pList : List (List IBox)
+  e12Mat : List (List IBox)
+
+def mkBlockPrecomp (a b rc W L Nt P : ℕ) (maskBox : IBox)
+    (rData : List (List IBox × ℤ × ℤ)) : BlockPrecomp :=
+  let sps := shiftedPowSumsFast a b rc P
+  let uRe := IBox.ofRat (7 * (W : ℤ)) 20000
+  let r2 := expSplit2Fast (7 * (rc : ℤ)) 20000
+  let expRcBa := (toIBox2 r2).mulFast (IBox.ofInt ((b - a : ℕ) : ℤ))
+  let scaledMoms := (List.range (2 * L + Nt)).map (fun k => IBox.ofRat (sps.getD k 0) ((W : ℤ) ^ k))
+  let pList := rData.map Prod.fst
+  let eList := rData.map (fun x => x.2.1)
+  let kMaxList := (List.finRange 11).map (fun s => ((pList.getD s.1 []).map IBox.absHi).sum + eList.getD s.1 0)
+  let e12Mat := (List.finRange 11).map (fun s₁ =>
+    (List.finRange 11).map (fun s₂ =>
+      ((IBox.mk 0 (eList.getD s₁.1 0)).mulFast (IBox.mk 0 (kMaxList.getD s₂.1 0))).add
+        ((IBox.mk 0 (kMaxList.getD s₁.1 0)).mulFast (IBox.mk 0 (eList.getD s₂.1 0)))))
+  { W := W, L := L, Nt := Nt, rc := rc, maskBox := maskBox,
+    maskAbs := IBox.mk 0 maskBox.absHi, geomBox := geomSumPosBox a b,
+    r2 := r2, uRe := uRe, expRcBa := expRcBa, scaledMoms := scaledMoms,
+    pList := pList, e12Mat := e12Mat }
+
+private def evalOneBlockAtFreq (b : BlockPrecomp) (m : ℕ) (psiGet : Fin 11 → Fin 11 → CBox) : IBox :=
+  let EBox := evalRBlockPowListBoxFast2 b.W b.L b.Nt m b.rc b.r2 b.uRe b.expRcBa b.scaledMoms
+  let term := evalHankelBlockBoxFast b.L b.maskBox b.maskAbs b.geomBox b.pList b.e12Mat psiGet EBox
+  let coeff := if m == 0 then IBox.ofInt 1 else IBox.ofInt 2
+  coeff.mulFast term.re
+
+/-- Loop-interchanged evaluator: computes `evalPsiMat10Fast` ONCE per frequency and shares it
+across all blocks in `blks`. -/
+def evalBlocksByFreqFast (blks : List BlockPrecomp) (ms : List (ℕ × List CBox)) : List IBox :=
+  ms.foldl (fun accs pair =>
+    let m := pair.1
+    let psiMat := evalPsiMat10Fast pair.2
+    let psiGet := psiMatLookup psiMat
+    List.zipWith (fun acc b => acc.add (evalOneBlockAtFreq b m psiGet)) accs blks)
+    (List.replicate blks.length (IBox.ofInt 0))
+
+private lemma evalBlocksByFreqFast_aux (blks : List BlockPrecomp)
+    (ms : List (ℕ × List CBox)) (accs : List IBox) (hacc : accs.length = blks.length)
+    (k : ℕ) (hk : k < blks.length) :
+    (ms.foldl (fun accs pair =>
+      let m := pair.1
+      let psiMat := evalPsiMat10Fast pair.2
+      let psiGet := psiMatLookup psiMat
+      List.zipWith (fun acc b => acc.add (evalOneBlockAtFreq b m psiGet)) accs blks) accs).getD k (IBox.ofInt 0) =
+    ms.foldl (fun acc pair =>
+      let m := pair.1
+      let psiMat := evalPsiMat10Fast pair.2
+      let psiGet := psiMatLookup psiMat
+      acc.add (evalOneBlockAtFreq (blks[k]'hk) m psiGet)) (accs.getD k (IBox.ofInt 0)) := by
+  induction ms generalizing accs with
+  | nil => rfl
+  | cons pair rest ih =>
+      simp only [List.foldl_cons]
+      have hlen : (List.zipWith (fun acc b => acc.add (evalOneBlockAtFreq b pair.1 (psiMatLookup (evalPsiMat10Fast pair.2)))) accs blks).length = blks.length := by
+        simp [List.length_zipWith, hacc]
+      rw [ih _ hlen]
+      congr 1
+      have hk1 : k < accs.length := by omega
+      have hk2 : k < (List.zipWith (fun acc b => acc.add (evalOneBlockAtFreq b pair.1 (psiMatLookup (evalPsiMat10Fast pair.2)))) accs blks).length := by omega
+      rw [List.getD_eq_getElem _ _ hk2, List.getElem_zipWith, List.getD_eq_getElem _ _ hk1]
+
+lemma evalBlocksByFreqFast_len (blks : List BlockPrecomp) (ms : List (ℕ × List CBox)) :
+    (evalBlocksByFreqFast blks ms).length = blks.length := by
+  unfold evalBlocksByFreqFast
+  have haux : ∀ (xs : List (ℕ × List CBox)) (accs : List IBox),
+      accs.length = blks.length →
+      (xs.foldl (fun accs pair =>
+        let m := pair.1
+        let psiMat := evalPsiMat10Fast pair.2
+        let psiGet := psiMatLookup psiMat
+        List.zipWith (fun acc b => acc.add (evalOneBlockAtFreq b m psiGet)) accs blks) accs).length = blks.length := by
+    intro xs
+    induction xs with
+    | nil => intro accs h; exact h
+    | cons pair rest ih =>
+        intro accs h
+        simp only [List.foldl_cons]
+        exact ih _ (by simp [List.length_zipWith, h])
+  exact haux ms _ (by simp)
+
+lemma evalBlocksByFreqFast_getD (blks : List BlockPrecomp) (ms : List (ℕ × List CBox))
+    (k : ℕ) (hk : k < blks.length) :
+    (evalBlocksByFreqFast blks ms).getD k (IBox.ofInt 0) =
+    ms.foldl (fun acc pair =>
+      acc.add (evalOneBlockAtFreq (blks[k]'hk) pair.1 (psiMatLookup (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0) := by
+  unfold evalBlocksByFreqFast
+  rw [evalBlocksByFreqFast_aux blks ms _ (by simp) k hk]
+  simp [List.getD_eq_getElem, hk]
+
+lemma evalBlockMChunk10FastData_eq_fold (a b rc W L Nt P : ℕ) (maskBox : IBox)
+    (rData : List (List IBox × ℤ × ℤ)) (ms : List (ℕ × List CBox)) :
+    evalBlockMChunk10FastData a b rc W L Nt P maskBox rData ms =
+    ms.foldl (fun acc pair =>
+      acc.add (evalOneBlockAtFreq (mkBlockPrecomp a b rc W L Nt P maskBox rData) pair.1
+        (psiMatLookup (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0) :=
+  rfl
+
 end PrimeGap186PhysicalIntegralBounds
