@@ -2462,7 +2462,7 @@ private lemma mem_evalHankelReMR_of_psiPairs {a b rc W L m : ℕ}
   have hlen3 : (EBox.map (fun z => iboxMid z.im)).length = 2 * L - 1 := by rw [List.length_map]; exact hE_len
   have hlen4 : (EBox.map (fun z => iboxRad z.im)).length = 2 * L - 1 := by rw [List.length_map]; exact hE_len
   exact Eq.mp
-    (congrArg (fun b : IBox => b.mem
+    (congrArg (fun bx : IBox => bx.mem
       (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
         (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
           (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
