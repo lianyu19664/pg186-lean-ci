@@ -190,7 +190,6 @@ private lemma shellKernelPolyMR_mem (s : Fin 11) {rc W_r L : ℕ} (hW_r : 0 < W_
         rcases ih (by omega) with ⟨hL1, he1, pR1, hpR1, happ1⟩
         dsimp only
         rw [@List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil]
-        dsimp only
         set st := (List.range n).foldl (fun st a =>
           let coeffs := (List.range 13).map (fun q => shellKernelCoeff s a q)
           if coeffs.all (fun c => c == 0) then st
