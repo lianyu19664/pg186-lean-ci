@@ -135,7 +135,7 @@ theorem inner2_kind0_hhi_of_tv {K_oct K_freq E_G : ℕ}
     (fun m hm1 hm2 s₁ s₂ => ?_) (le_rfl (a := C_tail)) ?_
   · set z : ℂ := Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m
     have hz_le : ‖z‖ ≤ 1 := by
-      simp only [z, norm_mul, norm_pow, norm_rootOfUnity, one_pow, mul_one,
+      simp only [z, norm_mul, norm_pow, rootOfUnity_norm, one_pow, mul_one,
         Complex.norm_exp, Complex.neg_re, Complex.ofReal_re]
       exact Real.exp_le_one_iff.mpr (by linarith)
     have hz_ne : z ≠ 1 := exp_neg_mul_rootOfUnity_ne_one hK_oct (by omega) hm2 hσ_ge
@@ -481,7 +481,7 @@ theorem inner2_kind1_hhi_of_tv {K_oct K_freq E_G N_bins : ℕ}
     (fun m hm1 hm2 s₁ s₂ => ?_) (le_rfl (a := C_tail)) ?_
   · set z : ℂ := Complex.exp (-(σ : ℂ)) * rootOfUnity (8 * K_oct) ^ m
     have hz_le : ‖z‖ ≤ 1 := by
-      simp only [z, norm_mul, norm_pow, norm_rootOfUnity, one_pow, mul_one,
+      simp only [z, norm_mul, norm_pow, rootOfUnity_norm, one_pow, mul_one,
         Complex.norm_exp, Complex.neg_re, Complex.ofReal_re]
       exact Real.exp_le_one_iff.mpr (by linarith)
     have hz_ne : z ≠ 1 := exp_neg_mul_rootOfUnity_ne_one hK_oct (by omega) hm2 hσ_ge
