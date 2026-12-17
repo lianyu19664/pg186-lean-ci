@@ -212,14 +212,34 @@ theorem inner2_kind1_hS_bound (N_bins : ℕ) (t : ℕ → ℝ) :
         refine Finset.prod_congr rfl (fun l hl => ?_)
         have hne : l ≠ k := (Finset.mem_erase.mp hl).1
         simp [hne]
-      rw [← mul_assoc, mul_comm ((cNorm : ℝ) ^ 39), mul_assoc, Finset.mul_sum]
+      rw [← mul_assoc, mul_comm ((cNorm : ℝ) ^ 39), mul_assoc, Finset.mul_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [Finset.mul_sum, Finset.mul_sum]
+      rw [Finset.mul_sum]
       simp_rw [hfactor k]
-      rw [← Finset.sum_mul, Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun dq _ => ?_)
-      rw [hprof, Finset.mul_sum, Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun i _ => by ring)
+      rw [Finset.mul_sum]
+      have hcomm_i : ∀ i : Fin 39,
+          (∑ s : Fin 11, (trialKernel012 s r / (10000000000 : ℝ)) *
+            trialAngularCell (trialAngularSignature s) (fun l => (idx l).val)) ^ 2 *
+          ((∏ l : Fin 39, (trialProfileValue (idx l).val : ℝ) ^ 2) *
+            ∑ dq ∈ Finset.Icc dqLo (min dqHi (idx k).val),
+              ∏ l : Fin 39,
+                if l = i then
+                  (trialCellWeight (t (m + 1)) (if l = k then (idx l).val - dq else (idx l).val) -
+                    trialCellWeight ((thr - t (m + 1)) / ord) (if l = k then (idx l).val - dq else (idx l).val))
+                else trialCellWeight (t (m + 1)) (if l = k then (idx l).val - dq else (idx l).val)) =
+          ∑ dq ∈ Finset.Icc dqLo (min dqHi (idx k).val),
+            outerShellPrefix 2 (fun l => (idx l).val) ^ 2 *
+              ∏ l : Fin 39,
+                if l = i then
+                  (trialCellWeight (t (m + 1)) (if l = k then (idx l).val - dq else (idx l).val) -
+                    trialCellWeight ((thr - t (m + 1)) / ord) (if l = k then (idx l).val - dq else (idx l).val))
+                else trialCellWeight (t (m + 1)) (if l = k then (idx l).val - dq else (idx l).val) := by
+        intro i
+        rw [hprof, ← mul_assoc, mul_comm ((∑ s : Fin 11, (trialKernel012 s r / (10000000000 : ℝ)) *
+            trialAngularCell (trialAngularSignature s) (fun l => (idx l).val)) ^ 2), Finset.mul_sum]
+      simp_rw [hcomm_i]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl (fun dq _ => by rw [← Finset.mul_sum])
     · simp
   simp_rw [hrhs_cell]
   -- Swap sums on RHS to `∑ dq ∈ Icc dqLo dqHi, if dq ≤ r then ∑ idx', ... else 0`
@@ -269,17 +289,12 @@ theorem inner2_kind1_hS_bound (N_bins : ℕ) (t : ℕ → ℝ) :
       intro idx
       split_ifs with hsum
       · refine Finset.sum_congr rfl (fun k _ => ?_)
-        rw [← Finset.sum_filter]
-        refine Finset.sum_congr ?_ (fun dq hdq => ?_)
-        · ext dq; simp only [Finset.mem_Icc, Finset.mem_filter]; constructor
-          · intro h; exact ⟨⟨h.1, h.2.trans (min_le_left _ _)⟩, h.2.trans ((min_le_right _ _).trans (Nat.lt_succ_iff.mp (idx k).isLt))⟩
-          · intro h
-            by_cases hle : dq ≤ (idx k).val
-            · exact ⟨h.1.1, le_min h.1.2 hle⟩
-            · exact absurd h.2 (by omega)
-        · simp only [Finset.mem_Icc] at hdq
-          have hle : dq ≤ (idx k).val := hdq.2.trans (min_le_right _ _)
-          simp [hsum, hle]
+        simp_rw [hsum, true_and]
+        rw [← Finset.sum_filter, ← Finset.sum_filter, Finset.filter_filter]
+        refine Finset.sum_congr ?_ (fun _ _ => rfl)
+        ext dq; simp only [Finset.mem_Icc, Finset.mem_filter]
+        have hidx_le : (idx k).val ≤ r := Nat.lt_succ_iff.mp (idx k).isLt
+        omega
       · simp [hsum]
     simp_rw [hstep1]
     rw [Finset.sum_comm]
@@ -381,7 +396,7 @@ theorem inner2_kind1_hS_bound (N_bins : ℕ) (t : ℕ → ℝ) :
       · subst hlk; simp at hl; exact Fin.ext hl
       · simp [hlk] at hl; exact Fin.ext hl
     · intro y hy
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hy
       have hle_y : ∀ l : Fin 39, (if l = k then (y l).val - dq else (y l).val) < r - dq + 1 := by
         intro l
         have hle_sum : (y l).val ≤ ∑ j : Fin 39, (y j).val :=
@@ -409,8 +424,9 @@ theorem inner2_kind1_hS_bound (N_bins : ℕ) (t : ℕ → ℝ) :
         · subst hlk; apply Fin.ext; simp; omega
         · apply Fin.ext; simp [hlk]
     · intro idx _
-      congr 1
-      · congr 1; funext l; by_cases hlk : l = k <;> simp [hlk]
+      refine congr_arg₂ (· * ·) ?_ ?_
+      · refine congrArg (fun f => outerShellPrefix 2 f ^ 2) ?_
+        funext l; by_cases hlk : l = k <;> simp [hlk]
       · refine Finset.sum_congr rfl (fun i _ => Finset.prod_congr rfl (fun l _ => ?_))
         by_cases hlk : l = k <;> simp [hlk]
   · rfl
@@ -1654,7 +1670,7 @@ theorem inner2_kind2_hhi_of_tv {K_oct K_freq E_G : ℕ}
             unfold genPoly at hacc hp_eq ⊢
             simp_rw [Complex.ofReal_add, add_mul, Finset.sum_add_distrib, Complex.ofReal_mul,
               Complex.ofReal_natCast, mul_assoc, ← Finset.mul_sum]
-            rw [hacc, hp_eq]
+            rw [hacc, ← hp_eq]; rfl
       exact hfold_gen _ (fun p hp => (expandSignatureNat_all_ok s₁ s₂ p hp).1)
     rw [hscale, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     have hblk_norm : ∀ p ∈ expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂),
@@ -1680,7 +1696,7 @@ theorem inner2_kind2_hhi_of_tv {K_oct K_freq E_G : ℕ}
       have h3938_n : 39 * (39 - 1) = 1482 := by decide
       have h3938 : ((39 * (39 - 1) : ℕ) : ℝ) = 1482 := by exact_mod_cast h3938_n
       rw [hch39, h3938]
-      simp only [blkVal]; field_simp [hsc_pos.ne']; ring
+      simp only [blkVal, Nat.reduceSub]; field_simp [hsc_pos.ne']; ring
     have hfold_norm : ‖(expandSignatureNat 39 (trialAngularList s₁ ++ trialAngularList s₂)).foldl
         (fun acc p => acc + (p.1 : ℂ) * evalCJet3Block 39 jets p.2) 0‖ ≤ sumCoeff s₁ s₂ / sc ^ 39 := by
       suffices ∀ (L : List (ℕ × List ℕ)) (accC : ℂ) (accR : ℝ),
