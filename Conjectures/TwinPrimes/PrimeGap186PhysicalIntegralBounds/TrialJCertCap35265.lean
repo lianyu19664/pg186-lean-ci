@@ -169,9 +169,13 @@ theorem cap35265_lower : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
     have hev := (mem_evalBlockMChunk10MR (N_tr := 89525) hab hW hb98 hWle (by decide) (by decide) hdist
       (cap35265Mask_mem blk.mid) (k012PolyBoxData_len ..) (fun s => k012PolyBoxData_getD _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ s)
       hlen012 hp012 herr012 hk012 cap35265PeMain cap35265PeMain_mem).1
+    have hev' : ((cap35265EvalBlkMR blk).lo : ℝ) / (iScale : ℝ) ≤ _ := by
+      unfold cap35265EvalBlkMR cap35265PrecompMR
+      rw [evalBlockWithPreMR_eq]
+      exact hev
     have hchk_r : (blk.lo : ℝ) / (iScale : ℝ) ≤ ((cap35265EvalBlkMR blk).lo : ℝ) / (iScale : ℝ) :=
       div_le_div_of_nonneg_right (Int.cast_le.mpr hchk) iScale_pos.le
-    have hlo_le : (blk.lo : ℝ) / (iScale : ℝ) ≤ _ := hchk_r.trans hev
+    have hlo_le : (blk.lo : ℝ) / (iScale : ℝ) ≤ _ := hchk_r.trans hev'
     refine hlo_le.trans_eq (congrArg List.sum (List.map_congr_left fun pair _ => ?_))
     congr 1
     refine congrArg Complex.re (Finset.sum_congr rfl fun s₁ _ => Finset.sum_congr rfl fun s₂ _ => ?_)

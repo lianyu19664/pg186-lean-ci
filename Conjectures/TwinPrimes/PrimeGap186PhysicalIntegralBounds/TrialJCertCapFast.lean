@@ -2582,6 +2582,20 @@ def evalOneBlockAtFreqMR (b : BlockPrecompMR) (m : ℕ) (psiPairs : List PsiPair
   let term := evalHankelReMR b.maskBox b.maskAbsGeom b.pairs psiPairs EBox
   if m == 0 then term else term.add term
 
+def evalBlockWithPreMR (pre : BlockPrecompMR) (ms : List (ℕ × List CBox)) : IBox :=
+  match pre with
+  | ⟨W, L, Nt, rc, maskBox, maskAbsGeom, r2, uRe, expRcBa, smM, smR, pairs⟩ =>
+    ms.foldl (fun acc pair =>
+      let EBox := evalRBlockPowListBoxMR W L Nt pair.1 rc r2 uRe expRcBa smM smR
+      let term := evalHankelReMR maskBox maskAbsGeom pairs (mkPsiPairs66 (evalPsiMat10Fast pair.2)) EBox
+      acc.add (if pair.1 == 0 then term else term.add term)) (IBox.ofInt 0)
+
+lemma evalBlockWithPreMR_eq (pre : BlockPrecompMR) (ms : List (ℕ × List CBox)) :
+    evalBlockWithPreMR pre ms =
+    ms.foldl (fun acc pair =>
+      acc.add (evalOneBlockAtFreqMR pre pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0) := by
+  cases pre; rfl
+
 def evalBlocksByFreqMR (blks : List BlockPrecompMR) (ms : List (ℕ × List CBox)) : List IBox :=
   ms.foldl (fun accs pair =>
     let m := pair.1

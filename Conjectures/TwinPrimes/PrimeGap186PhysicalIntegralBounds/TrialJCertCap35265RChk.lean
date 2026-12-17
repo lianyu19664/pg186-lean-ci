@@ -117,8 +117,7 @@ def cap35265PrecompMR (blk : Cap35265RBlk) : BlockPrecompMR :=
   mkBlockPrecompMR blk.a blk.b blk.rc blk.W 10 16 35 (cap35265MaskBox blk.mid) rData
 
 def cap35265EvalBlkMR (blk : Cap35265RBlk) : IBox :=
-  cap35265PeMain.foldl (fun acc pair =>
-    acc.add (evalOneBlockAtFreqMR (cap35265PrecompMR blk) pair.1 (mkPsiPairs66 (evalPsiMat10Fast pair.2)))) (IBox.ofInt 0)
+  evalBlockWithPreMR (cap35265PrecompMR blk) cap35265PeMain
 
 private lemma cap35265BlkOk_0 :
     (cap35265RBlks.getD 0 cap35265RBlkDef).lo ≤

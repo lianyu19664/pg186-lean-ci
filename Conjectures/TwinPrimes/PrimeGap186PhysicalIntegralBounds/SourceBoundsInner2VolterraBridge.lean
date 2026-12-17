@@ -1307,6 +1307,42 @@ private lemma foldl_congr_mem_i2 {α β : Type} (xs : List β) (f g : α → β 
 /-- Materialized, hoisted fast evaluator equivalent to `evalInner2RadBlockQuad2`:
 computes `k012PolyBoxData`, `momsMat`, `expB`, `expRc`, `polyErrMat`, and `pBoundMat` ONCE per block,
 and `zHi`, `expZHi`, `taylorFactor`, `expJc` ONCE per frequency. -/
+structure Inner2RadPre where
+  expRc : IBox2
+  factNt : ℕ
+  momsMatList : List (List (List IBox2))
+  polyErrMat : List (List ℤ)
+  pBoundMat : List (List IBox2)
+
+def evalInner2RadWithPre (blk : Inner2RadBlk) (K_oct Nt : ℕ)
+    (sigRadNum sigRadDen : ℤ) (pre : Inner2RadPre)
+    (freqG : List (ℕ × List (List CBox2))) : IBox2 :=
+  match pre with
+  | ⟨expRc, factNt, momsMatList, polyErrMat, pBoundMat⟩ =>
+    freqG.foldl (fun acc entry =>
+      let m := entry.1
+      let G := entry.2
+      let cs := IBox2.cosSinOctant2 K_oct (m * blk.rc)
+      let expJc := CBox2.ofPolar expRc cs.1 cs.2.neg
+      let basis := evalBasis2 (radialWindowStepBox2 K_oct m blk.W sigRadNum sigRadDen) Nt
+      let zHi := radStepNormHi2 K_oct m blk.W sigRadNum sigRadDen
+      let expZHi := expSplit2Fast zHi.hi iScale2
+      let taylorFactor := ((zHi.pow Nt).divNat factNt).mulFast expZHi
+      let mSum : IBox2 := (List.finRange 11).foldl (fun acc1 s₁ =>
+        let mRow := momsMatList.getD s₁.1 []
+        let peRow := polyErrMat.getD s₁.1 []
+        let pbRow := pBoundMat.getD s₁.1 []
+        (List.finRange 11).foldl (fun acc2 s₂ =>
+          if s₁.1 ≤ s₂.1 then
+            let err := peRow.getD s₂.1 0 + max 0 ((pbRow.getD s₂.1 (IBox2.ofInt 0)).mulFast taylorFactor).hi
+            let qBox := evalBlockFromBasis2 expJc (mRow.getD s₂.1 []) basis err
+            let gBox := if s₁ = s₂ then cmatGet2 G s₁ s₂
+                        else (cmatGet2 G s₁ s₂).add (cmatGet2 G s₂ s₁)
+            acc2.add (qBox.mulFast gBox).re
+          else acc2) acc1) (IBox2.ofInt 0)
+      let wt : ℤ := if m = 0 then 1 else 2
+      acc.add (mSum.mulFast (IBox2.ofInt wt))) (IBox2.ofInt 0)
+
 def evalInner2RadBlockQuad2Fast (blk : Inner2RadBlk) (K_oct Nt : ℕ)
     (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2))) : IBox2 :=
   let L_poly : ℕ := 10
@@ -1350,29 +1386,8 @@ def evalInner2RadBlockQuad2Fast (blk : Inner2RadBlk) (K_oct Nt : ℕ)
           let B2 := e2List.getD s₂.1 0
           expRc.mulFast (IBox2.ofRat (len * ((B1 + e1) * (B2 + e2))) 1000000000000000000000000000000000000)
         else IBox2.ofInt 0))
-  freqG.foldl (fun acc entry =>
-    let m := entry.1
-    let G := entry.2
-    let cs := IBox2.cosSinOctant2 K_oct (m * blk.rc)
-    let expJc := CBox2.ofPolar expRc cs.1 cs.2.neg
-    let basis := evalBasis2 (radialWindowStepBox2 K_oct m blk.W sigRadNum sigRadDen) Nt
-    let zHi := radStepNormHi2 K_oct m blk.W sigRadNum sigRadDen
-    let expZHi := expSplit2Fast zHi.hi iScale2
-    let taylorFactor := ((zHi.pow Nt).divNat factNt).mulFast expZHi
-    let mSum : IBox2 := (List.finRange 11).foldl (fun acc1 s₁ =>
-      let mRow := momsMatList.getD s₁.1 []
-      let peRow := polyErrMat.getD s₁.1 []
-      let pbRow := pBoundMat.getD s₁.1 []
-      (List.finRange 11).foldl (fun acc2 s₂ =>
-        if s₁.1 ≤ s₂.1 then
-          let err := peRow.getD s₂.1 0 + max 0 ((pbRow.getD s₂.1 (IBox2.ofInt 0)).mulFast taylorFactor).hi
-          let qBox := evalBlockFromBasis2 expJc (mRow.getD s₂.1 []) basis err
-          let gBox := if s₁ = s₂ then cmatGet2 G s₁ s₂
-                      else (cmatGet2 G s₁ s₂).add (cmatGet2 G s₂ s₁)
-          acc2.add (qBox.mulFast gBox).re
-        else acc2) acc1) (IBox2.ofInt 0)
-    let wt : ℤ := if m = 0 then 1 else 2
-    acc.add (mSum.mulFast (IBox2.ofInt wt))) (IBox2.ofInt 0)
+  evalInner2RadWithPre blk K_oct Nt sigRadNum sigRadDen
+    ⟨expRc, factNt, momsMatList, polyErrMat, pBoundMat⟩ freqG
 
 private lemma expPosConjRoot2_eq_fast (K_oct m rc : ℕ) (sigRadNum sigRadDen : ℤ) :
     CBox2.ofPolar (expSplit2Fast (sigRadNum * (rc : ℤ)) sigRadDen)
@@ -1483,7 +1498,8 @@ theorem evalInner2RadBlockQuad2Fast_eq (blk : Inner2RadBlk) (K_oct Nt : ℕ)
     (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2))) :
     evalInner2RadBlockQuad2Fast blk K_oct Nt sigRadNum sigRadDen freqG =
     evalInner2RadBlockQuad2 blk K_oct Nt sigRadNum sigRadDen freqG := by
-  unfold evalInner2RadBlockQuad2Fast evalInner2RadBlockQuad2
+  unfold evalInner2RadBlockQuad2Fast evalInner2RadWithPre evalInner2RadBlockQuad2
+  dsimp only
   set rData := k012PolyBoxData blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
     blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
     blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
