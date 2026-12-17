@@ -185,7 +185,7 @@ lemma natSqrtFast_eq (n : ℕ) : natSqrtFast n = Nat.sqrt n := by
   unfold natSqrtFast
   by_cases h0 : n = 0
   · subst h0; rfl
-  · have hbeq : Nat.beq n 0 = false := Nat.beq_eq_false_iff_ne.mpr h0
+  · have hbeq : Nat.beq n 0 = false := by cases n with | zero => contradiction | succ _ => rfl
     simp only [hbeq, Bool.false_eq_true, ↓reduceIte]
     set s := natSqrtNewton 80 n (natSqrtInit 64 n 1)
     split_ifs with h
@@ -212,13 +212,13 @@ private def iboxPow33Fast (a : IBox) : IBox :=
   a.mulFast p32
 
 private lemma iboxPow33Fast_eq (a : IBox) : iboxPow33Fast a = a.pow 33 := by
-  have h1 : a.pow 1 = a.mul (IBox.ofInt 1) := by unfold IBox.pow; simp [IBox.pow]
-  have h2 : a.pow 2 = (a.pow 1).mul (a.pow 1) := by unfold IBox.pow; rfl
-  have h4 : a.pow 4 = (a.pow 2).mul (a.pow 2) := by unfold IBox.pow; rfl
-  have h8 : a.pow 8 = (a.pow 4).mul (a.pow 4) := by unfold IBox.pow; rfl
-  have h16 : a.pow 16 = (a.pow 8).mul (a.pow 8) := by unfold IBox.pow; rfl
-  have h32 : a.pow 32 = (a.pow 16).mul (a.pow 16) := by unfold IBox.pow; rfl
-  have h33 : a.pow 33 = a.mul (a.pow 32) := by unfold IBox.pow; rfl
+  have h1 : a.pow 1 = a.mul (IBox.ofInt 1) := by conv_lhs => unfold IBox.pow; simp [IBox.pow]
+  have h2 : a.pow 2 = (a.pow 1).mul (a.pow 1) := by conv_lhs => unfold IBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h4 : a.pow 4 = (a.pow 2).mul (a.pow 2) := by conv_lhs => unfold IBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h8 : a.pow 8 = (a.pow 4).mul (a.pow 4) := by conv_lhs => unfold IBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h16 : a.pow 16 = (a.pow 8).mul (a.pow 8) := by conv_lhs => unfold IBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h32 : a.pow 32 = (a.pow 16).mul (a.pow 16) := by conv_lhs => unfold IBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h33 : a.pow 33 = a.mul (a.pow 32) := by conv_lhs => unfold IBox.pow; simp only [Nat.reduceMod, one_ne_zero, ↓reduceIte]
   rw [h33, h32, h16, h8, h4, h2, h1]
   unfold iboxPow33Fast
   simp only [IBox.mulFast_eq]
@@ -233,13 +233,13 @@ private def cboxPow33Fast (a : CBox) : CBox :=
   a.mulFast p32
 
 private lemma cboxPow33Fast_eq (a : CBox) : cboxPow33Fast a = a.pow 33 := by
-  have h1 : a.pow 1 = a.mul (CBox.ofIBox (IBox.ofInt 1)) := by unfold CBox.pow; simp [CBox.pow]
-  have h2 : a.pow 2 = (a.pow 1).mul (a.pow 1) := by unfold CBox.pow; rfl
-  have h4 : a.pow 4 = (a.pow 2).mul (a.pow 2) := by unfold CBox.pow; rfl
-  have h8 : a.pow 8 = (a.pow 4).mul (a.pow 4) := by unfold CBox.pow; rfl
-  have h16 : a.pow 16 = (a.pow 8).mul (a.pow 8) := by unfold CBox.pow; rfl
-  have h32 : a.pow 32 = (a.pow 16).mul (a.pow 16) := by unfold CBox.pow; rfl
-  have h33 : a.pow 33 = a.mul (a.pow 32) := by unfold CBox.pow; rfl
+  have h1 : a.pow 1 = a.mul (CBox.ofIBox (IBox.ofInt 1)) := by conv_lhs => unfold CBox.pow; simp [CBox.pow]
+  have h2 : a.pow 2 = (a.pow 1).mul (a.pow 1) := by conv_lhs => unfold CBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h4 : a.pow 4 = (a.pow 2).mul (a.pow 2) := by conv_lhs => unfold CBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h8 : a.pow 8 = (a.pow 4).mul (a.pow 4) := by conv_lhs => unfold CBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h16 : a.pow 16 = (a.pow 8).mul (a.pow 8) := by conv_lhs => unfold CBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h32 : a.pow 32 = (a.pow 16).mul (a.pow 16) := by conv_lhs => unfold CBox.pow; simp only [Nat.reduceMod, Nat.reduceDiv, ↓reduceIte]
+  have h33 : a.pow 33 = a.mul (a.pow 32) := by conv_lhs => unfold CBox.pow; simp only [Nat.reduceMod, one_ne_zero, ↓reduceIte]
   rw [h33, h32, h16, h8, h4, h2, h1]
   unfold cboxPow33Fast
   simp only [CBox.mulFast_eq]
