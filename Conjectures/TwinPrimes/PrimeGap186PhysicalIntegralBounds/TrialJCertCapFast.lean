@@ -550,4 +550,214 @@ lemma evalDiffBlockMChunk10Fast_lo_ge_8 (a b rc W L Nt P : ℕ) (maskBox : IBox)
   simp only [evalDiffBlockMChunk10Fast_append, IBox.add]
   omega
 
+
+private lemma shellKernelPolyBox30_congr (s : Fin 11) (rc W : ℕ)
+    {f g : ℕ → List IBox30} (hfg : ∀ q < 13, f q = g q) :
+    shellKernelPolyBox30 s rc W f = shellKernelPolyBox30 s rc W g := by
+  unfold shellKernelPolyBox30
+  dsimp only
+  have hq : ∀ a,
+      (List.range 13).foldl (fun qAcc q =>
+        let c := shellKernelCoeff s a q
+        if c == 0 then qAcc
+        else p30Add qAcc (p30Scale (IBox30.ofRat c 10000000000) (f q))) [] =
+      (List.range 13).foldl (fun qAcc q =>
+        let c := shellKernelCoeff s a q
+        if c == 0 then qAcc
+        else p30Add qAcc (p30Scale (IBox30.ofRat c 10000000000) (g q))) [] := fun a =>
+    foldl_congr_mem (List.range 13) _ _ (fun qAcc q hq => by rw [hfg q (List.mem_range.mp hq)]) []
+  have hfold := foldl_congr_mem (List.range 7)
+    (fun (st : List IBox30 × List IBox30) a =>
+      let qSum := (List.range 13).foldl (fun qAcc q =>
+        let c := shellKernelCoeff s a q
+        if c == 0 then qAcc
+        else p30Add qAcc (p30Scale (IBox30.ofRat c 10000000000) (f q))) []
+      (p30Add st.1 (p30Mul st.2 qSum),
+       p30Mul st.2 [IBox30.ofRat (5 * (2 * (rc : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656),
+                    IBox30.ofRat ((W : ℤ) * 2742997) 258046918656]))
+    (fun (st : List IBox30 × List IBox30) a =>
+      let qSum := (List.range 13).foldl (fun qAcc q =>
+        let c := shellKernelCoeff s a q
+        if c == 0 then qAcc
+        else p30Add qAcc (p30Scale (IBox30.ofRat c 10000000000) (g q))) []
+      (p30Add st.1 (p30Mul st.2 qSum),
+       p30Mul st.2 [IBox30.ofRat (5 * (2 * (rc : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656),
+                    IBox30.ofRat ((W : ℤ) * 2742997) 258046918656]))
+    (fun st a _ => by dsimp only; rw [hq a]) ([], [IBox30.ofInt 1])
+  exact congrArg Prod.fst hfold
+
+private lemma shellKernelErrAcc_congr (s : Fin 11) (bm : IBox30)
+    {f g : ℕ → ℤ} (hfg : ∀ q < 13, f q = g q) :
+    shellKernelErrAcc s bm f = shellKernelErrAcc s bm g := by
+  unfold shellKernelErrAcc
+  refine foldl_congr_mem (List.range 7) _ _ (fun acc k _ => ?_) _
+  have hinner :
+      (List.range 13).foldl (fun acc2 q =>
+        let c := shellKernelCoeff s k q
+        let cAbs : ℤ := if c < 0 then -c else c
+        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (f q)))) (IBox30.ofInt 0) =
+      (List.range 13).foldl (fun acc2 q =>
+        let c := shellKernelCoeff s k q
+        let cAbs : ℤ := if c < 0 then -c else c
+        acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (g q)))) (IBox30.ofInt 0) :=
+    foldl_congr_mem (List.range 13) _ _ (fun acc2 q hq => by rw [hfg q (List.mem_range.mp hq)]) _
+  dsimp only
+  rw [hinner]
+
+/-- Materialized `List`-based equivalent of `shellPolyTruncBox`: evaluates `mpRadialEval30`
+only 13 times (once per `q < 13`) and `shellKernelPolyBox30` only 11 times (once per `s : Fin 11`)
+instead of ~1,000 times inside kernel `decide +kernel`. -/
+def shellPolyTruncBoxData (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
+    List (List IBox × ℤ × ℤ) :=
+  let mpDiffs : List (List IBox30 × ℤ) :=
+    (List.range 13).map (fun q =>
+      let bRes := mpRadialEval30 shId tagB idxB B_sh rc W_r q
+      let aRes := mpRadialEval30 shId tagA idxA A_sh rc W_r q
+      (p30Sub bRes.1 aRes.1, bRes.2 + aRes.2))
+  let uA := IBox30.ofRat (5 * (2 * (a : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656)
+  let uB := IBox30.ofRat (5 * (2 * (b : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656)
+  let bm : IBox30 := ⟨0, intMaxFast uA.absHi uB.absHi⟩
+  (List.finRange 11).map (fun s =>
+    let p := shellKernelPolyBox30 s rc W_r (fun q => (mpDiffs.getD q ([], 0)).1)
+    let pBox := ((p.take L).map IBox30.toIBox) ++ List.replicate (L - p.length) (IBox.ofInt 0)
+    let err := IBox30.errToIBox ((shellKernelErrAcc s bm (fun q => (mpDiffs.getD q ([], 0)).2)).hi +
+      p30TruncErrHi p L)
+    let kMax := (pBox.map IBox.absHi).sum + err
+    (pBox, err, kMax))
+
+lemma shellPolyTruncBoxData_len (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
+    (shellPolyTruncBoxData shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L).length = 11 := by
+  simp [shellPolyTruncBoxData]
+
+lemma shellPolyTruncBoxData_getD (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) (s : Fin 11) :
+    (shellPolyTruncBoxData shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L).getD s.1 ([], 0, 0) =
+      ((shellPolyTruncBox shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L).1 s,
+       (shellPolyTruncBox shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L).2.1 s,
+       (shellPolyTruncBox shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L).2.2 s) := by
+  unfold shellPolyTruncBoxData shellPolyTruncBox
+  dsimp only
+  rw [finRange11_map_getD]
+  have hmp1 : ∀ q < 13,
+      (((List.range 13).map (fun q =>
+        let bRes := mpRadialEval30 shId tagB idxB B_sh rc W_r q
+        let aRes := mpRadialEval30 shId tagA idxA A_sh rc W_r q
+        (p30Sub bRes.1 aRes.1, bRes.2 + aRes.2))).getD q ([], 0)).1 =
+      p30Sub (mpRadialEval30 shId tagB idxB B_sh rc W_r q).1
+             (mpRadialEval30 shId tagA idxA A_sh rc W_r q).1 := fun q hq => by
+    rw [range_map_getD 13 _ _ hq]
+  have hmp2 : ∀ q < 13,
+      (((List.range 13).map (fun q =>
+        let bRes := mpRadialEval30 shId tagB idxB B_sh rc W_r q
+        let aRes := mpRadialEval30 shId tagA idxA A_sh rc W_r q
+        (p30Sub bRes.1 aRes.1, bRes.2 + aRes.2))).getD q ([], 0)).2 =
+      (mpRadialEval30 shId tagB idxB B_sh rc W_r q).2 +
+      (mpRadialEval30 shId tagA idxA A_sh rc W_r q).2 := fun q hq => by
+    rw [range_map_getD 13 _ _ hq]
+  rw [shellKernelPolyBox30_congr s rc W_r hmp1, shellKernelErrAcc_congr s _ hmp2]
+
+def addKernelPolyData (A B : List (List IBox × ℤ × ℤ)) : List (List IBox × ℤ × ℤ) :=
+  List.zipWith (fun x y => (List.zipWith IBox.add x.1 y.1, x.2.1 + y.2.1, x.2.2 + y.2.2)) A B
+
+lemma addKernelPolyData_len {A B : List (List IBox × ℤ × ℤ)} (hA : A.length = 11) (hB : B.length = 11) :
+    (addKernelPolyData A B).length = 11 := by
+  simp [addKernelPolyData, hA, hB]
+
+lemma addKernelPolyData_getD {A B : List (List IBox × ℤ × ℤ)}
+    (hA : A.length = 11) (hB : B.length = 11) (s : Fin 11) :
+    (addKernelPolyData A B).getD s.1 ([], 0, 0) =
+      (List.zipWith IBox.add (A.getD s.1 ([], 0, 0)).1 (B.getD s.1 ([], 0, 0)).1,
+       (A.getD s.1 ([], 0, 0)).2.1 + (B.getD s.1 ([], 0, 0)).2.1,
+       (A.getD s.1 ([], 0, 0)).2.2 + (B.getD s.1 ([], 0, 0)).2.2) := by
+  have hsA : s.1 < A.length := by omega
+  have hsB : s.1 < B.length := by omega
+  have hsZ : s.1 < (addKernelPolyData A B).length := by simp [addKernelPolyData, hA, hB, s.2]
+  rw [List.getD_eq_getElem _ _ hsZ, List.getD_eq_getElem _ _ hsA, List.getD_eq_getElem _ _ hsB]
+  simp [addKernelPolyData]
+
+def k01PolyBoxData (t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L : ℕ) :
+    List (List IBox × ℤ × ℤ) :=
+  addKernelPolyData
+    (shellPolyTruncBoxData 0 0 89197 t0A i0A t0B i0B a b rc W L)
+    (shellPolyTruncBoxData 1 89197 95599 t1A i1A t1B i1B a b rc W L)
+
+lemma k01PolyBoxData_len (t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L : ℕ) :
+    (k01PolyBoxData t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L).length = 11 :=
+  addKernelPolyData_len (shellPolyTruncBoxData_len ..) (shellPolyTruncBoxData_len ..)
+
+lemma k01PolyBoxData_getD (t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L : ℕ) (s : Fin 11) :
+    (k01PolyBoxData t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L).getD s.1 ([], 0, 0) =
+      ((k01PolyBox t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L).1 s,
+       (k01PolyBox t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L).2.1 s,
+       (k01PolyBox t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L).2.2 s) := by
+  unfold k01PolyBoxData k01PolyBox addKernelPoly
+  rw [addKernelPolyData_getD (shellPolyTruncBoxData_len ..) (shellPolyTruncBoxData_len ..) s]
+  rw [shellPolyTruncBoxData_getD, shellPolyTruncBoxData_getD]
+
+def k012PolyBoxData (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ) :
+    List (List IBox × ℤ × ℤ) :=
+  addKernelPolyData
+    (k01PolyBoxData t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L)
+    (shellPolyTruncBoxData 2 95599 98264 t2A i2A t2B i2B a b rc W L)
+
+lemma k012PolyBoxData_len (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ) :
+    (k012PolyBoxData t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L).length = 11 :=
+  addKernelPolyData_len (k01PolyBoxData_len ..) (shellPolyTruncBoxData_len ..)
+
+lemma k012PolyBoxData_getD (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ) (s : Fin 11) :
+    (k012PolyBoxData t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L).getD s.1 ([], 0, 0) =
+      ((k012PolyBox t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L).1 s,
+       (k012PolyBox t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L).2.1 s,
+       (k012PolyBox t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L).2.2 s) := by
+  unfold k012PolyBoxData k012PolyBox addKernelPoly
+  rw [addKernelPolyData_getD (k01PolyBoxData_len ..) (shellPolyTruncBoxData_len ..) s]
+  rw [k01PolyBoxData_getD, shellPolyTruncBoxData_getD]
+
+/-- Materialized `rData` version of `evalBlockMChunk10Fast`. -/
+def evalBlockMChunk10FastData (a b rc W L Nt P : ℕ) (maskBox : IBox)
+    (rData : List (List IBox × ℤ × ℤ)) (ms : List (ℕ × List CBox)) : IBox :=
+  let sps := shiftedPowSums a b rc P
+  let uRe := IBox.ofRat (7 * (W : ℤ)) 20000
+  let expRcBa := (toIBox2 (IBox2.expSplit2 (7 * (rc : ℤ)) 20000)).mulFast (IBox.ofInt ((b - a : ℕ) : ℤ))
+  let scaledMoms := (List.range (2 * L + Nt)).map (fun k => IBox.ofRat (sps.getD k 0) ((W : ℤ) ^ k))
+  let pList := rData.map Prod.fst
+  let eList := rData.map (fun x => x.2.1)
+  let kMaxList := (List.finRange 11).map (fun s => ((pList.getD s.1 []).map IBox.absHi).sum + eList.getD s.1 0)
+  let e12Mat := (List.finRange 11).map (fun s₁ =>
+    (List.finRange 11).map (fun s₂ =>
+      ((IBox.mk 0 (eList.getD s₁.1 0)).mulFast (IBox.mk 0 (kMaxList.getD s₂.1 0))).add
+        ((IBox.mk 0 (kMaxList.getD s₁.1 0)).mulFast (IBox.mk 0 (eList.getD s₂.1 0)))))
+  let maskAbs := IBox.mk 0 maskBox.absHi
+  let geomBox := geomSumPosBox a b
+  ms.foldl (fun acc pair =>
+    let m := pair.1
+    let Q := pair.2
+    let psiMat := evalPsiMat10Fast Q
+    let EBox := evalRBlockPowListBoxFast W L Nt m rc uRe expRcBa scaledMoms
+    let term := evalHankelBlockBoxFast L maskBox maskAbs geomBox pList e12Mat (psiMatLookup psiMat) EBox
+    let coeff := if m == 0 then IBox.ofInt 1 else IBox.ofInt 2
+    acc.add (coeff.mulFast term.re)) (IBox.ofInt 0)
+
+lemma evalBlockMChunk10FastData_eq (a b rc W L Nt P : ℕ) (maskBox : IBox)
+    (rData : List (List IBox × ℤ × ℤ)) (pBox : Fin 11 → List IBox) (err kMax : Fin 11 → ℤ)
+    (hlen : rData.length = 11)
+    (hget : ∀ s : Fin 11, rData.getD s.1 ([], 0, 0) = (pBox s, err s, kMax s))
+    (ms : List (ℕ × List CBox)) :
+    evalBlockMChunk10FastData a b rc W L Nt P maskBox rData ms =
+    evalBlockMChunk10Fast a b rc W L Nt P maskBox pBox err ms := by
+  have hp : rData.map Prod.fst = (List.finRange 11).map pBox := by
+    refine List.ext_getElem (by simp [hlen]) (fun i hi1 hi2 => ?_)
+    have hi : i < 11 := by simp [hlen] at hi1; exact hi1
+    have h := congrArg Prod.fst (hget ⟨i, hi⟩)
+    rw [List.getD_eq_getElem _ _ (by omega)] at h
+    simpa [List.getElem_map, List.getElem_finRange] using h
+  have he : rData.map (fun x => x.2.1) = (List.finRange 11).map err := by
+    refine List.ext_getElem (by simp [hlen]) (fun i hi1 hi2 => ?_)
+    have hi : i < 11 := by simp [hlen] at hi1; exact hi1
+    have h := congrArg (fun x : List IBox × ℤ × ℤ => x.2.1) (hget ⟨i, hi⟩)
+    rw [List.getD_eq_getElem _ _ (by omega)] at h
+    simpa [List.getElem_map, List.getElem_finRange] using h
+  unfold evalBlockMChunk10FastData evalBlockMChunk10Fast
+  dsimp only
+  rw [hp, he]
+
 end PrimeGap186PhysicalIntegralBounds

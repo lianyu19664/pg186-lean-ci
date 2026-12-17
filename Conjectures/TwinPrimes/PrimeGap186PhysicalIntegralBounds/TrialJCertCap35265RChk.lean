@@ -59,10 +59,11 @@ def cap35265BlkL1 (blk : Cap35265RBlk) (s₁ s₂ : Fin 11) : ℤ :=
 
 private def cap35265BlkL1Mat (blk : Cap35265RBlk) : List (List ℤ) :=
   let mAbs := (cap35265MaskBox blk.mid).absHi
-  let r012 := k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10
+  let rData := k012PolyBoxData blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10
+  let kMax : Fin 11 → ℤ := fun s => (rData.getD s.1 ([], 0, 0)).2.2
   (List.finRange 11).map fun s₁ =>
     (List.finRange 11).map fun s₂ =>
-      cdivNat (evalKernelL1BlockBox blk.a blk.b mAbs r012.2.2 s₁ s₂).hi 1000000000000
+      cdivNat (evalKernelL1BlockBox blk.a blk.b mAbs kMax s₁ s₂).hi 1000000000000
 
 private def cap35265MatAdd (A B : List (List ℤ)) : List (List ℤ) :=
   (List.finRange 11).map fun s₁ =>
@@ -81,7 +82,12 @@ private lemma cap35265MatGet_blkL1Mat (blk : Cap35265RBlk) (s₁ s₂ : Fin 11) 
     cap35265MatGet (cap35265BlkL1Mat blk) s₁ s₂ = cdivNat (cap35265BlkL1 blk s₁ s₂) 1000000000000 := by
   unfold cap35265MatGet cap35265BlkL1Mat cap35265BlkL1
   dsimp only
-  simp [List.getD_eq_getElem]
+  simp only [List.getD_eq_getElem, List.length_map, List.length_finRange, s₁.2, s₂.2, ↓reduceDIte,
+    List.getElem_map, List.getElem_finRange]
+  have hk : (fun s : Fin 11 => ((k012PolyBoxData blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10).getD s.1 ([], 0, 0)).2.2) =
+      (k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10).2.2 := by
+    funext s; rw [k012PolyBoxData_getD]
+  rw [hk]
 
 lemma cap35265MatGet_foldl (xs : List Cap35265RBlk) (init : List (List ℤ)) (s₁ s₂ : Fin 11) :
     cap35265MatGet (xs.foldl (fun acc b => cap35265MatAdd acc (cap35265BlkL1Mat b)) init) s₁ s₂ =
@@ -134,8 +140,8 @@ private lemma cap35265PeMain_split8 :
   simpa [List.append_assoc] using h0.symm
 
 private def cap35265ChunkOk (blk : Cap35265RBlk) (j : ℕ) (q : ℤ) : Bool :=
-  let r012 := k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10
-  decide (q * 100000000000000000000000000 ≤ (evalBlockMChunk10Fast blk.a blk.b blk.rc blk.W 10 16 35 (cap35265MaskBox blk.mid) r012.1 r012.2.1 (cap35265PeC j)).lo)
+  let rData := k012PolyBoxData blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10
+  decide (q * 100000000000000000000000000 ≤ (evalBlockMChunk10FastData blk.a blk.b blk.rc blk.W 10 16 35 (cap35265MaskBox blk.mid) rData (cap35265PeC j)).lo)
 
 private lemma cap35265BlkCheck_of_8 (blk : Cap35265RBlk) (q0 q1 q2 q3 q4 q5 q6 q7 : ℤ)
     (h0 : cap35265ChunkOk blk 0 q0 = true)
@@ -149,7 +155,16 @@ private lemma cap35265BlkCheck_of_8 (blk : Cap35265RBlk) (q0 q1 q2 q3 q4 q5 q6 q
     (hsum : decide (blk.lo ≤ q0 * 100000000000000000000000000 + q1 * 100000000000000000000000000 + q2 * 100000000000000000000000000 + q3 * 100000000000000000000000000 + q4 * 100000000000000000000000000 + q5 * 100000000000000000000000000 + q6 * 100000000000000000000000000 + q7 * 100000000000000000000000000) = true) :
     cap35265BlkCheck blk = true := by
   unfold cap35265BlkCheck
-  dsimp only
+  unfold cap35265ChunkOk at h0 h1 h2 h3 h4 h5 h6 h7
+  have heq : ∀ ms,
+      evalBlockMChunk10FastData blk.a blk.b blk.rc blk.W 10 16 35 (cap35265MaskBox blk.mid)
+        (k012PolyBoxData blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10) ms =
+      evalBlockMChunk10Fast blk.a blk.b blk.rc blk.W 10 16 35 (cap35265MaskBox blk.mid)
+        (k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10).1
+        (k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10).2.1 ms := fun ms =>
+    evalBlockMChunk10FastData_eq _ _ _ _ _ _ _ _ _ _ _ _ (k012PolyBoxData_len ..) (k012PolyBoxData_getD ..) ms
+  dsimp only at h0 h1 h2 h3 h4 h5 h6 h7 ⊢
+  rw [heq] at h0 h1 h2 h3 h4 h5 h6 h7
   exact evalBlockMChunk10Fast_lo_ge_8 _ _ _ _ _ _ _ _ _ _ cap35265PeMain
     (cap35265PeC 0) (cap35265PeC 1) (cap35265PeC 2) (cap35265PeC 3)
     (cap35265PeC 4) (cap35265PeC 5) (cap35265PeC 6) (cap35265PeC 7)
