@@ -1,6 +1,9 @@
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsInner2VolterraBridge
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCertInner2R4PeA
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCertInner2R4PeB
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCertInner2R4PeC
+
+set_option Elab.async false
 
 open scoped BigOperators ENNReal NNReal
 open Real Complex MeasureTheory Set
@@ -19,54 +22,67 @@ lemma r4_freq_ms : r4FreqG.map Prod.fst = List.range 96 := by decide +kernel
 private lemma r4_blk_0 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 0 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 556269373001608284850303291688124757835776 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_1 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 1 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 236566918609217396708097310924287233753088 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_2 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 2 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 1108639066969272895049884295467455085543424 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_3 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 3 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 299792327761065408087696728289033771286528 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_4 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 4 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 428420682740421660121360722513300364984320 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_5 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 5 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 1155880247597761474420560753478729551839232 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_6 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 6 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 1512000898669886748512321408360419214491648 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_7 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 7 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 810001854019977690228795561101815235739648 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_8 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 8 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 624850316316541716073005214676474218414080 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_9 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 9 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 1317966220241063558270422422462298991886336 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_10 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 10 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 27332805641707610584391112778612213809152 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_11 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 11 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 1035365844325552159425331156443606001123328 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r4_blk_12 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 12 inner2RadBlkDef) 11008 16
       123434865 258046918656 r4FreqG).hi ≤ 183230989759458356077789512679562101653504 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 
 lemma r4_blks_ok : ∀ i (hi : i < 13),

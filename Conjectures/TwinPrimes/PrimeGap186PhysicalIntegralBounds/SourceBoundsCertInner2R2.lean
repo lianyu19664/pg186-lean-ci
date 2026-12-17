@@ -1,7 +1,10 @@
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsInner2VolterraBridge
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCertInner2R2PeA
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCertInner2R2PeB
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCertInner2R2PeC
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsCertInner2R2PeD
+
+set_option Elab.async false
 
 open scoped BigOperators ENNReal NNReal
 open Real Complex MeasureTheory Set
@@ -20,54 +23,67 @@ lemma r2_freq_ms : r2FreqG.map Prod.fst = List.range 112 := by decide +kernel
 private lemma r2_blk_0 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 0 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 2252990622503790306283137568425708599978242342912 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_1 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 1 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 979539077250134214808894835241209416524903743488 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_2 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 2 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 4762326146137281472305589706533727461669303484416 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_3 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 3 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 1336904667307547301783186530354956722999648059392 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_4 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 4 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 1947168637475018661230968891532827208767758139392 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_5 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 5 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 5471024891469101645091548191881638601659768635392 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_6 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 6 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 7645163724177478962088102138528193045853605199872 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_7 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 7 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 4328627208523593940416998669660179701320063647744 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_8 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 8 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 3452477653275616431652051737940886640781072269312 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_9 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 9 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 7612011647069945902650563803055847031219746242560 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_10 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 10 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 162667906764527021710405523380318030084687527936 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_11 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 11 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 6308158164276764831298689817211298053960289484800 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 private lemma r2_blk_12 :
     (evalInner2RadBlockQuad2 (inner2RBlks.getD 12 inner2RadBlkDef) 11008 16
       170065814 258046918656 r2FreqG).hi ≤ 1146338636751331785517205297036641358010828980224 := by
+  rw [← evalInner2RadBlockQuad2Fast_eq]
   decide +kernel
 
 lemma r2_blks_ok : ∀ i (hi : i < 13),
