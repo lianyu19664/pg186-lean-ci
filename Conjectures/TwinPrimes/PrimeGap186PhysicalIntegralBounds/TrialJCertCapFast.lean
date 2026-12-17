@@ -1161,36 +1161,30 @@ private lemma mr_mem_mk_zero_hi {hi : ℤ} (hhi : 0 ≤ hi) :
     (IBox.mk 0 hi).mem ((hi : ℝ) / (iScale : ℝ)) :=
   ⟨by simpa using div_nonneg (by exact_mod_cast hhi) iScale_pos.le, le_refl _⟩
 
-private lemma mr_polyMem_getElem {A : List IBox} {a : List ℝ} (h : PolyMem A a) (k : ℕ) (hk : k < A.length) :
-    (A[k]'hk).mem (a[k]'(by rw [← h.length_eq]; exact hk)) := by
-  induction h generalizing k with
-  | nil => simp at hk
-  | cons hx htail ih =>
-      cases k with
-      | zero => exact hx
-      | succ k' => exact ih k' (by simpa using hk)
+private lemma mr_polyMem_getElem : ∀ {A : List IBox} {a : List ℝ} (h : PolyMem A a) (k : ℕ) (hk : k < A.length),
+    (A[k]'hk).mem (a[k]'(by rw [← h.length_eq]; exact hk))
+  | [], [], _, _, hk => by simp at hk
+  | _ :: _, _ :: _, h, 0, _ => h.1
+  | _ :: _, _ :: _, h, k + 1, hk => mr_polyMem_getElem h.2 k (by simpa using hk)
 
-private lemma mr_mr_evalPoly_abs_le_absHi_sum {A : List IBox} {a : List ℝ} (h : PolyMem A a)
-    {u : ℝ} (hu : |u| ≤ 1) :
-    |evalPoly a u| ≤ ((A.map IBox.absHi).sum : ℝ) / (iScale : ℝ) := by
-  induction h with
-  | nil => simp [evalPoly]
-  | cons hx htail ih =>
+private lemma mr_evalPoly_abs_le_absHi_sum : ∀ {A : List IBox} {a : List ℝ}, PolyMem A a →
+    ∀ {u : ℝ}, |u| ≤ 1 → |evalPoly a u| ≤ ((A.map IBox.absHi).sum : ℝ) / (iScale : ℝ)
+  | [], [], _, _, _ => by simp [evalPoly]
+  | _ :: _, c :: cs, h, u, hu => by
       simp only [evalPoly, List.map_cons, List.sum_cons, Int.cast_add, add_div]
-      have h1 : |(_ : ℝ) + u * evalPoly _ u| ≤ |_ | + |u| * |evalPoly _ u| := by
+      have h1 : |c + u * evalPoly cs u| ≤ |c| + |u| * |evalPoly cs u| := by
         rw [← abs_mul]; exact abs_add_le _ _
-      have h2 : |u| * |evalPoly _ u| ≤ |evalPoly _ u| :=
+      have h2 : |u| * |evalPoly cs u| ≤ |evalPoly cs u| :=
         mul_le_of_le_one_left (abs_nonneg _) hu
-      exact h1.trans (add_le_add (IBox.abs_le_absHi hx) (h2.trans ih))
+      exact h1.trans (add_le_add (IBox.abs_le_absHi h.1) (h2.trans (mr_evalPoly_abs_le_absHi_sum h.2 hu)))
 
-private lemma mr_mr_sum_range_list_real (f : ℕ → ℝ) (n : ℕ) :
+private lemma mr_sum_range_list_real (f : ℕ → ℝ) (n : ℕ) :
     ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
   induction n with
   | zero => simp
   | succ k ih =>
       rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton,
         Finset.sum_range_succ, ih]
-
 
 def intAbsFast (z : ℤ) : ℤ := if z < 0 then -z else z
 
@@ -1401,9 +1395,7 @@ private lemma mem_dotMidRadMR {n : ℕ} {as ars bs brs : List ℤ} {f g : ℕ �
   have hdiv_hi : (p.1 : ℝ) / (iScale : ℝ) ≤ ((fdivNat p.1 iScaleNat : ℤ) : ℝ) + 1 := by
     rw [hf_eq, div_le_iff₀ hS_pos]
     have h1 : p.1 < (p.1 / (iScale : ℤ) + 1) * (iScale : ℤ) := by
-      have hmod := Int.ediv_add_emod p.1 (iScale : ℤ)
-      have hlt := Int.emod_lt_of_pos p.1 (by unfold iScale; decide : (0 : ℤ) < iScale)
-      nlinarith
+      unfold iScale; omega
     have h1r : (p.1 : ℝ) ≤ (((p.1 / (iScale : ℤ) + 1) * (iScale : ℤ) : ℤ) : ℝ) := by exact_mod_cast h1.le
     push_cast at h1r; linarith
   have hround : |(p.1 : ℝ) / ((iScale : ℝ) * (iScale : ℝ)) - ((fdivNat p.1 iScaleNat : ℤ) : ℝ) / (iScale : ℝ)| ≤
@@ -1413,6 +1405,7 @@ private lemma mem_dotMidRadMR {n : ℕ} {as ars bs brs : List ℤ} {f g : ℕ �
     · have h1 := div_le_div_of_nonneg_right hdiv_hi hS_pos.le
       rw [div_div, add_div] at h1; linarith
     · have h1 := div_le_div_of_nonneg_right hdiv_lo hS_pos.le
+      have h2 : (0 : ℝ) ≤ 1 / (iScale : ℝ) := div_nonneg zero_le_one hS_pos.le
       rw [div_div] at h1; linarith
   have hceil : (p.2 : ℝ) / ((iScale : ℝ) * (iScale : ℝ)) ≤ ((cdivNat p.2 iScaleNat : ℤ) : ℝ) / (iScale : ℝ) := by
     have hc := real_le_cdivNat p.2 hS_nat
@@ -1565,7 +1558,7 @@ private lemma evalEListMRAux_getD (expRc : CBox) (bReM bReR bImM bImR : List ℤ
 
 def evalRBlockPowListBoxMR (W L Nt m rc : ℕ) (r2 : IBox2) (uRe expRcBa : IBox)
     (smM smR : List ℤ) : List CBox :=
-  let cs := IBox2.cosSinOctant2 16384 (m * rc)
+  let cs := IBox2.cosSinOctant2 32768 (m * rc)
   let expRc : CBox := ⟨toIBox2 (r2.mulFast cs.1), toIBox2 (r2.mulFast cs.2.neg)⟩
   let uBox := expArgPosBox jM m W jSigmaNum jSigmaDen
   let basis := evalCBasis uBox Nt
@@ -1608,8 +1601,8 @@ private lemma mem_evalRBlockPowListBoxMR {a b rc W L Nt P m : ℕ}
   rw [hsum_eq]
   have hr2_eq : r2 = IBox2.expSplit2 (7 * (rc : ℤ)) 20000 := expSplit2Fast_eq _ _
   have hsps_eq : sps = shiftedPowSums a b rc P := shiftedPowSumsFast_eq a b rc P
-  have hexp : (⟨toIBox2 (r2.mulFast (IBox2.cosSinOctant2 16384 (m * rc)).1),
-      toIBox2 (r2.mulFast (IBox2.cosSinOctant2 16384 (m * rc)).2.neg)⟩ : CBox).mem
+  have hexp : (⟨toIBox2 (r2.mulFast (IBox2.cosSinOctant2 32768 (m * rc)).1),
+      toIBox2 (r2.mulFast (IBox2.cosSinOctant2 32768 (m * rc)).2.neg)⟩ : CBox).mem
       (Complex.exp (w * (rc : ℂ))) := by
     rw [hr2_eq]
     have h := mem_cbExpPosConjRootTight2 m rc
@@ -1875,7 +1868,6 @@ private lemma evalPoly_mul_eq_sum_conv (p q : List ℝ) (L : ℕ)
     rw [hswap]
     refine Finset.sum_congr rfl fun k₁ hk₁ => ?_
     have hk1 : k₁ < L := Finset.mem_range.mp hk₁
-    symm
     rw [← Finset.sum_filter]
     refine Finset.sum_bij (fun k₂ _ => k₁ + k₂) ?_ ?_ ?_ ?_
     · intro k₂ hk₂
@@ -2100,7 +2092,7 @@ private lemma mem_evalHankelFold66Aux (eReM eReR eImM eImR : List ℤ) {M : ℕ}
           (x0 + ((∑ d ∈ Finset.range M, (cFn idx.1 idx.2 d : ℂ) * EVal d) * PVal idx.1 idx.2).re)
           (err0 + Eerr idx.1 idx.2 * Pnorm idx.1 idx.2) cFn PVal Eerr Pnorm
           (by simpa using hpr) (by simpa using hps) hacc' herr'
-          (fun k hk => by simpa using hall (k + 1) (by simp; omega))
+          (fun k hk => by simpa [List.getElem_cons_succ] using hall (k + 1) (by simp; omega))
         simpa [add_assoc] using hrec
 
 private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (hW : 0 < W) (hb : b ≤ 98264)
@@ -2132,6 +2124,8 @@ private lemma mem_evalHankelReMR_core {a b rc W L m : ℕ} (hab : a ≤ b) (hW :
         (∑ r ∈ Finset.Ico a b, ((maskVal * pairFn s₁ s₂ r : ℝ) : ℂ) *
           (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))) *
         PsiVal s₁ s₂).re := by
+  unfold evalHankelReMR
+  dsimp only
   set EVal : ℕ → ℂ := fun d =>
     ∑ r ∈ Finset.Ico a b, (((((r : ℝ) - (rc : ℝ)) / (W : ℝ)) ^ d : ℝ) : ℂ) *
       (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((m * r : ℕ) : ℤ)))
@@ -2605,7 +2599,8 @@ theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
         { cM := conv.map iboxMid, cR := conv.map iboxRad, e12 := e12 } := by
       dsimp only [pre, mkBlockPrecompMR]
       rw [List.getElem_map]
-      simp only [idx, hpList, heList, hkMax_list]
+      simp only [hpList, heList, hkMax_list]
+      rfl
     rw [hpr_eq]
     refine ⟨by simp [polyConvIBox_len], by simp [polyConvIBox_len], ?_, ?_⟩
     · intro d hd
