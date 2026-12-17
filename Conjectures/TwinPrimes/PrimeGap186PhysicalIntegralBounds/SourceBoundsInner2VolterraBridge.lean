@@ -1307,6 +1307,26 @@ private lemma foldl_congr_mem_i2 {α β : Type} (xs : List β) (f g : α → β 
 /-- Materialized, hoisted fast evaluator equivalent to `evalInner2RadBlockQuad2`:
 computes `k012PolyBoxData`, `momsMat`, `expB`, `expRc`, `polyErrMat`, and `pBoundMat` ONCE per block,
 and `zHi`, `expZHi`, `taylorFactor`, `expJc` ONCE per frequency. -/
+def powSumShifted2Fast (P L jc_rel W : ℕ) : List IBox2 :=
+  let pt := pascalTable P
+  let raw := powSumRecFast pt P 25 L
+  (List.range (P + 1)).map (fun p =>
+    let row := pt.getD p []
+    let num : ℤ := (List.range (p + 1)).foldl (fun acc r =>
+      acc + ((row.getD r 0 : ℕ) : ℤ) * (-(jc_rel : ℤ)) ^ (p - r) * ((raw.getD r 0 : ℕ) : ℤ)) 0
+    IBox2.ofRat num ((W : ℤ) ^ p))
+
+lemma powSumShifted2Fast_eq (P L jc_rel W : ℕ) :
+    powSumShifted2Fast P L jc_rel W = powSumShifted2 P L jc_rel W := by
+  unfold powSumShifted2Fast powSumShifted2
+  dsimp only
+  rw [powSumRecFast_eq]
+  refine List.map_congr_left (fun p hp => ?_)
+  have hp' : p ≤ P := by have := List.mem_range.mp hp; omega
+  congr 1
+  refine foldl_congr_mem_i2 (List.range (p + 1)) _ _ (fun acc r _ => ?_) 0
+  rw [pascalTable_getD hp']
+
 structure Inner2RadPre where
   expRc : IBox2
   factNt : ℕ
@@ -1353,7 +1373,7 @@ def evalInner2RadBlockQuad2Fast (blk : Inner2RadBlk) (K_oct Nt : ℕ)
   let p2List : List (List IBox2) := rData.map (fun x => x.1.map IBox2.ofIBox)
   let e1List : List ℤ := rData.map (fun x => x.2.1)
   let e2List : List ℤ := rData.map (fun x => x.2.2)
-  let S := powSumShifted2 (Nt + 2 * L_poly - 2) (blk.b - blk.a) (blk.rc - blk.a) blk.W
+  let S := powSumShifted2Fast (Nt + 2 * L_poly - 2) (blk.b - blk.a) (blk.rc - blk.a) blk.W
   let momsMatList : List (List (List IBox2)) :=
     (List.finRange 11).map (fun s₁ =>
       (List.finRange 11).map (fun s₂ =>
@@ -1527,7 +1547,7 @@ theorem evalInner2RadBlockQuad2Fast_eq (blk : Inner2RadBlk) (K_oct Nt : ℕ)
   refine evalInner2RadBlockQuad2Fast_loop_eq blk K_oct Nt sigRadNum sigRadDen freqG
     _ _ _ _ _ _ _ _ rfl rfl ?_ ?_
   · intro s₁ s₂ hle
-    rw [finRange11_getD_eq, finRange11_getD_eq, if_pos hle, hp2 s₁, hp2 s₂]
+    rw [finRange11_getD_eq, finRange11_getD_eq, if_pos hle, hp2 s₁, hp2 s₂, powSumShifted2Fast_eq]
   · intro m s₁ s₂ hle
     rw [finRange11_getD_eq, finRange11_getD_eq, if_pos hle,
         finRange11_getD_eq, finRange11_getD_eq, if_pos hle,

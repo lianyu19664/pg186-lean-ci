@@ -604,8 +604,99 @@ private lemma shellKernelErrAcc_congr (s : Fin 11) (bm : IBox30)
   dsimp only
   rw [hinner]
 
+def pascalStep (row : List ℕ) : List ℕ :=
+  List.zipWith (· + ·) (0 :: row) (row ++ [0])
+
+def pascalRow : ℕ → List ℕ
+  | 0 => [1]
+  | n + 1 => pascalStep (pascalRow n)
+
+lemma pascalRow_len : ∀ n, (pascalRow n).length = n + 1
+  | 0 => rfl
+  | n + 1 => by
+      simp [pascalRow, pascalStep, List.length_zipWith, pascalRow_len n]
+
+lemma pascalRow_getD : ∀ n k, (pascalRow n).getD k 0 = Nat.choose n k
+  | 0, 0 => rfl
+  | 0, k + 1 => rfl
+  | n + 1, k => by
+      by_cases hk : k ≤ n + 1
+      · have hlen : k < (pascalRow (n + 1)).length := by rw [pascalRow_len]; omega
+        rw [List.getD_eq_getElem _ _ hlen]
+        simp only [pascalRow, pascalStep, List.getElem_zipWith]
+        cases k with
+        | zero =>
+            have h0 : 0 < (pascalRow n).length := by rw [pascalRow_len]; omega
+            rw [List.getElem_cons_zero, List.getElem_append_left h0]
+            have h1 := pascalRow_getD n 0
+            rw [List.getD_eq_getElem _ _ h0] at h1
+            simp [h1]
+        | succ k' =>
+            rw [List.getElem_cons_succ]
+            have h1 := pascalRow_getD n k'
+            have h1_lt : k' < (pascalRow n).length := by rw [pascalRow_len]; omega
+            rw [List.getD_eq_getElem _ _ h1_lt] at h1
+            rw [h1]
+            by_cases hk' : k' + 1 < (pascalRow n).length
+            · rw [List.getElem_append_left hk']
+              have h2 := pascalRow_getD n (k' + 1)
+              rw [List.getD_eq_getElem _ _ hk'] at h2
+              rw [h2, Nat.choose_succ_succ]
+            · have heq : k' + 1 = (pascalRow n).length := by rw [pascalRow_len] at hk' ⊢; omega
+              rw [List.getElem_append_right (by omega)]
+              have hsub : k' + 1 - (pascalRow n).length = 0 := by omega
+              simp only [hsub, List.getElem_singleton, add_zero]
+              have hkn : k' = n := by rw [pascalRow_len] at heq; omega
+              subst hkn; simp
+      · have hge : (pascalRow (n + 1)).length ≤ k := by rw [pascalRow_len]; omega
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none hge]
+        exact (Nat.choose_eq_zero_of_lt (by omega)).symm
+
+def pascalTableAux : ℕ → List ℕ → List (List ℕ)
+  | 0, _ => []
+  | m + 1, row => row :: pascalTableAux m (pascalStep row)
+
+lemma pascalTableAux_getD : ∀ m n row, n < m →
+    (pascalTableAux m row).getD n [] = (pascalStep^[n]) row
+  | 0, _, _, h => by omega
+  | m + 1, 0, row, _ => rfl
+  | m + 1, n + 1, row, h => by
+      simp only [pascalTableAux, List.getD_cons_succ, Function.iterate_succ_apply]
+      exact pascalTableAux_getD m n (pascalStep row) (by omega)
+
+lemma pascalStep_iter (n : ℕ) : (pascalStep^[n]) [1] = pascalRow n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [Function.iterate_succ_apply', ih]; rfl
+
+def pascalTable (N : ℕ) : List (List ℕ) := pascalTableAux (N + 1) [1]
+
+lemma pascalTable_getD {N n k : ℕ} (hn : n ≤ N) :
+    ((pascalTable N).getD n []).getD k 0 = Nat.choose n k := by
+  unfold pascalTable
+  rw [pascalTableAux_getD (N + 1) n [1] (by omega), pascalStep_iter, pascalRow_getD]
+
+private def faulhaberScaled30Fast (row : List ℕ) (k W : ℕ) : List IBox30 :=
+  let zero := IBox30.ofInt 0
+  (List.range (k + 2)).map (fun deg =>
+    if deg == 0 then zero
+    else
+      let r := k + 1 - deg
+      let br := bernoulliRatTable.getD r (0, 1)
+      let num := ((row.getD r 0 : ℕ) : ℤ) * br.1
+      let den := ((k + 1 : ℕ) : ℤ) * br.2 * ((W : ℤ) ^ r)
+      if num == 0 then zero else IBox30.ofRat num den)
+
+private lemma faulhaberScaled30Fast_eq {k W : ℕ} (hk : k < 26) :
+    faulhaberScaled30Fast ((pascalTable 26).getD (k + 1) []) k W = faulhaberScaled30 k W := by
+  unfold faulhaberScaled30Fast faulhaberScaled30
+  refine List.map_congr_left (fun deg _ => ?_)
+  dsimp only
+  rw [pascalTable_getD (by omega : k + 1 ≤ 26)]
+
 private def faulhaberTable30 (W : ℕ) : List (List IBox30) :=
-  (List.range 26).map (fun k => faulhaberScaled30 k W)
+  let pt := pascalTable 26
+  (List.range 26).map (fun k => faulhaberScaled30Fast (pt.getD (k + 1) []) k W)
 
 private def prefixIntegratePoly30Fast (mp0 : IBox30) (W : ℕ) (faul : List (List IBox30))
     (cs : List IBox30) : List IBox30 :=
@@ -621,7 +712,7 @@ private lemma prefixIntegratePoly30Fast_eq (mp0 : IBox30) (W : ℕ) (cs : List I
   dsimp only
   refine foldl_congr_mem (List.range cs.length) _ _ (fun acc k hk => ?_) _
   have hk' : k < 26 := by have := List.mem_range.mp hk; omega
-  rw [range_map_getD 26 _ _ hk']
+  rw [range_map_getD 26 _ _ hk', faulhaberScaled30Fast_eq hk']
 
 private def midPowTable30Aux (lin : List IBox30) : ℕ → List IBox30 → List (List IBox30)
   | 0, _ => []
@@ -884,8 +975,26 @@ lemma k012PolyBoxData_getD (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b 
   rw [addKernelPolyData_getD (k01PolyBoxData_len ..) (shellPolyTruncBoxData_len ..) s]
   rw [k01PolyBoxData_getD, shellPolyTruncBoxData_getD]
 
-/-- Structural-recursion `powSumRec` (zero `WellFounded.fix` in kernel). -/
-private def powSumRecFast (P : ℕ) : ℕ → ℕ → List ℕ
+def powSumStepFast (pt : List (List ℕ)) (P k : ℕ) (prev : List ℕ) : List ℕ :=
+  (List.range (P + 1)).map (fun p =>
+    let cur := prev.getD p 0
+    let row := pt.getD p []
+    let shifted := (List.range (p + 1)).foldl
+      (fun acc r => acc + row.getD r 0 * (k ^ (p - r)) * (prev.getD r 0)) 0
+    cur + shifted)
+
+lemma powSumStepFast_eq (P k : ℕ) (prev : List ℕ) :
+    powSumStepFast (pascalTable P) P k prev = powSumStep P k prev := by
+  unfold powSumStepFast powSumStep
+  refine List.map_congr_left (fun p hp => ?_)
+  have hp' : p ≤ P := by have := List.mem_range.mp hp; omega
+  dsimp only
+  congr 1
+  refine foldl_congr_mem (List.range (p + 1)) _ _ (fun acc r _ => ?_) 0
+  rw [pascalTable_getD hp']
+
+/-- Structural-recursion `powSumRec` (zero `WellFounded.fix` and zero `Nat.choose` in kernel). -/
+def powSumRecFast (pt : List (List ℕ)) (P : ℕ) : ℕ → ℕ → List ℕ
   | 0, L => powSumRec P L
   | fuel + 1, L =>
       match L with
@@ -893,33 +1002,40 @@ private def powSumRecFast (P : ℕ) : ℕ → ℕ → List ℕ
       | L' + 1 =>
           let n := L' + 1
           if Nat.beq (n % 2) 0 then
-            powSumStep P (n / 2) (powSumRecFast P fuel (n / 2))
+            powSumStepFast pt P (n / 2) (powSumRecFast pt P fuel (n / 2))
           else
-            powSumAddOne P (n - 1) (powSumRecFast P fuel (n - 1))
+            powSumAddOne P (n - 1) (powSumRecFast pt P fuel (n - 1))
 
-private lemma powSumRecFast_eq (P : ℕ) : ∀ fuel L, powSumRecFast P fuel L = powSumRec P L
+lemma powSumRecFast_eq (P : ℕ) : ∀ fuel L, powSumRecFast (pascalTable P) P fuel L = powSumRec P L
   | 0, _ => rfl
   | fuel + 1, 0 => by unfold powSumRecFast; conv_rhs => unfold powSumRec; rfl
   | fuel + 1, L' + 1 => by
       unfold powSumRecFast
       conv_rhs => unfold powSumRec
       dsimp only
-      rw [Nat.add_sub_cancel, powSumRecFast_eq P fuel ((L' + 1) / 2), powSumRecFast_eq P fuel L']
+      rw [Nat.add_sub_cancel, powSumRecFast_eq P fuel ((L' + 1) / 2), powSumRecFast_eq P fuel L', powSumStepFast_eq]
       by_cases h : (L' + 1) % 2 = 0
       · simp [h]
       · simp [h]
 
 def shiftedPowSumsFast (a b jc P : ℕ) : List ℤ :=
-  let ps := powSumRecFast P 25 (b - a)
+  let pt := pascalTable P
+  let ps := powSumRecFast pt P 25 (b - a)
   let delta : ℤ := (a : ℤ) - (jc : ℤ)
   (List.range (P + 1)).map (fun p =>
+    let row := pt.getD p []
     (List.range (p + 1)).foldl
-      (fun acc r => acc + (Nat.choose p r : ℤ) * (delta ^ (p - r)) * ((ps.getD r 0 : ℕ) : ℤ)) 0)
+      (fun acc r => acc + ((row.getD r 0 : ℕ) : ℤ) * (delta ^ (p - r)) * ((ps.getD r 0 : ℕ) : ℤ)) 0)
 
 lemma shiftedPowSumsFast_eq (a b jc P : ℕ) :
     shiftedPowSumsFast a b jc P = shiftedPowSums a b jc P := by
   unfold shiftedPowSumsFast shiftedPowSums
+  dsimp only
   rw [powSumRecFast_eq]
+  refine List.map_congr_left (fun p hp => ?_)
+  have hp' : p ≤ P := by have := List.mem_range.mp hp; omega
+  refine foldl_congr_mem (List.range (p + 1)) _ _ (fun acc r _ => ?_) 0
+  rw [pascalTable_getD hp']
 
 /-- Structural-recursion `IBox2.pow` (zero `WellFounded.fix` in kernel). -/
 private def ibox2PowFast (a : IBox2) : ℕ → ℕ → IBox2
