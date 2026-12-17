@@ -727,20 +727,15 @@ private def powSumRecFast (P : ℕ) : ℕ → ℕ → List ℕ
 
 private lemma powSumRecFast_eq (P : ℕ) : ∀ fuel L, powSumRecFast P fuel L = powSumRec P L
   | 0, _ => rfl
-  | fuel + 1, 0 => rfl
+  | fuel + 1, 0 => by unfold powSumRecFast; conv_rhs => unfold powSumRec; rfl
   | fuel + 1, L' + 1 => by
       unfold powSumRecFast
       conv_rhs => unfold powSumRec
       dsimp only
-      rw [powSumRecFast_eq P fuel ((L' + 1) / 2), powSumRecFast_eq P fuel L']
+      rw [Nat.add_sub_cancel, powSumRecFast_eq P fuel ((L' + 1) / 2), powSumRecFast_eq P fuel L']
       by_cases h : (L' + 1) % 2 = 0
-      · have hbeq : Nat.beq ((L' + 1) % 2) 0 = true := by rw [h]; rfl
-        simp [h, hbeq]
-      · have hbeq : Nat.beq ((L' + 1) % 2) 0 = false := by
-          cases hm : (L' + 1) % 2 with
-          | zero => exact absurd hm h
-          | succ _ => rfl
-        simp [h, hbeq]
+      · simp [h]
+      · simp [h]
 
 def shiftedPowSumsFast (a b jc P : ℕ) : List ℤ :=
   let ps := powSumRecFast P 25 (b - a)
@@ -768,21 +763,16 @@ private def ibox2PowFast (a : IBox2) : ℕ → ℕ → IBox2
 
 private lemma ibox2PowFast_eq (a : IBox2) : ∀ fuel n, ibox2PowFast a fuel n = a.pow n
   | 0, _ => rfl
-  | fuel + 1, 0 => rfl
-  | fuel + 1, 1 => rfl
+  | fuel + 1, 0 => by unfold ibox2PowFast; conv_rhs => unfold IBox2.pow; rfl
+  | fuel + 1, 1 => by unfold ibox2PowFast; conv_rhs => unfold IBox2.pow; rfl
   | fuel + 1, k + 2 => by
       unfold ibox2PowFast
       conv_rhs => unfold IBox2.pow
       dsimp only
       rw [ibox2PowFast_eq a fuel ((k + 2) / 2)]
       by_cases h : (k + 2) % 2 = 0
-      · have hbeq : Nat.beq ((k + 2) % 2) 0 = true := by rw [h]; rfl
-        simp [h, hbeq]
-      · have hbeq : Nat.beq ((k + 2) % 2) 0 = false := by
-          cases hm : (k + 2) % 2 with
-          | zero => exact absurd hm h
-          | succ _ => rfl
-        simp [h, hbeq]
+      · simp [h]
+      · simp [h]
 
 def expSplit2Fast (num den : ℤ) : IBox2 :=
   let n : ℤ := (2 * num + den) / (2 * den)
