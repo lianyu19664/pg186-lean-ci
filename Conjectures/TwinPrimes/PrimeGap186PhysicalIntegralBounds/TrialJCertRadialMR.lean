@@ -853,7 +853,9 @@ private def shellPolyFromListsMR (aList bList : List (List (ℤ × ℤ) × ℤ))
   shellPolyTruncBoxDataMRCore uPows mpDiffs bm L
 
 private lemma mpRadialEvalMRList_tag1_indep (shId1 shId2 idx X rc W_r L : ℕ) :
-    mpRadialEvalMRList shId1 1 idx X rc W_r L = mpRadialEvalMRList shId2 1 idx X rc W_r L := rfl
+    mpRadialEvalMRList shId1 1 idx X rc W_r L = mpRadialEvalMRList shId2 1 idx X rc W_r L := by
+  unfold mpRadialEvalMRList
+  simp only [show (1 == 0) = false from rfl, show (1 == 1) = true from rfl, Bool.false_eq_true, ↓reduceIte]
 
 def k012PolyBoxDataMR (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ) :
     List (List IBox × ℤ × ℤ) :=
@@ -878,15 +880,14 @@ lemma k012PolyBoxDataMR_eq_shells (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i
       addKernelPolyDataMR
         (k01PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L)
         (shellPolyTruncBoxDataMR 2 95599 98264 t2A i2A t2B i2B a b rc W L) := by
-  unfold k012PolyBoxDataMR k01PolyBoxDataMR shellPolyTruncBoxDataMR shellPolyFromListsMR
-  dsimp only
   have ha1 : (if (t1A == 1 && t0B == 1 && i1A == i0B) = true
       then mpRadialEvalMRList 0 t0B i0B 89197 rc W L
       else mpRadialEvalMRList 1 t1A i1A 89197 rc W L) =
       mpRadialEvalMRList 1 t1A i1A 89197 rc W L := by
     split_ifs with h
     · simp only [Bool.and_eq_true, beq_iff_eq] at h
-      rcases h with ⟨⟨ht1, ht0⟩, hi⟩; subst ht1; subst ht0; subst hi; rfl
+      rcases h with ⟨⟨ht1, ht0⟩, hi⟩; subst ht1; subst ht0; subst hi
+      exact mpRadialEvalMRList_tag1_indep 0 1 i0B 89197 rc W L
     · rfl
   have ha2 : (if (t2A == 1 && t1B == 1 && i2A == i1B) = true
       then mpRadialEvalMRList 1 t1B i1B 95599 rc W L
@@ -894,9 +895,11 @@ lemma k012PolyBoxDataMR_eq_shells (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i
       mpRadialEvalMRList 2 t2A i2A 95599 rc W L := by
     split_ifs with h
     · simp only [Bool.and_eq_true, beq_iff_eq] at h
-      rcases h with ⟨⟨ht2, ht1⟩, hi⟩; subst ht2; subst ht1; subst hi; rfl
+      rcases h with ⟨⟨ht2, ht1⟩, hi⟩; subst ht2; subst ht1; subst hi
+      exact mpRadialEvalMRList_tag1_indep 1 2 i1B 95599 rc W L
     · rfl
-  rw [ha1, ha2]
+  unfold k012PolyBoxDataMR k01PolyBoxDataMR shellPolyTruncBoxDataMR shellPolyFromListsMR
+  simp only [ha1, ha2]
 
 lemma k012PolyBoxDataMR_len (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ) :
     (k012PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L).length = 11 := by
