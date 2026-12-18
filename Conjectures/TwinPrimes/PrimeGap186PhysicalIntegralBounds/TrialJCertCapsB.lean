@@ -7,7 +7,7 @@ namespace PrimeGap186PhysicalIntegralBounds
 
 open PrimeGap186
 
-theorem capsB_sum_lower : (189104202113 : ℝ) / (10 : ℝ) ^ 9 ≤
+theorem capsB_sum_lower : (189104202111 : ℝ) / (10 : ℝ) ^ 9 ≤
     jCapSum 87250 (normWeight 44976) jWeight44976 +
     jCapSum 89915 (normWeightLo 35419) jWeight35419 +
     jCapSum 87195 (normWeight 44781) jWeight44781 +

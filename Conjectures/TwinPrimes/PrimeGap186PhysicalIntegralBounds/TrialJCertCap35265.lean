@@ -140,7 +140,7 @@ private lemma cap35265Mid2_ok : (evalMid2BoundBox140 cap35265RBd32).hi ≤ 51248
 private lemma cap35265Hi_ok : (evalHiBoundBox cap35265RBd32).hi ≤ 1959207821 := by decide +kernel
 private lemma cap35265Alias_ok : (evalAliasBoundBox cap35265RBd32).hi ≤ 1960698287 := by decide +kernel
 
-theorem cap35265_lower : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (normWeightLo 35265) jWeight35265 := by
+theorem cap35265_lower : (702645104 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (normWeightLo 35265) jWeight35265 := by
   have hmeta := cap35265RBlks_meta
   have hW0 : ∀ s₁ s₂ r, r < 87195 ∨ 89525 ≤ r → jWeight35265 s₁ s₂ r = 0 := by
     intro s₁ s₂ r hr; unfold jWeight35265
@@ -165,9 +165,9 @@ theorem cap35265_lower : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
     have hchk := cap35265RBlks_mr_chk blk hblk
     have hdist := dist_le_of_bounds hrc1 hrc2
     have hmeq := cap35265Mask_eq blk.mid blk.a blk.b hmask
-    rcases mem_k012PolyBox hW hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨p012, hlen012, hp012, herr012, _, hk012, _⟩
+    rcases mem_k012PolyBoxMR hW (by decide) (by decide) hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨p012, hlen012, hp012, herr012, _, hk012, _⟩
     have hev := (mem_evalBlockMChunk10MR (N_tr := 89525) hab hW hb98 hWle (by decide) (by decide) hdist
-      (cap35265Mask_mem blk.mid) (k012PolyBoxData_len ..) (fun s => k012PolyBoxData_getD _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ s)
+      (cap35265Mask_mem blk.mid) (k012PolyBoxDataMR_len ..) (fun _ => rfl)
       hlen012 hp012 herr012 hk012 cap35265PeMain cap35265PeMain_mem).1
     have hev' : ((cap35265EvalBlkMR blk).lo : ℝ) / (iScale : ℝ) ≤ _ := by
       unfold cap35265EvalBlkMR cap35265PrecompMR
@@ -183,7 +183,7 @@ theorem cap35265_lower : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
     refine Finset.sum_congr rfl fun r hr => ?_
     congr 1
     exact congrArg Complex.ofReal (by unfold jWeight35265; rw [hmeq r hr]; ring)
-  have hmain_sc : (306045135999200000000000000000000000000 : ℝ) / (iScale : ℝ) ≤
+  have hmain_sc : (306045135240260000000000000000000000000 : ℝ) / (iScale : ℝ) ≤
       ∑ m ∈ Finset.range 94, (if m = 0 then (1 : ℝ) else 2) *
         (jFreqTerm (2 * jH) (7 / 20000) 89525 (fun j => 8 * normWeightLo 35265 j)
           (fun s₁ s₂ r => jWeight35265 s₁ s₂ r / (10 : ℝ) ^ 20) m).re := by
@@ -200,7 +200,7 @@ theorem cap35265_lower : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
         rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hl
         rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_map]; exact hl)
       hblk_re
-    have hsum_eq : ((cap35265RBlks.map (fun blk => (blk.a, blk.b, blk.lo))).map (fun b => b.2.2)).sum = 306045135999200000000000000000000000000 := by
+    have hsum_eq : ((cap35265RBlks.map (fun blk => (blk.a, blk.b, blk.lo))).map (fun b => b.2.2)).sum = 306045135240260000000000000000000000000 := by
       simpa [List.map_map] using hmeta.2.2.2.2.2
     rwa [hsum_eq] at h1
   have hblk_l1 : ∀ b ∈ cap35265RBlks.map (fun blk => (blk.a, blk.b, cap35265BlkL1 blk)), ∀ s₁ s₂ : Fin 11,
@@ -218,7 +218,7 @@ theorem cap35265_lower : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
     have hmask_nn : (0 : ℤ) ≤ (cap35265MaskBox blk.mid).absHi := by
       have h := (abs_nonneg (cap35265MaskVal blk.mid)).trans hmask_abs
       rw [le_div_iff₀ iScale_pos, zero_mul] at h; exact_mod_cast h
-    rcases mem_k012PolyBox hW hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨_, _, _, _, hk_nn, _, hkmax⟩
+    rcases mem_k012PolyBoxMR hW (by decide) (by decide) hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨_, _, _, _, hk_nn, _, hkmax⟩
     have hl1 := mem_evalKernelL1BlockBox hab hb98 hmask_nn hmask_abs hk_nn hkmax s₁ s₂
     refine (le_of_eq (Finset.sum_congr rfl fun r hr => ?_)).trans hl1
     congr 1; exact congrArg abs (by unfold jWeight35265; rw [hmeq r hr]; ring)
@@ -262,8 +262,8 @@ theorem cap35265_lower : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
     div_le_div_of_nonneg_right (Int.cast_le.mpr cap35265Hi_ok) iScale_pos.le
   have hal : ((evalAliasBoundBox cap35265RBd32).hi : ℝ) / (iScale : ℝ) ≤ (1960698287 : ℝ) / (iScale : ℝ) :=
     div_le_div_of_nonneg_right (Int.cast_le.mpr cap35265Alias_ok) iScale_pos.le
-  have hnum : (702645106 : ℝ) / (10 : ℝ) ^ 9 ≤
-      (1 / ((2 * jH : ℕ) : ℝ)) * (((10 : ℝ) ^ 20 / (8 : ℝ) ^ 39) * ((306045135999200000000000000000000000000 : ℝ) / (iScale : ℝ))) -
+  have hnum : (702645104 : ℝ) / (10 : ℝ) ^ 9 ≤
+      (1 / ((2 * jH : ℕ) : ℝ)) * (((10 : ℝ) ^ 20 / (8 : ℝ) ^ 39) * ((306045135240260000000000000000000000000 : ℝ) / (iScale : ℝ))) -
       (1 / ((2 * jH : ℕ) : ℝ)) * (2 * ((8123000188843963 : ℤ) : ℝ) / (iScale : ℝ)) -
       (512487101 : ℝ) / (iScale : ℝ) -
       (1959207821 : ℝ) / (iScale : ℝ) -
