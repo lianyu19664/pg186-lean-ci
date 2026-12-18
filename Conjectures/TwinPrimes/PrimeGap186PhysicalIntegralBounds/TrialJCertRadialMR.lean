@@ -158,7 +158,6 @@ private lemma shellKernelErrAccFast_eq (s : Fin 11) (bm : IBox30) (errs : ℕ �
   dsimp only
   refine congrArg (fun x => acc.add ((bm.pow k).mulFast x)) ?_
   refine foldl_congr_mem_sk (List.range 13) _ _ (fun acc2 q hq => ?_) _
-  dsimp only
   rw [shellKernelCoeffFast_eq s hk' (List.mem_range.mp hq)]
 
 private def shellPolyTruncBoxDataMRCore (uPows : List (List (ℤ × ℤ)))
@@ -182,7 +181,7 @@ private lemma shellPolyTruncBoxDataMRCore_getD (uPows : List (List (ℤ × ℤ))
   rw [List.getD_eq_getElem _ _ (by simp [s.2]), List.getElem_map, List.getElem_finRange]
   cases s
   dsimp only
-  rw [shellKernelPolyMRFast_eq, shellKernelErrAccFast_eq]
+  rw [shellKernelPolyMRFast_eq, shellKernelErrAccFast_eq]; rfl
 
 def shellPolyTruncBoxDataMR (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
     List (List IBox × ℤ × ℤ) :=
