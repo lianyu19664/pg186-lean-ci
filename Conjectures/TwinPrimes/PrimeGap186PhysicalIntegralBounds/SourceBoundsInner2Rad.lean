@@ -1,5 +1,6 @@
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.SourceBoundsDFTQuad
 import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapScale
+import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
 
 open scoped BigOperators ENNReal NNReal
 open Real Complex MeasureTheory Set PrimeGap186PhysicalIntegralBounds
@@ -354,7 +355,7 @@ computing `k012PolyBox` (`L = 10`) and `powSumShifted2` ONCE per block and using
 def evalInner2RadBlockQuad2 (blk : Inner2RadBlk) (K_oct Nt : ℕ)
     (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2))) : IBox2 :=
   let L_poly : ℕ := 10
-  let r012 := k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
+  let r012 := k012PolyBoxMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
     blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
     blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
     blk.a blk.b blk.rc blk.W L_poly
@@ -406,10 +407,10 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
   have hdist : ∀ r ∈ Finset.Ico blk.a blk.b, |(r : ℝ) - (blk.rc : ℝ)| ≤ (blk.W : ℝ) :=
     dist_le_of_bounds hrc1 hrc2
   set L_poly : ℕ := 10
-  have hkp := mem_k012PolyBox (L := L_poly) hW hdist h0A h0B h1A h1B h2A h2B
+  have hkp := mem_k012PolyBoxMR (L := L_poly) hW (by decide) (by decide) hdist h0A h0B h1A h1B h2A h2B
   unfold evalInner2RadBlockQuad2
   dsimp only
-  generalize k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
+  generalize k012PolyBoxMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
     blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
     blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
     blk.a blk.b blk.rc blk.W 10 = r012 at hkp ⊢
@@ -974,7 +975,7 @@ theorem mem_evalInner2RadBlockQuad2 (blk : Inner2RadBlk)
 /-- Compute the `11 × 11` `L¹` radial norm matrix across all 13 blocks of `[84931, 87234)`:
 `mat[s₁][s₂]` upper-bounds `∑ r ∈ [84931, 87233], |K_{s₁}(r) * K_{s₂}(r)| * exp(σ_rad * r)`. -/
 def inner2RadBlkL1Mat (blk : Inner2RadBlk) (sigRadNum sigRadDen : ℤ) : List (List IBox2) :=
-  let r012 := k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
+  let r012 := k012PolyBoxMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
     blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
     blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
     blk.a blk.b blk.rc blk.W 10
@@ -1019,9 +1020,9 @@ lemma inner2RadL1Mat_sound {sigRadNum sigRadDen : ℤ} (hden : 0 < sigRadDen) (h
     unfold inner2RadBlkMetaOk at hm
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hm
     rcases hm with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨_, hW⟩, _⟩, _⟩, hrc1⟩, hrc2⟩, h0A⟩, h0B⟩, h1A⟩, h1B⟩, h2A⟩, h2B⟩
-    rcases mem_k012PolyBox (L := 10) hW (dist_le_of_bounds hrc1 hrc2) h0A h0B h1A h1B h2A h2B with
+    rcases mem_k012PolyBoxMR (L := 10) hW (by decide) (by decide) (dist_le_of_bounds hrc1 hrc2) h0A h0B h1A h1B h2A h2B with
       ⟨_, _, _, _, hB_nn, _, hKbd⟩
-    set r012 := k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
+    set r012 := k012PolyBoxMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
       blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
       blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
       blk.a blk.b blk.rc blk.W 10

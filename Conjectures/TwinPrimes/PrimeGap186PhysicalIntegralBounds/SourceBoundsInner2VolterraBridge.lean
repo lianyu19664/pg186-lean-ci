@@ -1363,13 +1363,10 @@ def evalInner2RadWithPre (blk : Inner2RadBlk) (K_oct Nt : ℕ)
       let wt : ℤ := if m = 0 then 1 else 2
       acc.add (mSum.mulFast (IBox2.ofInt wt))) (IBox2.ofInt 0)
 
-def evalInner2RadBlockQuad2Fast (blk : Inner2RadBlk) (K_oct Nt : ℕ)
+def evalInner2RadBlockQuad2FastWithRData (blk : Inner2RadBlk)
+    (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
     (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2))) : IBox2 :=
   let L_poly : ℕ := 10
-  let rData := k012PolyBoxData blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
-    blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
-    blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
-    blk.a blk.b blk.rc blk.W L_poly
   let p2List : List (List IBox2) := rData.map (fun x => x.1.map IBox2.ofIBox)
   let e1List : List ℤ := rData.map (fun x => x.2.1)
   let e2List : List ℤ := rData.map (fun x => x.2.2)
@@ -1514,26 +1511,38 @@ private lemma evalInner2RadBlockQuad2Fast_loop_eq (blk : Inner2RadBlk) (K_oct Nt
     rw [expPosConjRoot2_eq_fast, hmoms s₁ s₂ hle, herr entry.1 s₁ s₂ hle]
   · simp only [if_neg hle]
 
-theorem evalInner2RadBlockQuad2Fast_eq (blk : Inner2RadBlk) (K_oct Nt : ℕ)
-    (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2))) :
-    evalInner2RadBlockQuad2Fast blk K_oct Nt sigRadNum sigRadDen freqG =
-    evalInner2RadBlockQuad2 blk K_oct Nt sigRadNum sigRadDen freqG := by
-  unfold evalInner2RadBlockQuad2Fast evalInner2RadWithPre evalInner2RadBlockQuad2
-  dsimp only
-  set rData := k012PolyBoxData blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
-    blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
-    blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
-    blk.a blk.b blk.rc blk.W 10
-  set r012 := k012PolyBox blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
-    blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
-    blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
-    blk.a blk.b blk.rc blk.W 10
-  have hlen : rData.length = 11 := k012PolyBoxData_len ..
-  have hget : ∀ s : Fin 11, rData.getD s.1 ([], 0, 0) = (r012.1 s, r012.2.1 s, r012.2.2 s) :=
-    fun s => k012PolyBoxData_getD blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
+def evalInner2RadBlockQuad2Fast (blk : Inner2RadBlk) (K_oct Nt : ℕ)
+    (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2))) : IBox2 :=
+  evalInner2RadBlockQuad2FastWithRData blk
+    (k012PolyBoxDataMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
       blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
       blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
-      blk.a blk.b blk.rc blk.W 10 s
+      blk.a blk.b blk.rc blk.W 10)
+    K_oct Nt sigRadNum sigRadDen freqG
+
+theorem evalInner2RadBlockQuad2FastWithRData_eq (blk : Inner2RadBlk)
+    (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
+    (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2)))
+    (hr : rData = k012PolyBoxDataMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
+      blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
+      blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
+      blk.a blk.b blk.rc blk.W 10) :
+    evalInner2RadBlockQuad2FastWithRData blk rData K_oct Nt sigRadNum sigRadDen freqG =
+    evalInner2RadBlockQuad2 blk K_oct Nt sigRadNum sigRadDen freqG := by
+  subst hr
+  unfold evalInner2RadBlockQuad2FastWithRData evalInner2RadWithPre evalInner2RadBlockQuad2
+  dsimp only
+  set rData := k012PolyBoxDataMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
+    blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
+    blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
+    blk.a blk.b blk.rc blk.W 10
+  set r012 := k012PolyBoxMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2
+    blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2
+    blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2
+    blk.a blk.b blk.rc blk.W 10
+  have hlen : rData.length = 11 := k012PolyBoxDataMR_len ..
+  have hget : ∀ s : Fin 11, rData.getD s.1 ([], 0, 0) = (r012.1 s, r012.2.1 s, r012.2.2 s) :=
+    fun _ => rfl
   have hp2 : ∀ s : Fin 11, (rData.map (fun x => x.1.map IBox2.ofIBox)).getD s.1 [] =
       (r012.1 s).map IBox2.ofIBox := fun s => by
     have hs : s.1 < rData.length := by have := s.2; omega
@@ -1554,6 +1563,12 @@ theorem evalInner2RadBlockQuad2Fast_eq (blk : Inner2RadBlk) (K_oct Nt : ℕ)
         he1 s₁, he2 s₁, he1 s₂, he2 s₂]
     exact radPairBlockErr2_eq_fast blk.a blk.b blk.rc blk.W K_oct m Nt sigRadNum sigRadDen
       (r012.2.1 s₁) (r012.2.2 s₁) (r012.2.1 s₂) (r012.2.2 s₂)
+
+theorem evalInner2RadBlockQuad2Fast_eq (blk : Inner2RadBlk) (K_oct Nt : ℕ)
+    (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2))) :
+    evalInner2RadBlockQuad2Fast blk K_oct Nt sigRadNum sigRadDen freqG =
+    evalInner2RadBlockQuad2 blk K_oct Nt sigRadNum sigRadDen freqG :=
+  evalInner2RadBlockQuad2FastWithRData_eq blk _ K_oct Nt sigRadNum sigRadDen freqG rfl
 
 end Inner2RadFast
 

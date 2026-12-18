@@ -980,6 +980,112 @@ lemma mem_addKernelPolyDataMR {A B : List (List IBox × ℤ × ℤ)} {fA fB : Fi
     have htri := abs_add_le (fA s r) (fB s r)
     push_cast; rw [add_div]; linarith [hAbd s r hr, hBbd s r hr]
 
+def k0PolyBoxDataMR (t0A i0A t0B i0B a b rc W L : ℕ) :
+    List (List IBox × ℤ × ℤ) :=
+  shellPolyTruncBoxDataMR 0 0 89197 t0A i0A t0B i0B a b rc W L
+
+lemma k0PolyBoxDataMR_len (t0A i0A t0B i0B a b rc W L : ℕ) :
+    (k0PolyBoxDataMR t0A i0A t0B i0B a b rc W L).length = 11 :=
+  shellPolyTruncBoxDataMR_len ..
+
+lemma mem_k0PolyBoxDataMR {t0A i0A t0B i0B a b rc W L : ℕ}
+    (hW : 0 < W) (hL : 0 < L) (hL27 : L ≤ 27)
+    (hdist : ∀ r ∈ Finset.Ico a b, |(r : ℝ) - (rc : ℝ)| ≤ (W : ℝ))
+    (hok0A : checkMpRadialEval 0 t0A i0A 0 a b = true)
+    (hok0B : checkMpRadialEval 0 t0B i0B 89197 a b = true) :
+    let res := k0PolyBoxDataMR t0A i0A t0B i0B a b rc W L
+    ∃ p : Fin 11 → List ℝ,
+      (∀ s : Fin 11, ((res.getD s.1 ([], 0, 0)).1).length = L) ∧
+      (∀ s : Fin 11, PolyMem (res.getD s.1 ([], 0, 0)).1 (p s)) ∧
+      (∀ s : Fin 11, 0 ≤ (res.getD s.1 ([], 0, 0)).2.1) ∧
+      (∀ s : Fin 11, 0 ≤ (res.getD s.1 ([], 0, 0)).2.2) ∧
+      (∀ s : Fin 11, ∀ r ∈ Finset.Ico a b,
+        |trialKernel0 s r / (10000000000 : ℝ) - evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))| ≤
+          ((res.getD s.1 ([], 0, 0)).2.1 : ℝ) / (iScale : ℝ)) ∧
+      (∀ s : Fin 11, ∀ r ∈ Finset.Ico a b,
+        |trialKernel0 s r / (10000000000 : ℝ)| ≤ ((res.getD s.1 ([], 0, 0)).2.2 : ℝ) / (iScale : ℝ)) := by
+  simpa [k0PolyBoxDataMR, trialKernel0, shellCapOfId] using
+    mem_shellPolyTruncBoxDataMR (shId := 0) (A_sh := 0) (B_sh := 89197) (L := L)
+      (by decide) (by decide) hW hL hL27 hdist hok0A hok0B
+
+lemma mem_k01PolyBoxDataMR {t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L : ℕ}
+    (hW : 0 < W) (hL : 0 < L) (hL27 : L ≤ 27)
+    (hdist : ∀ r ∈ Finset.Ico a b, |(r : ℝ) - (rc : ℝ)| ≤ (W : ℝ))
+    (hok0A : checkMpRadialEval 0 t0A i0A 0 a b = true)
+    (hok0B : checkMpRadialEval 0 t0B i0B 89197 a b = true)
+    (hok1A : checkMpRadialEval 1 t1A i1A 89197 a b = true)
+    (hok1B : checkMpRadialEval 1 t1B i1B 95599 a b = true) :
+    let res := k01PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L
+    ∃ p : Fin 11 → List ℝ,
+      (∀ s : Fin 11, ((res.getD s.1 ([], 0, 0)).1).length = L) ∧
+      (∀ s : Fin 11, PolyMem (res.getD s.1 ([], 0, 0)).1 (p s)) ∧
+      (∀ s : Fin 11, 0 ≤ (res.getD s.1 ([], 0, 0)).2.1) ∧
+      (∀ s : Fin 11, 0 ≤ (res.getD s.1 ([], 0, 0)).2.2) ∧
+      (∀ s : Fin 11, ∀ r ∈ Finset.Ico a b,
+        |trialKernel01 s r / (10000000000 : ℝ) - evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))| ≤
+          ((res.getD s.1 ([], 0, 0)).2.1 : ℝ) / (iScale : ℝ)) ∧
+      (∀ s : Fin 11, ∀ r ∈ Finset.Ico a b,
+        |trialKernel01 s r / (10000000000 : ℝ)| ≤ ((res.getD s.1 ([], 0, 0)).2.2 : ℝ) / (iScale : ℝ)) := by
+  have h0 := mem_k0PolyBoxDataMR (L := L) hW hL hL27 hdist hok0A hok0B
+  have h1 := mem_shellPolyTruncBoxDataMR (shId := 1) (A_sh := 89197) (B_sh := 95599) (L := L)
+    (by decide) (by decide) hW hL hL27 hdist hok1A hok1B
+  have hadd := mem_addKernelPolyDataMR (k0PolyBoxDataMR_len ..) (shellPolyTruncBoxDataMR_len ..) h0 h1
+  simpa [k01PolyBoxDataMR, k0PolyBoxDataMR, trialKernel01, shellCapOfId, add_div] using hadd
+
+lemma mem_k012PolyBoxDataMR {t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ}
+    (hW : 0 < W) (hL : 0 < L) (hL27 : L ≤ 27)
+    (hdist : ∀ r ∈ Finset.Ico a b, |(r : ℝ) - (rc : ℝ)| ≤ (W : ℝ))
+    (hok0A : checkMpRadialEval 0 t0A i0A 0 a b = true)
+    (hok0B : checkMpRadialEval 0 t0B i0B 89197 a b = true)
+    (hok1A : checkMpRadialEval 1 t1A i1A 89197 a b = true)
+    (hok1B : checkMpRadialEval 1 t1B i1B 95599 a b = true)
+    (hok2A : checkMpRadialEval 2 t2A i2A 95599 a b = true)
+    (hok2B : checkMpRadialEval 2 t2B i2B 98264 a b = true) :
+    let res := k012PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L
+    ∃ p : Fin 11 → List ℝ,
+      (∀ s : Fin 11, ((res.getD s.1 ([], 0, 0)).1).length = L) ∧
+      (∀ s : Fin 11, PolyMem (res.getD s.1 ([], 0, 0)).1 (p s)) ∧
+      (∀ s : Fin 11, 0 ≤ (res.getD s.1 ([], 0, 0)).2.1) ∧
+      (∀ s : Fin 11, 0 ≤ (res.getD s.1 ([], 0, 0)).2.2) ∧
+      (∀ s : Fin 11, ∀ r ∈ Finset.Ico a b,
+        |trialKernel012 s r / (10000000000 : ℝ) - evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))| ≤
+          ((res.getD s.1 ([], 0, 0)).2.1 : ℝ) / (iScale : ℝ)) ∧
+      (∀ s : Fin 11, ∀ r ∈ Finset.Ico a b,
+        |trialKernel012 s r / (10000000000 : ℝ)| ≤ ((res.getD s.1 ([], 0, 0)).2.2 : ℝ) / (iScale : ℝ)) := by
+  have h01 := mem_k01PolyBoxDataMR (L := L) hW hL hL27 hdist hok0A hok0B hok1A hok1B
+  have h2 := mem_shellPolyTruncBoxDataMR (shId := 2) (A_sh := 95599) (B_sh := 98264) (L := L)
+    (by decide) (by decide) hW hL hL27 hdist hok2A hok2B
+  have hadd := mem_addKernelPolyDataMR (k01PolyBoxDataMR_len ..) (shellPolyTruncBoxDataMR_len ..) h01 h2
+  rw [← k012PolyBoxDataMR_eq_shells] at hadd
+  simpa [trialKernel012, shellCapOfId, add_div] using hadd
+
+def k012PolyBoxMR (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ) :
+    (Fin 11 → List IBox) × (Fin 11 → ℤ) × (Fin 11 → ℤ) :=
+  let d := k012PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L
+  (fun s => (d.getD s.1 ([], 0, 0)).1,
+   fun s => (d.getD s.1 ([], 0, 0)).2.1,
+   fun s => (d.getD s.1 ([], 0, 0)).2.2)
+
+lemma mem_k012PolyBoxMR {t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ}
+    (hW : 0 < W) (hL : 0 < L) (hL27 : L ≤ 27)
+    (hdist : ∀ r ∈ Finset.Ico a b, |(r : ℝ) - (rc : ℝ)| ≤ (W : ℝ))
+    (hok0A : checkMpRadialEval 0 t0A i0A 0 a b = true)
+    (hok0B : checkMpRadialEval 0 t0B i0B 89197 a b = true)
+    (hok1A : checkMpRadialEval 1 t1A i1A 89197 a b = true)
+    (hok1B : checkMpRadialEval 1 t1B i1B 95599 a b = true)
+    (hok2A : checkMpRadialEval 2 t2A i2A 95599 a b = true)
+    (hok2B : checkMpRadialEval 2 t2B i2B 98264 a b = true) :
+    let res := k012PolyBoxMR t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L
+    ∃ p : Fin 11 → List ℝ,
+      (∀ s, (res.1 s).length = L) ∧ (∀ s, PolyMem (res.1 s) (p s)) ∧
+      (∀ s, 0 ≤ res.2.1 s) ∧ (∀ s, 0 ≤ res.2.2 s) ∧
+      (∀ s, ∀ r ∈ Finset.Ico a b,
+        |trialKernel012 s r / (10000000000 : ℝ) - evalPoly (p s) (((r : ℝ) - (rc : ℝ)) / (W : ℝ))| ≤
+          (res.2.1 s : ℝ) / (iScale : ℝ)) ∧
+      (∀ s, ∀ r ∈ Finset.Ico a b,
+        |trialKernel012 s r / (10000000000 : ℝ)| ≤ (res.2.2 s : ℝ) / (iScale : ℝ)) :=
+  mem_k012PolyBoxDataMR hW hL hL27 hdist hok0A hok0B hok1A hok1B hok2A hok2B
+
 end TrialJCertRadialMR3
 
 end PrimeGap186
