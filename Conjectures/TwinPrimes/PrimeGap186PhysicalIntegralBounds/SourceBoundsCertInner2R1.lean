@@ -21,325 +21,333 @@ def r1HiScaled : ℤ := 11923848181042293848706138160763777062901796522999310810
 
 lemma r1_freq_ms : r1FreqG.map Prod.fst = List.range 112 := by decide +kernel
 
-private lemma foldl_ibox2_add_shift {α : Type} (f : α → IBox2) (xs : List α) (a : IBox2) :
-    xs.foldl (fun acc x => acc.add (f x)) a =
-    a.add (xs.foldl (fun acc x => acc.add (f x)) (IBox2.ofInt 0)) := by
-  induction xs generalizing a with
-  | nil => cases a; simp [IBox2.add, IBox2.ofInt]
-  | cons x xs ih =>
-    simp only [List.foldl_cons]
-    rw [ih, ih (a := (IBox2.ofInt 0).add (f x))]
-    cases a; cases f x; cases (xs.foldl (fun acc x => acc.add (f x)) (IBox2.ofInt 0))
-    simp [IBox2.add, IBox2.ofInt]; omega
+private def r1FreqC0 : List (ℕ × List (List CBox2)) := r1FreqGA ++ r1FreqGB
+private def r1FreqC1 : List (ℕ × List (List CBox2)) := r1FreqGC ++ r1FreqGD
 
-private lemma evalInner2RadBlockQuad2FastWithRData_append (blk : Inner2RadBlk)
-    (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
-    (sigRadNum sigRadDen : ℤ) (xs ys : List (ℕ × List (List CBox2))) :
-    evalInner2RadBlockQuad2FastWithRData blk rData K_oct Nt sigRadNum sigRadDen (xs ++ ys) =
-    (evalInner2RadBlockQuad2FastWithRData blk rData K_oct Nt sigRadNum sigRadDen xs).add
-    (evalInner2RadBlockQuad2FastWithRData blk rData K_oct Nt sigRadNum sigRadDen ys) := by
-  unfold evalInner2RadBlockQuad2FastWithRData evalInner2RadWithPre
-  dsimp only
-  rw [List.foldl_append, foldl_ibox2_add_shift]
+private lemma r1FreqG_chunks : r1FreqG = r1FreqC0 ++ r1FreqC1 := by
+  simp [r1FreqG, r1FreqC0 r1FreqC1, List.append_assoc]
 
-private lemma r1_blk_0_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 649870267193112040710985944965700680499206816608126763551 := by decide +kernel
-private lemma r1_blk_0_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 10376651451525515814967771933843744930141260118892814 := by decide +kernel
-private lemma r1_blk_0_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 9955264565567641161552322338077298447200013259644234 := by decide +kernel
-private lemma r1_blk_0_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 4933558979117348646293729873602070229879398846915686 := by decide +kernel
+private def inner2Rg0 : List (Fin 11) := [⟨0, by decide⟩]
+private def inner2Rg1 : List (Fin 11) := [⟨1, by decide⟩]
+private def inner2Rg2 : List (Fin 11) := [⟨2, by decide⟩]
+private def inner2Rg3 : List (Fin 11) := [⟨3, by decide⟩]
+private def inner2Rg4 : List (Fin 11) := [⟨4, by decide⟩]
+private def inner2Rg5 : List (Fin 11) := [⟨5, by decide⟩, ⟨6, by decide⟩]
+private def inner2Rg6 : List (Fin 11) := [⟨7, by decide⟩, ⟨8, by decide⟩, ⟨9, by decide⟩, ⟨10, by decide⟩]
+private lemma inner2Rg_eq : inner2Rg0 ++ inner2Rg1 ++ inner2Rg2 ++ inner2Rg3 ++ inner2Rg4 ++ inner2Rg5 ++ inner2Rg6 = List.finRange 11 := by decide +kernel
+
+private lemma r1_rows_chunk_hi (blk : Inner2RadBlk) (rData : List (List IBox × ℤ × ℤ))
+    (fg : List (ℕ × List (List CBox2))) (h0 h1 h2 h3 h4 h5 h6 : ℤ)
+    (b0 : (evalInner2RadBlockQuad2Rows blk rData 11008 16 227668751 258046918656 inner2Rg0 fg).hi ≤ h0)
+    (b1 : (evalInner2RadBlockQuad2Rows blk rData 11008 16 227668751 258046918656 inner2Rg1 fg).hi ≤ h1)
+    (b2 : (evalInner2RadBlockQuad2Rows blk rData 11008 16 227668751 258046918656 inner2Rg2 fg).hi ≤ h2)
+    (b3 : (evalInner2RadBlockQuad2Rows blk rData 11008 16 227668751 258046918656 inner2Rg3 fg).hi ≤ h3)
+    (b4 : (evalInner2RadBlockQuad2Rows blk rData 11008 16 227668751 258046918656 inner2Rg4 fg).hi ≤ h4)
+    (b5 : (evalInner2RadBlockQuad2Rows blk rData 11008 16 227668751 258046918656 inner2Rg5 fg).hi ≤ h5)
+    (b6 : (evalInner2RadBlockQuad2Rows blk rData 11008 16 227668751 258046918656 inner2Rg6 fg).hi ≤ h6)
+    : (evalInner2RadBlockQuad2FastWithRData blk rData 11008 16 227668751 258046918656 fg).hi ≤ h0 + h1 + h2 + h3 + h4 + h5 + h6 := by
+  rw [← evalInner2RadBlockQuad2Rows_all, ← inner2Rg_eq]
+  have a6 := evalInner2RadBlockQuad2Rows_rows_append_hi blk rData 11008 16 227668751 258046918656 (inner2Rg0 ++ inner2Rg1 ++ inner2Rg2 ++ inner2Rg3 ++ inner2Rg4 ++ inner2Rg5) inner2Rg6 fg
+  have a5 := evalInner2RadBlockQuad2Rows_rows_append_hi blk rData 11008 16 227668751 258046918656 (inner2Rg0 ++ inner2Rg1 ++ inner2Rg2 ++ inner2Rg3 ++ inner2Rg4) inner2Rg5 fg
+  have a4 := evalInner2RadBlockQuad2Rows_rows_append_hi blk rData 11008 16 227668751 258046918656 (inner2Rg0 ++ inner2Rg1 ++ inner2Rg2 ++ inner2Rg3) inner2Rg4 fg
+  have a3 := evalInner2RadBlockQuad2Rows_rows_append_hi blk rData 11008 16 227668751 258046918656 (inner2Rg0 ++ inner2Rg1 ++ inner2Rg2) inner2Rg3 fg
+  have a2 := evalInner2RadBlockQuad2Rows_rows_append_hi blk rData 11008 16 227668751 258046918656 (inner2Rg0 ++ inner2Rg1) inner2Rg2 fg
+  have a1 := evalInner2RadBlockQuad2Rows_rows_append_hi blk rData 11008 16 227668751 258046918656 inner2Rg0 inner2Rg1 fg
+  omega
+
+private lemma r1_fast_append (blk : Inner2RadBlk) (rData : List (List IBox × ℤ × ℤ))
+    (xs ys : List (ℕ × List (List CBox2))) :
+    (evalInner2RadBlockQuad2FastWithRData blk rData 11008 16 227668751 258046918656 (xs ++ ys)).hi =
+    (evalInner2RadBlockQuad2FastWithRData blk rData 11008 16 227668751 258046918656 xs).hi +
+    (evalInner2RadBlockQuad2FastWithRData blk rData 11008 16 227668751 258046918656 ys).hi := by
+  rw [← evalInner2RadBlockQuad2Rows_all, ← evalInner2RadBlockQuad2Rows_all, ← evalInner2RadBlockQuad2Rows_all,
+      evalInner2RadBlockQuad2Rows_freq_append]
+  rfl
+
+private lemma r1_b0_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (-3076982799236006807816159270482590731280507014430528202) := by decide +kernel
+private lemma r1_b0_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-953339606870670760048807156600763344092873880460716660442) := by decide +kernel
+private lemma r1_b0_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-8439432946053937187251755085715039420179850366465437229802) := by decide +kernel
+private lemma r1_b0_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (8274300466935653790720337143555868770744190904435094096259) := by decide +kernel
+private lemma r1_b0_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-2728707735788671864292442630271559533322970075127950808616) := by decide +kernel
+private lemma r1_b0_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-6754375170785927408421927026985204577317218255491206909308) := by decide +kernel
+private lemma r1_b0_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (11254512619207353002329211828024815219144139137992893696476) := by decide +kernel
+private lemma r1_b0_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (61028044828865499709249873838985406061983528800) := by decide +kernel
+private lemma r1_b0_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (74348425322822217730882531250646044199996095383398) := by decide +kernel
+private lemma r1_b0_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (847620560458593072517265028141200083810232257059412) := by decide +kernel
+private lemma r1_b0_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (2076839651956315137246152883199941954375902912465524) := by decide +kernel
+private lemma r1_b0_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (2024586498570460113900617398637172159181389155763396) := by decide +kernel
+private lemma r1_b0_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (3891720318486433197082651518139696605472246292068212) := by decide +kernel
+private lemma r1_b0_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (5973647061845537203868773602436872844633583410291178) := by decide +kernel
 private lemma r1_blk_0 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 0 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 650073898478315151429477141442899365241078429421991362560 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_0 _ _ _ _ _ inner2RData_eq_0]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_0_a
-  have hb := r1_blk_0_b
-  have hc := r1_blk_0_c
-  have hd := r1_blk_0_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 0 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 650073898478315151429477141442899365241078429421991362560 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_0 _ _ _ _ _ inner2RData_eq_0, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 r1FreqC0 (-3076982799236006807816159270482590731280507014430528202) (-953339606870670760048807156600763344092873880460716660442) (-8439432946053937187251755085715039420179850366465437229802) (8274300466935653790720337143555868770744190904435094096259) (-2728707735788671864292442630271559533322970075127950808616) (-6754375170785927408421927026985204577317218255491206909308) (11254512619207353002329211828024815219144139137992893696476) r1_b0_g0_c0 r1_b0_g1_c0 r1_b0_g2_c0 r1_b0_g3_c0 r1_b0_g4_c0 r1_b0_g5_c0 r1_b0_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 0 inner2RadBlkDef) inner2RData_0 r1FreqC1 (61028044828865499709249873838985406061983528800) (74348425322822217730882531250646044199996095383398) (847620560458593072517265028141200083810232257059412) (2076839651956315137246152883199941954375902912465524) (2024586498570460113900617398637172159181389155763396) (3891720318486433197082651518139696605472246292068212) (5973647061845537203868773602436872844633583410291178) r1_b0_g0_c1 r1_b0_g1_c1 r1_b0_g2_c1 r1_b0_g3_c1 r1_b0_g4_c1 r1_b0_g5_c1 r1_b0_g6_c1
   omega
-private lemma r1_blk_1_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 290092259700385037473510408506839962945687633885712622844 := by decide +kernel
-private lemma r1_blk_1_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 4663142772876683996407376754519119224783042717765798 := by decide +kernel
-private lemma r1_blk_1_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 4650902044580325316701199123628640126908966438701522 := by decide +kernel
-private lemma r1_blk_1_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 2300690718296744222891075936201346351110574787490566 := by decide +kernel
+
+private lemma r1_b1_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (-168380887854145953542345571225723611364177075605840079) := by decide +kernel
+private lemma r1_b1_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-438251795333021885547130213066151065211216814340071861648) := by decide +kernel
+private lemma r1_b1_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-3747854618211984302074058073996046369273345060333067428616) := by decide +kernel
+private lemma r1_b1_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (3680858091618214672138574467014162161013054748896814622763) := by decide +kernel
+private lemma r1_b1_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-1186991649329844242226359439699941144871934301532307277534) := by decide +kernel
+private lemma r1_b1_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-3102304094228629941220469691495320238713188464929467570826) := by decide +kernel
+private lemma r1_b1_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (5084809369216277759040492112698116862732906486242135744582) := by decide +kernel
+private lemma r1_b1_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (3519138092385303002700500195053540189638769426) := by decide +kernel
+private lemma r1_b1_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (35711340731937983003586951652437806089809420071558) := by decide +kernel
+private lemma r1_b1_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (393808442501062649255274998785400046661887387236458) := by decide +kernel
+private lemma r1_b1_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (966434360208276533697350027836327863220195944075890) := by decide +kernel
+private lemma r1_b1_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (928170562165632297840340372757823757604816494627416) := by decide +kernel
+private lemma r1_b1_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (1813641535544090007579083666349759531610655567461692) := by decide +kernel
+private lemma r1_b1_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (2813823002587977682913636341948042419291986773949648) := by decide +kernel
 private lemma r1_blk_1 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 1 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 290183716420368689114999572735861204373023970925960232960 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_1 _ _ _ _ _ inner2RData_eq_1]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_1_a
-  have hb := r1_blk_1_b
-  have hc := r1_blk_1_c
-  have hd := r1_blk_1_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 1 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 290183716420368689114999572735861204373023970925960232960 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_1 _ _ _ _ _ inner2RData_eq_1, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 r1FreqC0 (-168380887854145953542345571225723611364177075605840079) (-438251795333021885547130213066151065211216814340071861648) (-3747854618211984302074058073996046369273345060333067428616) (3680858091618214672138574467014162161013054748896814622763) (-1186991649329844242226359439699941144871934301532307277534) (-3102304094228629941220469691495320238713188464929467570826) (5084809369216277759040492112698116862732906486242135744582) r1_b1_g0_c0 r1_b1_g1_c0 r1_b1_g2_c0 r1_b1_g3_c0 r1_b1_g4_c0 r1_b1_g5_c0 r1_b1_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 1 inner2RadBlkDef) inner2RData_1 r1FreqC1 (3519138092385303002700500195053540189638769426) (35711340731937983003586951652437806089809420071558) (393808442501062649255274998785400046661887387236458) (966434360208276533697350027836327863220195944075890) (928170562165632297840340372757823757604816494627416) (1813641535544090007579083666349759531610655567461692) (2813823002587977682913636341948042419291986773949648) r1_b1_g0_c1 r1_b1_g1_c1 r1_b1_g2_c1 r1_b1_g3_c1 r1_b1_g4_c1 r1_b1_g5_c1 r1_b1_g6_c1
   omega
-private lemma r1_blk_2_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 1474020102116239068244328772328747180158840199126243206807 := by decide +kernel
-private lemma r1_blk_2_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 22557945740623532936613245302195691824223730616589580 := by decide +kernel
-private lemma r1_blk_2_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 20738191806539277494604189864345449758974968522252758 := by decide +kernel
-private lemma r1_blk_2_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 9440156735842960160140503209807427695130730917010054 := by decide +kernel
+
+private lemma r1_b2_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (9486880155180633776301021920213789279606148347245457536) := by decide +kernel
+private lemma r1_b2_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-2337858271976524860537243227699325412583888425571401944902) := by decide +kernel
+private lemma r1_b2_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-18864723698586661950265835867591820911555355700343926425973) := by decide +kernel
+private lemma r1_b2_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (18582619373980214326752947736287809115638237966590484486342) := by decide +kernel
+private lemma r1_b2_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-5753844380533075497650708026494791566720851617652894429404) := by decide +kernel
+private lemma r1_b2_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-16547457670791328119634109378923836122856909840761169633504) := by decide +kernel
+private lemma r1_b2_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (26385820427814175159335913128075800484649825892248522286292) := by decide +kernel
+private lemma r1_b2_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (179419336276704943052625006353316663412830825288) := by decide +kernel
+private lemma r1_b2_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (162648422194971540721025898736161707945523876483822) := by decide +kernel
+private lemma r1_b2_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (1694616294645018463741928855239049396260539970639776) := by decide +kernel
+private lemma r1_b2_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (4169837555842195378009826133505715140146953553217244) := by decide +kernel
+private lemma r1_b2_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (3894733077677650135712280003702891943839820027524306) := by decide +kernel
+private lemma r1_b2_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (7849327752945707725234592488152858439875646134552462) := by decide +kernel
+private lemma r1_b2_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (12407006019740417706381987069809847509373803046019914) := by decide +kernel
 private lemma r1_blk_2 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 2 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 1474480642401373613587877071621913154310155302476888145920 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_2 _ _ _ _ _ inner2RData_eq_2]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_2_a
-  have hb := r1_blk_2_b
-  have hc := r1_blk_2_c
-  have hd := r1_blk_2_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 2 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 1474480642401373613587877071621913154310155302476888145920 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_2 _ _ _ _ _ inner2RData_eq_2, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 r1FreqC0 (9486880155180633776301021920213789279606148347245457536) (-2337858271976524860537243227699325412583888425571401944902) (-18864723698586661950265835867591820911555355700343926425973) (18582619373980214326752947736287809115638237966590484486342) (-5753844380533075497650708026494791566720851617652894429404) (-16547457670791328119634109378923836122856909840761169633504) (26385820427814175159335913128075800484649825892248522286292) r1_b2_g0_c0 r1_b2_g1_c0 r1_b2_g2_c0 r1_b2_g3_c0 r1_b2_g4_c0 r1_b2_g5_c0 r1_b2_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 2 inner2RadBlkDef) inner2RData_2 r1FreqC1 (179419336276704943052625006353316663412830825288) (162648422194971540721025898736161707945523876483822) (1694616294645018463741928855239049396260539970639776) (4169837555842195378009826133505715140146953553217244) (3894733077677650135712280003702891943839820027524306) (7849327752945707725234592488152858439875646134552462) (12407006019740417706381987069809847509373803046019914) r1_b2_g0_c1 r1_b2_g1_c1 r1_b2_g2_c1 r1_b2_g3_c1 r1_b2_g4_c1 r1_b2_g5_c1 r1_b2_g6_c1
   omega
-private lemma r1_blk_3_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 432398833696334185949504164993237456266946668619974002534 := by decide +kernel
-private lemma r1_blk_3_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 6871595934905957428793368767426610792109022662220642 := by decide +kernel
-private lemma r1_blk_3_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 6882058839096272495648375099356063652224418021538212 := by decide +kernel
-private lemma r1_blk_3_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 3471770292596096637981586321217798388670932067371742 := by decide +kernel
+
+private lemma r1_b3_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (5786456992403143607578558315835213203339963986005355033) := by decide +kernel
+private lemma r1_b3_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-718553505281920537468012218545811600524649882454621533772) := by decide +kernel
+private lemma r1_b3_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-5478755101467826083503463624564481846148121696827396468693) := by decide +kernel
+private lemma r1_b3_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (5413083215120368238220565617899179777704648696617903110538) := by decide +kernel
+private lemma r1_b3_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-1604639300850588728473029171033097915772191016956826387533) := by decide +kernel
+private lemma r1_b3_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-5090637677870644588475305613404095690996919238799592471588) := by decide +kernel
+private lemma r1_b3_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (7906121618650477647998599409694476945411631952077164619191) := by decide +kernel
+private lemma r1_b3_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (123306582258575531885554093127969933820849433156) := by decide +kernel
+private lemma r1_b3_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (58349397818324316246946417404193963153646938335264) := by decide +kernel
+private lemma r1_b3_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (576355232375499422553311608944568861676872222187120) := by decide +kernel
+private lemma r1_b3_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (1421780709063022504007974707472212577801921884036216) := by decide +kernel
+private lemma r1_b3_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (1290022637021620151382133759776690970500302988892718) := by decide +kernel
+private lemma r1_b3_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (2685565245323987966184743961580620975312543429955652) := by decide +kernel
+private lemma r1_b3_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (4321632603507656197722965411302446722516241776069828) := by decide +kernel
 private lemma r1_blk_3 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 3 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 432536276705823787346568097585913154364680925122152890368 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_3 _ _ _ _ _ inner2RData_eq_3]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_3_a
-  have hb := r1_blk_3_b
-  have hc := r1_blk_3_c
-  have hd := r1_blk_3_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 3 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 432536276705823787346568097585913154364680925122152890368 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_3 _ _ _ _ _ inner2RData_eq_3, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 r1FreqC0 (5786456992403143607578558315835213203339963986005355033) (-718553505281920537468012218545811600524649882454621533772) (-5478755101467826083503463624564481846148121696827396468693) (5413083215120368238220565617899179777704648696617903110538) (-1604639300850588728473029171033097915772191016956826387533) (-5090637677870644588475305613404095690996919238799592471588) (7906121618650477647998599409694476945411631952077164619191) r1_b3_g0_c0 r1_b3_g1_c0 r1_b3_g2_c0 r1_b3_g3_c0 r1_b3_g4_c0 r1_b3_g5_c0 r1_b3_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 3 inner2RadBlkDef) inner2RData_3 r1FreqC1 (123306582258575531885554093127969933820849433156) (58349397818324316246946417404193963153646938335264) (576355232375499422553311608944568861676872222187120) (1421780709063022504007974707472212577801921884036216) (1290022637021620151382133759776690970500302988892718) (2685565245323987966184743961580620975312543429955652) (4321632603507656197722965411302446722516241776069828) r1_b3_g0_c1 r1_b3_g1_c1 r1_b3_g2_c1 r1_b3_g3_c1 r1_b3_g4_c1 r1_b3_g5_c1 r1_b3_g6_c1
   omega
-private lemma r1_blk_4_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 644068265423649326126979294460962871958571690795415185251 := by decide +kernel
-private lemma r1_blk_4_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 10229151529384754100770257093971986869062337609297400 := by decide +kernel
-private lemma r1_blk_4_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 10249484754737932951202030471791504012293139675334756 := by decide +kernel
-private lemma r1_blk_4_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 4961976459283968356097439877833513254371859299006578 := by decide +kernel
+
+private lemma r1_b4_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (10918744632124947937078327082196459367906797007708657439) := by decide +kernel
+private lemma r1_b4_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-1095813757468223629105010111504255434987062577686968144428) := by decide +kernel
+private lemma r1_b4_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-8115771549105667315695253436868119414099625768407057112323) := by decide +kernel
+private lemma r1_b4_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (8031135022362547306627057419727323039036930337702033298199) := by decide +kernel
+private lemma r1_b4_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-2324258067122314635130800700489860366764133400329927741887) := by decide +kernel
+private lemma r1_b4_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-7771201969319959108457305872028686020562320596060562550166) := by decide +kernel
+private lemma r1_b4_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (11909070070596671144705314438799458581953745960907798075817) := by decide +kernel
+private lemma r1_b4_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (230842391304829806000542063541080893004680945624) := by decide +kernel
+private lemma r1_b4_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (87714298513956092707963131679751297260416580892762) := by decide +kernel
+private lemma r1_b4_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (842785963811757181923077949908957539769921822642318) := by decide +kernel
+private lemma r1_b4_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (2081705919278639446405313310712194185757203619908246) := by decide +kernel
+private lemma r1_b4_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (1858168640599120608329387423950186948937695991580032) := by decide +kernel
+private lemma r1_b4_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (3940205853617474491980094390590755705883525284564224) := by decide +kernel
+private lemma r1_b4_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (6400649695809648656147633600719630508163230993808128) := by decide +kernel
 private lemma r1_blk_4 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 4 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 644273193210762444501465993201541816397074471658369056768 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_4 _ _ _ _ _ inner2RData_eq_4]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_4_a
-  have hb := r1_blk_4_b
-  have hc := r1_blk_4_c
-  have hd := r1_blk_4_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 4 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 644273193210762444501465993201541816397074471658369056768 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_4 _ _ _ _ _ inner2RData_eq_4, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 r1FreqC0 (10918744632124947937078327082196459367906797007708657439) (-1095813757468223629105010111504255434987062577686968144428) (-8115771549105667315695253436868119414099625768407057112323) (8031135022362547306627057419727323039036930337702033298199) (-2324258067122314635130800700489860366764133400329927741887) (-7771201969319959108457305872028686020562320596060562550166) (11909070070596671144705314438799458581953745960907798075817) r1_b4_g0_c0 r1_b4_g1_c0 r1_b4_g2_c0 r1_b4_g3_c0 r1_b4_g4_c0 r1_b4_g5_c0 r1_b4_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 4 inner2RadBlkDef) inner2RData_4 r1FreqC1 (230842391304829806000542063541080893004680945624) (87714298513956092707963131679751297260416580892762) (842785963811757181923077949908957539769921822642318) (2081705919278639446405313310712194185757203619908246) (1858168640599120608329387423950186948937695991580032) (3940205853617474491980094390590755705883525284564224) (6400649695809648656147633600719630508163230993808128) r1_b4_g0_c1 r1_b4_g1_c1 r1_b4_g2_c1 r1_b4_g3_c1 r1_b4_g4_c1 r1_b4_g5_c1 r1_b4_g6_c1
   omega
-private lemma r1_blk_5_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 1898510257739411877520320309886335395907579941838219045643 := by decide +kernel
-private lemma r1_blk_5_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 29291875858121673274312659065914681072456824103149108 := by decide +kernel
-private lemma r1_blk_5_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 27128437730661294056757915266654055637121781892153968 := by decide +kernel
-private lemma r1_blk_5_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 12063278313694072139743745009669745027157177384458460 := by decide +kernel
+
+private lemma r1_b5_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (46747641245863809976932351930304821960408525565150570849) := by decide +kernel
+private lemma r1_b5_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-3394481851274515230763777997817088281161798031630969275059) := by decide +kernel
+private lemma r1_b5_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-23619922317384276534361962164906132465029006049573487778413) := by decide +kernel
+private lemma r1_b5_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (23454401765659350658980970689756620899375595995608175831481) := by decide +kernel
+private lemma r1_b5_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-6420686001591099725643072508122529155238961767086748732549) := by decide +kernel
+private lemma r1_b5_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-24149845001254750549962592735989760822251733002768727141889) := by decide +kernel
+private lemma r1_b5_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (35982325314214697570967096987693986312934146728548928720331) := by decide +kernel
+private lemma r1_b5_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (881709937699295450794678703266247115039568904874) := by decide +kernel
+private lemma r1_b5_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (237358249453995463816930581915483868610340435610522) := by decide +kernel
+private lemma r1_b5_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (2148433317713562457865161810953433520523781837952036) := by decide +kernel
+private lemma r1_b5_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (5321250549924292568998019111246736213579264604892608) := by decide +kernel
+private lemma r1_b5_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (4569959733466888376688590346639192194820560675577606) := by decide +kernel
+private lemma r1_b5_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (10124000861634291272009692046276876363519814657821322) := by decide +kernel
+private lemma r1_b5_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (16789831622224636761672471700588812256110157495853460) := by decide +kernel
 private lemma r1_blk_5 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 5 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 1899110262582349516884795689558943392928798259642294599680 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_5 _ _ _ _ _ inner2RData_eq_5]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_5_a
-  have hb := r1_blk_5_b
-  have hc := r1_blk_5_c
-  have hd := r1_blk_5_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 5 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 1899110262582349516884795689558943392928798259642294599680 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_5 _ _ _ _ _ inner2RData_eq_5, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 r1FreqC0 (46747641245863809976932351930304821960408525565150570849) (-3394481851274515230763777997817088281161798031630969275059) (-23619922317384276534361962164906132465029006049573487778413) (23454401765659350658980970689756620899375595995608175831481) (-6420686001591099725643072508122529155238961767086748732549) (-24149845001254750549962592735989760822251733002768727141889) (35982325314214697570967096987693986312934146728548928720331) r1_b5_g0_c0 r1_b5_g1_c0 r1_b5_g2_c0 r1_b5_g3_c0 r1_b5_g4_c0 r1_b5_g5_c0 r1_b5_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 5 inner2RadBlkDef) inner2RData_5 r1FreqC1 (881709937699295450794678703266247115039568904874) (237358249453995463816930581915483868610340435610522) (2148433317713562457865161810953433520523781837952036) (5321250549924292568998019111246736213579264604892608) (4569959733466888376688590346639192194820560675577606) (10124000861634291272009692046276876363519814657821322) (16789831622224636761672471700588812256110157495853460) r1_b5_g0_c1 r1_b5_g1_c1 r1_b5_g2_c1 r1_b5_g3_c1 r1_b5_g4_c1 r1_b5_g5_c1 r1_b5_g6_c1
   omega
-private lemma r1_blk_6_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 2865557768435272627287549086121624329280735030357234487948 := by decide +kernel
-private lemma r1_blk_6_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 42463335594014849609466841124420169889938354619988554 := by decide +kernel
-private lemma r1_blk_6_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 37523653999682266514798241479297295352037934558494308 := by decide +kernel
-private lemma r1_blk_6_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 16824388727712353864619267155693168162099392668279990 := by decide +kernel
+
+private lemma r1_b6_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (106016263578307832242319327374479303612479346554605573287) := by decide +kernel
+private lemma r1_b6_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-5534932632889133402956477142513358625616545913414788835248) := by decide +kernel
+private lemma r1_b6_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-34840577593447379843143434550729974286072788638029937780837) := by decide +kernel
+private lemma r1_b6_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (34796137432262324481950187623494436891100890258425552365164) := by decide +kernel
+private lemma r1_b6_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-8594183005580228648981390017437641116677030489664800062206) := by decide +kernel
+private lemma r1_b6_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-39669822171712947025347793653187271297231287210774306746337) := by decide +kernel
+private lemma r1_b6_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (56602961939559923248373746965962077880334907615615529962679) := by decide +kernel
+private lemma r1_b6_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (1887269029188719997953543672885706067735851358176) := by decide +kernel
+private lemma r1_b6_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (355451085593929045149133417687319520535800513439764) := by decide +kernel
+private lemma r1_b6_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (2925435135834713596472929410186794122696315923305752) := by decide +kernel
+private lemma r1_b6_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (7276534814629413122617925884652346810804626331060344) := by decide +kernel
+private lemma r1_b6_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (5810864264571611688172681644686292801985625879131450) := by decide +kernel
+private lemma r1_b6_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (13985945356593703537867641619641152953542982610469442) := by decide +kernel
+private lemma r1_b6_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (23991924801142060669139243114463671598504240118009370) := by decide +kernel
 private lemma r1_blk_6 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 6 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 2866461930926259696383392492172698640356347164434800574464 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_6 _ _ _ _ _ inner2RData_eq_6]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_6_a
-  have hb := r1_blk_6_b
-  have hc := r1_blk_6_c
-  have hd := r1_blk_6_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 6 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 2866461930926259696383392492172698640356347164434800574464 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_6 _ _ _ _ _ inner2RData_eq_6, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 r1FreqC0 (106016263578307832242319327374479303612479346554605573287) (-5534932632889133402956477142513358625616545913414788835248) (-34840577593447379843143434550729974286072788638029937780837) (34796137432262324481950187623494436891100890258425552365164) (-8594183005580228648981390017437641116677030489664800062206) (-39669822171712947025347793653187271297231287210774306746337) (56602961939559923248373746965962077880334907615615529962679) r1_b6_g0_c0 r1_b6_g1_c0 r1_b6_g2_c0 r1_b6_g3_c0 r1_b6_g4_c0 r1_b6_g5_c0 r1_b6_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 6 inner2RadBlkDef) inner2RData_6 r1FreqC1 (1887269029188719997953543672885706067735851358176) (355451085593929045149133417687319520535800513439764) (2925435135834713596472929410186794122696315923305752) (7276534814629413122617925884652346810804626331060344) (5810864264571611688172681644686292801985625879131450) (13985945356593703537867641619641152953542982610469442) (23991924801142060669139243114463671598504240118009370) r1_b6_g0_c1 r1_b6_g1_c1 r1_b6_g2_c1 r1_b6_g3_c1 r1_b6_g4_c1 r1_b6_g5_c1 r1_b6_g6_c1
   omega
-private lemma r1_blk_7_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 1728740645576127382423198099508690355339926786005049959795 := by decide +kernel
-private lemma r1_blk_7_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 27434597401008714565046633579922002285873918830772104 := by decide +kernel
-private lemma r1_blk_7_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 25833232599918120276677099661672611445818566391753778 := by decide +kernel
-private lemma r1_blk_7_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 12581168977834398537916219008665064757082221595962084 := by decide +kernel
+
+private lemma r1_b7_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (81583809182945607886416974306653214730213370218002933428) := by decide +kernel
+private lemma r1_b7_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-3549809378418167331471348148411311685619468411769814449117) := by decide +kernel
+private lemma r1_b7_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-20574354639392381674524079236133928967474337050489820407688) := by decide +kernel
+private lemma r1_b7_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (20649546610696603992470098552189626160148176275161533873078) := by decide +kernel
+private lemma r1_b7_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-4615061773666673793578972206443338495111212636405820340660) := by decide +kernel
+private lemma r1_b7_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-25637741473680406318693749913998094717500566149072442473182) := by decide +kernel
+private lemma r1_b7_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (35374604925451607909049397124632664768169407262282241596040) := by decide +kernel
+private lemma r1_b7_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (1728440264968993816512203017636975313222203963584) := by decide +kernel
+private lemma r1_b7_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (267022719594447622978683412645814542094470238433666) := by decide +kernel
+private lemma r1_b7_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (2034909901482305369411444146865627360019460470629620) := by decide +kernel
+private lemma r1_b7_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (5078236639457983242156780955860289159149017703282582) := by decide +kernel
+private lemma r1_b7_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (3775502527092924435775590254754296358420830301614116) := by decide +kernel
+private lemma r1_b7_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (9861209733319760918924466320527193092056772222753548) := by decide +kernel
+private lemma r1_b7_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (17395791616540128231529841376666818715847014847038746) := by decide +kernel
 private lemma r1_blk_7 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 7 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 1729295571084337341401672545194116874988201277444283432960 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_7 _ _ _ _ _ inner2RData_eq_7]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_7_a
-  have hb := r1_blk_7_b
-  have hc := r1_blk_7_c
-  have hd := r1_blk_7_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 7 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 1729295571084337341401672545194116874988201277444283432960 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_7 _ _ _ _ _ inner2RData_eq_7, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 r1FreqC0 (81583809182945607886416974306653214730213370218002933428) (-3549809378418167331471348148411311685619468411769814449117) (-20574354639392381674524079236133928967474337050489820407688) (20649546610696603992470098552189626160148176275161533873078) (-4615061773666673793578972206443338495111212636405820340660) (-25637741473680406318693749913998094717500566149072442473182) (35374604925451607909049397124632664768169407262282241596040) r1_b7_g0_c0 r1_b7_g1_c0 r1_b7_g2_c0 r1_b7_g3_c0 r1_b7_g4_c0 r1_b7_g5_c0 r1_b7_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 7 inner2RadBlkDef) inner2RData_7 r1FreqC1 (1728440264968993816512203017636975313222203963584) (267022719594447622978683412645814542094470238433666) (2034909901482305369411444146865627360019460470629620) (5078236639457983242156780955860289159149017703282582) (3775502527092924435775590254754296358420830301614116) (9861209733319760918924466320527193092056772222753548) (17395791616540128231529841376666818715847014847038746) r1_b7_g0_c1 r1_b7_g1_c1 r1_b7_g2_c1 r1_b7_g3_c1 r1_b7_g4_c1 r1_b7_g5_c1 r1_b7_g6_c1
   omega
-private lemma r1_blk_8_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 1432503297865814277598169076261235269984505692565751171484 := by decide +kernel
-private lemma r1_blk_8_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 22437088731686901334164882985293490832106491101308916 := by decide +kernel
-private lemma r1_blk_8_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 22171566076992438904142254415917004419900416517727494 := by decide +kernel
-private lemma r1_blk_8_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 10903381057250807811509784823796127804502624347987776 := by decide +kernel
+
+private lemma r1_b8_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (76459254402169263084261130793240287076411490009191816422) := by decide +kernel
+private lemma r1_b8_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-3049959028765222613204112612585370226301270300285137426128) := by decide +kernel
+private lemma r1_b8_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-16807655955200734247445235877136128852231605235616681769373) := by decide +kernel
+private lemma r1_b8_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (16920867830542255794383403758847041684430402847525926382061) := by decide +kernel
+private lemma r1_b8_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-3529031046187961925190687976277833349718255456578636693321) := by decide +kernel
+private lemma r1_b8_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-22145326207972980209153840980539083988536116219050679067849) := by decide +kernel
+private lemma r1_b8_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (29967170888137019902025715798042355008755770673052869238588) := by decide +kernel
+private lemma r1_b8_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (1705880843510407757755278969376760666947118371402) := by decide +kernel
+private lemma r1_b8_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (238540385066825592328883218453769060367953318670716) := by decide +kernel
+private lemma r1_b8_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (1733807156741302727599819472080765628880561078428926) := by decide +kernel
+private lemma r1_b8_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (4335185037524434639971831089130088374601402777975466) := by decide +kernel
+private lemma r1_b8_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (3062670236282281331013455353490930015551505486753202) := by decide +kernel
+private lemma r1_b8_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (8480063770753268232297372176583794513798522646607498) := by decide +kernel
+private lemma r1_b8_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (15222974667031623784682922651004407870536148438908060) := by decide +kernel
 private lemma r1_blk_8 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 8 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 1432964853867493181661412760355132405594033501885941415936 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_8 _ _ _ _ _ inner2RData_eq_8]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_8_a
-  have hb := r1_blk_8_b
-  have hc := r1_blk_8_c
-  have hd := r1_blk_8_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 8 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 1432964853867493181661412760355132405594033501885941415936 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_8 _ _ _ _ _ inner2RData_eq_8, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 r1FreqC0 (76459254402169263084261130793240287076411490009191816422) (-3049959028765222613204112612585370226301270300285137426128) (-16807655955200734247445235877136128852231605235616681769373) (16920867830542255794383403758847041684430402847525926382061) (-3529031046187961925190687976277833349718255456578636693321) (-22145326207972980209153840980539083988536116219050679067849) (29967170888137019902025715798042355008755770673052869238588) r1_b8_g0_c0 r1_b8_g1_c0 r1_b8_g2_c0 r1_b8_g3_c0 r1_b8_g4_c0 r1_b8_g5_c0 r1_b8_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 8 inner2RadBlkDef) inner2RData_8 r1FreqC1 (1705880843510407757755278969376760666947118371402) (238540385066825592328883218453769060367953318670716) (1733807156741302727599819472080765628880561078428926) (4335185037524434639971831089130088374601402777975466) (3062670236282281331013455353490930015551505486753202) (8480063770753268232297372176583794513798522646607498) (15222974667031623784682922651004407870536148438908060) r1_b8_g0_c1 r1_b8_g1_c1 r1_b8_g2_c1 r1_b8_g3_c1 r1_b8_g4_c1 r1_b8_g5_c1 r1_b8_g6_c1
   omega
-private lemma r1_blk_9_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 3322838385658865485007709668129697512702800234741450834011 := by decide +kernel
-private lemma r1_blk_9_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 49874232435207632063341243200964448360028408842775140 := by decide +kernel
-private lemma r1_blk_9_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 45974942180572312181630268433244444662977169580561672 := by decide +kernel
-private lemma r1_blk_9_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 21200572077218564572872016012294330060679423963820706 := by decide +kernel
+
+private lemma r1_b9_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (204881549196679995445902349532160932122842058036676386876) := by decide +kernel
+private lemma r1_b9_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-7419283364169848901717304378099983481983845491304734308894) := by decide +kernel
+private lemma r1_b9_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-38184949815081474416540026827141458278213982788236509867972) := by decide +kernel
+private lemma r1_b9_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (38603812679172447254777136260904465069439506086880329634375) := by decide +kernel
+private lemma r1_b9_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-7246490746911882736046225358870532628487201338492985348939) := by decide +kernel
+private lemma r1_b9_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-54293548779285827570532290174457386672425945873001391393784) := by decide +kernel
+private lemma r1_b9_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (71658466736971207067252581137505633536699787609268908507489) := by decide +kernel
+private lemma r1_b9_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (4081736808730269581561181410515487162045075128984) := by decide +kernel
+private lemma r1_b9_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (508716058455087994146794155006794238006771424664484) := by decide +kernel
+private lemma r1_b9_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (3469231092436366178444872811972101094375171611358470) := by decide +kernel
+private lemma r1_b9_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (8695742512294751038986426987182708248939317273577226) := by decide +kernel
+private lemma r1_b9_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (5674257748452222340768135233999531074707082676683776) := by decide +kernel
+private lemma r1_b9_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (17200812374878607554328673768970478888152984654765450) := by decide +kernel
+private lemma r1_b9_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (31622672734465111378245820306996645692313220828203988) := by decide +kernel
 private lemma r1_blk_9 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 9 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 3323898969444269334749095319391867319487205318892084789248 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_9 _ _ _ _ _ inner2RData_eq_9]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_9_a
-  have hb := r1_blk_9_b
-  have hc := r1_blk_9_c
-  have hd := r1_blk_9_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 9 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 3323898969444269334749095319391867319487205318892084789248 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_9 _ _ _ _ _ inner2RData_eq_9, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 r1FreqC0 (204881549196679995445902349532160932122842058036676386876) (-7419283364169848901717304378099983481983845491304734308894) (-38184949815081474416540026827141458278213982788236509867972) (38603812679172447254777136260904465069439506086880329634375) (-7246490746911882736046225358870532628487201338492985348939) (-54293548779285827570532290174457386672425945873001391393784) (71658466736971207067252581137505633536699787609268908507489) r1_b9_g0_c0 r1_b9_g1_c0 r1_b9_g2_c0 r1_b9_g3_c0 r1_b9_g4_c0 r1_b9_g5_c0 r1_b9_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 9 inner2RadBlkDef) inner2RData_9 r1FreqC1 (4081736808730269581561181410515487162045075128984) (508716058455087994146794155006794238006771424664484) (3469231092436366178444872811972101094375171611358470) (8695742512294751038986426987182708248939317273577226) (5674257748452222340768135233999531074707082676683776) (17200812374878607554328673768970478888152984654765450) (31622672734465111378245820306996645692313220828203988) r1_b9_g0_c1 r1_b9_g1_c1 r1_b9_g2_c1 r1_b9_g3_c1 r1_b9_g4_c1 r1_b9_g5_c1 r1_b9_g6_c1
   omega
-private lemma r1_blk_10_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 73439084912590977185667140496617521232306369022790427804 := by decide +kernel
-private lemma r1_blk_10_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 1134704849367223779344561360579100717391736857401050 := by decide +kernel
-private lemma r1_blk_10_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 1184640389896921940931492503827841728524457270912140 := by decide +kernel
-private lemma r1_blk_10_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 566706438727617337891098538525155057988232745721174 := by decide +kernel
+
+private lemma r1_b10_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (4929476009153523235355168531938335831465414469005852284) := by decide +kernel
+private lemma r1_b10_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-169077453785316966096965862956715093168299588128804224461) := by decide +kernel
+private lemma r1_b10_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-831688943806218973853054108560131890257871202226458103679) := by decide +kernel
+private lemma r1_b10_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (843197039608467918320100980759770725949115063162093007688) := by decide +kernel
+private lemma r1_b10_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-146263250564146253870954774923454207351874976474324748035) := by decide +kernel
+private lemma r1_b10_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-1243881170521583661935111213060915691709087973358725051598) := by decide +kernel
+private lemma r1_b10_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (1616224522677084758610076295267485921039577023316861096655) := by decide +kernel
+private lemma r1_b10_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (117182421967327536619743256872797054392298484924) := by decide +kernel
+private lemma r1_b10_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (13688532504311395566983522132435646381406198703510) := by decide +kernel
+private lemma r1_b10_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (89524576871113341473865952981876636008242581520766) := by decide +kernel
+private lemma r1_b10_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (224745072154993185852059916086367535752856177149198) := by decide +kernel
+private lemma r1_b10_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (138093460695936468236886905548656734547331481476440) := by decide +kernel
+private lemma r1_b10_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (448166273860931995205184983939833442738336795737520) := by decide +kernel
+private lemma r1_b10_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (837011730115285564950990018406953994030124483560956) := by decide +kernel
 private lemma r1_blk_10 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 10 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 73462841123215273169529138848597905295467383222970613760 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_10 _ _ _ _ _ inner2RData_eq_10]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_10_a
-  have hb := r1_blk_10_b
-  have hc := r1_blk_10_c
-  have hd := r1_blk_10_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 10 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 73462841123215273169529138848597905295467383222970613760 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_10 _ _ _ _ _ inner2RData_eq_10, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 r1FreqC0 (4929476009153523235355168531938335831465414469005852284) (-169077453785316966096965862956715093168299588128804224461) (-831688943806218973853054108560131890257871202226458103679) (843197039608467918320100980759770725949115063162093007688) (-146263250564146253870954774923454207351874976474324748035) (-1243881170521583661935111213060915691709087973358725051598) (1616224522677084758610076295267485921039577023316861096655) r1_b10_g0_c0 r1_b10_g1_c0 r1_b10_g2_c0 r1_b10_g3_c0 r1_b10_g4_c0 r1_b10_g5_c0 r1_b10_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 10 inner2RadBlkDef) inner2RData_10 r1FreqC1 (117182421967327536619743256872797054392298484924) (13688532504311395566983522132435646381406198703510) (89524576871113341473865952981876636008242581520766) (224745072154993185852059916086367535752856177149198) (138093460695936468236886905548656734547331481476440) (448166273860931995205184983939833442738336795737520) (837011730115285564950990018406953994030124483560956) r1_b10_g0_c1 r1_b10_g1_c1 r1_b10_g2_c1 r1_b10_g3_c1 r1_b10_g4_c1 r1_b10_g5_c1 r1_b10_g6_c1
   omega
-private lemma r1_blk_11_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 2924978810966568149868219634560103856437171665364514599693 := by decide +kernel
-private lemma r1_blk_11_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 45655772696640982284979687574814347336562567814281456 := by decide +kernel
-private lemma r1_blk_11_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 41530960854257829976609931886649840798318740264705428 := by decide +kernel
-private lemma r1_blk_11_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 21217925397423864898684533444223357327447882454214766 := by decide +kernel
+
+private lemma r1_b11_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (209180753829555535756809063616607695188401645675151110147) := by decide +kernel
+private lemma r1_b11_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-6900409801114989912385979688921714214718116067127691249019) := by decide +kernel
+private lemma r1_b11_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-32711315991518801772611968567966586490192790239593792052966) := by decide +kernel
+private lemma r1_b11_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (33240340494592769961438180894072369658368418076772956716656) := by decide +kernel
+private lemma r1_b11_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-5374458715915564545935914528058983498717416228202065060189) := by decide +kernel
+private lemma r1_b11_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-50996242101761648144445407234892115039569209076495006543298) := by decide +kernel
+private lemma r1_b11_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (65457929828627943669034784676398100560425220116902775959818) := by decide +kernel
+private lemma r1_b11_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (4525895860241649052962650191467002840713438563428) := by decide +kernel
+private lemma r1_b11_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (503253391541761271557521162032003703166665794947172) := by decide +kernel
+private lemma r1_b11_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (3179391257257834233171591600047039002303983795517768) := by decide +kernel
+private lemma r1_b11_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (7991181519699627602511278608476463088782222939022162) := by decide +kernel
+private lemma r1_b11_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (4644115099917271140396643102932854517409869702150696) := by decide +kernel
+private lemma r1_b11_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (16051542242494619819519296895174643488680786537360698) := by decide +kernel
+private lemma r1_b11_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (30374876844910339159085171312018727322582380511358270) := by decide +kernel
 private lemma r1_blk_11 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 11 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 2925918656805256983477948952093294415253024566605175062528 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_11 _ _ _ _ _ inner2RData_eq_11]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_11_a
-  have hb := r1_blk_11_b
-  have hc := r1_blk_11_c
-  have hd := r1_blk_11_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 11 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 2925918656805256983477948952093294415253024566605175062528 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_11 _ _ _ _ _ inner2RData_eq_11, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 r1FreqC0 (209180753829555535756809063616607695188401645675151110147) (-6900409801114989912385979688921714214718116067127691249019) (-32711315991518801772611968567966586490192790239593792052966) (33240340494592769961438180894072369658368418076772956716656) (-5374458715915564545935914528058983498717416228202065060189) (-50996242101761648144445407234892115039569209076495006543298) (65457929828627943669034784676398100560425220116902775959818) r1_b11_g0_c0 r1_b11_g1_c0 r1_b11_g2_c0 r1_b11_g3_c0 r1_b11_g4_c0 r1_b11_g5_c0 r1_b11_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 11 inner2RadBlkDef) inner2RData_11 r1FreqC1 (4525895860241649052962650191467002840713438563428) (503253391541761271557521162032003703166665794947172) (3179391257257834233171591600047039002303983795517768) (7991181519699627602511278608476463088782222939022162) (4644115099917271140396643102932854517409869702150696) (16051542242494619819519296895174643488680786537360698) (30374876844910339159085171312018727322582380511358270) r1_b11_g0_c1 r1_b11_g1_c1 r1_b11_g2_c1 r1_b11_g3_c1 r1_b11_g4_c1 r1_b11_g5_c1 r1_b11_g6_c1
   omega
-private lemma r1_blk_12_a :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16
-      227668751 258046918656 r1FreqGA).hi ≤ 547516769837064920938854774192298396645791136622384917634 := by decide +kernel
-private lemma r1_blk_12_b :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16
-      227668751 258046918656 r1FreqGB).hi ≤ 8642382163094558527777226220461688919202390616718062 := by decide +kernel
-private lemma r1_blk_12_c :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16
-      227668751 258046918656 r1FreqGC).hi ≤ 8682279927612205992062847362156524949999388976576182 := by decide +kernel
-private lemma r1_blk_12_d :
-    (evalInner2RadBlockQuad2FastWithRData (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16
-      227668751 258046918656 r1FreqGD).hi ≤ 4008018468258832566554719484557810724071414398079328 := by decide +kernel
+
+private lemma r1_b12_g0_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg0 r1FreqC0).hi ≤ (41808957533517010434145976570790944072650446363038115322) := by decide +kernel
+private lemma r1_b12_g1_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg1 r1FreqC0).hi ≤ (-1326327504740526495715942693717524398380285227927119315362) := by decide +kernel
+private lemma r1_b12_g2_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg2 r1FreqC0).hi ≤ (-6035307897866036432906187365847587030553737149798701964288) := by decide +kernel
+private lemma r1_b12_g3_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg3 r1FreqC0).hi ≤ (6148751896498243723242302881038218841828747421153652512124) := by decide +kernel
+private lemma r1_b12_g4_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg4 r1FreqC0).hi ≤ (-912330074292245859408899885099198336175782874935674132119) := by decide +kernel
+private lemma r1_b12_g5_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg5 r1FreqC0).hi ≤ (-9851235724431986536188724671400166103303470287291436943211) := by decide +kernel
+private lemma r1_b12_g6_c0 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg6 r1FreqC0).hi ≤ (12482165759518262606040688309873984940846588011449243363230) := by decide +kernel
+private lemma r1_b12_g0_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg0 r1FreqC1).hi ≤ (987490952436904136080450772607096828779280020624) := by decide +kernel
+private lemma r1_b12_g1_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg1 r1FreqC1).hi ≤ (104616915399284049122890398455927900683446009169428) := by decide +kernel
+private lemma r1_b12_g2_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg2 r1FreqC1).hi ≤ (636716136609472378800312401216454074390918580399644) := by decide +kernel
+private lemma r1_b12_g3_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg3 r1FreqC1).hi ≤ (1602353829142626059513582744185113912793958223640882) := by decide +kernel
+private lemma r1_b12_g4_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg4 r1FreqC1).hi ≤ (870751475889881643910660888846017260092246802226048) := by decide +kernel
+private lemma r1_b12_g5_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg5 r1FreqC1).hi ≤ (3245456788603225727673632083994375604260016410367312) := by decide +kernel
+private lemma r1_b12_g6_c1 : (evalInner2RadBlockQuad2Rows (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 11008 16 227668751 258046918656 inner2Rg6 r1FreqC1).hi ≤ (6229415759274111795460407879243839825021438068831572) := by decide +kernel
 private lemma r1_blk_12 :
-    (evalInner2RadBlockQuad2 (inner2RBlks.getD 12 inner2RadBlkDef) 11008 16
-      227668751 258046918656 r1FreqG).hi ≤ 547693746904471462349319033509280045896069618827316428800 := by
-  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_12 _ _ _ _ _ inner2RData_eq_12]
-  unfold r1FreqG
-  simp only [evalInner2RadBlockQuad2FastWithRData_append, IBox2.add]
-  have ha := r1_blk_12_a
-  have hb := r1_blk_12_b
-  have hc := r1_blk_12_c
-  have hd := r1_blk_12_d
+    (evalInner2RadBlockQuad2 (inner2RBlks.getD 12 inner2RadBlkDef) 11008 16 227668751 258046918656 r1FreqG).hi ≤ 547693746904471462349319033509280045896069618827316428800 := by
+  rw [← evalInner2RadBlockQuad2FastWithRData_eq _ inner2RData_12 _ _ _ _ _ inner2RData_eq_12, r1FreqG_chunks]
+  simp only [r1_fast_append]
+  have hc0 := r1_rows_chunk_hi (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 r1FreqC0 (41808957533517010434145976570790944072650446363038115322) (-1326327504740526495715942693717524398380285227927119315362) (-6035307897866036432906187365847587030553737149798701964288) (6148751896498243723242302881038218841828747421153652512124) (-912330074292245859408899885099198336175782874935674132119) (-9851235724431986536188724671400166103303470287291436943211) (12482165759518262606040688309873984940846588011449243363230) r1_b12_g0_c0 r1_b12_g1_c0 r1_b12_g2_c0 r1_b12_g3_c0 r1_b12_g4_c0 r1_b12_g5_c0 r1_b12_g6_c0
+  have hc1 := r1_rows_chunk_hi (inner2RBlks.getD 12 inner2RadBlkDef) inner2RData_12 r1FreqC1 (987490952436904136080450772607096828779280020624) (104616915399284049122890398455927900683446009169428) (636716136609472378800312401216454074390918580399644) (1602353829142626059513582744185113912793958223640882) (870751475889881643910660888846017260092246802226048) (3245456788603225727673632083994375604260016410367312) (6229415759274111795460407879243839825021438068831572) r1_b12_g0_c1 r1_b12_g1_c1 r1_b12_g2_c1 r1_b12_g3_c1 r1_b12_g4_c1 r1_b12_g5_c1 r1_b12_g6_c1
   omega
 
 lemma r1_blks_ok : ∀ i (hi : i < 13),

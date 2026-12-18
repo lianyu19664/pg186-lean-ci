@@ -4,14 +4,19 @@ on:
   workflow_dispatch:
     inputs:
       phase:
-        description: Phase to run (all or dump_shells)
+        description: Phase to run (inner2_matrix, all, or dump_shells)
         required: false
-        default: all
+        default: inner2_matrix
 
 jobs:
-  build-track3:
+  build-inner2-rows:
+    if: github.event.inputs.phase == 'inner2_matrix' || github.event.inputs.phase == 'all'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        row: [0, 1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
 
@@ -25,17 +30,11 @@ jobs:
       - name: Mount SquashFS environment (cache hit)
         if: steps.mathlib-cache.outputs.cache-hit == 'true'
         run: |
-          mkdir -p "$HOME/.elan" .lake/packages \
-            /tmp/mnt/elan_ro /tmp/mnt/elan_up /tmp/mnt/elan_wk \
-            /tmp/mnt/pkg_ro  /tmp/mnt/pkg_up  /tmp/mnt/pkg_wk
+          mkdir -p "$HOME/.elan" .lake/packages             /tmp/mnt/elan_ro /tmp/mnt/elan_up /tmp/mnt/elan_wk             /tmp/mnt/pkg_ro  /tmp/mnt/pkg_up  /tmp/mnt/pkg_wk
           sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/elan.sqsh /tmp/mnt/elan_ro
-          sudo mount -t overlay overlay \
-            -o lowerdir=/tmp/mnt/elan_ro,upperdir=/tmp/mnt/elan_up,workdir=/tmp/mnt/elan_wk \
-            "$HOME/.elan"
+          sudo mount -t overlay overlay             -o lowerdir=/tmp/mnt/elan_ro,upperdir=/tmp/mnt/elan_up,workdir=/tmp/mnt/elan_wk             "$HOME/.elan"
           sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/packages.sqsh /tmp/mnt/pkg_ro
-          sudo mount -t overlay overlay \
-            -o lowerdir=/tmp/mnt/pkg_ro,upperdir=/tmp/mnt/pkg_up,workdir=/tmp/mnt/pkg_wk \
-            .lake/packages
+          sudo mount -t overlay overlay             -o lowerdir=/tmp/mnt/pkg_ro,upperdir=/tmp/mnt/pkg_up,workdir=/tmp/mnt/pkg_wk             .lake/packages
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Restore Track 3 Lake build cache
@@ -51,8 +50,7 @@ jobs:
             lake-build-trialj-v1-common-
             lake-build-final-v4-
 
-      - name: Dump per-shell MR literals (fast native eval)
-        if: github.event.inputs.phase == 'dump_shells'
+      - name: Build SourceBoundsCertInner2R${{ matrix.row }}
         run: |
           (
             while true; do
@@ -68,80 +66,70 @@ jobs:
           trap "kill $WD_PID 2>/dev/null || true" EXIT
 
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          echo "=== Building SourceBoundsInner2VolterraBridge ==="
-          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0,1 lake build "${PREFIX}.SourceBoundsInner2VolterraBridge"
-          for mod in SourceBoundsCertInner2R0PeA SourceBoundsCertInner2R0PeB SourceBoundsCertInner2R0PeC SourceBoundsCertInner2R0PeD SourceBoundsCertInner2R0PeE SourceBoundsCertInner2R1PeA SourceBoundsCertInner2R1PeB SourceBoundsCertInner2R1PeC SourceBoundsCertInner2R1PeD SourceBoundsCertInner2R2PeA SourceBoundsCertInner2R2PeB SourceBoundsCertInner2R2PeC SourceBoundsCertInner2R2PeD SourceBoundsCertInner2R3PeA SourceBoundsCertInner2R3PeB SourceBoundsCertInner2R3PeC SourceBoundsCertInner2R4PeA SourceBoundsCertInner2R4PeB SourceBoundsCertInner2R4PeC SourceBoundsCertInner2R5PeA SourceBoundsCertInner2R5PeB SourceBoundsCertInner2R5PeC SourceBoundsCertInner2R6PeA SourceBoundsCertInner2R6PeB SourceBoundsCertInner2R6PeC SourceBoundsCertInner2R6PeD SourceBoundsCertInner2R6PeE; do
-            lake build "${PREFIX}.${mod}"
-          done
-          echo "aW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0lubmVyMlZvbHRlcnJhQnJpZGdlCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNJbm5lcjJSRGF0YQppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIwUGVBCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjBQZUIKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSMFBlQwppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIwUGVECmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjBQZUUKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSMVBlQQppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIxUGVCCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjFQZUMKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSMVBlRAppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIyUGVBCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjJQZUIKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSMlBlQwppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIyUGVECmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjNQZUEKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSM1BlQgppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIzUGVDCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjRQZUEKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSNFBlQgppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlI0UGVDCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjVQZUEKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSNVBlQgppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlI1UGVDCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjZQZUEKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSNlBlQgppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlI2UGVDCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjZQZUQKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSNlBlRQoKb3BlbiBQcmltZUdhcDE4NgoKZGVmIGFsbFJEYXRhIDogTGlzdCAoTGlzdCAoTGlzdCBJQm94IMOXIOKEpCDDlyDihKQpKSA6PSBbCiAgaW5uZXIyUkRhdGFfMCwgaW5uZXIyUkRhdGFfMSwgaW5uZXIyUkRhdGFfMiwgaW5uZXIyUkRhdGFfMywgaW5uZXIyUkRhdGFfNCwKICBpbm5lcjJSRGF0YV81LCBpbm5lcjJSRGF0YV82LCBpbm5lcjJSRGF0YV83LCBpbm5lcjJSRGF0YV84LCBpbm5lcjJSRGF0YV85LAogIGlubmVyMlJEYXRhXzEwLCBpbm5lcjJSRGF0YV8xMSwgaW5uZXIyUkRhdGFfMTIKXQoKZGVmIHJvd0dyb3VwcyA6IExpc3QgKExpc3QgKEZpbiAxMSkpIDo9IFsKICBb4p+oMCwgYnkgZGVjaWRl4p+pXSwKICBb4p+oMSwgYnkgZGVjaWRl4p+pXSwKICBb4p+oMiwgYnkgZGVjaWRl4p+pXSwKICBb4p+oMywgYnkgZGVjaWRl4p+pXSwKICBb4p+oNCwgYnkgZGVjaWRl4p+pXSwKICBb4p+oNSwgYnkgZGVjaWRl4p+pLCDin6g2LCBieSBkZWNpZGXin6ldLAogIFvin6g3LCBieSBkZWNpZGXin6ksIOKfqDgsIGJ5IGRlY2lkZeKfqSwg4p+oOSwgYnkgZGVjaWRl4p+pLCDin6gxMCwgYnkgZGVjaWRl4p+pXQpdCgpkZWYgZHVtcFJvdyAociA6IOKElSkgKHNpZ051bSA6IOKEpCkgKGNodW5rcyA6IExpc3QgKExpc3QgKOKElSDDlyBMaXN0IChMaXN0IENCb3gyKSkpKSA6IElPIFVuaXQgOj0gZG8KICBmb3IgayBpbiBMaXN0LnJhbmdlIDEzIGRvCiAgICBsZXQgYmxrIDo9IGlubmVyMlJCbGtzLmdldEQgayBpbm5lcjJSYWRCbGtEZWYKICAgIGxldCByZCA6PSBhbGxSRGF0YS5nZXREIGsgW10KICAgIGxldCBtdXQgZ2lkeCA6PSAwCiAgICBmb3IgcmcgaW4gcm93R3JvdXBzIGRvCiAgICAgIGxldCBtdXQgaHMgOiBMaXN0IOKEpCA6PSBbXQogICAgICBmb3IgY2ggaW4gY2h1bmtzIGRvCiAgICAgICAgbGV0IGIgOj0gZXZhbElubmVyMlJhZEJsb2NrUXVhZDJSb3dzIGJsayByZCAxMTAwOCAxNiBzaWdOdW0gMjU4MDQ2OTE4NjU2IHJnIGNoCiAgICAgICAgaHMgOj0gaHMgKysgW2IuaGldCiAgICAgIElPLnByaW50bG4gcyEiSTJST1c3X1J7cn1fe2t9X3tnaWR4fT17aHN9IgogICAgICBnaWR4IDo9IGdpZHggKyAxCgpkZWYgbWFpbiA6IElPIFVuaXQgOj0gZG8KICBJTy5wcmludGxuICJJMlJPVzdfQkVHSU4iCiAgZHVtcFJvdyAwIDQyNTE2NDUzNSBbcjBGcmVxR0EgKysgcjBGcmVxR0IsIHIwRnJlcUdDICsrIHIwRnJlcUdELCByMEZyZXFHRV0KICBkdW1wUm93IDEgMjI3NjY4NzUxIFtyMUZyZXFHQSArKyByMUZyZXFHQiwgcjFGcmVxR0MgKysgcjFGcmVxR0RdCiAgZHVtcFJvdyAyIDE3MDA2NTgxNCBbcjJGcmVxR0EgKysgcjJGcmVxR0IsIHIyRnJlcUdDICsrIHIyRnJlcUdEXQogIGR1bXBSb3cgMyAxMzE2NjM4NTYgW3IzRnJlcUdBICsrIHIzRnJlcUdCLCByM0ZyZXFHQ10KICBkdW1wUm93IDQgMTIzNDM0ODY1IFtyNEZyZXFHQSArKyByNEZyZXFHQiwgcjRGcmVxR0NdCiAgZHVtcFJvdyA1IDEwOTcxOTg4MCBbcjVGcmVxR0EgKysgcjVGcmVxR0IsIHI1RnJlcUdDXQogIGR1bXBSb3cgNiAxNjQ1Nzk4MjAgW3I2RnJlcUdBICsrIHI2RnJlcUdCLCByNkZyZXFHQyArKyByNkZyZXFHRCwgcjZGcmVxR0VdCiAgSU8ucHJpbnRsbiAiSTJST1c3X0VORCIK" | base64 -d > /tmp/dump_rows.lean
-          echo "=== Dumping I2ROW7 bounds ==="
-          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" lake env lean --run /tmp/dump_rows.lean
-      - name: Build Track 3 Engine & Bridges
-        if: github.event.inputs.phase != 'dump_shells'
+          echo "=== Building SourceBoundsCertInner2R${{ matrix.row }} ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 9600 taskset -c 0,1 lake build "${PREFIX}.SourceBoundsCertInner2R${{ matrix.row }}"
+
+      - name: Upload built Inner2R${{ matrix.row }} artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: inner2-r${{ matrix.row }}
+          path: |
+            .lake/build/lib/lean/Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/SourceBoundsCertInner2R${{ matrix.row }}.*
+            .lake/build/ir/Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/SourceBoundsCertInner2R${{ matrix.row }}.*
+          if-no-files-found: error
+
+  build-inner2-all:
+    needs: build-inner2-rows
+    if: github.event.inputs.phase == 'inner2_matrix' || github.event.inputs.phase == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore elan & Mathlib SquashFS cache
+        id: mathlib-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/mathlib-sqsh
+          key: mathlib-sqsh-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      - name: Mount SquashFS environment (cache hit)
+        if: steps.mathlib-cache.outputs.cache-hit == 'true'
         run: |
-          (
-            while true; do
-              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
-              if [ "$avail" -lt 1500000 ]; then
-                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
-                pkill -9 lean || true
-              fi
-              sleep 2
-            done
-          ) &
-          WD_PID=$!
-          trap "kill $WD_PID 2>/dev/null || true" EXIT
+          mkdir -p "$HOME/.elan" .lake/packages             /tmp/mnt/elan_ro /tmp/mnt/elan_up /tmp/mnt/elan_wk             /tmp/mnt/pkg_ro  /tmp/mnt/pkg_up  /tmp/mnt/pkg_wk
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/elan.sqsh /tmp/mnt/elan_ro
+          sudo mount -t overlay overlay             -o lowerdir=/tmp/mnt/elan_ro,upperdir=/tmp/mnt/elan_up,workdir=/tmp/mnt/elan_wk             "$HOME/.elan"
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/packages.sqsh /tmp/mnt/pkg_ro
+          sudo mount -t overlay overlay             -o lowerdir=/tmp/mnt/pkg_ro,upperdir=/tmp/mnt/pkg_up,workdir=/tmp/mnt/pkg_wk             .lake/packages
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          for mod in \
-            SourceBoundsDFTReduction SourceBoundsDFTEngine SourceBoundsDFTWindows \
-            SourceBoundsDFTMoments SourceBoundsDFTKind1 SourceBoundsDFTBridges \
-            SourceBoundsCertInnerBase2 SourceBoundsVolterra SourceBoundsVolterraCert \
-            SourceBoundsVolterraEval SourceBoundsVolterraPiece SourceBoundsDFTQuad \
-            SourceBoundsVolterraODE SourceBoundsKind12 SourceBoundsInner2Rad \
-            SourceBoundsInner2Gen SourceBoundsInner2Volterra SourceBoundsInner2Kind12 \
-            SourceBoundsInner2Bridge SourceBoundsInner2VolterraCheck SourceBoundsInner2MomCert \
-            SourceBoundsInner2ScaledCert SourceBoundsInner2UnitMoms SourceBoundsInner2VolterraIBox \
-            SourceBoundsInner2CellPoly SourceBoundsInner2JetSum SourceBoundsInner2DensityCheckers \
-            SourceBoundsInner2J56Bridge SourceBoundsInner2VolterraBridge SourceBoundsInner2RData; do
-            echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0,1 lake build "${PREFIX}.${mod}"
-          done
-
-      - name: Save checkpoint Track 3 cache (after Engine)
-        if: always()
-        uses: actions/cache/save@v4
-        continue-on-error: true
+      - name: Restore Track 3 Lake build cache
+        id: track3-cache
+        uses: actions/cache/restore@v4
         with:
           path: .lake/build
-          key: lake-build-track3-v1-engine-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          key: lake-build-track3-v1-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          restore-keys: |
+            lake-build-track3-v1-inner2-
+            lake-build-track3-v1-engine-
+            lake-build-track3-v1-
+            lake-build-trialj-v1-common-
+            lake-build-final-v4-
 
-      - name: Build Track 3 Inner2 R0..R6 & All
-        if: github.event.inputs.phase != 'dump_shells'
+      - name: Download all 7 Inner2R artifacts into .lake/build
+        uses: actions/download-artifact@v4
+        with:
+          pattern: inner2-r*
+          path: .lake/build
+          merge-multiple: true
+
+      - name: Build SourceBoundsCertInner2All
         run: |
-          (
-            while true; do
-              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
-              if [ "$avail" -lt 1500000 ]; then
-                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
-                pkill -9 lean || true
-              fi
-              sleep 2
-            done
-          ) &
-          WD_PID=$!
-          trap "kill $WD_PID 2>/dev/null || true" EXIT
-
           PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
-          for mod in \
-            SourceBoundsCertInner2R0 SourceBoundsCertInner2R1 SourceBoundsCertInner2R2 \
-            SourceBoundsCertInner2R3 SourceBoundsCertInner2R4 SourceBoundsCertInner2R5 \
-            SourceBoundsCertInner2R6 SourceBoundsCertInner2All; do
-            echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0,1 lake build "${PREFIX}.${mod}"
-          done
+          echo "=== Building SourceBoundsCertInner2All ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0,1 lake build "${PREFIX}.SourceBoundsCertInner2All"
 
-      - name: Save checkpoint Track 3 cache (after Inner2)
+      - name: Save unified Track 3 cache (after Inner2All)
         if: always()
         uses: actions/cache/save@v4
         continue-on-error: true
