@@ -2450,33 +2450,30 @@ private lemma mem_evalPsiMonoms77 {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} {Q : 
         rw [hexp]; dsimp [v0]; ring
       rwa [hrhs] at hmul
 
-private lemma mem_evalPsiPairs66Core {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} (mVals : List CBox)
+private lemma mem_evalPsiPairs66Row {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} (mVals : List CBox)
     (hmVals : ∀ i < 77, (mVals.getD i (CBox.ofIBox (IBox.ofInt 0))).mem
       (((10 : ℝ) ^ (psiMonomExps.getD i []).sum : ℂ) *
         blockGenPoly39 N_tr f (psiMonomExps.getD i []) z))
     {PsiVal : Fin 11 → Fin 11 → ℂ}
     (hPsiVal : ∀ s₁ s₂, PsiVal s₁ s₂ =
       ((pairTuples39 s₁ s₂).map (fun q => (q.1 : ℂ) * blockGenPoly39 N_tr f q.2 z)).sum)
-    {psiPairs : List PsiPairPre} (hpsi : psiPairs = evalPsiPairs66Core mVals) :
-    ∀ k (hk : k < upperPairs11.length),
-      let ps := psiPairs[k]'(by rw [hpsi, evalPsiPairs66Core_len]; exact hk)
-      let idx := upperPairs11[k]'hk
-      let pVal : ℂ := if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1
-      let pNorm : ℝ := if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖
-      |pVal.re - (ps.reM : ℝ) / (iScale : ℝ)| ≤ (ps.reR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.reR ∧
-      |pVal.im - (ps.imM : ℝ) / (iScale : ℝ)| ≤ (ps.imR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.imR ∧
-      0 ≤ pNorm ∧ pNorm ≤ (ps.absHi : ℝ) / (iScale : ℝ) := by
-  intro k hk
-  have hk66 : k < 66 := by rw [upperPairs11_eq_psi, upperPairs11Psi_len] at hk; exact hk
-  set idx := upperPairs11[k]'hk
-  have hidx_psi : upperPairs11Psi[k]'(by rw [upperPairs11Psi_len]; exact hk66) = idx := rfl
-  have hidx_eq : upperPairs11Psi.getD k (⟨0, by decide⟩, ⟨0, by decide⟩) = idx := by
-    rw [List.getD_eq_getElem upperPairs11Psi _ (by rw [upperPairs11Psi_len]; exact hk66)]
-    exact hidx_psi
-  have hval := psiUpper66_valid k hk66
-  rw [hidx_eq] at hval
-  rcases hval with ⟨hrow_ok, hperm1, hperm2⟩
-  set row := psiUpper66Table.getD k []
+    (idx : Fin 11 × Fin 11) (row : List (ℕ × ℕ))
+    (hrow_ok : ∀ p ∈ row, p.2 < 77 ∧
+      (psiMonomExps.getD p.2 []).sum = trialAngularDeg idx.1 + trialAngularDeg idx.2 ∧
+      (psiMonomExps.getD p.2 []).length ≤ 6)
+    (hperm1 : (pairTuples39 idx.1 idx.2).Perm (row.map (fun p => (p.1, psiMonomExps.getD p.2 []))))
+    (hperm2 : (pairTuples39 idx.2 idx.1).Perm (pairTuples39 idx.1 idx.2)) :
+    let zeroC := CBox.ofIBox (IBox.ofInt 0)
+    let acc := row.foldl (fun a p => cboxAddScaleNat a p.1 (mVals.getD p.2 zeroC)) zeroC
+    let p12 := acc.divNat (10 ^ (trialAngularDeg idx.1 + trialAngularDeg idx.2))
+    let p := if idx.1 == idx.2 then p12 else p12.add p12
+    let aHi := if idx.1 == idx.2 then p12.normL1Hi else p12.normL1Hi + p12.normL1Hi
+    let ps : PsiPairPre := { reM := iboxMid p.re, reR := iboxRad p.re, imM := iboxMid p.im, imR := iboxRad p.im, absHi := aHi }
+    let pVal : ℂ := if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1
+    let pNorm : ℝ := if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖
+    |pVal.re - (ps.reM : ℝ) / (iScale : ℝ)| ≤ (ps.reR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.reR ∧
+    |pVal.im - (ps.imM : ℝ) / (iScale : ℝ)| ≤ (ps.imR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.imR ∧
+    0 ≤ pNorm ∧ pNorm ≤ (ps.absHi : ℝ) / (iScale : ℝ) := by
   set zeroC := CBox.ofIBox (IBox.ofInt 0)
   set D := trialAngularDeg idx.1 + trialAngularDeg idx.2
   have hfold : ∀ (xs : List (ℕ × ℕ)) (acc : CBox) (aVal : ℂ),
@@ -2515,18 +2512,6 @@ private lemma mem_evalPsiPairs66Core {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} (m
   have hsym : PsiVal idx.2 idx.1 = PsiVal idx.1 idx.2 := by
     rw [hPsiVal idx.2 idx.1, hPsiVal idx.1 idx.2]
     exact (hperm2.map (fun q => (q.1 : ℂ) * blockGenPoly39 N_tr f q.2 z)).sum_eq
-  have hps_elem : psiPairs[k]'(by rw [hpsi, evalPsiPairs66Core_len]; exact hk) =
-      { reM := iboxMid (if idx.1 == idx.2 then acc.divNat (10 ^ D) else (acc.divNat (10 ^ D)).add (acc.divNat (10 ^ D))).re
-        reR := iboxRad (if idx.1 == idx.2 then acc.divNat (10 ^ D) else (acc.divNat (10 ^ D)).add (acc.divNat (10 ^ D))).re
-        imM := iboxMid (if idx.1 == idx.2 then acc.divNat (10 ^ D) else (acc.divNat (10 ^ D)).add (acc.divNat (10 ^ D))).im
-        imR := iboxRad (if idx.1 == idx.2 then acc.divNat (10 ^ D) else (acc.divNat (10 ^ D)).add (acc.divNat (10 ^ D))).im
-        absHi := if idx.1 == idx.2 then (acc.divNat (10 ^ D)).normL1Hi
-                 else (acc.divNat (10 ^ D)).normL1Hi + (acc.divNat (10 ^ D)).normL1Hi } := by
-    subst hpsi
-    have hrow_eq : psiUpper66Table[k]'(by rw [psiUpper66Table_len]; exact hk66) = row := by
-      rw [List.getD_eq_getElem psiUpper66Table _ (by rw [psiUpper66Table_len]; exact hk66)]
-    conv_lhs => unfold evalPsiPairs66Core
-    rw [List.getElem_zipWith, hidx_psi, hrow_eq]
   have hPmem : (if idx.1 == idx.2 then acc.divNat (10 ^ D) else (acc.divNat (10 ^ D)).add (acc.divNat (10 ^ D))).mem
       (if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1) := by
     rw [hsym]
@@ -2549,8 +2534,48 @@ private lemma mem_evalPsiPairs66Core {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} (m
       exact add_le_add (CBox.norm_le_normL1Hi hp12) (CBox.norm_le_normL1Hi hp12)
   have hre := iboxMid_rad_bounds hPmem.1
   have him := iboxMid_rad_bounds hPmem.2
-  rw [hps_elem]
   exact ⟨hre.1, hre.2, him.1, him.2, hPn_nn, hPn_le⟩
+
+private lemma mem_evalPsiPairs66Core {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} (mVals : List CBox)
+    (hmVals : ∀ i < 77, (mVals.getD i (CBox.ofIBox (IBox.ofInt 0))).mem
+      (((10 : ℝ) ^ (psiMonomExps.getD i []).sum : ℂ) *
+        blockGenPoly39 N_tr f (psiMonomExps.getD i []) z))
+    {PsiVal : Fin 11 → Fin 11 → ℂ}
+    (hPsiVal : ∀ s₁ s₂, PsiVal s₁ s₂ =
+      ((pairTuples39 s₁ s₂).map (fun q => (q.1 : ℂ) * blockGenPoly39 N_tr f q.2 z)).sum)
+    {psiPairs : List PsiPairPre} (hpsi : psiPairs = evalPsiPairs66Core mVals) :
+    ∀ k (hk : k < upperPairs11.length),
+      let ps := psiPairs[k]'(by rw [hpsi, evalPsiPairs66Core_len]; exact hk)
+      let idx := upperPairs11[k]'hk
+      let pVal : ℂ := if idx.1 = idx.2 then PsiVal idx.1 idx.2 else PsiVal idx.1 idx.2 + PsiVal idx.2 idx.1
+      let pNorm : ℝ := if idx.1 = idx.2 then ‖PsiVal idx.1 idx.2‖ else ‖PsiVal idx.1 idx.2‖ + ‖PsiVal idx.2 idx.1‖
+      |pVal.re - (ps.reM : ℝ) / (iScale : ℝ)| ≤ (ps.reR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.reR ∧
+      |pVal.im - (ps.imM : ℝ) / (iScale : ℝ)| ≤ (ps.imR : ℝ) / (iScale : ℝ) ∧ 0 ≤ ps.imR ∧
+      0 ≤ pNorm ∧ pNorm ≤ (ps.absHi : ℝ) / (iScale : ℝ) := by
+  intro k hk
+  have hk66 : k < 66 := by rw [upperPairs11_eq_psi, upperPairs11Psi_len] at hk; exact hk
+  have hidx_eq : upperPairs11Psi.getD k (⟨0, by decide⟩, ⟨0, by decide⟩) = upperPairs11[k]'hk := by
+    rw [List.getD_eq_getElem upperPairs11Psi _ (by rw [upperPairs11Psi_len]; exact hk66)]; rfl
+  have hval := psiUpper66_valid k hk66
+  rw [hidx_eq] at hval
+  rcases hval with ⟨hrow_ok, hperm1, hperm2⟩
+  have hps_elem : psiPairs[k]'(by rw [hpsi, evalPsiPairs66Core_len]; exact hk) =
+      let idx := upperPairs11[k]'hk
+      let row := psiUpper66Table.getD k []
+      let zeroC := CBox.ofIBox (IBox.ofInt 0)
+      let acc := row.foldl (fun a p => cboxAddScaleNat a p.1 (mVals.getD p.2 zeroC)) zeroC
+      let p12 := acc.divNat (10 ^ (trialAngularDeg idx.1 + trialAngularDeg idx.2))
+      let p := if idx.1 == idx.2 then p12 else p12.add p12
+      let aHi := if idx.1 == idx.2 then p12.normL1Hi else p12.normL1Hi + p12.normL1Hi
+      { reM := iboxMid p.re, reR := iboxRad p.re, imM := iboxMid p.im, imR := iboxRad p.im, absHi := aHi } := by
+    subst hpsi
+    have hrow_eq : psiUpper66Table[k]'(by rw [psiUpper66Table_len]; exact hk66) = psiUpper66Table.getD k [] := by
+      rw [List.getD_eq_getElem psiUpper66Table _ (by rw [psiUpper66Table_len]; exact hk66)]
+    conv_lhs => unfold evalPsiPairs66Core
+    rw [List.getElem_zipWith, hrow_eq]; rfl
+  dsimp only
+  rw [hps_elem]
+  exact mem_evalPsiPairs66Row mVals hmVals hPsiVal (upperPairs11[k]'hk) (psiUpper66Table.getD k []) hrow_ok hperm1 hperm2
 
 lemma mem_evalPsiPairs66Fast {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} {Q : List CBox}
     (hQ : ∀ e < 13, (Q.getD e (CBox.ofIBox (IBox.ofInt 0))).mem
@@ -3512,22 +3537,31 @@ theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
               (q.1 : ℂ) * blockGenPoly39 N_tr (fun j => 8 * f j) q.2
                 (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)).re := by
         generalize hpsi_eq : evalPsiPairs66Fast pair.2 = psiPairs
-        have hPsiVal_def : ∀ s₁ s₂,
-            (fun s₁ s₂ => ((pairTuples39 s₁ s₂).map (fun q =>
+        have hPsiVal_aux : ∀ (PsiVal : Fin 11 → Fin 11 → ℂ),
+            (∀ s₁ s₂, PsiVal s₁ s₂ = ((pairTuples39 s₁ s₂).map (fun q =>
               (q.1 : ℂ) * blockGenPoly39 N_tr (fun j => 8 * f j) q.2
-                (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum) s₁ s₂ =
-            ((pairTuples39 s₁ s₂).map (fun q =>
-              (q.1 : ℂ) * blockGenPoly39 N_tr (fun j => 8 * f j) q.2
-                (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum := fun _ _ => rfl
-        exact mem_evalHankelReMR_of_psiPairs hmask hmag
-          (pairFn := fun s₁ s₂ r => K s₁ r * K s₂ r)
-          (PsiVal := fun s₁ s₂ => ((pairTuples39 s₁ s₂).map (fun q =>
-            (q.1 : ℂ) * blockGenPoly39 N_tr (fun j => 8 * f j) q.2
-              (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum)
-          hcSym hEsym hEerr_nn hpair_approx (by dsimp [pre, mkBlockPrecompMR]; exact List.length_map ..) hpairs_ok
-          (by rw [← hpsi_eq]; exact evalPsiPairs66Fast_len pair.2)
-          (mem_evalPsiPairs66Fast hp_mem.2 hPsiVal_def hpsi_eq.symm)
-          (evalRBlockPowListBoxMR_len ..) hE
+                (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum) →
+            (evalHankelReMR maskBox ((IBox.mk 0 maskBox.absHi).mulFast (geomSumPosBox a b)) pre.pairs
+              psiPairs
+              (evalRBlockPowListBoxMR W L Nt pair.1 rc (expSplit2Fast (7 * (rc : ℤ)) 20000)
+                (IBox.ofRat (7 * (W : ℤ)) 20000)
+                ((toIBox2 (expSplit2Fast (7 * (rc : ℤ)) 20000)).mulFast (IBox.ofInt ((b - a : ℕ) : ℤ)))
+                (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxMid)
+                (((List.range (2 * L + Nt)).map (fun k => IBox.ofRat ((shiftedPowSumsFast a b rc P).getD k 0) ((W : ℤ) ^ k))).map iboxRad))).mem
+              (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
+                (∑ r ∈ Finset.Ico a b, ((maskVal * (K s₁ r * K s₂ r) : ℝ) : ℂ) *
+                  (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((pair.1 * r : ℕ) : ℤ)))) *
+                PsiVal s₁ s₂).re := by
+          intro PsiVal hPsiVal
+          exact mem_evalHankelReMR_of_psiPairs hmask hmag
+            (pairFn := fun s₁ s₂ r => K s₁ r * K s₂ r) (PsiVal := PsiVal)
+            hcSym hEsym hEerr_nn hpair_approx (by dsimp [pre, mkBlockPrecompMR]; exact List.length_map ..) hpairs_ok
+            (by rw [← hpsi_eq]; exact evalPsiPairs66Fast_len pair.2)
+            (mem_evalPsiPairs66Fast hp_mem.2 hPsiVal hpsi_eq.symm)
+            (evalRBlockPowListBoxMR_len ..) hE
+        exact hPsiVal_aux (fun s₁ s₂ => ((pairTuples39 s₁ s₂).map (fun q =>
+          (q.1 : ℂ) * blockGenPoly39 N_tr (fun j => 8 * f j) q.2
+            (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum) (fun _ _ => rfl)
       have hterm_eq : (∑ s₁ : Fin 11, ∑ s₂ : Fin 11,
           (∑ r ∈ Finset.Ico a b, ((maskVal * (K s₁ r * K s₂ r) : ℝ) : ℂ) *
             (Complex.exp (((7 / 20000 : ℝ) : ℂ) * (r : ℂ)) * rootOfUnity jM ^ (-((pair.1 * r : ℕ) : ℤ)))) *
