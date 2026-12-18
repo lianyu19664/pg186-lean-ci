@@ -217,50 +217,218 @@ private def trialCoeffListTable : List (List ℤ) := [
   [12374547113901, -244168600145684, 1603694896120437, -21603130476787649, -30285492734943698, 381987976419637874, 3605516061450295448]
 ]
 
-private def trialAngListTable : List (List ℕ) :=
-  [[], [2], [3], [4], [5], [6], [2, 2], [2, 3], [2, 4], [3, 3], [2, 2, 2]]
+private def fiberSplitSigTable : List (List (ℕ × ℕ)) := [
+  [(0, 0)],
+  [(2, 0), (0, 1)],
+  [(3, 0), (0, 2)],
+  [(4, 0), (0, 3)],
+  [(5, 0), (0, 4)],
+  [(6, 0), (0, 5)],
+  [(4, 0), (2, 1), (2, 1), (0, 6)],
+  [(5, 0), (3, 1), (2, 2), (0, 7)],
+  [(6, 0), (4, 1), (2, 3), (0, 8)],
+  [(6, 0), (3, 2), (3, 2), (0, 9)],
+  [(6, 0), (4, 1), (4, 1), (2, 6), (4, 1), (2, 6), (2, 6), (0, 10)]
+]
 
-private lemma trialCoeffListTable_eq (s' : Fin 11) (d : Fin 7) :
-    (trialCoeffListTable.getD s'.1 []).getD d.1 0 = trialCoefficientInteger s' d := by
-  fin_cases s' <;> fin_cases d <;> rfl
+private def pascal6Table : List (List ℤ) := [
+  [1],
+  [1, 1],
+  [1, 2, 1],
+  [1, 3, 3, 1],
+  [1, 4, 6, 4, 1],
+  [1, 5, 10, 10, 5, 1],
+  [1, 6, 15, 20, 15, 6, 1]
+]
 
-private lemma trialAngListTable_eq (s' : Fin 11) :
-    trialAngListTable.getD s'.1 [] = trialAngularList s' := by
+private lemma pascal6Table_eq (d : Fin 7) (a : ℕ) (ha : a ≤ d.1) :
+    (pascal6Table.getD d.1 []).getD a 0 = (Nat.choose d.1 a : ℤ) := by
+  fin_cases d <;> (interval_cases a <;> rfl)
+
+private lemma fiberSplitSigTable_eq (s' : Fin 11) :
+    fiberSplitSigTable.getD s'.1 [] = (fiberSplit (trialAngularList s')).map (fun p => (p.1, (sigIndex p.2).1)) := by
   fin_cases s' <;> rfl
 
-private def shellKernelCoeffList (s : Fin 11) (a q : ℕ) : ℤ :=
-  ((List.finRange 11).map fun s' =>
-    let row := trialCoeffListTable.getD s'.1 []
-    let fsp := fiberSplit (trialAngListTable.getD s'.1 [])
-    ((List.finRange 7).map fun d =>
-      if a ≤ d.val then
-        row.getD d.1 0 * (Nat.choose d.val a : ℤ) *
-          (fsp.map (fun p =>
-            if sigIndex p.2 = s ∧ d.val - a + p.1 = q then (1 : ℤ) else 0)).sum
-      else 0).sum).sum
+private def shellKernelCoeffSparse (s a q : ℕ) : ℤ :=
+  (List.range 11).foldl (fun acc s' =>
+    let fsp := fiberSplitSigTable.getD s' []
+    let row := trialCoeffListTable.getD s' []
+    fsp.foldl (fun acc2 p =>
+      if p.2 == s && p.1 ≤ q then
+        let d := a + (q - p.1)
+        if d < 7 then
+          acc2 + row.getD d 0 * (pascal6Table.getD d []).getD a 0
+        else acc2
+      else acc2) acc) 0
 
-private lemma shellKernelCoeff_eq_list (s : Fin 11) (a q : ℕ) :
-    shellKernelCoeff s a q = shellKernelCoeffList s a q := by
-  unfold shellKernelCoeff shellKernelCoeffList
-  rw [Fin.sum_univ_def]
-  congr 1
-  refine List.map_congr_left fun s' _ => ?_
-  rw [Fin.sum_univ_def]
-  congr 1
-  refine List.map_congr_left fun d _ => ?_
-  dsimp only
-  rw [trialCoeffListTable_eq s' d, trialAngListTable_eq s']
+private lemma foldl_add_shift_z {α : Type*} (l : List α) (f : α → ℤ) (init : ℤ) :
+    l.foldl (fun acc x => acc + f x) init = init + (l.map f).sum := by
+  induction l generalizing init with
+  | nil => simp
+  | cons x xs ih => simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]; omega
+
+private lemma shellKernelCoeff_eq_sparse (s : Fin 11) (a q : ℕ) :
+    shellKernelCoeff s a q = shellKernelCoeffSparse s.1 a q := by
+  unfold shellKernelCoeff shellKernelCoeffSparse
+  have houter : ∀ (n : ℕ) (hn : n ≤ 11),
+      (List.range n).foldl (fun acc s' =>
+        let fsp := fiberSplitSigTable.getD s' []
+        let row := trialCoeffListTable.getD s' []
+        fsp.foldl (fun acc2 p =>
+          if p.2 == s.1 && p.1 ≤ q then
+            let d := a + (q - p.1)
+            if d < 7 then
+              acc2 + row.getD d 0 * (pascal6Table.getD d []).getD a 0
+            else acc2
+          else acc2) acc) 0 =
+      ∑ i : Fin n,
+        ∑ d : Fin 7,
+          if a ≤ d.val then
+            trialCoefficientInteger ⟨i.1, by omega⟩ d * (Nat.choose d.val a : ℤ) *
+              ((fiberSplit (trialAngularList ⟨i.1, by omega⟩)).map (fun p =>
+                if sigIndex p.2 = s ∧ d.val - a + p.1 = q then (1 : ℤ) else 0)).sum
+          else 0 := by
+    intro n hn
+    induction n with
+    | zero => simp
+    | succ n ih =>
+        rw [@List.range_succ n, List.foldl_append, List.foldl_cons, List.foldl_nil,
+            Fin.sum_univ_castSucc, ih (by omega)]
+        dsimp only
+        set s' : Fin 11 := ⟨n, by omega⟩
+        have hstep : (fiberSplitSigTable.getD n []).foldl (fun acc2 p =>
+              if p.2 == s.1 && p.1 ≤ q then
+                let d := a + (q - p.1)
+                if d < 7 then
+                  acc2 + (trialCoeffListTable.getD n []).getD d 0 * (pascal6Table.getD d []).getD a 0
+                else acc2
+              else acc2) (∑ i : Fin n, ∑ d : Fin 7,
+                if a ≤ d.val then
+                  trialCoefficientInteger ⟨i.1, by omega⟩ d * (Nat.choose d.val a : ℤ) *
+                    ((fiberSplit (trialAngularList ⟨i.1, by omega⟩)).map (fun p =>
+                      if sigIndex p.2 = s ∧ d.val - a + p.1 = q then (1 : ℤ) else 0)).sum
+                else 0) =
+            (∑ i : Fin n, ∑ d : Fin 7,
+              if a ≤ d.val then
+                trialCoefficientInteger ⟨i.1, by omega⟩ d * (Nat.choose d.val a : ℤ) *
+                  ((fiberSplit (trialAngularList ⟨i.1, by omega⟩)).map (fun p =>
+                    if sigIndex p.2 = s ∧ d.val - a + p.1 = q then (1 : ℤ) else 0)).sum
+              else 0) +
+            ((fiberSplitSigTable.getD n []).map (fun p =>
+              if p.2 == s.1 && p.1 ≤ q then
+                let d := a + (q - p.1)
+                if d < 7 then
+                  (trialCoeffListTable.getD n []).getD d 0 * (pascal6Table.getD d []).getD a 0
+                else 0
+              else 0)).sum := by
+          have hfn : (fun acc2 (p : ℕ × ℕ) =>
+              if p.2 == s.1 && p.1 ≤ q then
+                let d := a + (q - p.1)
+                if d < 7 then
+                  acc2 + (trialCoeffListTable.getD n []).getD d 0 * (pascal6Table.getD d []).getD a 0
+                else acc2
+              else acc2) =
+              (fun acc2 (p : ℕ × ℕ) => acc2 +
+                if p.2 == s.1 && p.1 ≤ q then
+                  let d := a + (q - p.1)
+                  if d < 7 then
+                    (trialCoeffListTable.getD n []).getD d 0 * (pascal6Table.getD d []).getD a 0
+                  else 0
+                else 0) := by
+            funext acc2 p; split_ifs <;> omega
+          rw [hfn, foldl_add_shift_z]
+        rw [hstep]
+        congr 1
+        have hfsp := fiberSplitSigTable_eq s'
+        change ((fiberSplitSigTable.getD s'.1 []).map _).sum = _
+        rw [hfsp, List.map_map]
+        have hswap : ∀ l : List (ℕ × List ℕ),
+            (l.map (fun p =>
+              if (sigIndex p.2).1 == s.1 && p.1 ≤ q then
+                let d := a + (q - p.1)
+                if d < 7 then
+                  (trialCoeffListTable.getD s'.1 []).getD d 0 * (pascal6Table.getD d []).getD a 0
+                else 0
+              else 0)).sum =
+            ∑ d : Fin 7,
+              if a ≤ d.val then
+                trialCoefficientInteger s' d * (Nat.choose d.val a : ℤ) *
+                  (l.map (fun p => if sigIndex p.2 = s ∧ d.val - a + p.1 = q then (1 : ℤ) else 0)).sum
+              else 0 := by
+          intro l
+          induction l with
+          | nil => simp
+          | cons p ps ihp =>
+              simp only [List.map_cons, List.sum_cons, ihp]
+              have hterm : (if (sigIndex p.2).1 == s.1 && p.1 ≤ q then
+                  let d := a + (q - p.1)
+                  if d < 7 then
+                    (trialCoeffListTable.getD s'.1 []).getD d 0 * (pascal6Table.getD d []).getD a 0
+                  else 0
+                else 0) =
+                ∑ d : Fin 7,
+                  if a ≤ d.val then
+                    trialCoefficientInteger s' d * (Nat.choose d.val a : ℤ) *
+                      (if sigIndex p.2 = s ∧ d.val - a + p.1 = q then (1 : ℤ) else 0)
+                  else 0 := by
+                by_cases hs : sigIndex p.2 = s
+                · have hs1 : ((sigIndex p.2).1 == s.1) = true := beq_iff_eq.mpr (congrArg Fin.val hs)
+                  by_cases hpq : p.1 ≤ q
+                  · have hcond : (((sigIndex p.2).1 == s.1) && decide (p.1 ≤ q)) = true := by simp [hs1, hpq]
+                    simp only [hcond, ↓reduceIte]
+                    by_cases hd7 : a + (q - p.1) < 7
+                    · simp only [hd7, ↓reduceIte]
+                      let d0 : Fin 7 := ⟨a + (q - p.1), hd7⟩
+                      rw [Finset.sum_eq_single d0]
+                      · have ha_le : a ≤ d0.val := by dsimp [d0]; omega
+                        have hq_eq : d0.val - a + p.1 = q := by dsimp [d0]; omega
+                        simp only [ha_le, hs, hq_eq, and_self, ↓reduceIte, mul_one]
+                        rw [trialCoeffListTable_eq s' d0, pascal6Table_eq d0 a ha_le]
+                      · intro d _ hne
+                        split_ifs with h1 h2
+                        · exfalso; apply hne; apply Fin.ext; dsimp [d0]; omega
+                        · ring
+                        · rfl
+                      · intro hmem; exact (hmem (Finset.mem_univ d0)).elim
+                    · simp only [hd7, ↓reduceIte]
+                      symm; refine Finset.sum_eq_zero fun d _ => ?_
+                      split_ifs with h1 h2
+                      · exfalso; omega
+                      · ring
+                      · rfl
+                  · have hcond : (((sigIndex p.2).1 == s.1) && decide (p.1 ≤ q)) = false := by simp [hpq]
+                    simp only [hcond, Bool.false_eq_true, ↓reduceIte]
+                    symm; refine Finset.sum_eq_zero fun d _ => ?_
+                    split_ifs with h1 h2
+                    · exfalso; omega
+                    · ring
+                    · rfl
+                · have hs1 : ((sigIndex p.2).1 == s.1) = false := by
+                    cases hc : ((sigIndex p.2).1 == s.1)
+                    · rfl
+                    · exact (hs (Fin.ext (beq_iff_eq.mp hc))).elim
+                  simp only [hs1, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
+                  symm; refine Finset.sum_eq_zero fun d _ => ?_
+                  split_ifs with h1 h2
+                  · exact (hs h2.1).elim
+                  · ring
+                  · rfl
+              rw [hterm, ← Finset.sum_add_distrib]
+              refine Finset.sum_congr rfl fun d _ => ?_
+              split_ifs <;> ring
+        exact hswap (fiberSplit (trialAngularList s'))
+  exact (houter 11 le_rfl).symm
 
 private lemma shellKernelCoeffFast_all_eq :
     (List.finRange 11).all (fun s =>
       (List.range 7).all (fun a =>
         (List.range 13).all (fun q =>
-          decide (shellKernelCoeffFast s a q = shellKernelCoeffList s a q)))) = true := by
+          decide (shellKernelCoeffFast s a q = shellKernelCoeffSparse s.1 a q)))) = true := by
   decide +kernel
 
 private lemma shellKernelCoeffFast_eq (s : Fin 11) {a q : ℕ} (ha : a < 7) (hq : q < 13) :
     shellKernelCoeffFast s a q = shellKernelCoeff s a q := by
-  rw [shellKernelCoeff_eq_list]
+  rw [shellKernelCoeff_eq_sparse]
   have h1 := List.all_eq_true.mp shellKernelCoeffFast_all_eq s (List.mem_finRange s)
   have h2 := List.all_eq_true.mp h1 a (List.mem_range.mpr ha)
   have h3 := List.all_eq_true.mp h2 q (List.mem_range.mpr hq)
