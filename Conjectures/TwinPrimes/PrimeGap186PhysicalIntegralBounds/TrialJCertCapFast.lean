@@ -1667,8 +1667,8 @@ private lemma dotInt2Aux_snd_le :
   | [], [], _ :: _, _, _, _, _, _, _, h2, _, _, _, _ => by simp at h2
   | [], [], [], _ :: _, _, _, _, _, _, _, h3, _, _, _ => by simp at h3
 
-private lemma cdivNat_mono {a b : ℤ} {D : ℕ} (h : a ≤ b) : cdivNat a D ≤ cdivNat b D := by
-  unfold cdivNat fdivNat
+private lemma cdivNat_mono {a b : ℤ} {D : ℕ} (hD : 0 < D) (h : a ≤ b) : cdivNat a D ≤ cdivNat b D := by
+  rw [cdivNat_eq_intDivCeil a hD, cdivNat_eq_intDivCeil b hD]
   exact Int.neg_le_neg (Int.ediv_le_ediv (Int.natCast_nonneg D) (Int.neg_le_neg h))
 
 private lemma mem_dotMidFastMR {n : ℕ} {as ars bs brs : List ℤ} {f g : ℕ → ℝ}
@@ -1698,7 +1698,7 @@ private lemma mem_dotMidFastMR {n : ℕ} {as ars bs brs : List ℤ} {f g : ℕ �
       (dotMidFastMR as bs ars.sum (List.zipWith (fun a ar => intAbsFast a + ar) as ars).sum (listMaxAbs bs) (listMaxNN brs)).2 := by
     unfold dotMidRadMR dotMidFastMR
     dsimp only
-    have := cdivNat_mono (D := iScaleNat) hsnd
+    have := cdivNat_mono iScaleNat_pos hsnd
     omega
   have hfst_eq : (dotMidFastMR as bs ars.sum (List.zipWith (fun a ar => intAbsFast a + ar) as ars).sum (listMaxAbs bs) (listMaxNN brs)).1 =
       (dotMidRadMR as ars bs brs).1 := by
@@ -2009,9 +2009,7 @@ private lemma mem_evalRBlockPowListBoxMR {a b rc W L Nt P m : ℕ}
 
 /-! ### Polynomial Convolution & 66 Upper-Triangle Pair Folding -/
 
-def upperPairs11 : List (Fin 11 × Fin 11) :=
-  (List.finRange 11).flatMap (fun s₁ =>
-    ((List.finRange 11).filter (fun s₂ => decide (s₁.1 ≤ s₂.1))).map (fun s₂ => (s₁, s₂)))
+def upperPairs11 : List (Fin 11 × Fin 11) := upperPairs11Psi
 
 private lemma sum_fin11_upperPairs11_complex (F G : Fin 11 → Fin 11 → ℂ)
     (hF : ∀ s₁ s₂, F s₂ s₁ = F s₁ s₂) :
@@ -2363,7 +2361,8 @@ private lemma evalPsiProds77Aux_mem {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} {Q 
         subst hieq
         have h1' : n + 1 < (acc ++ [v]).length := by rw [List.length_append, List.length_singleton, hlen]; omega
         rw [List.getD_eq_getElem (acc ++ [v]) _ h1', List.getElem_append_right (by omega)]
-        simp [hlen, hv_mem]
+        simp only [hlen, Nat.sub_self, List.getElem_singleton]
+        exact hv_mem
 
 private lemma mem_evalPsiMonoms77 {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} {Q : List CBox}
     (hQ : ∀ e < 13, (Q.getD e (CBox.ofIBox (IBox.ofInt 0))).mem
@@ -2403,40 +2402,38 @@ private lemma mem_evalPsiMonoms77 {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} {Q : 
     · exact hp37
     · exact hp38
     · exact hp39
+  set prods := evalPsiProds77Aux Q psiMonomEdges [oneC]
   have hprods := evalPsiProds77Aux_mem hQ 0 psiMonomEdges [oneC] rfl rfl (fun j hj => by
     have hj0 : j = 0 := by omega
     subst hj0; rw [psiMonomExps_zero]
     simpa [oneC] using CBox.mem_ofIBox (IBox.mem_ofInt 1))
-  have hprods_len : (evalPsiProds77Aux Q psiMonomEdges [oneC]).length = 77 := by
-    rw [evalPsiProds77Aux_len, psiMonomEdges_len]; rfl
+  have hprods_len : prods.length = 77 := by
+    dsimp [prods]; rw [evalPsiProds77Aux_len, psiMonomEdges_len]; rfl
+  have hmon_def : evalPsiMonoms77 Q =
+      p0_39 :: List.zipWith (fun pr ed => pr.mulFast (p0Pow33 (6 - ed.2.2))) prods.tail psiMonomEdges := rfl
+  rw [hmon_def]
   cases i with
   | zero =>
-      unfold evalPsiMonoms77
-      dsimp only
       rw [List.getD_cons_zero, psiMonomExps_zero]
-      simpa [blockGenPoly39, v0, p0_39, p0_38, p0_37, p0_36, p0_35, p0_34, p0_33, p0, zeroC] using hp39
+      simpa [blockGenPoly39, v0] using hp39
   | succ k =>
       have hk : k < 76 := by omega
       have hval := psiMonomEdges_valid k hk
       rcases hval with ⟨_, _, hlen_le, _, hlen_eq⟩
-      unfold evalPsiMonoms77
       rw [List.getD_cons_succ]
-      have hlen_tail : (evalPsiProds77Aux Q psiMonomEdges [oneC]).tail.length = 76 := by
+      have hlen_tail : prods.tail.length = 76 := by
         rw [List.length_tail, hprods_len]
-      have hlen_zip : (List.zipWith (fun pr ed => pr.mulFast (p0Pow33 (6 - ed.2.2)))
-          (evalPsiProds77Aux Q psiMonomEdges [oneC]).tail psiMonomEdges).length = 76 := by
+      have hlen_zip : (List.zipWith (fun pr ed => pr.mulFast (p0Pow33 (6 - ed.2.2))) prods.tail psiMonomEdges).length = 76 := by
         rw [List.length_zipWith, hlen_tail, psiMonomEdges_len]; rfl
-      rw [List.getD_eq_getElem (List.zipWith (fun pr ed => pr.mulFast (p0Pow33 (6 - ed.2.2)))
-          (evalPsiProds77Aux Q psiMonomEdges [oneC]).tail psiMonomEdges) _ (by rw [hlen_zip]; exact hk),
-          List.getElem_zipWith]
-      have hpr_eq : (evalPsiProds77Aux Q psiMonomEdges [oneC]).tail[k]'(by rw [hlen_tail]; exact hk) =
-          (evalPsiProds77Aux Q psiMonomEdges [oneC]).getD (k + 1) zeroC := by
-        rw [List.getD_eq_getElem _ _ (by rw [hprods_len]; omega)]
-        cases hL : evalPsiProds77Aux Q psiMonomEdges [oneC] with
+      rw [List.getD_eq_getElem (List.zipWith (fun pr ed => pr.mulFast (p0Pow33 (6 - ed.2.2))) prods.tail psiMonomEdges) _
+          (by rw [hlen_zip]; exact hk), List.getElem_zipWith]
+      have hpr_eq : prods.tail[k]'(by rw [hlen_tail]; exact hk) = prods.getD (k + 1) zeroC := by
+        rw [List.getD_eq_getElem prods _ (by rw [hprods_len]; omega)]
+        cases hL : prods with
         | nil => rw [hL] at hprods_len; simp at hprods_len
         | cons hd tl => rfl
       have hed_eq : psiMonomEdges[k]'(by rw [psiMonomEdges_len]; exact hk) = psiMonomEdges.getD k (0, 0, 0) := by
-        rw [List.getD_eq_getElem _ _ (by rw [psiMonomEdges_len]; exact hk)]
+        rw [List.getD_eq_getElem psiMonomEdges _ (by rw [psiMonomEdges_len]; exact hk)]
       rw [hpr_eq, hed_eq]
       have hmul := CBox.mem_mulFast (hprods (k + 1) (by omega)) (hpPow (6 - (psiMonomEdges.getD k (0, 0, 0)).2.2) (by omega))
       convert hmul using 1
@@ -2466,8 +2463,7 @@ lemma mem_evalPsiPairs66Fast {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} {Q : List 
   intro k hk
   have hk66 : k < 66 := by rw [upperPairs11_eq_psi, upperPairs11Psi_len] at hk; exact hk
   set idx := upperPairs11[k]'hk
-  have hidx_psi : upperPairs11Psi[k]'(by rw [upperPairs11Psi_len]; exact hk66) = idx := by
-    dsimp [idx]; congr 1
+  have hidx_psi : upperPairs11Psi[k]'(by rw [upperPairs11Psi_len]; exact hk66) = idx := rfl
   have hidx_eq : upperPairs11Psi.getD k (⟨0, by decide⟩, ⟨0, by decide⟩) = idx := by
     rw [List.getD_eq_getElem upperPairs11Psi _ (by rw [upperPairs11Psi_len]; exact hk66)]
     exact hidx_psi
@@ -2518,11 +2514,10 @@ lemma mem_evalPsiPairs66Fast {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} {Q : List 
       let p := if idx.1 == idx.2 then p12 else p12.add p12
       let aHi := if idx.1 == idx.2 then p12.normL1Hi else p12.normL1Hi + p12.normL1Hi
       { reM := iboxMid p.re, reR := iboxRad p.re, imM := iboxMid p.im, imR := iboxRad p.im, absHi := aHi } := by
-    unfold evalPsiPairs66Fast
-    rw [List.getElem_zipWith]
     have hrow_eq : psiUpper66Table[k]'(by rw [psiUpper66Table_len]; exact hk66) = row := by
       rw [List.getD_eq_getElem psiUpper66Table _ (by rw [psiUpper66Table_len]; exact hk66)]
-    rw [hidx_psi, hrow_eq]; rfl
+    conv_lhs => unfold evalPsiPairs66Fast
+    rw [List.getElem_zipWith, hidx_psi, hrow_eq]
   have hPmem : (if idx.1 == idx.2 then acc.divNat (10 ^ D) else (acc.divNat (10 ^ D)).add (acc.divNat (10 ^ D))).mem
       (if idx.1 = idx.2 then ((pairTuples39 idx.1 idx.2).map (fun q => (q.1 : ℂ) * blockGenPoly39 N_tr f q.2 z)).sum
        else ((pairTuples39 idx.1 idx.2).map (fun q => (q.1 : ℂ) * blockGenPoly39 N_tr f q.2 z)).sum +
