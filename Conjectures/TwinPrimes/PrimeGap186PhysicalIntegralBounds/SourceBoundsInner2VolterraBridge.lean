@@ -1656,6 +1656,29 @@ private lemma foldl_nested_ibox2_shift {α β : Type} (l : List (α × List β))
     cases (rest.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0))
     simp [IBox2.add]; omega
 
+def inner2PairTerm (expJc : CBox2) (basis : List CBox2) (taylorFactor : IBox2)
+    (G : List (List CBox2)) (s₁ : Fin 11) (pd : Fin 11 × List IBox2 × ℤ × IBox2) : IBox2 :=
+  ((evalBlockFromBasis2 expJc pd.2.1 basis
+    (pd.2.2.1 + max 0 (pd.2.2.2.mulFast taylorFactor).hi)).mulFast
+    (if s₁ = pd.1 then cmatGet2 G s₁ pd.1
+     else (cmatGet2 G s₁ pd.1).add (cmatGet2 G pd.1 s₁))).re
+
+def inner2RowBuild (p2List : List (List IBox2)) (e1List e2List : List ℤ)
+    (S : List IBox2) (len : ℤ) (expB expRc : IBox2) (Nt : ℕ) (s₁ : Fin 11) :
+    Fin 11 × List (Fin 11 × List IBox2 × ℤ × IBox2) :=
+  let p1 := p2List.getD s₁.1 []
+  let e1 := e1List.getD s₁.1 0
+  let B1 := e2List.getD s₁.1 0
+  (s₁, (List.finRange 11).filterMap (fun s₂ =>
+    if s₁.1 ≤ s₂.1 then
+      let moms := polyMoments2 (radPolyMul2 p1 (p2List.getD s₂.1 [])) S Nt
+      let e2 := e1List.getD s₂.1 0
+      let B2 := e2List.getD s₂.1 0
+      let pe := max 0 ((IBox2.ofRat (len * (e1 * B2 + (B1 + e1) * e2)) 1000000000000000000000000000000000000).mulFast expB).hi
+      let pb := expRc.mulFast (IBox2.ofRat (len * ((B1 + e1) * (B2 + e2))) 1000000000000000000000000000000000000)
+      some (s₂, moms, pe, pb)
+    else none))
+
 def evalInner2RadBlockQuad2Rows (blk : Inner2RadBlk)
     (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
     (sigRadNum sigRadDen : ℤ) (rows : List (Fin 11))
@@ -1669,20 +1692,7 @@ def evalInner2RadBlockQuad2Rows (blk : Inner2RadBlk)
   let expB := expSplit2Fast (sigRadNum * (blk.b : ℤ)) sigRadDen
   let expRc := expSplit2Fast (sigRadNum * (blk.rc : ℤ)) sigRadDen
   let factNt := Nat.factorial Nt
-  let rowData : List (Fin 11 × List (Fin 11 × List IBox2 × ℤ × IBox2)) :=
-    rows.map (fun s₁ =>
-      let p1 := p2List.getD s₁.1 []
-      let e1 := e1List.getD s₁.1 0
-      let B1 := e2List.getD s₁.1 0
-      (s₁, (List.finRange 11).filterMap (fun s₂ =>
-        if s₁.1 ≤ s₂.1 then
-          let moms := polyMoments2 (radPolyMul2 p1 (p2List.getD s₂.1 [])) S Nt
-          let e2 := e1List.getD s₂.1 0
-          let B2 := e2List.getD s₂.1 0
-          let pe := max 0 ((IBox2.ofRat (len * (e1 * B2 + (B1 + e1) * e2)) 1000000000000000000000000000000000000).mulFast expB).hi
-          let pb := expRc.mulFast (IBox2.ofRat (len * ((B1 + e1) * (B2 + e2))) 1000000000000000000000000000000000000)
-          some (s₂, moms, pe, pb)
-        else none)))
+  let rowData := rows.map (inner2RowBuild p2List e1List e2List S len expB expRc Nt)
   freqG.foldl (fun acc entry =>
     let m := entry.1
     let G := entry.2
@@ -1693,11 +1703,7 @@ def evalInner2RadBlockQuad2Rows (blk : Inner2RadBlk)
     let expZHi := expSplit2Fast zHi.hi iScale2
     let taylorFactor := ((zHi.pow Nt).divNat factNt).mulFast expZHi
     let mSum : IBox2 := rowData.foldl (fun acc1 rd =>
-      rd.2.foldl (fun acc2 pd =>
-        acc2.add ((evalBlockFromBasis2 expJc pd.2.1 basis
-          (pd.2.2.1 + max 0 (pd.2.2.2.mulFast taylorFactor).hi)).mulFast
-          (if rd.1 = pd.1 then cmatGet2 G rd.1 pd.1
-           else (cmatGet2 G rd.1 pd.1).add (cmatGet2 G pd.1 rd.1))).re) acc1) (IBox2.ofInt 0)
+      rd.2.foldl (fun acc2 pd => acc2.add (inner2PairTerm expJc basis taylorFactor G rd.1 pd)) acc1) (IBox2.ofInt 0)
     let wt : ℤ := if m = 0 then 1 else 2
     acc.add (mSum.mulFast (IBox2.ofInt wt))) (IBox2.ofInt 0)
 
@@ -1705,24 +1711,8 @@ private lemma evalInner2RadBlockQuad2Rows_step_eq
     (p2List : List (List IBox2)) (e1List e2List : List ℤ)
     (S : List IBox2) (len : ℤ) (expB expRc : IBox2) (Nt : ℕ)
     (expJc : CBox2) (basis : List CBox2) (taylorFactor : IBox2) (G : List (List CBox2)) :
-    ((List.finRange 11).map (fun s₁ =>
-      let p1 := p2List.getD s₁.1 []
-      let e1 := e1List.getD s₁.1 0
-      let B1 := e2List.getD s₁.1 0
-      (s₁, (List.finRange 11).filterMap (fun s₂ =>
-        if s₁.1 ≤ s₂.1 then
-          let moms := polyMoments2 (radPolyMul2 p1 (p2List.getD s₂.1 [])) S Nt
-          let e2 := e1List.getD s₂.1 0
-          let B2 := e2List.getD s₂.1 0
-          let pe := max 0 ((IBox2.ofRat (len * (e1 * B2 + (B1 + e1) * e2)) 1000000000000000000000000000000000000).mulFast expB).hi
-          let pb := expRc.mulFast (IBox2.ofRat (len * ((B1 + e1) * (B2 + e2))) 1000000000000000000000000000000000000)
-          some (s₂, moms, pe, pb)
-        else none)))).foldl (fun acc1 rd =>
-      rd.2.foldl (fun acc2 pd =>
-        acc2.add ((evalBlockFromBasis2 expJc pd.2.1 basis
-          (pd.2.2.1 + max 0 (pd.2.2.2.mulFast taylorFactor).hi)).mulFast
-          (if rd.1 = pd.1 then cmatGet2 G rd.1 pd.1
-           else (cmatGet2 G rd.1 pd.1).add (cmatGet2 G pd.1 rd.1))).re) acc1) (IBox2.ofInt 0) =
+    ((List.finRange 11).map (inner2RowBuild p2List e1List e2List S len expB expRc Nt)).foldl (fun acc1 rd =>
+      rd.2.foldl (fun acc2 pd => acc2.add (inner2PairTerm expJc basis taylorFactor G rd.1 pd)) acc1) (IBox2.ofInt 0) =
     (List.finRange 11).foldl (fun acc1 s₁ =>
       let mRow := ((List.finRange 11).map (fun s₁ => (List.finRange 11).map (fun s₂ =>
         if s₁.1 ≤ s₂.1 then polyMoments2 (radPolyMul2 (p2List.getD s₁.1 []) (p2List.getD s₂.1 [])) S Nt else []))).getD s₁.1 []
@@ -1755,11 +1745,13 @@ private lemma evalInner2RadBlockQuad2Rows_step_eq
   rw [List.foldl_map]
   apply foldl_congr_eq
   intro acc1 s₁ _
+  unfold inner2RowBuild
+  dsimp only
   rw [foldl_filterMap_if]
   apply foldl_congr_eq
   intro acc2 s₂ _
   by_cases hle : s₁.1 ≤ s₂.1
-  · simp only [hle, ↓reduceIte, finRange11_getD_eq]
+  · simp only [hle, ↓reduceIte, finRange11_getD_eq, inner2PairTerm]
   · simp only [hle, ↓reduceIte]
 
 lemma evalInner2RadBlockQuad2Rows_all (blk : Inner2RadBlk)
@@ -1793,7 +1785,12 @@ lemma evalInner2RadBlockQuad2Rows_rows_append_hi (blk : Inner2RadBlk)
   apply foldl_ibox2_add_hi_le _ _ _ freqG _ (IBox2.ofInt 0) (IBox2.ofInt 0) (IBox2.ofInt 0) (by simp [IBox2.ofInt])
   intro entry _
   rw [List.map_append]
-  exact foldl_nested_append_mulFast_hi _ _ _ _ (by split_ifs <;> omega)
+  exact foldl_nested_append_mulFast_hi
+    (rows1.map (inner2RowBuild _ _ _ _ _ _ _ _))
+    (rows2.map (inner2RowBuild _ _ _ _ _ _ _ _))
+    (inner2PairTerm _ _ _ _)
+    (if entry.1 = 0 then 1 else 2)
+    (by split_ifs <;> omega)
 
 lemma evalInner2RadBlockQuad2Rows_freq_append (blk : Inner2RadBlk)
     (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
