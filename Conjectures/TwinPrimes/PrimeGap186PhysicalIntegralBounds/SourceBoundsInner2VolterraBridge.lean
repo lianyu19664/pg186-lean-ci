@@ -1570,6 +1570,184 @@ theorem evalInner2RadBlockQuad2Fast_eq (blk : Inner2RadBlk) (K_oct Nt : ℕ)
     evalInner2RadBlockQuad2 blk K_oct Nt sigRadNum sigRadDen freqG :=
   evalInner2RadBlockQuad2FastWithRData_eq blk _ K_oct Nt sigRadNum sigRadDen freqG rfl
 
+
+private lemma foldl_ibox2_add_shift {α : Type} (f : α → IBox2) (xs : List α) (a : IBox2) :
+    xs.foldl (fun acc x => acc.add (f x)) a =
+    a.add (xs.foldl (fun acc x => acc.add (f x)) (IBox2.ofInt 0)) := by
+  induction xs generalizing a with
+  | nil => cases a; simp [IBox2.add, IBox2.ofInt]
+  | cons x xs ih =>
+    simp only [List.foldl_cons]
+    rw [ih, ih (a := (IBox2.ofInt 0).add (f x))]
+    cases a; cases f x; cases (xs.foldl (fun acc x => acc.add (f x)) (IBox2.ofInt 0))
+    simp [IBox2.add, IBox2.ofInt]; omega
+
+private lemma foldl_ibox2_add_hi_le {α : Type} (f g h : α → IBox2) (xs : List α)
+    (hstep : ∀ x ∈ xs, (f x).hi ≤ (g x).hi + (h x).hi) (a b c : IBox2) (habc : a.hi ≤ b.hi + c.hi) :
+    (xs.foldl (fun acc x => acc.add (f x)) a).hi ≤
+    (xs.foldl (fun acc x => acc.add (g x)) b).hi + (xs.foldl (fun acc x => acc.add (h x)) c).hi := by
+  induction xs generalizing a b c with
+  | nil => exact habc
+  | cons x xs ih =>
+    simp only [List.foldl_cons]
+    apply ih (fun y hy => hstep y (List.mem_cons_of_mem x hy))
+    have hx := hstep x (List.mem_cons_self ..)
+    simp only [IBox2.add]; omega
+
+private lemma ibox2_mulFast_ofInt_hi (a : IBox2) (wt : ℤ) (hwt : 0 ≤ wt) :
+    (a.mulFast (IBox2.ofInt wt)).hi = max a.lo a.hi * wt := by
+  unfold IBox2.mulFast IBox2.ofInt
+  dsimp only
+  simp only [intMaxFast_eq, cdivNat_eq_intDivCeil _ iScale2Nat_pos, iScale2Nat_cast]
+  have h1 : max (max (a.lo * (wt * iScale2)) (a.lo * (wt * iScale2)))
+      (max (a.hi * (wt * iScale2)) (a.hi * (wt * iScale2))) = (max a.lo a.hi * wt) * iScale2 := by
+    simp only [max_self]
+    have hs : (0 : ℤ) ≤ wt * iScale2 := mul_nonneg hwt (by unfold iScale2; norm_num)
+    rw [← max_mul_of_nonneg _ _ hs]; ring
+  rw [h1]
+  unfold intDivCeil
+  have hs_pos : (0 : ℤ) < iScale2 := by unfold iScale2; norm_num
+  have hrewrite : (max a.lo a.hi * wt) * iScale2 + iScale2 - 1 =
+      (iScale2 - 1) + (max a.lo a.hi * wt) * iScale2 := by ring
+  rw [hrewrite, Int.add_mul_ediv_right _ _ hs_pos.ne']
+  have hrem : (iScale2 - 1) / iScale2 = 0 :=
+    Int.ediv_eq_zero_of_lt (by unfold iScale2; norm_num) (by unfold iScale2; norm_num)
+  omega
+
+private lemma ibox2_add_mulFast_ofInt_hi (a b : IBox2) (wt : ℤ) (hwt : 0 ≤ wt) :
+    ((a.add b).mulFast (IBox2.ofInt wt)).hi ≤
+    (a.mulFast (IBox2.ofInt wt)).hi + (b.mulFast (IBox2.ofInt wt)).hi := by
+  rw [ibox2_mulFast_ofInt_hi _ wt hwt, ibox2_mulFast_ofInt_hi _ wt hwt, ibox2_mulFast_ofInt_hi _ wt hwt]
+  cases a; cases b; simp only [IBox2.add]
+  rcases le_total ‹_› ‹_› with h1 | h1 <;> rcases le_total ‹_› ‹_› with h2 | h2
+  · have hmax : max (_ + _) (_ + _) ≤ _ + _ := max_le (by omega) (by omega)
+    nlinarith [max_eq_right h1, max_eq_right h2]
+  · have hmax : max (_ + _) (_ + _) ≤ _ + _ := max_le (by omega) (by omega)
+    nlinarith [max_eq_right h1, max_eq_left h2]
+  · have hmax : max (_ + _) (_ + _) ≤ _ + _ := max_le (by omega) (by omega)
+    nlinarith [max_eq_left h1, max_eq_right h2]
+  · have hmax : max (_ + _) (_ + _) ≤ _ + _ := max_le (by omega) (by omega)
+    nlinarith [max_eq_left h1, max_eq_left h2]
+
+private lemma foldl_filterMap_if {α β γ : Type} (l : List α) (p : α → Prop) [DecidablePred p]
+    (g : α → β) (f : γ → β → γ) (a : γ) :
+    (l.filterMap (fun x => if p x then some (g x) else none)).foldl f a =
+    l.foldl (fun acc x => if p x then f acc (g x) else acc) a := by
+  induction l generalizing a with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.filterMap_cons, List.foldl_cons]
+    split_ifs with hp
+    · simp only [List.foldl_cons]; exact ih _
+    · exact ih _
+
+def evalInner2RadBlockQuad2Rows (blk : Inner2RadBlk)
+    (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
+    (sigRadNum sigRadDen : ℤ) (rows : List (Fin 11))
+    (freqG : List (ℕ × List (List CBox2))) : IBox2 :=
+  let L_poly : ℕ := 10
+  let p2List : List (List IBox2) := rData.map (fun x => x.1.map IBox2.ofIBox)
+  let e1List : List ℤ := rData.map (fun x => x.2.1)
+  let e2List : List ℤ := rData.map (fun x => x.2.2)
+  let S := powSumShifted2Fast (Nt + 2 * L_poly - 2) (blk.b - blk.a) (blk.rc - blk.a) blk.W
+  let len : ℤ := ((blk.b - blk.a : ℕ) : ℤ)
+  let expB := expSplit2Fast (sigRadNum * (blk.b : ℤ)) sigRadDen
+  let expRc := expSplit2Fast (sigRadNum * (blk.rc : ℤ)) sigRadDen
+  let factNt := Nat.factorial Nt
+  let rowData : List (Fin 11 × List (Fin 11 × List IBox2 × ℤ × IBox2)) :=
+    rows.map (fun s₁ =>
+      let p1 := p2List.getD s₁.1 []
+      let e1 := e1List.getD s₁.1 0
+      let B1 := e2List.getD s₁.1 0
+      (s₁, (List.finRange 11).filterMap (fun s₂ =>
+        if s₁.1 ≤ s₂.1 then
+          let moms := polyMoments2 (radPolyMul2 p1 (p2List.getD s₂.1 [])) S Nt
+          let e2 := e1List.getD s₂.1 0
+          let B2 := e2List.getD s₂.1 0
+          let pe := max 0 ((IBox2.ofRat (len * (e1 * B2 + (B1 + e1) * e2)) 1000000000000000000000000000000000000).mulFast expB).hi
+          let pb := expRc.mulFast (IBox2.ofRat (len * ((B1 + e1) * (B2 + e2))) 1000000000000000000000000000000000000)
+          some (s₂, moms, pe, pb)
+        else none)))
+  freqG.foldl (fun acc entry =>
+    let m := entry.1
+    let G := entry.2
+    let cs := IBox2.cosSinOctant2 K_oct (m * blk.rc)
+    let expJc := CBox2.ofPolar expRc cs.1 cs.2.neg
+    let basis := evalBasis2 (radialWindowStepBox2 K_oct m blk.W sigRadNum sigRadDen) Nt
+    let zHi := radStepNormHi2 K_oct m blk.W sigRadNum sigRadDen
+    let expZHi := expSplit2Fast zHi.hi iScale2
+    let taylorFactor := ((zHi.pow Nt).divNat factNt).mulFast expZHi
+    let mSum : IBox2 := rowData.foldl (fun acc1 rd =>
+      let s₁ := rd.1
+      rd.2.foldl (fun acc2 pd =>
+        let s₂ := pd.1
+        let moms := pd.2.1
+        let pe := pd.2.2.1
+        let pb := pd.2.2.2
+        let err := pe + max 0 (pb.mulFast taylorFactor).hi
+        let qBox := evalBlockFromBasis2 expJc moms basis err
+        let gBox := if s₁ = s₂ then cmatGet2 G s₁ s₂
+                    else (cmatGet2 G s₁ s₂).add (cmatGet2 G s₂ s₁)
+        acc2.add (qBox.mulFast gBox).re) acc1) (IBox2.ofInt 0)
+    let wt : ℤ := if m = 0 then 1 else 2
+    acc.add (mSum.mulFast (IBox2.ofInt wt))) (IBox2.ofInt 0)
+
+lemma evalInner2RadBlockQuad2Rows_all (blk : Inner2RadBlk)
+    (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
+    (sigRadNum sigRadDen : ℤ) (freqG : List (ℕ × List (List CBox2))) :
+    evalInner2RadBlockQuad2Rows blk rData K_oct Nt sigRadNum sigRadDen (List.finRange 11) freqG =
+    evalInner2RadBlockQuad2FastWithRData blk rData K_oct Nt sigRadNum sigRadDen freqG := by
+  unfold evalInner2RadBlockQuad2Rows evalInner2RadBlockQuad2FastWithRData evalInner2RadWithPre
+  dsimp only
+  congr 1; funext acc entry; congr 1
+  rw [List.foldl_map]
+  congr 1; funext acc1 s₁
+  rw [foldl_filterMap_if]
+  congr 1; funext acc2 s₂
+  split_ifs with hle
+  · simp [finRange11_getD_eq, hle]
+  · rfl
+
+lemma evalInner2RadBlockQuad2Rows_rows_append_hi (blk : Inner2RadBlk)
+    (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
+    (sigRadNum sigRadDen : ℤ) (rows1 rows2 : List (Fin 11))
+    (freqG : List (ℕ × List (List CBox2))) :
+    (evalInner2RadBlockQuad2Rows blk rData K_oct Nt sigRadNum sigRadDen (rows1 ++ rows2) freqG).hi ≤
+    (evalInner2RadBlockQuad2Rows blk rData K_oct Nt sigRadNum sigRadDen rows1 freqG).hi +
+    (evalInner2RadBlockQuad2Rows blk rData K_oct Nt sigRadNum sigRadDen rows2 freqG).hi := by
+  unfold evalInner2RadBlockQuad2Rows
+  dsimp only
+  apply foldl_ibox2_add_hi_le _ _ _ freqG _ (IBox2.ofInt 0) (IBox2.ofInt 0) (IBox2.ofInt 0) (by simp [IBox2.ofInt])
+  intro entry _
+  rw [List.map_append, List.foldl_append]
+  have hshift : ∀ (l : List (Fin 11 × List (Fin 11 × List IBox2 × ℤ × IBox2))) (a : IBox2)
+      (g : Fin 11 → Fin 11 × List IBox2 × ℤ × IBox2 → IBox2),
+      l.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) a =
+      a.add (l.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0)) := by
+    intro l a g
+    induction l generalizing a with
+    | nil => cases a; simp [IBox2.add, IBox2.ofInt]
+    | cons rd rest ih =>
+      simp only [List.foldl_cons]
+      rw [foldl_ibox2_add_shift, ih, ih (a := rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) (IBox2.ofInt 0))]
+      cases a; cases (rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) (IBox2.ofInt 0))
+      cases (rest.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0))
+      simp [IBox2.add]; omega
+  rw [hshift]
+  apply ibox2_add_mulFast_ofInt_hi
+  split_ifs <;> omega
+
+lemma evalInner2RadBlockQuad2Rows_freq_append (blk : Inner2RadBlk)
+    (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
+    (sigRadNum sigRadDen : ℤ) (rows : List (Fin 11))
+    (xs ys : List (ℕ × List (List CBox2))) :
+    evalInner2RadBlockQuad2Rows blk rData K_oct Nt sigRadNum sigRadDen rows (xs ++ ys) =
+    (evalInner2RadBlockQuad2Rows blk rData K_oct Nt sigRadNum sigRadDen rows xs).add
+    (evalInner2RadBlockQuad2Rows blk rData K_oct Nt sigRadNum sigRadDen rows ys) := by
+  unfold evalInner2RadBlockQuad2Rows
+  dsimp only
+  rw [List.foldl_append, foldl_ibox2_add_shift]
+
 end Inner2RadFast
 
 end PrimeGap186
