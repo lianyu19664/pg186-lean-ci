@@ -203,32 +203,33 @@ private def shellKernelCoeffTable : List (List (List ℤ)) := [
 private def shellKernelCoeffFast (s : Fin 11) (a q : ℕ) : ℤ :=
   ((shellKernelCoeffTable.getD s.1 []).getD a []).getD q 0
 
-private lemma shellKernelCoeffFast_all_eq_lo :
-    ((List.finRange 11).take 6).all (fun s =>
-      (List.range 7).all (fun a =>
-        (List.range 13).all (fun q =>
-          decide (shellKernelCoeffFast s a q = shellKernelCoeff s a q)))) = true := by
-  decide +kernel
+private def shellKernelCoeffList (s : Fin 11) (a q : ℕ) : ℤ :=
+  ((List.finRange 11).map fun s' =>
+    ((List.finRange 7).map fun d =>
+      if a ≤ d.val then
+        trialCoefficientInteger s' d * (Nat.choose d.val a : ℤ) *
+          ((fiberSplit (trialAngularList s')).map (fun p =>
+            if sigIndex p.2 = s ∧ d.val - a + p.1 = q then (1 : ℤ) else 0)).sum
+      else 0).sum).sum
 
-private lemma shellKernelCoeffFast_all_eq_hi :
-    ((List.finRange 11).drop 6).all (fun s =>
+private lemma shellKernelCoeff_eq_list (s : Fin 11) (a q : ℕ) :
+    shellKernelCoeff s a q = shellKernelCoeffList s a q := by
+  unfold shellKernelCoeff shellKernelCoeffList
+  rw [Fin.sum_univ_def]
+  congr 1
+  exact List.map_congr_left fun s' _ => Fin.sum_univ_def _
+
+private lemma shellKernelCoeffFast_all_eq :
+    (List.finRange 11).all (fun s =>
       (List.range 7).all (fun a =>
         (List.range 13).all (fun q =>
-          decide (shellKernelCoeffFast s a q = shellKernelCoeff s a q)))) = true := by
+          decide (shellKernelCoeffFast s a q = shellKernelCoeffList s a q)))) = true := by
   decide +kernel
 
 private lemma shellKernelCoeffFast_eq (s : Fin 11) {a q : ℕ} (ha : a < 7) (hq : q < 13) :
     shellKernelCoeffFast s a q = shellKernelCoeff s a q := by
-  have hmem : s ∈ (List.finRange 11).take 6 ∨ s ∈ (List.finRange 11).drop 6 := by
-    have h := List.mem_finRange s
-    rw [← List.take_append_drop 6 (List.finRange 11)] at h
-    exact List.mem_append.mp h
-  have h1 : (List.range 7).all (fun a =>
-      (List.range 13).all (fun q =>
-        decide (shellKernelCoeffFast s a q = shellKernelCoeff s a q))) = true := by
-    rcases hmem with hm | hm
-    · exact List.all_eq_true.mp shellKernelCoeffFast_all_eq_lo s hm
-    · exact List.all_eq_true.mp shellKernelCoeffFast_all_eq_hi s hm
+  rw [shellKernelCoeff_eq_list]
+  have h1 := List.all_eq_true.mp shellKernelCoeffFast_all_eq s (List.mem_finRange s)
   have h2 := List.all_eq_true.mp h1 a (List.mem_range.mpr ha)
   have h3 := List.all_eq_true.mp h2 q (List.mem_range.mpr hq)
   exact of_decide_eq_true h3
