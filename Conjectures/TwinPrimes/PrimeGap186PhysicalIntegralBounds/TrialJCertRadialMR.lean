@@ -203,12 +203,39 @@ private def shellKernelCoeffTable : List (List (List ℤ)) := [
 private def shellKernelCoeffFast (s : Fin 11) (a q : ℕ) : ℤ :=
   ((shellKernelCoeffTable.getD s.1 []).getD a []).getD q 0
 
+private def trialCoeffListTable : List (List ℤ) := [
+  [10000000000, -264598476112, 834262268474, -3540575351215, 5377491111325, 116705356572254, 121730820431102],
+  [71070047507, 7222861788586, -48747932657986, 290976672545723, -1136422724027134, -2058910631434711, 1375878942948547],
+  [6457252424873, -61201446212885, 28811649792090, -2058803084231281, 9970156747759406, 38278849934023144, 34806920812932737],
+  [-16779263512274, 128033707910825, 169290603857215, 7359669931312727, -35090795379920588, -120997133235510923, -141527585901304670],
+  [28114161526671, -276375633435566, -690482702304933, -15120456749385986, 47650276584638031, 372137534144492224, 2191913505882230103],
+  [-21150553032771, 379875924448266, -929062247569514, -13967219843969236, 168416050564605519, -248058724714138769, -4161797957833172083],
+  [-19004216224617, 136674974139652, -183344485344333, 1114879023072977, 1119583327002910, -47568062965320963, 2537631525616777],
+  [31171802814567, -97428388152051, 526635309233054, 1222047580792220, 15846796161434448, -165623953461271580, -2358019996221938729],
+  [-53602626608739, 329397902441121, 1613505134333316, 13893066541430270, -126262434123562668, 239934302929501943, -1506861482386002243],
+  [27653330903418, -290549334488305, -1847330641348475, 28351866831729468, -61505472221886320, -424266003419714347, 2585236507449911535],
+  [12374547113901, -244168600145684, 1603694896120437, -21603130476787649, -30285492734943698, 381987976419637874, 3605516061450295448]
+]
+
+private def trialAngListTable : List (List ℕ) :=
+  [[], [2], [3], [4], [5], [6], [2, 2], [2, 3], [2, 4], [3, 3], [2, 2, 2]]
+
+private lemma trialCoeffListTable_eq (s' : Fin 11) (d : Fin 7) :
+    (trialCoeffListTable.getD s'.1 []).getD d.1 0 = trialCoefficientInteger s' d := by
+  fin_cases s' <;> fin_cases d <;> rfl
+
+private lemma trialAngListTable_eq (s' : Fin 11) :
+    trialAngListTable.getD s'.1 [] = trialAngularList s' := by
+  fin_cases s' <;> rfl
+
 private def shellKernelCoeffList (s : Fin 11) (a q : ℕ) : ℤ :=
   ((List.finRange 11).map fun s' =>
+    let row := trialCoeffListTable.getD s'.1 []
+    let fsp := fiberSplit (trialAngListTable.getD s'.1 [])
     ((List.finRange 7).map fun d =>
       if a ≤ d.val then
-        trialCoefficientInteger s' d * (Nat.choose d.val a : ℤ) *
-          ((fiberSplit (trialAngularList s')).map (fun p =>
+        row.getD d.1 0 * (Nat.choose d.val a : ℤ) *
+          (fsp.map (fun p =>
             if sigIndex p.2 = s ∧ d.val - a + p.1 = q then (1 : ℤ) else 0)).sum
       else 0).sum).sum
 
@@ -217,7 +244,12 @@ private lemma shellKernelCoeff_eq_list (s : Fin 11) (a q : ℕ) :
   unfold shellKernelCoeff shellKernelCoeffList
   rw [Fin.sum_univ_def]
   congr 1
-  exact List.map_congr_left fun s' _ => Fin.sum_univ_def _
+  refine List.map_congr_left fun s' _ => ?_
+  rw [Fin.sum_univ_def]
+  congr 1
+  refine List.map_congr_left fun d _ => ?_
+  dsimp only
+  rw [trialCoeffListTable_eq s' d, trialAngListTable_eq s']
 
 private lemma shellKernelCoeffFast_all_eq :
     (List.finRange 11).all (fun s =>
