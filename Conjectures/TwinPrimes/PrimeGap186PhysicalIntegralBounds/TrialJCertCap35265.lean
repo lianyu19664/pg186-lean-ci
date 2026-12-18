@@ -140,13 +140,40 @@ private lemma cap35265Mid2_ok : (evalMid2BoundBox140 cap35265RBd32).hi ≤ 51248
 private lemma cap35265Hi_ok : (evalHiBoundBox cap35265RBd32).hi ≤ 1959207821 := by decide +kernel
 private lemma cap35265Alias_ok : (evalAliasBoundBox cap35265RBd32).hi ≤ 1960698287 := by decide +kernel
 
+private lemma cap35265_evalPoly_abs_le_absHi_sum {pBox : List IBox} {p : List ℝ} (hm : PolyMem pBox p)
+    {u : ℝ} (hu : |u| ≤ 1) :
+    |evalPoly p u| ≤ (((pBox.map IBox.absHi).sum : ℤ) : ℝ) / (iScale : ℝ) := by
+  induction pBox generalizing p with
+  | nil =>
+    cases p with
+    | nil => simp [evalPoly]
+    | cons _ _ => cases hm
+  | cons b bs ih =>
+    cases p with
+    | nil => cases hm
+    | cons c cs =>
+      simp only [evalPoly, List.map_cons, List.sum_cons, Int.cast_add, add_div]
+      have h1 : |c + u * evalPoly cs u| ≤ |c| + |u| * |evalPoly cs u| := by
+        rw [← abs_mul]; exact abs_add_le _ _
+      have h2 : |u| * |evalPoly cs u| ≤ |evalPoly cs u| :=
+        mul_le_of_le_one_left (abs_nonneg _) hu
+      exact h1.trans (add_le_add (IBox.abs_le_absHi hm.1) (h2.trans (ih hm.2)))
+
+private lemma cap35265_absHi_sum_nonneg : ∀ (cs : List IBox), (0 : ℤ) ≤ (cs.map IBox.absHi).sum
+  | [] => le_refl 0
+  | b :: bs => by
+    simp only [List.map_cons, List.sum_cons]
+    have h1 : (0 : ℤ) ≤ b.absHi := by unfold IBox.absHi; exact le_trans (abs_nonneg _) (le_max_left _ _)
+    linarith [cap35265_absHi_sum_nonneg bs]
+
 theorem cap35265_lower : (702645104 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (normWeightLo 35265) jWeight35265 := by
   have hmeta := cap35265RBlks_meta
   have hW0 : ∀ s₁ s₂ r, r < 87195 ∨ 89525 ≤ r → jWeight35265 s₁ s₂ r = 0 := by
     intro s₁ s₂ r hr; unfold jWeight35265
     have hnot : ¬ (87195 ≤ r ∧ r < 89525) := by omega
     simp [hnot]
-  have hblk_re : ∀ b ∈ cap35265RBlks.map (fun blk => (blk.a, blk.b, blk.lo)),
+  have hblks_len : cap35265RBlks.length = 22 := by decide +kernel
+  have hblk_re : ∀ b ∈ (List.range 22).map (fun k => let blk := cap35265RBlks.getD k cap35265RBlkDef; (blk.a, blk.b, cap35265Nt8Lo.getD k 0)),
       (b.2.2 : ℝ) / (iScale : ℝ) ≤
       (cap35265PeMain.map (fun pair =>
         (if pair.1 = 0 then (1 : ℝ) else 2) *
@@ -157,25 +184,30 @@ theorem cap35265_lower : (702645104 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
             (q.1 : ℂ) * blockGenPoly39 89525 (fun j => 8 * normWeightLo 35265 j) q.2
               (Complex.exp (-((7 / 20000 : ℝ) : ℂ)) * rootOfUnity jM ^ pair.1))).sum))).re)).sum := by
     intro b hb
-    rcases List.mem_map.mp hb with ⟨blk, hblk, rfl⟩
+    rcases List.mem_map.mp hb with ⟨k, hk_mem, rfl⟩
+    have hk : k < 22 := List.mem_range.mp hk_mem
+    have hblk : cap35265RBlks.getD k cap35265RBlkDef ∈ cap35265RBlks := by
+      rw [List.getD_eq_getElem cap35265RBlks cap35265RBlkDef (by omega)]
+      exact List.getElem_mem (by omega)
+    set blk := cap35265RBlks.getD k cap35265RBlkDef
     have hm_ok := List.all_eq_true.mp hmeta.2.2.2.2.1 blk hblk
     unfold cap35265BlkMetaOk at hm_ok
     simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hm_ok
     rcases hm_ok with ⟨hab, hW, hb98, hWle, hrc1, hrc2, hmask, hsh0A, hsh0B, hsh1A, hsh1B, hsh2A, hsh2B⟩
-    have hchk := cap35265RBlks_mr_chk blk hblk
+    have hchk := cap35265RBlks_mr_chk k hk
     have hdist := dist_le_of_bounds hrc1 hrc2
     have hmeq := cap35265Mask_eq blk.mid blk.a blk.b hmask
     rcases mem_k012PolyBoxMR hW (by decide) (by decide) hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨p012, hlen012, hp012, herr012, _, hk012, _⟩
-    have hev := (mem_evalBlockMChunk10MR (N_tr := 89525) hab hW hb98 hWle (by decide) (by decide) hdist
+    have hev := (mem_evalBlockMChunk10MR (N_tr := 89525) (Nt := 8) (P := 27) hab hW hb98 hWle (by decide) (by decide) hdist
       (cap35265Mask_mem blk.mid) (k012PolyBoxDataMR_len ..) (fun _ => rfl)
       hlen012 hp012 herr012 hk012 cap35265PeMain cap35265PeMain_mem).1
     have hev' : ((cap35265EvalBlkMR blk).lo : ℝ) / (iScale : ℝ) ≤ _ := by
       unfold cap35265EvalBlkMR cap35265PrecompMR
       rw [evalBlockWithPreMR_eq]
       exact hev
-    have hchk_r : (blk.lo : ℝ) / (iScale : ℝ) ≤ ((cap35265EvalBlkMR blk).lo : ℝ) / (iScale : ℝ) :=
+    have hchk_r : (cap35265Nt8Lo.getD k 0 : ℝ) / (iScale : ℝ) ≤ ((cap35265EvalBlkMR blk).lo : ℝ) / (iScale : ℝ) :=
       div_le_div_of_nonneg_right (Int.cast_le.mpr hchk) iScale_pos.le
-    have hlo_le : (blk.lo : ℝ) / (iScale : ℝ) ≤ _ := hchk_r.trans hev'
+    have hlo_le : (cap35265Nt8Lo.getD k 0 : ℝ) / (iScale : ℝ) ≤ _ := hchk_r.trans hev'
     refine hlo_le.trans_eq (congrArg List.sum (List.map_congr_left fun pair _ => ?_))
     congr 1
     refine congrArg Complex.re (Finset.sum_congr rfl fun s₁ _ => Finset.sum_congr rfl fun s₂ _ => ?_)
@@ -183,25 +215,35 @@ theorem cap35265_lower : (702645104 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
     refine Finset.sum_congr rfl fun r hr => ?_
     congr 1
     exact congrArg Complex.ofReal (by unfold jWeight35265; rw [hmeq r hr]; ring)
-  have hmain_sc : (306045135240260000000000000000000000000 : ℝ) / (iScale : ℝ) ≤
+  have hmain_sc : (306045135220860000000000000000000000000 : ℝ) / (iScale : ℝ) ≤
       ∑ m ∈ Finset.range 94, (if m = 0 then (1 : ℝ) else 2) *
         (jFreqTerm (2 * jH) (7 / 20000) 89525 (fun j => 8 * normWeightLo 35265 j)
           (fun s₁ s₂ r => jWeight35265 s₁ s₂ r / (10 : ℝ) ^ 20) m).re := by
     have h1 := sum_block_re_ge_jFreqTerm20 (N_tr := 89525) (K := 94) (A0 := 87195) (B0 := 89525)
       (by decide) (by decide) hW0 cap35265PeMain cap35265PeMain_idx
-      (cap35265RBlks.map (fun blk => (blk.a, blk.b, blk.lo)))
-      (by simp [hmeta.1])
-      (by have h := hmeta.2.1; rw [List.getD_eq_getElem _ _ (by simp [hmeta.1]), List.getElem_map]; rw [List.getD_eq_getElem _ _ hmeta.1] at h; exact h)
-      (by have hne := hmeta.1; have h := hmeta.2.2.1; rw [List.length_map, List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map]; rw [List.getD_eq_getElem _ _ (by omega)] at h; exact h)
-      (fun b hb => by rcases List.mem_map.mp hb with ⟨blk, hblk, rfl⟩; have hm := List.all_eq_true.mp hmeta.2.2.2.2.1 blk hblk; unfold cap35265BlkMetaOk at hm; simp only [Bool.and_eq_true, decide_eq_true_eq] at hm; exact hm.1)
+      ((List.range 22).map (fun k => let blk := cap35265RBlks.getD k cap35265RBlkDef; (blk.a, blk.b, cap35265Nt8Lo.getD k 0)))
+      (by simp)
+      (by simpa using hmeta.2.1)
+      (by simpa [hblks_len] using hmeta.2.2.1)
+      (fun b hb => by
+        rcases List.mem_map.mp hb with ⟨k, hk_mem, rfl⟩
+        have hk : k < 22 := List.mem_range.mp hk_mem
+        have hblk : cap35265RBlks.getD k cap35265RBlkDef ∈ cap35265RBlks := by
+          rw [List.getD_eq_getElem cap35265RBlks cap35265RBlkDef (by omega)]; exact List.getElem_mem (by omega)
+        have hm := List.all_eq_true.mp hmeta.2.2.2.2.1 _ hblk
+        unfold cap35265BlkMetaOk at hm; simp only [Bool.and_eq_true, decide_eq_true_eq] at hm; exact hm.1)
       (fun i hi => by
-        have hi' : i + 1 < cap35265RBlks.length := by simpa using hi
+        have hi22 : i + 1 < 22 := by simpa using hi
         have hl := of_decide_eq_true (List.all_eq_true.mp hmeta.2.2.2.1 i (List.mem_range.mpr (by omega)))
-        rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hl
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_map]; exact hl)
+        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_map]
+        simpa using hl)
       hblk_re
-    have hsum_eq : ((cap35265RBlks.map (fun blk => (blk.a, blk.b, blk.lo))).map (fun b => b.2.2)).sum = 306045135240260000000000000000000000000 := by
-      simpa [List.map_map] using hmeta.2.2.2.2.2
+    have hsum_eq : (((List.range 22).map (fun k => let blk := cap35265RBlks.getD k cap35265RBlkDef; (blk.a, blk.b, cap35265Nt8Lo.getD k 0))).map (fun b => b.2.2)).sum = 306045135220860000000000000000000000000 := by
+      have hmap_lo : (List.range 22).map (fun k => cap35265Nt8Lo.getD k 0) = cap35265Nt8Lo := by
+        apply List.ext_getElem
+        · decide +kernel
+        · intro i hi1 hi2; simp only [List.getElem_map, List.getElem_range]; rw [List.getD_eq_getElem cap35265Nt8Lo 0 hi2]
+      simpa [List.map_map, hmap_lo] using hmeta.2.2.2.2.2
     rwa [hsum_eq] at h1
   have hblk_l1 : ∀ b ∈ cap35265RBlks.map (fun blk => (blk.a, blk.b, cap35265BlkL1 blk)), ∀ s₁ s₂ : Fin 11,
       ∑ r ∈ Finset.Ico b.1 b.2.1, |jWeight35265 s₁ s₂ r / (10 : ℝ) ^ 20| * Real.exp ((7 / 20000 : ℝ) * (r : ℝ)) ≤
@@ -218,7 +260,30 @@ theorem cap35265_lower : (702645104 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
     have hmask_nn : (0 : ℤ) ≤ (cap35265MaskBox blk.mid).absHi := by
       have h := (abs_nonneg (cap35265MaskVal blk.mid)).trans hmask_abs
       rw [le_div_iff₀ iScale_pos, zero_mul] at h; exact_mod_cast h
-    rcases mem_k012PolyBoxMR hW (by decide) (by decide) hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨_, _, _, _, hk_nn, _, hkmax⟩
+    rcases mem_k012PolyBoxMR hW (by decide) (by decide) hdist hsh0A hsh0B hsh1A hsh1B hsh2A hsh2B (L := 10) with ⟨p012, _, hp012, herr_nn, _, hpoly, _⟩
+    have hk_nn : ∀ s, (0 : ℤ) ≤ cap35265PolyTightMax
+        ((k012PolyBoxMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10).1 s)
+        ((k012PolyBoxMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10).2.1 s) := fun s =>
+      add_nonneg (cap35265_absHi_sum_nonneg _) (herr_nn s)
+    have hkmax : ∀ s, ∀ r ∈ Finset.Ico blk.a blk.b, |trialKernel012 s r / (10000000000 : ℝ)| ≤
+        (cap35265PolyTightMax
+          ((k012PolyBoxMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10).1 s)
+          ((k012PolyBoxMR blk.sh0.1 blk.sh0.2.1 blk.sh0.2.2.1 blk.sh0.2.2.2 blk.sh1.1 blk.sh1.2.1 blk.sh1.2.2.1 blk.sh1.2.2.2 blk.sh2.1 blk.sh2.2.1 blk.sh2.2.2.1 blk.sh2.2.2.2 blk.a blk.b blk.rc blk.W 10).2.1 s) : ℝ) / (iScale : ℝ) := by
+      intro s r hr
+      have hu : |((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ)| ≤ 1 := by
+        rw [abs_div, abs_of_pos (Nat.cast_pos.mpr hW), div_le_one (Nat.cast_pos.mpr hW)]
+        exact hdist r hr
+      have h1 := hpoly s r hr
+      have h2 := cap35265_evalPoly_abs_le_absHi_sum (hp012 s) hu
+      have htri : |trialKernel012 s r / (10000000000 : ℝ)| ≤
+          |trialKernel012 s r / (10000000000 : ℝ) - evalPoly (p012 s) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ))| +
+          |evalPoly (p012 s) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ))| := by
+        have heq : trialKernel012 s r / (10000000000 : ℝ) =
+            (trialKernel012 s r / (10000000000 : ℝ) - evalPoly (p012 s) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ))) +
+            evalPoly (p012 s) (((r : ℝ) - (blk.rc : ℝ)) / (blk.W : ℝ)) := by ring
+        rw [heq]; exact abs_add_le _ _
+      unfold cap35265PolyTightMax
+      push_cast; rw [add_div]; linarith
     have hl1 := mem_evalKernelL1BlockBox hab hb98 hmask_nn hmask_abs hk_nn hkmax s₁ s₂
     refine (le_of_eq (Finset.sum_congr rfl fun r hr => ?_)).trans hl1
     congr 1; exact congrArg abs (by unfold jWeight35265; rw [hmeq r hr]; ring)
@@ -263,7 +328,7 @@ theorem cap35265_lower : (702645104 : ℝ) / (10 : ℝ) ^ 9 ≤ jCapSum 89525 (n
   have hal : ((evalAliasBoundBox cap35265RBd32).hi : ℝ) / (iScale : ℝ) ≤ (1960698287 : ℝ) / (iScale : ℝ) :=
     div_le_div_of_nonneg_right (Int.cast_le.mpr cap35265Alias_ok) iScale_pos.le
   have hnum : (702645104 : ℝ) / (10 : ℝ) ^ 9 ≤
-      (1 / ((2 * jH : ℕ) : ℝ)) * (((10 : ℝ) ^ 20 / (8 : ℝ) ^ 39) * ((306045135240260000000000000000000000000 : ℝ) / (iScale : ℝ))) -
+      (1 / ((2 * jH : ℕ) : ℝ)) * (((10 : ℝ) ^ 20 / (8 : ℝ) ^ 39) * ((306045135220860000000000000000000000000 : ℝ) / (iScale : ℝ))) -
       (1 / ((2 * jH : ℕ) : ℝ)) * (2 * ((8123000188843963 : ℤ) : ℝ) / (iScale : ℝ)) -
       (512487101 : ℝ) / (iScale : ℝ) -
       (1959207821 : ℝ) / (iScale : ℝ) -
