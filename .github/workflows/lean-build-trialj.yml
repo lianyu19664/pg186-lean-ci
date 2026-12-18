@@ -124,47 +124,61 @@ jobs:
 
           python3 - << 'PYEOF'
           from pathlib import Path
-          Path("/tmp/Diag1.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
+          # BenchA: single mpRadialEvalMRList call (tag=1, idx=15)
+          Path("/tmp/BenchA.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR1
           set_option Elab.async false
           open PrimeGap186
-          def d1 : ℤ := (k012PolyBoxDataMR 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10).foldl (fun acc x => acc + x.2.1 + x.2.2) 0
-          lemma test1 : 0 ≤ d1 := by decide +kernel
+          def bA : ℤ := (mpRadialEvalMRList 0 1 15 89197 87219 24 10).foldl (fun acc x => acc + x.2) 0
+          lemma testA : 0 ≤ bA := by decide +kernel
           '''.replace("          ", ""))
-          Path("/tmp/Diag2.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
-          import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
+
+          # BenchB: single mkAffineMatMR + 13 applyAffineMatMR on dummy degree-26 poly
+          Path("/tmp/BenchB.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMRBase
+          set_option Elab.async false
+          open PrimeGap186
+          def bB : ℤ :=
+            let mat := mkAffineMatMR (500000000000000000000000000000, 10) (-10000000000000000000000000000, 10) 26 10
+            let dummy := (List.range 27).map (fun i => ((i : ℤ) * 1000000000000000000000000000, 5))
+            ((List.range 13).map (fun _ => (applyAffineMatMR mat 10 dummy).2)).foldl (· + ·) 0
+          lemma testB : 0 ≤ bB := by decide +kernel
+          '''.replace("          ", ""))
+
+          # BenchC: single shellPolyTruncBoxDataMR with tagA=0, tagB=1 (1 mpRadialEvalMRList + shellKernelPolyMR)
+          Path("/tmp/BenchC.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
+          set_option Elab.async false
+          open PrimeGap186
+          def bC : ℤ := (shellPolyTruncBoxDataMR 0 0 89197 0 0 1 15 87195 87243 87219 24 10).foldl (fun acc x => acc + x.2.1 + x.2.2) 0
+          lemma testC : 0 ≤ bC := by decide +kernel
+          '''.replace("          ", ""))
+
+          # BenchD: mkBlockPrecompMR ONLY on dummy rData (no k012PolyBoxDataMR)
+          Path("/tmp/BenchD.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
           set_option Elab.async false
           open PrimeGap186 PrimeGap186PhysicalIntegralBounds
-          def d2 : ℤ :=
-            let rData := k012PolyBoxDataMR 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10
-            let pre := mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box rData
+          def dummyRData : List (List IBox × ℤ × ℤ) :=
+            List.replicate 11 (List.replicate 10 ⟨1000000000000000, 1000000000000001⟩, 1000, 10000000000000000)
+          def bD : ℤ :=
+            let pre := mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box dummyRData
             pre.pairs.foldl (fun acc p => acc + p.e12) 0
-          lemma test2 : 0 ≤ d2 := by decide +kernel
+          lemma testD : 0 ≤ bD := by decide +kernel
           '''.replace("          ", ""))
-          Path("/tmp/Diag4.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
-          import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
+
+          # BenchE: mkBlockPrecompMR + evalBlockWithPreMR (take 24) on dummy rData
+          Path("/tmp/BenchE.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
           import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap35265PeA
           set_option Elab.async false
           open PrimeGap186 PrimeGap186PhysicalIntegralBounds
-          def pre0 : BlockPrecompMR :=
-            let rData := k012PolyBoxDataMR 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10
-            mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box rData
-          lemma test4 : -10000000000000000000000000000000000000000 ≤ (evalBlockWithPreMR pre0 (cap35265PeMainA.take 1)).lo := by decide +kernel
-          '''.replace("          ", ""))
-          Path("/tmp/Diag5.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
-          import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
-          import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap35265PeA
-          set_option Elab.async false
-          open PrimeGap186 PrimeGap186PhysicalIntegralBounds
-          def pre0 : BlockPrecompMR :=
-            let rData := k012PolyBoxDataMR 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10
-            mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box rData
-          lemma test5 : -10000000000000000000000000000000000000000 ≤ (evalBlockWithPreMR pre0 (cap35265PeMainA.take 24)).lo := by decide +kernel
+          def dummyRData : List (List IBox × ℤ × ℤ) :=
+            List.replicate 11 (List.replicate 10 ⟨1000000000000000, 1000000000000001⟩, 1000, 10000000000000000)
+          def preE : BlockPrecompMR :=
+            mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box dummyRData
+          lemma testE : -10000000000000000000000000000000000000000 ≤ (evalBlockWithPreMR preE (cap35265PeMainA.take 24)).lo := by decide +kernel
           '''.replace("          ", ""))
           PYEOF
 
-          for i in 1 2 4 5; do
-            echo "=== Building Diag${i}MR ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 180 lake env lean "/tmp/Diag${i}.lean" || true
+          for name in BenchA BenchB BenchC BenchD BenchE; do
+            echo "=== Building ${name} ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout --foreground 90 lake env lean "/tmp/${name}.lean" || true
           done
 
       - name: Build TrialJ CapsB (35265, 35419, 44781, 44976)
