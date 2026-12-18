@@ -72,9 +72,9 @@ jobs:
             SourceBoundsInner2Bridge SourceBoundsInner2VolterraCheck SourceBoundsInner2MomCert \
             SourceBoundsInner2ScaledCert SourceBoundsInner2UnitMoms SourceBoundsInner2VolterraIBox \
             SourceBoundsInner2CellPoly SourceBoundsInner2JetSum SourceBoundsInner2DensityCheckers \
-            SourceBoundsInner2J56Bridge SourceBoundsInner2VolterraBridge; do
+            SourceBoundsInner2J56Bridge SourceBoundsInner2VolterraBridge SourceBoundsInner2RData; do
             echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0,1 lake build "${PREFIX}.${mod}"
           done
 
       - name: Save checkpoint Track 3 cache (after Engine)
@@ -106,7 +106,7 @@ jobs:
             SourceBoundsCertInner2R3 SourceBoundsCertInner2R4 SourceBoundsCertInner2R5 \
             SourceBoundsCertInner2R6 SourceBoundsCertInner2All; do
             echo "=== Building $mod ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 lake build "${PREFIX}.${mod}"
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 1800 taskset -c 0,1 lake build "${PREFIX}.${mod}"
           done
 
       - name: Save checkpoint Track 3 cache (after Inner2)
