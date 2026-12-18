@@ -217,6 +217,10 @@ private def trialCoeffListTable : List (List ℤ) := [
   [12374547113901, -244168600145684, 1603694896120437, -21603130476787649, -30285492734943698, 381987976419637874, 3605516061450295448]
 ]
 
+private lemma trialCoeffListTable_eq (s' : Fin 11) (d : Fin 7) :
+    (trialCoeffListTable.getD s'.1 []).getD d.1 0 = trialCoefficientInteger s' d := by
+  fin_cases s' <;> fin_cases d <;> rfl
+
 private def fiberSplitSigTable : List (List (ℕ × ℕ)) := [
   [(0, 0)],
   [(2, 0), (0, 1)],
@@ -243,7 +247,7 @@ private def pascal6Table : List (List ℤ) := [
 
 private lemma pascal6Table_eq (d : Fin 7) (a : ℕ) (ha : a ≤ d.1) :
     (pascal6Table.getD d.1 []).getD a 0 = (Nat.choose d.1 a : ℤ) := by
-  fin_cases d <;> (interval_cases a <;> rfl)
+  fin_cases d <;> (change a ≤ _ at ha; interval_cases a <;> rfl)
 
 private lemma fiberSplitSigTable_eq (s' : Fin 11) :
     fiberSplitSigTable.getD s'.1 [] = (fiberSplit (trialAngularList s')).map (fun p => (p.1, (sigIndex p.2).1)) := by
@@ -335,7 +339,7 @@ private lemma shellKernelCoeff_eq_sparse (s : Fin 11) (a q : ℕ) :
                     (trialCoeffListTable.getD n []).getD d 0 * (pascal6Table.getD d []).getD a 0
                   else 0
                 else 0) := by
-            funext acc2 p; split_ifs <;> omega
+            funext acc2 p; split_ifs <;> simp
           rw [hfn, foldl_add_shift_z]
         rw [hstep]
         congr 1
@@ -419,20 +423,23 @@ private lemma shellKernelCoeff_eq_sparse (s : Fin 11) (a q : ℕ) :
         exact hswap (fiberSplit (trialAngularList s'))
   exact (houter 11 le_rfl).symm
 
+set_option profiler true in
 private lemma shellKernelCoeffFast_all_eq :
-    (List.finRange 11).all (fun s =>
+    (List.range 11).all (fun s =>
+      let sTbl := shellKernelCoeffTable.getD s []
       (List.range 7).all (fun a =>
+        let aTbl := sTbl.getD a []
         (List.range 13).all (fun q =>
-          decide (shellKernelCoeffFast s a q = shellKernelCoeffSparse s.1 a q)))) = true := by
+          aTbl.getD q 0 == shellKernelCoeffSparse s a q))) = true := by
   decide +kernel
 
 private lemma shellKernelCoeffFast_eq (s : Fin 11) {a q : ℕ} (ha : a < 7) (hq : q < 13) :
     shellKernelCoeffFast s a q = shellKernelCoeff s a q := by
   rw [shellKernelCoeff_eq_sparse]
-  have h1 := List.all_eq_true.mp shellKernelCoeffFast_all_eq s (List.mem_finRange s)
+  have h1 := List.all_eq_true.mp shellKernelCoeffFast_all_eq s.1 (List.mem_range.mpr s.2)
   have h2 := List.all_eq_true.mp h1 a (List.mem_range.mpr ha)
   have h3 := List.all_eq_true.mp h2 q (List.mem_range.mpr hq)
-  exact of_decide_eq_true h3
+  exact beq_iff_eq.mp h3
 
 private lemma foldl_congr_mem_sk {α β : Type*} (l : List β) (f g : α → β → α)
     (h : ∀ a b, b ∈ l → f a b = g a b) (init : α) :
