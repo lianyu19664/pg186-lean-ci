@@ -1758,9 +1758,9 @@ private lemma evalInner2RadBlockQuad2Rows_step_eq
   rw [foldl_filterMap_if]
   apply foldl_congr_eq
   intro acc2 s₂ _
-  split_ifs with hle
-  · simp only [finRange11_getD_eq, hle, ↓reduceIte]
-  · rfl
+  by_cases hle : s₁.1 ≤ s₂.1
+  · simp only [hle, ↓reduceIte, finRange11_getD_eq]
+  · simp only [hle, ↓reduceIte]
 
 lemma evalInner2RadBlockQuad2Rows_all (blk : Inner2RadBlk)
     (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
@@ -1773,6 +1773,14 @@ lemma evalInner2RadBlockQuad2Rows_all (blk : Inner2RadBlk)
   intro acc entry _
   rw [evalInner2RadBlockQuad2Rows_step_eq]
 
+private lemma foldl_nested_append_mulFast_hi {α β : Type} (l1 l2 : List (α × List β))
+    (g : α → β → IBox2) (wt : ℤ) (hwt : 0 ≤ wt) :
+    (((l1 ++ l2).foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0)).mulFast (IBox2.ofInt wt)).hi ≤
+    ((l1.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0)).mulFast (IBox2.ofInt wt)).hi +
+    ((l2.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0)).mulFast (IBox2.ofInt wt)).hi := by
+  rw [List.foldl_append, foldl_nested_ibox2_shift]
+  exact ibox2_add_mulFast_ofInt_hi _ _ wt hwt
+
 lemma evalInner2RadBlockQuad2Rows_rows_append_hi (blk : Inner2RadBlk)
     (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
     (sigRadNum sigRadDen : ℤ) (rows1 rows2 : List (Fin 11))
@@ -1784,21 +1792,8 @@ lemma evalInner2RadBlockQuad2Rows_rows_append_hi (blk : Inner2RadBlk)
   dsimp only
   apply foldl_ibox2_add_hi_le _ _ _ freqG _ (IBox2.ofInt 0) (IBox2.ofInt 0) (IBox2.ofInt 0) (by simp [IBox2.ofInt])
   intro entry _
-  rw [List.map_append, List.foldl_append]
-  rw [foldl_nested_ibox2_shift (g := fun s₁ pd =>
-    ((evalBlockFromBasis2
-        (CBox2.ofPolar (expSplit2Fast (sigRadNum * (blk.rc : ℤ)) sigRadDen)
-          (IBox2.cosSinOctant2 K_oct (entry.1 * blk.rc)).1
-          (IBox2.cosSinOctant2 K_oct (entry.1 * blk.rc)).2.neg)
-        pd.2.1
-        (evalBasis2 (radialWindowStepBox2 K_oct entry.1 blk.W sigRadNum sigRadDen) Nt)
-        (pd.2.2.1 + max 0 (pd.2.2.2.mulFast
-          ((((radStepNormHi2 K_oct entry.1 blk.W sigRadNum sigRadDen).pow Nt).divNat (Nat.factorial Nt)).mulFast
-            (expSplit2Fast (radStepNormHi2 K_oct entry.1 blk.W sigRadNum sigRadDen).hi iScale2))).hi)).mulFast
-      (if s₁ = pd.1 then cmatGet2 entry.2 s₁ pd.1
-       else (cmatGet2 entry.2 s₁ pd.1).add (cmatGet2 entry.2 pd.1 s₁))).re)]
-  apply ibox2_add_mulFast_ofInt_hi
-  split_ifs <;> omega
+  rw [List.map_append]
+  exact foldl_nested_append_mulFast_hi _ _ _ _ (by split_ifs <;> omega)
 
 lemma evalInner2RadBlockQuad2Rows_freq_append (blk : Inner2RadBlk)
     (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
