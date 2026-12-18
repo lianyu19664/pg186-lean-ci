@@ -156,7 +156,7 @@ private lemma shellKernelErrAccFast_eq (s : Fin 11) (bm : IBox30) (errs : ℕ �
   refine foldl_congr_mem_sk (List.range 7) _ _ (fun acc k hk => ?_) _
   have hk' := List.mem_range.mp hk
   dsimp only
-  congr 2
+  refine congrArg (fun x => acc.add ((bm.pow k).mulFast x)) ?_
   refine foldl_congr_mem_sk (List.range 13) _ _ (fun acc2 q hq => ?_) _
   dsimp only
   rw [shellKernelCoeffFast_eq s hk' (List.mem_range.mp hq)]
@@ -887,7 +887,7 @@ lemma k012PolyBoxDataMR_eq_shells (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i
     split_ifs with h
     · simp only [Bool.and_eq_true, beq_iff_eq] at h
       rcases h with ⟨⟨ht1, ht0⟩, hi⟩; subst ht1; subst ht0; subst hi
-      exact mpRadialEvalMRList_tag1_indep 0 1 i0B 89197 rc W L
+      exact mpRadialEvalMRList_tag1_indep 0 1 _ 89197 rc W L
     · rfl
   have ha2 : (if (t2A == 1 && t1B == 1 && i2A == i1B) = true
       then mpRadialEvalMRList 1 t1B i1B 95599 rc W L
@@ -896,7 +896,7 @@ lemma k012PolyBoxDataMR_eq_shells (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i
     split_ifs with h
     · simp only [Bool.and_eq_true, beq_iff_eq] at h
       rcases h with ⟨⟨ht2, ht1⟩, hi⟩; subst ht2; subst ht1; subst hi
-      exact mpRadialEvalMRList_tag1_indep 1 2 i1B 95599 rc W L
+      exact mpRadialEvalMRList_tag1_indep 1 2 _ 95599 rc W L
     · rfl
   unfold k012PolyBoxDataMR k01PolyBoxDataMR shellPolyTruncBoxDataMR shellPolyFromListsMR
   simp only [ha1, ha2]
