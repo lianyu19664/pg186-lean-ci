@@ -98,6 +98,170 @@ private lemma uPowTableMRAux_getD {u0 u1 : ℤ × ℤ} {u0R u1R : ℝ}
       rcases uPowTableMRAux_getD hu0 hu1 n a (mr30LinMul u0 u1 cur) nextR hnext (by omega) with ⟨pR, hpR, hpEv⟩
       exact ⟨pR, hpR, fun x => by rw [hpEv x, hev x, pow_succ']; ring⟩
 
+private def shellKernelCoeffTable : List (List (List ℤ)) := [
+  [
+    [10000000000, -264598476112, 905332315981, 10139538862244, -140355367496437, 760488325301782, -3496078192526239, 16396503569893918, -7774085203003989, -63586619589423817, 17886277791745584, -216508939124421925, 522093128681032657],
+    [-264598476112, 1668524536948, -3398864265059, -137187347083557, 1778788782133096, -10393627010777620, 54856581803132821, 22951061893426520, -359972415985064533, 78783098827194, -1248651185961818251, 3132558772086195942, 0],
+    [834262268474, -10621726053645, -16482985990036, 2068795233151799, -11183037171877235, 64491633642294559, 158344990802708043, -762541964180684372, -317537599897834957, -2995621842942762380, 7831396930215489855, 0, 0],
+    [-3540575351215, 21509964445300, 1458030238268263, -4169877571717777, 27766069631076218, 260522820818937902, -728850671712971351, -913212674744700088, -3826154294641305510, 10441862573620653140, 0, 0, 0],
+    [5377491111325, 583526782861270, 689539582439396, -324396409414149, 178061221761426247, -257225096064095896, -1101918760735002342, -2743609599019195885, 7831396930215489855, 0, 0, 0, 0],
+    [116705356572254, 730384922586612, -2058910631434711, 46534123591714426, 40276328676764536, -627426145570906714, -1047041390822965055, 3132558772086195942, 0, 0, 0, 0, 0],
+    [121730820431102, 0, 1375878942948547, 34806920812932737, -138989954375687893, -166106490339708626, 522093128681032657, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [71070047507, 7222861788586, -86756365107220, 595498423639594, -1617019068134887, 294374825948366, 11261683000441214, -130205654658140155, -377667602738431788, -972121764033523164, 9309686701964884101, 0, 0],
+    [7222861788586, -97495865315972, 1146279965916473, -5376497225637919, -2955116298265516, 33727262661480476, -565042419674269869, -1666143838312531624, -7218628816389554549, 55858120211789304606, 0, 0, 0],
+    [-48747932657986, 872930017637169, -7185225314851470, -13373196866676194, 44163916633334412, -1009029457004610603, -2882824062814575062, -21511317621444925285, 139645300529473261515, 0, 0, 0, 0],
+    [290976672545723, -4545690896108536, -18359348268201156, 37696293055786440, -938890399549614145, -2423209922901619768, -33301417602554618930, 186193734039297682020, 0, 0, 0, 0, 0],
+    [-1136422724027134, -10294553157173555, 22877350798234025, -459833833491775182, -969109733866248352, -28440808782387003110, 139645300529473261515, 0, 0, 0, 0, 0, 0],
+    [-2058910631434711, 8255273657691282, -95136125930641926, -135172375153870256, -12762221745143216809, 55858120211789304606, 0, 0, 0, 0, 0, 0, 0],
+    [1375878942948547, 0, 5075263051233554, -2358019996221938729, 9309686701964884101, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [6457252424873, -61201446212885, 59983452606657, -2100924810576496, 9915693388015850, 35806236232118414, 107357450637826121, -288634897905044220, -3206552003061367423, 5170473014899823070, 0, 0, 0],
+    [-61201446212885, 57623299584180, -6273837640845894, 40352798940527122, 187671069847098480, 442339910513711022, -1320163545081448460, -18390780011528775844, 31022838089398938420, 0, 0, 0, 0],
+    [28811649792090, -6176409252693843, 60347575795789490, 382759980799911150, 787295790152974551, -2394305201275351640, -43855620011723367875, 77557095223497346050, 0, 0, 0, 0, 0],
+    [-2058803084231281, 39880626991037624, 384010546921023660, 816229334567851468, -2148283312387806360, -55645719992833061520, 103409460297996461400, 0, 0, 0, 0, 0, 0],
+    [9970156747759406, 191394249670115720, 537950608355425503, -951130711750130540, -39612959977526224405, 77557095223497346050, 0, 0, 0, 0, 0, 0, 0],
+    [38278849934023144, 208841524877596422, -165623953461271580, -14996651984171061068, 31022838089398938420, 0, 0, 0, 0, 0, 0, 0, 0],
+    [34806920812932737, 0, -2358019996221938729, 5170473014899823070, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [-16779263512274, 128033707910825, 115687977248476, 7689067833753848, -33477290245587272, -107104066694080653, -267790020024867338, 239934302929501943, -1506861482386002243, 0, 0, 0, 0],
+    [128033707910825, 338581207714430, 22408407696379302, -137136171251015720, -563306466553263805, -1354215251902078692, 1199671514647509715, -9041168894316013458, 0, 0, 0, 0, 0],
+    [169290603857215, 22079009793938181, -208931267145190212, -1168292132730818420, -2880488393260946058, 2399343029295019430, -22602922235790033645, 0, 0, 0, 0, 0, 0],
+    [7359669931312727, -140363181519682352, -1196078265813678960, -3335601454520344072, 2399343029295019430, -30137229647720044860, 0, 0, 0, 0, 0, 0, 0],
+    [-35090795379920588, -604985666177554615, -2249176222643132718, 1199671514647509715, -22602922235790033645, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-120997133235510923, -849165515407828020, 239934302929501943, -9041168894316013458, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-141527585901304670, 0, -1506861482386002243, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [28114161526671, -276375633435566, -690482702304933, -15120456749385986, 47650276584638031, 372137534144492224, 2191913505882230103, 0, 0, 0, 0, 0, 0],
+    [-276375633435566, -1380965404609866, -45361370248157958, 190601106338552124, 1860687670722461120, 13151481035293380618, 0, 0, 0, 0, 0, 0, 0],
+    [-690482702304933, -45361370248157958, 285901659507828186, 3721375341444922240, 32878702588233451545, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-15120456749385986, 190601106338552124, 3721375341444922240, 43838270117644602060, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [47650276584638031, 1860687670722461120, 32878702588233451545, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [372137534144492224, 13151481035293380618, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [2191913505882230103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [-21150553032771, 379875924448266, -929062247569514, -13967219843969236, 168416050564605519, -248058724714138769, -4161797957833172083, 0, 0, 0, 0, 0, 0],
+    [379875924448266, -1858124495139028, -41901659531907708, 673664202258422076, -1240293623570693845, -24970787746999032498, 0, 0, 0, 0, 0, 0, 0],
+    [-929062247569514, -41901659531907708, 1010496303387633114, -2480587247141387690, -62426969367497581245, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-13967219843969236, 673664202258422076, -2480587247141387690, -83235959156663441660, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [168416050564605519, -1240293623570693845, -62426969367497581245, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-248058724714138769, -24970787746999032498, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-4161797957833172083, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [-19004216224617, 136674974139652, -146220844002630, 382373222635925, 5930668015364221, -112377454395683910, -88318846679214317, 1145963929258913622, 10816548184350886344, 0, 0, 0, 0],
+    [136674974139652, -366688970688666, 2612131268781879, 14100502684734262, -432268489117693656, -348200123665623714, 5729819646294568110, 64899289106105318064, 0, 0, 0, 0, 0],
+    [-183344485344333, 3344637069218931, 11528584650378771, -670108803944298471, -507074396344734909, 11459639292589136220, 162248222765263295160, 0, 0, 0, 0, 0, 0],
+    [1114879023072977, 4478333308011640, -540490021083572577, -312673282306988836, 11459639292589136220, 216330963687017726880, 0, 0, 0, 0, 0, 0, 0],
+    [1119583327002910, -237840314826604815, -52792005320579439, 5729819646294568110, 162248222765263295160, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-47568062965320963, 15225789153700662, 1145963929258913622, 64899289106105318064, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [2537631525616777, 0, 10816548184350886344, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [31171802814567, -97428388152051, 526635309233054, 1222047580792220, 15846796161434448, -165623953461271580, -2358019996221938729, 0, 0, 0, 0, 0, 0],
+    [-97428388152051, 1053270618466108, 3666142742376660, 63387184645737792, -828119767306357900, -14148119977331632374, 0, 0, 0, 0, 0, 0, 0],
+    [526635309233054, 3666142742376660, 95080776968606688, -1656239534612715800, -35370299943329080935, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1222047580792220, 63387184645737792, -1656239534612715800, -47160399924438774580, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [15846796161434448, -828119767306357900, -35370299943329080935, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-165623953461271580, -14148119977331632374, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-2358019996221938729, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [-53602626608739, 329397902441121, 1613505134333316, 13893066541430270, -126262434123562668, 239934302929501943, -1506861482386002243, 0, 0, 0, 0, 0, 0],
+    [329397902441121, 3227010268666632, 41679199624290810, -505049736494250672, 1199671514647509715, -9041168894316013458, 0, 0, 0, 0, 0, 0, 0],
+    [1613505134333316, 41679199624290810, -757574604741376008, 2399343029295019430, -22602922235790033645, 0, 0, 0, 0, 0, 0, 0, 0],
+    [13893066541430270, -505049736494250672, 2399343029295019430, -30137229647720044860, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-126262434123562668, 1199671514647509715, -22602922235790033645, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [239934302929501943, -9041168894316013458, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-1506861482386002243, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [27653330903418, -290549334488305, -1847330641348475, 28351866831729468, -61505472221886320, -424266003419714347, 2585236507449911535, 0, 0, 0, 0, 0, 0],
+    [-290549334488305, -3694661282696950, 85055600495188404, -246021888887545280, -2121330017098571735, 15511419044699469210, 0, 0, 0, 0, 0, 0, 0],
+    [-1847330641348475, 85055600495188404, -369032833331317920, -4242660034197143470, 38778547611748673025, 0, 0, 0, 0, 0, 0, 0, 0],
+    [28351866831729468, -246021888887545280, -4242660034197143470, 51704730148998230700, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-61505472221886320, -2121330017098571735, 38778547611748673025, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-424266003419714347, 15511419044699469210, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [2585236507449911535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  [
+    [12374547113901, -244168600145684, 1603694896120437, -21603130476787649, -30285492734943698, 381987976419637874, 3605516061450295448, 0, 0, 0, 0, 0, 0],
+    [-244168600145684, 3207389792240874, -64809391430362947, -121141970939774792, 1909939882098189370, 21633096368701772688, 0, 0, 0, 0, 0, 0, 0],
+    [1603694896120437, -64809391430362947, -181712956409662188, 3819879764196378740, 54082740921754431720, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-21603130476787649, -121141970939774792, 3819879764196378740, 72110321229005908960, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-30285492734943698, 1909939882098189370, 54082740921754431720, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [381987976419637874, 21633096368701772688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [3605516061450295448, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ]
+]
+
+private def shellKernelCoeffFast (s : Fin 11) (a q : ℕ) : ℤ :=
+  ((shellKernelCoeffTable.getD s.1 []).getD a []).getD q 0
+
+private lemma shellKernelCoeffFast_all_eq_lo :
+    ((List.finRange 11).take 6).all (fun s =>
+      (List.range 7).all (fun a =>
+        (List.range 13).all (fun q =>
+          decide (shellKernelCoeffFast s a q = shellKernelCoeff s a q)))) = true := by
+  decide +kernel
+
+private lemma shellKernelCoeffFast_all_eq_hi :
+    ((List.finRange 11).drop 6).all (fun s =>
+      (List.range 7).all (fun a =>
+        (List.range 13).all (fun q =>
+          decide (shellKernelCoeffFast s a q = shellKernelCoeff s a q)))) = true := by
+  decide +kernel
+
+private lemma shellKernelCoeffFast_eq (s : Fin 11) {a q : ℕ} (ha : a < 7) (hq : q < 13) :
+    shellKernelCoeffFast s a q = shellKernelCoeff s a q := by
+  have hmem : s ∈ (List.finRange 11).take 6 ∨ s ∈ (List.finRange 11).drop 6 := by
+    have h := List.mem_finRange s
+    rw [← List.take_append_drop 6 (List.finRange 11)] at h
+    exact List.mem_append.mp h
+  have h1 : (List.range 7).all (fun a =>
+      (List.range 13).all (fun q =>
+        decide (shellKernelCoeffFast s a q = shellKernelCoeff s a q))) = true := by
+    rcases hmem with hm | hm
+    · exact List.all_eq_true.mp shellKernelCoeffFast_all_eq_lo s hm
+    · exact List.all_eq_true.mp shellKernelCoeffFast_all_eq_hi s hm
+  have h2 := List.all_eq_true.mp h1 a (List.mem_range.mpr ha)
+  have h3 := List.all_eq_true.mp h2 q (List.mem_range.mpr hq)
+  exact of_decide_eq_true h3
+
+private lemma foldl_congr_mem_sk {α β : Type*} (l : List β) (f g : α → β → α)
+    (h : ∀ a b, b ∈ l → f a b = g a b) (init : α) :
+    l.foldl f init = l.foldl g init := by
+  induction l generalizing init with
+  | nil => rfl
+  | cons x xs ih =>
+      simp only [List.foldl_cons]
+      rw [h init x (List.mem_cons_self ..)]
+      exact ih (fun a b hb => h a b (List.mem_cons_of_mem x hb)) _
+
+private def shellKernelPolyMRFast (s : Fin 11) (uPows : List (List (ℤ × ℤ)))
+    (mpDiffs : List (List (ℤ × ℤ))) (L : ℕ) : List (ℤ × ℤ) × ℤ :=
+  (List.range 7).foldl (fun st a =>
+    let coeffs := (List.range 13).map (fun q => shellKernelCoeffFast s a q)
+    if coeffs.all (fun c => c == 0) then st
+    else
+      let qSum := (List.range L).map (fun d =>
+        mr30IntDot10 coeffs (mpDiffs.map (fun p => p.getD d mr30Zero)))
+      let prod := mr30PolyMulTrunc L (uPows.getD a []) qSum
+      (mr30PolyAdd st.1 prod.1, st.2 + prod.2)) (List.replicate L mr30Zero, 0)
+
+private def shellKernelErrAccFast (s : Fin 11) (bm : IBox30) (errs : ℕ → ℤ) : IBox30 :=
+  (List.range 7).foldl (fun acc k =>
+    let inner := (List.range 13).foldl (fun acc2 q =>
+      let c := shellKernelCoeffFast s k q
+      let cAbs : ℤ := if c < 0 then -c else c
+      acc2.add ((IBox30.ofRat cAbs 10000000000).mulFast (IBox30.mk 0 (errs q)))) (IBox30.ofInt 0)
+    acc.add ((bm.pow k).mulFast inner)) (IBox30.ofInt 0)
+
 private def shellKernelPolyMR (s : Fin 11) (uPows : List (List (ℤ × ℤ)))
     (mpDiffs : List (List (ℤ × ℤ))) (L : ℕ) : List (ℤ × ℤ) × ℤ :=
   (List.range 7).foldl (fun st a =>
@@ -109,13 +273,35 @@ private def shellKernelPolyMR (s : Fin 11) (uPows : List (List (ℤ × ℤ)))
       let prod := mr30PolyMulTrunc L (uPows.getD a []) qSum
       (mr30PolyAdd st.1 prod.1, st.2 + prod.2)) (List.replicate L mr30Zero, 0)
 
+private lemma shellKernelPolyMRFast_eq (s : Fin 11) (uPows : List (List (ℤ × ℤ)))
+    (mpDiffs : List (List (ℤ × ℤ))) (L : ℕ) :
+    shellKernelPolyMRFast s uPows mpDiffs L = shellKernelPolyMR s uPows mpDiffs L := by
+  unfold shellKernelPolyMRFast shellKernelPolyMR
+  refine foldl_congr_mem_sk (List.range 7) _ _ (fun st a ha => ?_) _
+  have ha' := List.mem_range.mp ha
+  have hc : (List.range 13).map (fun q => shellKernelCoeffFast s a q) =
+      (List.range 13).map (fun q => shellKernelCoeff s a q) :=
+    List.map_congr_left (fun q hq => shellKernelCoeffFast_eq s ha' (List.mem_range.mp hq))
+  dsimp only; rw [hc]
+
+private lemma shellKernelErrAccFast_eq (s : Fin 11) (bm : IBox30) (errs : ℕ → ℤ) :
+    shellKernelErrAccFast s bm errs = shellKernelErrAcc s bm errs := by
+  unfold shellKernelErrAccFast shellKernelErrAcc
+  refine foldl_congr_mem_sk (List.range 7) _ _ (fun acc k hk => ?_) _
+  have hk' := List.mem_range.mp hk
+  dsimp only
+  congr 2
+  refine foldl_congr_mem_sk (List.range 13) _ _ (fun acc2 q hq => ?_) _
+  dsimp only
+  rw [shellKernelCoeffFast_eq s hk' (List.mem_range.mp hq)]
+
 private def shellPolyTruncBoxDataMRCore (uPows : List (List (ℤ × ℤ)))
     (mpDiffs : List (List (ℤ × ℤ) × ℤ)) (bm : IBox30) (L : ℕ) : List (List IBox × ℤ × ℤ) :=
   let mpDiffPolys := mpDiffs.map Prod.fst
   (List.finRange 11).map (fun s =>
-    let res := shellKernelPolyMR s uPows mpDiffPolys L
+    let res := shellKernelPolyMRFast s uPows mpDiffPolys L
     let pBox := res.1.map mr30ToIBox
-    let err := IBox30.errToIBox ((shellKernelErrAcc s bm (fun q => (mpDiffs.getD q ([], 0)).2)).hi + res.2)
+    let err := IBox30.errToIBox ((shellKernelErrAccFast s bm (fun q => (mpDiffs.getD q ([], 0)).2)).hi + res.2)
     let kMax := (pBox.map IBox.absHi).sum + err
     (pBox, err, kMax))
 
@@ -128,7 +314,9 @@ private lemma shellPolyTruncBoxDataMRCore_getD (uPows : List (List (ℤ × ℤ))
       (pBox, err, (pBox.map IBox.absHi).sum + err) := by
   unfold shellPolyTruncBoxDataMRCore
   rw [List.getD_eq_getElem _ _ (by simp [s.2]), List.getElem_map, List.getElem_finRange]
-  cases s; rfl
+  cases s
+  dsimp only
+  rw [shellKernelPolyMRFast_eq, shellKernelErrAccFast_eq]
 
 def shellPolyTruncBoxDataMR (shId A_sh B_sh tagA idxA tagB idxB a b rc W_r L : ℕ) :
     List (List IBox × ℤ × ℤ) :=
@@ -789,15 +977,65 @@ lemma k01PolyBoxDataMR_len (t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L : ℕ) :
     (k01PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L).length = 11 :=
   addKernelPolyDataMR_len (shellPolyTruncBoxDataMR_len ..) (shellPolyTruncBoxDataMR_len ..)
 
+private def shellPolyFromListsMR (aList bList : List (List (ℤ × ℤ) × ℤ))
+    (uPows : List (List (ℤ × ℤ))) (bm : IBox30) (L : ℕ) : List (List IBox × ℤ × ℤ) :=
+  let mpDiffs : List (List (ℤ × ℤ) × ℤ) :=
+    (List.range 13).map (fun q =>
+      let bRes := bList.getD q ([], 0)
+      let aRes := aList.getD q ([], 0)
+      (mr30PolySub bRes.1 aRes.1, bRes.2 + aRes.2))
+  shellPolyTruncBoxDataMRCore uPows mpDiffs bm L
+
+private lemma mpRadialEvalMRList_tag1_indep (shId1 shId2 idx X rc W_r L : ℕ) :
+    mpRadialEvalMRList shId1 1 idx X rc W_r L = mpRadialEvalMRList shId2 1 idx X rc W_r L := rfl
+
 def k012PolyBoxDataMR (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ) :
     List (List IBox × ℤ × ℤ) :=
+  let u0 := ibox30ToMR (IBox30.ofRat (5 * (2 * (rc : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656))
+  let u1 := ibox30ToMR (IBox30.ofRat ((W : ℤ) * 2742997) 258046918656)
+  let uPows := uPowTableMRAux u0 u1 7 [mr30One]
+  let uA := IBox30.ofRat (5 * (2 * (a : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656)
+  let uB := IBox30.ofRat (5 * (2 * (b : ℤ) + 39) * 2742997 - 9 * 258046918656) (10 * 258046918656)
+  let bm : IBox30 := ⟨0, intMaxFast uA.absHi uB.absHi⟩
+  let a0 := mpRadialEvalMRList 0 t0A i0A 0 rc W L
+  let b0 := mpRadialEvalMRList 0 t0B i0B 89197 rc W L
+  let a1 := if t1A == 1 && t0B == 1 && i1A == i0B then b0 else mpRadialEvalMRList 1 t1A i1A 89197 rc W L
+  let b1 := mpRadialEvalMRList 1 t1B i1B 95599 rc W L
+  let a2 := if t2A == 1 && t1B == 1 && i2A == i1B then b1 else mpRadialEvalMRList 2 t2A i2A 95599 rc W L
+  let b2 := mpRadialEvalMRList 2 t2B i2B 98264 rc W L
   addKernelPolyDataMR
-    (k01PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L)
-    (shellPolyTruncBoxDataMR 2 95599 98264 t2A i2A t2B i2B a b rc W L)
+    (addKernelPolyDataMR (shellPolyFromListsMR a0 b0 uPows bm L) (shellPolyFromListsMR a1 b1 uPows bm L))
+    (shellPolyFromListsMR a2 b2 uPows bm L)
+
+lemma k012PolyBoxDataMR_eq_shells (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ) :
+    k012PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L =
+      addKernelPolyDataMR
+        (k01PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B a b rc W L)
+        (shellPolyTruncBoxDataMR 2 95599 98264 t2A i2A t2B i2B a b rc W L) := by
+  unfold k012PolyBoxDataMR k01PolyBoxDataMR shellPolyTruncBoxDataMR shellPolyFromListsMR
+  dsimp only
+  have ha1 : (if (t1A == 1 && t0B == 1 && i1A == i0B) = true
+      then mpRadialEvalMRList 0 t0B i0B 89197 rc W L
+      else mpRadialEvalMRList 1 t1A i1A 89197 rc W L) =
+      mpRadialEvalMRList 1 t1A i1A 89197 rc W L := by
+    split_ifs with h
+    · simp only [Bool.and_eq_true, beq_iff_eq] at h
+      rcases h with ⟨⟨ht1, ht0⟩, hi⟩; subst ht1; subst ht0; subst hi; rfl
+    · rfl
+  have ha2 : (if (t2A == 1 && t1B == 1 && i2A == i1B) = true
+      then mpRadialEvalMRList 1 t1B i1B 95599 rc W L
+      else mpRadialEvalMRList 2 t2A i2A 95599 rc W L) =
+      mpRadialEvalMRList 2 t2A i2A 95599 rc W L := by
+    split_ifs with h
+    · simp only [Bool.and_eq_true, beq_iff_eq] at h
+      rcases h with ⟨⟨ht2, ht1⟩, hi⟩; subst ht2; subst ht1; subst hi; rfl
+    · rfl
+  rw [ha1, ha2]
 
 lemma k012PolyBoxDataMR_len (t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L : ℕ) :
-    (k012PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L).length = 11 :=
-  addKernelPolyDataMR_len (k01PolyBoxDataMR_len ..) (shellPolyTruncBoxDataMR_len ..)
+    (k012PolyBoxDataMR t0A i0A t0B i0B t1A i1A t1B i1B t2A i2A t2B i2B a b rc W L).length = 11 := by
+  rw [k012PolyBoxDataMR_eq_shells]
+  exact addKernelPolyDataMR_len (k01PolyBoxDataMR_len ..) (shellPolyTruncBoxDataMR_len ..)
 
 private lemma polyMem_zipWith_add : ∀ {psB qsB : List IBox} {ps qs : List ℝ},
     PolyMem psB ps → PolyMem qsB qs →

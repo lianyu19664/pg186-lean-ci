@@ -124,47 +124,34 @@ jobs:
 
           python3 - << 'PYEOF'
           from pathlib import Path
-          # BenchA: single mpRadialEvalMRList call (tag=1, idx=15)
-          Path("/tmp/BenchA.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR1
-          set_option Elab.async false
-          open PrimeGap186
-          def bA : ℤ := (mpRadialEvalMRList 0 1 15 89197 87219 24 10).foldl (fun acc x => acc + x.2) 0
-          lemma testA : 0 ≤ bA := by decide +kernel
-          '''.replace("          ", ""))
-
-          # BenchB: single mkAffineMatMR + 13 applyAffineMatMR on dummy degree-26 poly
-          Path("/tmp/BenchB.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMRBase
-          set_option Elab.async false
-          open PrimeGap186
-          def bB : ℤ :=
-            let mat := mkAffineMatMR (500000000000000000000000000000, 10) (-10000000000000000000000000000, 10) 26 10
-            let dummy := (List.range 27).map (fun i => ((i : ℤ) * 1000000000000000000000000000, 5))
-            ((List.range 13).map (fun _ => (applyAffineMatMR mat 10 dummy).2)).foldl (· + ·) 0
-          lemma testB : 0 ≤ bB := by decide +kernel
-          '''.replace("          ", ""))
-
-          # BenchC: single shellPolyTruncBoxDataMR with tagA=0, tagB=1 (1 mpRadialEvalMRList + shellKernelPolyMR)
-          Path("/tmp/BenchC.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
+          # BenchC_new: single shellPolyTruncBoxDataMR with static shellKernelCoeffTable
+          Path("/tmp/BenchC_new.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
           set_option Elab.async false
           open PrimeGap186
           def bC : ℤ := (shellPolyTruncBoxDataMR 0 0 89197 0 0 1 15 87195 87243 87219 24 10).foldl (fun acc x => acc + x.2.1 + x.2.2) 0
           lemma testC : 0 ≤ bC := by decide +kernel
           '''.replace("          ", ""))
 
-          # BenchD: mkBlockPrecompMR ONLY on dummy rData (no k012PolyBoxDataMR)
-          Path("/tmp/BenchD.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
+          # BenchK012_new: full k012PolyBoxDataMR with static shellKernelCoeffTable + dedup
+          Path("/tmp/BenchK012_new.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertRadialMR
           set_option Elab.async false
-          open PrimeGap186 PrimeGap186PhysicalIntegralBounds
-          def dummyRData : List (List IBox × ℤ × ℤ) :=
-            List.replicate 11 (List.replicate 10 ⟨1000000000000000, 1000000000000001⟩, 1000, 10000000000000000)
-          def bD : ℤ :=
-            let pre := mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box dummyRData
-            pre.pairs.foldl (fun acc p => acc + p.e12) 0
-          lemma testD : 0 ≤ bD := by decide +kernel
+          open PrimeGap186
+          def bK : ℤ := (k012PolyBoxDataMR 0 0 1 15 1 15 1 27 1 27 1 29 87195 87243 87219 24 10).foldl (fun acc x => acc + x.2.1 + x.2.2) 0
+          lemma testK : 0 ≤ bK := by decide +kernel
           '''.replace("          ", ""))
 
-          # BenchE: mkBlockPrecompMR + evalBlockWithPreMR (take 24) on dummy rData
-          Path("/tmp/BenchE.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
+          # BenchE_psi: ONLY mkPsiPairs66 (evalPsiMat10Fast) on 24 freqs
+          Path("/tmp/BenchE_psi.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
+          import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap35265PeA
+          set_option Elab.async false
+          open PrimeGap186 PrimeGap186PhysicalIntegralBounds
+          def bPsi : ℤ := (cap35265PeMainA.take 24).foldl (fun acc pair =>
+            acc + ((mkPsiPairs66 (evalPsiMat10Fast pair.2)).foldl (fun a p => a + p.absHi) 0)) 0
+          lemma testPsi : 0 ≤ bPsi := by decide +kernel
+          '''.replace("          ", ""))
+
+          # BenchE_rblk: ONLY evalRBlockPowListBoxMR + evalHankelReMR on 24 freqs (dummy psiPairs)
+          Path("/tmp/BenchE_rblk.lean").write_text('''import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCapFast
           import Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds.TrialJCertCap35265PeA
           set_option Elab.async false
           open PrimeGap186 PrimeGap186PhysicalIntegralBounds
@@ -172,13 +159,22 @@ jobs:
             List.replicate 11 (List.replicate 10 ⟨1000000000000000, 1000000000000001⟩, 1000, 10000000000000000)
           def preE : BlockPrecompMR :=
             mkBlockPrecompMR 87195 87243 87219 24 10 16 35 maskC0Box dummyRData
-          lemma testE : -10000000000000000000000000000000000000000 ≤ (evalBlockWithPreMR preE (cap35265PeMainA.take 24)).lo := by decide +kernel
+          def dummyPsi : List PsiPairPre :=
+            List.replicate 66 { reM := 1000000000000, reR := 10, imM := 1000000000000, imR := 10, absHi := 2000000000000 }
+          def bRblk : ℤ :=
+            match preE with
+            | ⟨W, L, Nt, rc, maskBox, maskAbsGeom, r2, uRe, expRcBa, smM, smR, pairs⟩ =>
+              ((cap35265PeMainA.take 24).foldl (fun acc pair =>
+                let EBox := evalRBlockPowListBoxMR W L Nt pair.1 rc r2 uRe expRcBa smM smR
+                let term := evalHankelReMR maskBox maskAbsGeom pairs dummyPsi EBox
+                acc.add (if pair.1 == 0 then term else term.add term)) (IBox.ofInt 0)).lo
+          lemma testRblk : -10000000000000000000000000000000000000000 ≤ bRblk := by decide +kernel
           '''.replace("          ", ""))
           PYEOF
 
-          for name in BenchA BenchB BenchC BenchD BenchE; do
+          for name in BenchC_new BenchK012_new BenchE_psi BenchE_rblk; do
             echo "=== Building ${name} ==="
-            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout --foreground 90 lake env lean "/tmp/${name}.lean" || true
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout --foreground 120 lake env lean "/tmp/${name}.lean" || true
           done
 
       - name: Build TrialJ CapsB (35265, 35419, 44781, 44976)
