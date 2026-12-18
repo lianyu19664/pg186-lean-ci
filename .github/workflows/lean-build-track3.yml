@@ -136,3 +136,45 @@ jobs:
         with:
           path: .lake/build
           key: lake-build-track3-v1-inner2-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+
+  nt-bench:
+    if: github.event.inputs.phase == 'nt_bench'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore elan & Mathlib SquashFS cache
+        id: mathlib-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/mathlib-sqsh
+          key: mathlib-sqsh-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+      - name: Mount SquashFS environment (cache hit)
+        if: steps.mathlib-cache.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "$HOME/.elan" .lake/packages /tmp/mnt/elan_ro /tmp/mnt/elan_up /tmp/mnt/elan_wk /tmp/mnt/pkg_ro /tmp/mnt/pkg_up /tmp/mnt/pkg_wk
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/elan.sqsh /tmp/mnt/elan_ro
+          sudo mount -t overlay overlay -o lowerdir=/tmp/mnt/elan_ro,upperdir=/tmp/mnt/elan_up,workdir=/tmp/mnt/elan_wk "$HOME/.elan"
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/packages.sqsh /tmp/mnt/pkg_ro
+          sudo mount -t overlay overlay -o lowerdir=/tmp/mnt/pkg_ro,upperdir=/tmp/mnt/pkg_up,workdir=/tmp/mnt/pkg_wk .lake/packages
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Restore Track 3 Lake build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-track3-v1-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          restore-keys: |
+            lake-build-track3-v1-inner2-
+            lake-build-track3-v1-engine-
+            lake-build-track3-v1-
+      - name: Run Nt sweep and kernel bench
+        run: |
+          echo "aW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0lubmVyMlZvbHRlcnJhQnJpZGdlCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNJbm5lcjJSRGF0YQppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIwUGVBCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjBQZUIKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSMFBlQwppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIwUGVECmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjBQZUUKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSMVBlQQppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIxUGVCCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjFQZUMKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSMVBlRAppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIyUGVBCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjJQZUIKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSMlBlQwppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIyUGVECmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjNQZUEKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSM1BlQgppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIzUGVDCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjRQZUEKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSNFBlQgppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlI0UGVDCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjVQZUEKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSNVBlQgppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlI1UGVDCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjZQZUEKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSNlBlQgppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlI2UGVDCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjZQZUQKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0NlcnRJbm5lcjJSNlBlRQoKb3BlbiBQcmltZUdhcDE4NgoKZGVmIGFsbFJEYXRhIDogTGlzdCAoTGlzdCAoTGlzdCBJQm94IMOXIOKEpCDDlyDihKQpKSA6PSBbCiAgaW5uZXIyUkRhdGFfMCwgaW5uZXIyUkRhdGFfMSwgaW5uZXIyUkRhdGFfMiwgaW5uZXIyUkRhdGFfMywgaW5uZXIyUkRhdGFfNCwKICBpbm5lcjJSRGF0YV81LCBpbm5lcjJSRGF0YV82LCBpbm5lcjJSRGF0YV83LCBpbm5lcjJSRGF0YV84LCBpbm5lcjJSRGF0YV85LAogIGlubmVyMlJEYXRhXzEwLCBpbm5lcjJSRGF0YV8xMSwgaW5uZXIyUkRhdGFfMTIKXQoKZGVmIG1haW4gOiBJTyBVbml0IDo9IGRvCiAgbGV0IHIwZiA6PSByMEZyZXFHQSArKyByMEZyZXFHQiArKyByMEZyZXFHQyArKyByMEZyZXFHRCArKyByMEZyZXFHRQogIGZvciBOdCBpbiBbNCwgNiwgOCwgMTAsIDEyXSBkbwogICAgbGV0IG11dCBzdW1IaSA6IOKEpCA6PSAwCiAgICBmb3IgayBpbiBMaXN0LnJhbmdlIDEzIGRvCiAgICAgIGxldCBiIDo9IGV2YWxJbm5lcjJSYWRCbG9ja1F1YWQyRmFzdFdpdGhSRGF0YSAoaW5uZXIyUkJsa3MuZ2V0RCBrIGlubmVyMlJhZEJsa0RlZikgKGFsbFJEYXRhLmdldEQgayBbXSkgMTEwMDggTnQgNDI1MTY0NTM1IDI1ODA0NjkxODY1NiByMGYKICAgICAgc3VtSGkgOj0gc3VtSGkgKyBiLmhpCiAgICBJTy5wcmludGxuIHMhIk5UX1NXRUVQIFIwIE50PXtOdH0gc3VtSGk9e3N1bUhpfSIK" | base64 -d > /tmp/nt_sweep.lean
+          echo "=== Nt sweep R0 ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" lake env lean --run /tmp/nt_sweep.lean
+          echo "aW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0lubmVyMlZvbHRlcnJhQnJpZGdlCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNJbm5lcjJSRGF0YQppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIwUGVBCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjBQZUIKc2V0X29wdGlvbiBFbGFiLmFzeW5jIGZhbHNlCm9wZW4gUHJpbWVHYXAxODYKbGVtbWEgdF9udDZfNjQgOiAoZXZhbElubmVyMlJhZEJsb2NrUXVhZDJSb3dzIChpbm5lcjJSQmxrcy5nZXREIDAgaW5uZXIyUmFkQmxrRGVmKSBpbm5lcjJSRGF0YV8wIDExMDA4IDYgNDI1MTY0NTM1IDI1ODA0NjkxODY1NiBb4p+oMCwgYnkgZGVjaWRl4p+pXSAocjBGcmVxR0EgKysgcjBGcmVxR0IpKS5oaSDiiaQgMTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIDo9IGJ5IGRlY2lkZSAra2VybmVsCg==" | base64 -d > /tmp/t6.lean
+          echo "=== Bench Nt=6 row0 64 freqs ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 300 taskset -c 0,1 lake env lean /tmp/t6.lean || true
+          echo "aW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlNvdXJjZUJvdW5kc0lubmVyMlZvbHRlcnJhQnJpZGdlCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNJbm5lcjJSRGF0YQppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuU291cmNlQm91bmRzQ2VydElubmVyMlIwUGVBCmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5Tb3VyY2VCb3VuZHNDZXJ0SW5uZXIyUjBQZUIKc2V0X29wdGlvbiBFbGFiLmFzeW5jIGZhbHNlCm9wZW4gUHJpbWVHYXAxODYKbGVtbWEgdF9udDhfNjQgOiAoZXZhbElubmVyMlJhZEJsb2NrUXVhZDJSb3dzIChpbm5lcjJSQmxrcy5nZXREIDAgaW5uZXIyUmFkQmxrRGVmKSBpbm5lcjJSRGF0YV8wIDExMDA4IDggNDI1MTY0NTM1IDI1ODA0NjkxODY1NiBb4p+oMCwgYnkgZGVjaWRl4p+pXSAocjBGcmVxR0EgKysgcjBGcmVxR0IpKS5oaSDiiaQgMTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIDo9IGJ5IGRlY2lkZSAra2VybmVsCg==" | base64 -d > /tmp/t8.lean
+          echo "=== Bench Nt=8 row0 64 freqs ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 300 taskset -c 0,1 lake env lean /tmp/t8.lean || true
