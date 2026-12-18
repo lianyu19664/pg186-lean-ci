@@ -1710,16 +1710,43 @@ lemma evalInner2RadBlockQuad2Rows_all (blk : Inner2RadBlk)
   dsimp only
   apply foldl_congr_eq
   intro acc entry _
-  congr 1; congr 1
-  rw [List.foldl_map]
-  apply foldl_congr_eq
-  intro acc1 s₁ _
-  rw [foldl_filterMap_if]
-  apply foldl_congr_eq
-  intro acc2 s₂ _
-  split_ifs with hle
-  · simp [finRange11_getD_eq, hle]
-  · rfl
+  dsimp only
+  have hm :
+      ((List.finRange 11).map (fun s₁ =>
+        (s₁, (List.finRange 11).filterMap (fun s₂ =>
+          if s₁.1 ≤ s₂.1 then
+            some (s₂,
+              polyMoments2 (radPolyMul2 ((rData.map (fun x => x.1.map IBox2.ofIBox)).getD s₁.1 [])
+                ((rData.map (fun x => x.1.map IBox2.ofIBox)).getD s₂.1 []))
+                (powSumShifted2Fast (Nt + 2 * 10 - 2) (blk.b - blk.a) (blk.rc - blk.a) blk.W) Nt,
+              max 0 ((IBox2.ofRat (((blk.b - blk.a : ℕ) : ℤ) * ((rData.map (fun x => x.2.1)).getD s₁.1 0 * (rData.map (fun x => x.2.2)).getD s₂.1 0 + ((rData.map (fun x => x.2.2)).getD s₁.1 0 + (rData.map (fun x => x.2.1)).getD s₁.1 0) * (rData.map (fun x => x.2.1)).getD s₂.1 0)) 1000000000000000000000000000000000000).mulFast (expSplit2Fast (sigRadNum * (blk.b : ℤ)) sigRadDen)).hi,
+              (expSplit2Fast (sigRadNum * (blk.rc : ℤ)) sigRadDen).mulFast (IBox2.ofRat (((blk.b - blk.a : ℕ) : ℤ) * (((rData.map (fun x => x.2.2)).getD s₁.1 0 + (rData.map (fun x => x.2.1)).getD s₁.1 0) * ((rData.map (fun x => x.2.2)).getD s₂.1 0 + (rData.map (fun x => x.2.1)).getD s₂.1 0))) 1000000000000000000000000000000000000))
+          else none)))).foldl (fun acc1 rd =>
+        rd.2.foldl (fun acc2 pd =>
+          acc2.add ((evalBlockFromBasis2 (CBox2.ofPolar (expSplit2Fast (sigRadNum * (blk.rc : ℤ)) sigRadDen) (IBox2.cosSinOctant2 K_oct (entry.1 * blk.rc)).1 (IBox2.cosSinOctant2 K_oct (entry.1 * blk.rc)).2.neg) pd.2.1 (evalBasis2 (radialWindowStepBox2 K_oct entry.1 blk.W sigRadNum sigRadDen) Nt)
+            (pd.2.2.1 + max 0 (pd.2.2.2.mulFast (((radStepNormHi2 K_oct entry.1 blk.W sigRadNum sigRadDen).pow Nt).divNat (Nat.factorial Nt) |>.mulFast (expSplit2Fast (radStepNormHi2 K_oct entry.1 blk.W sigRadNum sigRadDen).hi iScale2))).hi)).mulFast
+            (if rd.1 = pd.1 then cmatGet2 entry.2 rd.1 pd.1
+             else (cmatGet2 entry.2 rd.1 pd.1).add (cmatGet2 entry.2 pd.1 rd.1))).re) acc1) (IBox2.ofInt 0) =
+      (List.finRange 11).foldl (fun acc1 s₁ =>
+        (List.finRange 11).foldl (fun acc2 s₂ =>
+          if s₁.1 ≤ s₂.1 then
+            acc2.add ((evalBlockFromBasis2 (CBox2.ofPolar (expSplit2Fast (sigRadNum * (blk.rc : ℤ)) sigRadDen) (IBox2.cosSinOctant2 K_oct (entry.1 * blk.rc)).1 (IBox2.cosSinOctant2 K_oct (entry.1 * blk.rc)).2.neg)
+              ((((List.finRange 11).map (fun s₁ => (List.finRange 11).map (fun s₂ => if s₁.1 ≤ s₂.1 then polyMoments2 (radPolyMul2 ((rData.map (fun x => x.1.map IBox2.ofIBox)).getD s₁.1 []) ((rData.map (fun x => x.1.map IBox2.ofIBox)).getD s₂.1 [])) (powSumShifted2Fast (Nt + 2 * 10 - 2) (blk.b - blk.a) (blk.rc - blk.a) blk.W) Nt else []))).getD s₁.1 []).getD s₂.1 [])
+              (evalBasis2 (radialWindowStepBox2 K_oct entry.1 blk.W sigRadNum sigRadDen) Nt)
+              (((((List.finRange 11).map (fun s₁ => (List.finRange 11).map (fun s₂ => if s₁.1 ≤ s₂.1 then max 0 ((IBox2.ofRat (((blk.b - blk.a : ℕ) : ℤ) * ((rData.map (fun x => x.2.1)).getD s₁.1 0 * (rData.map (fun x => x.2.2)).getD s₂.1 0 + ((rData.map (fun x => x.2.2)).getD s₁.1 0 + (rData.map (fun x => x.2.1)).getD s₁.1 0) * (rData.map (fun x => x.2.1)).getD s₂.1 0)) 1000000000000000000000000000000000000).mulFast (expSplit2Fast (sigRadNum * (blk.b : ℤ)) sigRadDen)).hi else 0))).getD s₁.1 []).getD s₂.1 0) +
+                max 0 (((((List.finRange 11).map (fun s₁ => (List.finRange 11).map (fun s₂ => if s₁.1 ≤ s₂.1 then (expSplit2Fast (sigRadNum * (blk.rc : ℤ)) sigRadDen).mulFast (IBox2.ofRat (((blk.b - blk.a : ℕ) : ℤ) * (((rData.map (fun x => x.2.2)).getD s₁.1 0 + (rData.map (fun x => x.2.1)).getD s₁.1 0) * ((rData.map (fun x => x.2.2)).getD s₂.1 0 + (rData.map (fun x => x.2.1)).getD s₂.1 0))) 1000000000000000000000000000000000000) else IBox2.ofInt 0))).getD s₁.1 []).getD s₂.1 (IBox2.ofInt 0)).mulFast (((radStepNormHi2 K_oct entry.1 blk.W sigRadNum sigRadDen).pow Nt).divNat (Nat.factorial Nt) |>.mulFast (expSplit2Fast (radStepNormHi2 K_oct entry.1 blk.W sigRadNum sigRadDen).hi iScale2))).hi)).mulFast
+              (if s₁ = s₂ then cmatGet2 entry.2 s₁ s₂ else (cmatGet2 entry.2 s₁ s₂).add (cmatGet2 entry.2 s₂ s₁))).re)
+          else acc2) acc1) (IBox2.ofInt 0) := by
+    rw [List.foldl_map]
+    apply foldl_congr_eq
+    intro acc1 s₁ _
+    rw [foldl_filterMap_if]
+    apply foldl_congr_eq
+    intro acc2 s₂ _
+    split_ifs with hle
+    · simp only [finRange11_getD_eq, hle, ↓reduceIte]
+    · rfl
+  rw [hm]
 
 lemma evalInner2RadBlockQuad2Rows_rows_append_hi (blk : Inner2RadBlk)
     (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
@@ -1732,7 +1759,20 @@ lemma evalInner2RadBlockQuad2Rows_rows_append_hi (blk : Inner2RadBlk)
   dsimp only
   apply foldl_ibox2_add_hi_le _ _ _ freqG _ (IBox2.ofInt 0) (IBox2.ofInt 0) (IBox2.ofInt 0) (by simp [IBox2.ofInt])
   intro entry _
-  rw [List.map_append, List.foldl_append, foldl_nested_ibox2_shift]
+  dsimp only
+  rw [List.map_append, List.foldl_append]
+  rw [foldl_nested_ibox2_shift (g := fun s₁ pd =>
+    ((evalBlockFromBasis2
+        (CBox2.ofPolar (expSplit2Fast (sigRadNum * (blk.rc : ℤ)) sigRadDen)
+          (IBox2.cosSinOctant2 K_oct (entry.1 * blk.rc)).1
+          (IBox2.cosSinOctant2 K_oct (entry.1 * blk.rc)).2.neg)
+        pd.2.1
+        (evalBasis2 (radialWindowStepBox2 K_oct entry.1 blk.W sigRadNum sigRadDen) Nt)
+        (pd.2.2.1 + max 0 (pd.2.2.2.mulFast
+          ((((radStepNormHi2 K_oct entry.1 blk.W sigRadNum sigRadDen).pow Nt).divNat (Nat.factorial Nt)).mulFast
+            (expSplit2Fast (radStepNormHi2 K_oct entry.1 blk.W sigRadNum sigRadDen).hi iScale2))).hi)).mulFast
+      (if s₁ = pd.1 then cmatGet2 entry.2 s₁ pd.1
+       else (cmatGet2 entry.2 s₁ pd.1).add (cmatGet2 entry.2 pd.1 s₁))).re)]
   apply ibox2_add_mulFast_ofInt_hi
   split_ifs <;> omega
 
