@@ -10,6 +10,7 @@ on:
 
 jobs:
   build-trialj:
+    if: github.event.inputs.phase != 'dump_nt' && github.event.inputs.phase != 'capsb_rdata'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -225,3 +226,119 @@ jobs:
         run: |
           echo "aW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlRyaWFsSkNlcnRDYXBGYXN0CmltcG9ydCBDb25qZWN0dXJlcy5Ud2luUHJpbWVzLlByaW1lR2FwMTg2UGh5c2ljYWxJbnRlZ3JhbEJvdW5kcy5UcmlhbEpDZXJ0Q2FwMzUyNjVQZUEKaW1wb3J0IENvbmplY3R1cmVzLlR3aW5QcmltZXMuUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzLlRyaWFsSkNlcnRDYXAzNTI2NVBlQgppbXBvcnQgQ29uamVjdHVyZXMuVHdpblByaW1lcy5QcmltZUdhcDE4NlBoeXNpY2FsSW50ZWdyYWxCb3VuZHMuVHJpYWxKQ2VydENhcDM1MjY1UkRhdGEKCm9wZW4gUHJpbWVHYXAxODYgUHJpbWVHYXAxODZQaHlzaWNhbEludGVncmFsQm91bmRzCgpkZWYgcGVNYWluIDogTGlzdCAo4oSVIMOXIExpc3QgQ0JveCkgOj0gY2FwMzUyNjVQZU1haW5BICsrIGNhcDM1MjY1UGVNYWluQgpkZWYgbWFza0JveCA6IOKElSDihpIgSUJveAogIHwgMCA9PiBtYXNrT25lQm94IHwgMSA9PiBtYXNrQWxwaGFQbHVzQm94IHwgMiA9PiBtYXNrTmVnQzJCb3ggfCAzID0+IG1hc2tDMUJveCB8IF8gPT4gbWFza0MwQm94CgpkZWYgbWFpbiA6IElPIFVuaXQgOj0gZG8KICAtLSAxLiBDaGVjayBMMUZvbGRJZHgKICBsZXQgbXV0IG1hdCA6IExpc3QgKExpc3Qg4oSkKSA6PSAoTGlzdC5maW5SYW5nZSAxMSkubWFwIChmdW4gXyA9PiAoTGlzdC5maW5SYW5nZSAxMSkubWFwIChmdW4gXyA9PiAoMCA6IOKEpCkpKQogIGZvciBrIGluIExpc3QucmFuZ2UgMjIgZG8KICAgIGxldCBibGsgOj0gY2FwMzUyNjVSQmxrcy5nZXREIGsgY2FwMzUyNjVSQmxrRGVmCiAgICBsZXQgbUFicyA6PSAobWFza0JveCBibGsubWlkKS5hYnNIaQogICAgbGV0IHJkIDo9IGNhcDM1MjY1UkRhdGFMaXN0LmdldEQgayBbXQogICAgbGV0IGtNYXggOiBGaW4gMTEg4oaSIOKEpCA6PSBmdW4gcyA9PiAocmQuZ2V0RCBzLjEgKFtdLCAwLCAwKSkuMi4yCiAgICBsZXQgYmxrTWF0IDo9IChMaXN0LmZpblJhbmdlIDExKS5tYXAgZnVuIHPigoEgPT4KICAgICAgKExpc3QuZmluUmFuZ2UgMTEpLm1hcCBmdW4gc+KCgiA9PgogICAgICAgIGNkaXZOYXQgKGV2YWxLZXJuZWxMMUJsb2NrQm94IGJsay5hIGJsay5iIG1BYnMga01heCBz4oKBIHPigoIpLmhpIDEwMDAwMDAwMDAwMDAKICAgIG1hdCA6PSAoTGlzdC5maW5SYW5nZSAxMSkubWFwIGZ1biBz4oKBID0+CiAgICAgIChMaXN0LmZpblJhbmdlIDExKS5tYXAgZnVuIHPigoIgPT4KICAgICAgICAoKG1hdC5nZXREIHPigoEuMSBbXSkuZ2V0RCBz4oKCLjEgMCkgKyAoKGJsa01hdC5nZXREIHPigoEuMSBbXSkuZ2V0RCBz4oKCLjEgMCkKICBJTy5wcmludGxuIHMhIkNBUDM1MjY1X0wxPXttYXR9IgoKICAtLSAyLiBTd2VlcCBOdCA9IDgsIDEwLCAxMiBvbiBDYXAzNTI2NSAoNHgyNCBjaHVua3MpCiAgbGV0IGNzIDo9IFswLCAxLCAyLCAzXS5tYXAgKGZ1biBqID0+IChwZU1haW4uZHJvcCAoaiAqIDI0KSkudGFrZSAyNCkKICBmb3IgKE50LCBQKSBpbiBbKDgsIDI3KSwgKDEwLCAyOSldIGRvCiAgICBsZXQgbXV0IHRvdExvIDog4oSkIDo9IDAKICAgIGxldCBtdXQgb2tDbnQgOiDihJUgOj0gMAogICAgZm9yIGsgaW4gTGlzdC5yYW5nZSAyMiBkbwogICAgICBsZXQgYmxrIDo9IGNhcDM1MjY1UkJsa3MuZ2V0RCBrIGNhcDM1MjY1UkJsa0RlZgogICAgICBsZXQgcHJlIDo9IG1rQmxvY2tQcmVjb21wTVIgYmxrLmEgYmxrLmIgYmxrLnJjIGJsay5XIDEwIE50IFAgKG1hc2tCb3ggYmxrLm1pZCkgKGNhcDM1MjY1UkRhdGFMaXN0LmdldEQgayBbXSkKICAgICAgbGV0IG11dCBxcyA6IExpc3Qg4oSkIDo9IFtdCiAgICAgIGxldCBtdXQgc3VtUSA6IOKEpCA6PSAwCiAgICAgIGZvciBjaCBpbiBjcyBkbwogICAgICAgIGxldCBiIDo9IGV2YWxCbG9ja1dpdGhQcmVNUiBwcmUgY2gKICAgICAgICBsZXQgcSA6PSAoYi5sbyAtIDk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTkpIC8gMTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAKICAgICAgICBxcyA6PSBxcyArKyBbcV0KICAgICAgICBzdW1RIDo9IHN1bVEgKyBxCiAgICAgIGlmIGJsay5sbyDiiaQgc3VtUSAqIDEwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIHRoZW4gb2tDbnQgOj0gb2tDbnQgKyAxCiAgICAgIHRvdExvIDo9IHRvdExvICsgc3VtUSAqIDEwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwCiAgICAgIGlmIE50ID09IDggdGhlbgogICAgICAgIElPLnByaW50bG4gcyEiQ0FQMzUyNjVfTlQ4X0t7a309e3FzfSIKICAgIElPLnByaW50bG4gcyEiQ0FQMzUyNjVfU1VNTUFSWSBOdD17TnR9IG9rPXtva0NudH0vMjIgdG90TG89e3RvdExvfSIK" | base64 -d > /tmp/dump_cap.lean
           /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" lake env lean --run /tmp/dump_cap.lean
+
+  build-capsb-rdata:
+    if: github.event.inputs.phase == 'capsb_rdata'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mod:
+          - TrialJCertCap35419RDataA
+          - TrialJCertCap35419RDataB
+          - TrialJCertCap44781RDataA
+          - TrialJCertCap44781RDataB
+          - TrialJCertCap44976RData
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore elan & Mathlib SquashFS cache
+        id: mathlib-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/mathlib-sqsh
+          key: mathlib-sqsh-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+      - name: Mount SquashFS environment (cache hit)
+        if: steps.mathlib-cache.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "$HOME/.elan" .lake/packages /tmp/mnt/elan_ro /tmp/mnt/elan_up /tmp/mnt/elan_wk /tmp/mnt/pkg_ro /tmp/mnt/pkg_up /tmp/mnt/pkg_wk
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/elan.sqsh /tmp/mnt/elan_ro
+          sudo mount -t overlay overlay -o lowerdir=/tmp/mnt/elan_ro,upperdir=/tmp/mnt/elan_up,workdir=/tmp/mnt/elan_wk "$HOME/.elan"
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/packages.sqsh /tmp/mnt/pkg_ro
+          sudo mount -t overlay overlay -o lowerdir=/tmp/mnt/pkg_ro,upperdir=/tmp/mnt/pkg_up,workdir=/tmp/mnt/pkg_wk .lake/packages
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Restore TrialJ Lake build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-trialj-v1-capsB-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          restore-keys: |
+            lake-build-trialj-v1-capsB-
+            lake-build-trialj-v1-common-
+      - name: Build ${{ matrix.mod }}
+        run: |
+          (
+            while true; do
+              avail=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)
+              if [ "$avail" -lt 1500000 ]; then
+                echo "WATCHDOG: MemAvailable=${avail}KB < 1500MB, killing lean!" >&2
+                pkill -9 lean || true
+              fi
+              sleep 2
+            done
+          ) &
+          WD_PID=$!
+          trap "kill $WD_PID 2>/dev/null || true" EXIT
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          echo "=== Building ${{ matrix.mod }} ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 2400 taskset -c 0,1 lake build "${PREFIX}.${{ matrix.mod }}"
+      - name: Upload ${{ matrix.mod }} build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: rdata-${{ matrix.mod }}
+          retention-days: 1
+          path: |
+            .lake/build/lib/lean/Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/${{ matrix.mod }}.*
+            .lake/build/ir/Conjectures/TwinPrimes/PrimeGap186PhysicalIntegralBounds/${{ matrix.mod }}.*
+
+  merge-capsb-rdata:
+    if: github.event.inputs.phase == 'capsb_rdata'
+    needs: [build-capsb-rdata]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore elan & Mathlib SquashFS cache
+        id: mathlib-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/mathlib-sqsh
+          key: mathlib-sqsh-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+      - name: Mount SquashFS environment (cache hit)
+        if: steps.mathlib-cache.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "$HOME/.elan" .lake/packages /tmp/mnt/elan_ro /tmp/mnt/elan_up /tmp/mnt/elan_wk /tmp/mnt/pkg_ro /tmp/mnt/pkg_up /tmp/mnt/pkg_wk
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/elan.sqsh /tmp/mnt/elan_ro
+          sudo mount -t overlay overlay -o lowerdir=/tmp/mnt/elan_ro,upperdir=/tmp/mnt/elan_up,workdir=/tmp/mnt/elan_wk "$HOME/.elan"
+          sudo mount -t squashfs -o loop,ro /tmp/mathlib-sqsh/packages.sqsh /tmp/mnt/pkg_ro
+          sudo mount -t overlay overlay -o lowerdir=/tmp/mnt/pkg_ro,upperdir=/tmp/mnt/pkg_up,workdir=/tmp/mnt/pkg_wk .lake/packages
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Restore TrialJ Lake build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-trialj-v1-capsB-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
+          restore-keys: |
+            lake-build-trialj-v1-capsB-
+            lake-build-trialj-v1-common-
+      - name: Download all RData artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rdata-*
+          path: .lake/build
+          merge-multiple: true
+      - name: Build RData wrappers, PeA/B, and dump Nt=8 12-freq chunks
+        run: |
+          PREFIX="Conjectures.TwinPrimes.PrimeGap186PhysicalIntegralBounds"
+          for mod in             TrialJCertCap35419RData TrialJCertCap44781RData             TrialJCertCap35419PeA TrialJCertCap35419PeB             TrialJCertCap44781PeA TrialJCertCap44781PeB             TrialJCertCap44976PeA TrialJCertCap44976PeB; do
+            echo "=== Building $mod ==="
+            /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" timeout 900 taskset -c 0,1 lake build "${PREFIX}.${mod}"
+          done
+          echo "=== Dumping CapsB Nt=8 12-freq chunks ==="
+          /usr/bin/time -f "ELAPSED=%E MAXRSS=%MKB" python3 scripts/dump_capsb_nt8.py > /tmp/dump_capsb_nt8.lean && lake env lean --run /tmp/dump_capsb_nt8.lean
+      - name: Save unified CapsB RData cache
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .lake/build
+          key: lake-build-trialj-v1-capsB-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Conjectures/**/*.lean') }}
