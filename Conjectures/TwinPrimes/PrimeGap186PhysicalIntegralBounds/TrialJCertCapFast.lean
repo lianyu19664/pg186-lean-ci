@@ -2450,6 +2450,8 @@ private lemma mem_evalPsiMonoms77 {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} {Q : 
         rw [hexp]; dsimp [v0]; ring
       rwa [hrhs] at hmul
 
+set_option profiler true in
+set_option diagnostics true in
 private lemma mem_evalPsiPairs66Row {N_tr : ℕ} {f : ℕ → ℝ} {z : ℂ} (mVals : List CBox)
     (hmVals : ∀ i < 77, (mVals.getD i (CBox.ofIBox (IBox.ofInt 0))).mem
       (((10 : ℝ) ^ (psiMonomExps.getD i []).sum : ℂ) *
@@ -3346,6 +3348,8 @@ lemma evalBlocksByFreqMR_getD (blks : List BlockPrecompMR) (ms : List (ℕ × Li
   rw [evalBlocksByFreqMR_aux blks ms _ (by simp) k hk]
   simp [hk]
 
+set_option profiler true in
+set_option diagnostics true in
 theorem mem_evalBlockMChunk10MR {a b rc W L Nt P N_tr : ℕ}
     (hab : a ≤ b) (hW : 0 < W) (hb : b ≤ 98264) (hW_le : W ≤ 1400) (hL : 1 ≤ L)
     (hP : 2 * L + Nt ≤ P + 1)
