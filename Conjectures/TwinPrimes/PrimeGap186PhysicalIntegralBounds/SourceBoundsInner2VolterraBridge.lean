@@ -1606,28 +1606,20 @@ private lemma ibox2_mulFast_ofInt_hi (a : IBox2) (wt : ℤ) (hwt : 0 ≤ wt) :
     rw [← max_mul_of_nonneg _ _ hs]; ring
   rw [h1]
   unfold intDivCeil
-  have hs_pos : (0 : ℤ) < iScale2 := by unfold iScale2; norm_num
-  have hrewrite : (max a.lo a.hi * wt) * iScale2 + iScale2 - 1 =
-      (iScale2 - 1) + (max a.lo a.hi * wt) * iScale2 := by ring
-  rw [hrewrite, Int.add_mul_ediv_right _ _ hs_pos.ne']
-  have hrem : (iScale2 - 1) / iScale2 = 0 :=
-    Int.ediv_eq_zero_of_lt (by unfold iScale2; norm_num) (by unfold iScale2; norm_num)
-  omega
+  have hs_ne : (iScale2 : ℤ) ≠ 0 := by unfold iScale2; norm_num
+  rw [← neg_mul, Int.mul_ediv_cancel _ hs_ne, neg_neg]
 
 private lemma ibox2_add_mulFast_ofInt_hi (a b : IBox2) (wt : ℤ) (hwt : 0 ≤ wt) :
     ((a.add b).mulFast (IBox2.ofInt wt)).hi ≤
     (a.mulFast (IBox2.ofInt wt)).hi + (b.mulFast (IBox2.ofInt wt)).hi := by
   rw [ibox2_mulFast_ofInt_hi _ wt hwt, ibox2_mulFast_ofInt_hi _ wt hwt, ibox2_mulFast_ofInt_hi _ wt hwt]
-  cases a; cases b; simp only [IBox2.add]
-  rcases le_total ‹_› ‹_› with h1 | h1 <;> rcases le_total ‹_› ‹_› with h2 | h2
-  · have hmax : max (_ + _) (_ + _) ≤ _ + _ := max_le (by omega) (by omega)
-    nlinarith [max_eq_right h1, max_eq_right h2]
-  · have hmax : max (_ + _) (_ + _) ≤ _ + _ := max_le (by omega) (by omega)
-    nlinarith [max_eq_right h1, max_eq_left h2]
-  · have hmax : max (_ + _) (_ + _) ≤ _ + _ := max_le (by omega) (by omega)
-    nlinarith [max_eq_left h1, max_eq_right h2]
-  · have hmax : max (_ + _) (_ + _) ≤ _ + _ := max_le (by omega) (by omega)
-    nlinarith [max_eq_left h1, max_eq_left h2]
+  cases a with | mk alo ahi =>
+  cases b with | mk blo bhi =>
+  simp only [IBox2.add]
+  have hmax : max (alo + blo) (ahi + bhi) ≤ max alo ahi + max blo bhi :=
+    max_le (add_le_add (le_max_left _ _) (le_max_left _ _))
+           (add_le_add (le_max_right _ _) (le_max_right _ _))
+  nlinarith
 
 private lemma foldl_filterMap_if {α β γ : Type} (l : List α) (p : α → Prop) [DecidablePred p]
     (g : α → β) (f : γ → β → γ) (a : γ) :
@@ -1640,6 +1632,29 @@ private lemma foldl_filterMap_if {α β γ : Type} (l : List α) (p : α → Pro
     split_ifs with hp
     · simp only [List.foldl_cons]; exact ih _
     · exact ih _
+
+private lemma foldl_congr_eq {α β : Type} (l : List α) (f g : β → α → β) (a : β)
+    (h : ∀ b x, x ∈ l → f b x = g b x) :
+    l.foldl f a = l.foldl g a := by
+  induction l generalizing a with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.foldl_cons]
+    rw [h a x (List.mem_cons_self ..)]
+    exact ih _ (fun b y hy => h b y (List.mem_cons_of_mem x hy))
+
+private lemma foldl_nested_ibox2_shift {α β : Type} (l : List (α × List β))
+    (g : α → β → IBox2) (a : IBox2) :
+    l.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) a =
+    a.add (l.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0)) := by
+  induction l generalizing a with
+  | nil => cases a; simp [IBox2.add, IBox2.ofInt]
+  | cons rd rest ih =>
+    simp only [List.foldl_cons]
+    rw [foldl_ibox2_add_shift, ih, ih (a := rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) (IBox2.ofInt 0))]
+    cases a; cases (rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) (IBox2.ofInt 0))
+    cases (rest.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0))
+    simp [IBox2.add]; omega
 
 def evalInner2RadBlockQuad2Rows (blk : Inner2RadBlk)
     (rData : List (List IBox × ℤ × ℤ)) (K_oct Nt : ℕ)
@@ -1678,17 +1693,11 @@ def evalInner2RadBlockQuad2Rows (blk : Inner2RadBlk)
     let expZHi := expSplit2Fast zHi.hi iScale2
     let taylorFactor := ((zHi.pow Nt).divNat factNt).mulFast expZHi
     let mSum : IBox2 := rowData.foldl (fun acc1 rd =>
-      let s₁ := rd.1
       rd.2.foldl (fun acc2 pd =>
-        let s₂ := pd.1
-        let moms := pd.2.1
-        let pe := pd.2.2.1
-        let pb := pd.2.2.2
-        let err := pe + max 0 (pb.mulFast taylorFactor).hi
-        let qBox := evalBlockFromBasis2 expJc moms basis err
-        let gBox := if s₁ = s₂ then cmatGet2 G s₁ s₂
-                    else (cmatGet2 G s₁ s₂).add (cmatGet2 G s₂ s₁)
-        acc2.add (qBox.mulFast gBox).re) acc1) (IBox2.ofInt 0)
+        acc2.add ((evalBlockFromBasis2 expJc pd.2.1 basis
+          (pd.2.2.1 + max 0 (pd.2.2.2.mulFast taylorFactor).hi)).mulFast
+          (if rd.1 = pd.1 then cmatGet2 G rd.1 pd.1
+           else (cmatGet2 G rd.1 pd.1).add (cmatGet2 G pd.1 rd.1))).re) acc1) (IBox2.ofInt 0)
     let wt : ℤ := if m = 0 then 1 else 2
     acc.add (mSum.mulFast (IBox2.ofInt wt))) (IBox2.ofInt 0)
 
@@ -1699,11 +1708,15 @@ lemma evalInner2RadBlockQuad2Rows_all (blk : Inner2RadBlk)
     evalInner2RadBlockQuad2FastWithRData blk rData K_oct Nt sigRadNum sigRadDen freqG := by
   unfold evalInner2RadBlockQuad2Rows evalInner2RadBlockQuad2FastWithRData evalInner2RadWithPre
   dsimp only
-  congr 1; funext acc entry; congr 1
+  apply foldl_congr_eq
+  intro acc entry _
+  congr 1; congr 1
   rw [List.foldl_map]
-  congr 1; funext acc1 s₁
+  apply foldl_congr_eq
+  intro acc1 s₁ _
   rw [foldl_filterMap_if]
-  congr 1; funext acc2 s₂
+  apply foldl_congr_eq
+  intro acc2 s₂ _
   split_ifs with hle
   · simp [finRange11_getD_eq, hle]
   · rfl
@@ -1719,21 +1732,7 @@ lemma evalInner2RadBlockQuad2Rows_rows_append_hi (blk : Inner2RadBlk)
   dsimp only
   apply foldl_ibox2_add_hi_le _ _ _ freqG _ (IBox2.ofInt 0) (IBox2.ofInt 0) (IBox2.ofInt 0) (by simp [IBox2.ofInt])
   intro entry _
-  rw [List.map_append, List.foldl_append]
-  have hshift : ∀ (l : List (Fin 11 × List (Fin 11 × List IBox2 × ℤ × IBox2))) (a : IBox2)
-      (g : Fin 11 → Fin 11 × List IBox2 × ℤ × IBox2 → IBox2),
-      l.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) a =
-      a.add (l.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0)) := by
-    intro l a g
-    induction l generalizing a with
-    | nil => cases a; simp [IBox2.add, IBox2.ofInt]
-    | cons rd rest ih =>
-      simp only [List.foldl_cons]
-      rw [foldl_ibox2_add_shift, ih, ih (a := rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) (IBox2.ofInt 0))]
-      cases a; cases (rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) (IBox2.ofInt 0))
-      cases (rest.foldl (fun acc1 rd => rd.2.foldl (fun acc2 pd => acc2.add (g rd.1 pd)) acc1) (IBox2.ofInt 0))
-      simp [IBox2.add]; omega
-  rw [hshift]
+  rw [List.map_append, List.foldl_append, foldl_nested_ibox2_shift]
   apply ibox2_add_mulFast_ofInt_hi
   split_ifs <;> omega
 
